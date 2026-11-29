@@ -719,3 +719,13 @@ def test_latency_command_fails_a_feed_with_no_rows(
     assert "missing buses_vehiclepos" in capsys.readouterr().out
     feeds.write_text(feeds.read_text().split('[[feeds]]\nname = "buses_v')[0])
     assert main([*args, *window]) == 0
+
+
+def test_a_pass_reports_its_stamp_to_commit_time(data_dir: Path) -> None:
+    # worker latency stops at the pre-commit stamp; the pass log gives
+    # the commit time on top of it (review 2026-11-29, #9)
+    ts = int(T0.timestamp())
+    land(data_dir, TU_FEED.name, [tu_bytes(ts, {"A": [0]})])
+    stats = run_once(data_dir, open_catalog(data_dir, env={}), [TU_FEED])
+    assert stats.commits > 0 and stats.commit_s > 0
+    assert "stamp to last commit" in stats.summary()
