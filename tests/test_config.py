@@ -39,6 +39,16 @@ def test_missing_key_is_a_clear_error() -> None:
         load_settings({"TFNSW_API_KEY": "replace-me"})
 
 
+@pytest.mark.parametrize("bad", ["abc\ndef123456", "abc def123456", "ab\x00c"])
+def test_a_malformed_key_is_refused_without_showing_it(bad: str) -> None:
+    # httpx echoes a header value it cannot send, and the manifest kept
+    # that text (review 2026-11-29, #12)
+    with pytest.raises(ConfigError) as err:
+        load_settings({"TFNSW_API_KEY": bad})
+    assert "whitespace or a control character" in str(err.value)
+    assert "abc" not in str(err.value) and "def123456" not in str(err.value)
+
+
 def test_interval_floor(tmp_path: Path) -> None:
     cfg = tmp_path / "feeds.toml"
     cfg.write_text(

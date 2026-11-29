@@ -199,3 +199,47 @@ def test_allow_missing_skips_the_hour(tmp_path: Path) -> None:
         allow_missing=True,
     )
     assert len(stats.missing_hours) == 1 and stats.hours == 1
+
+
+def test_an_hour_where_nothing_landed_is_skipped(tmp_path: Path) -> None:
+    # a frozen feed lands nothing for an hour (I-22): no tar, but the
+    # manifest shows the collector polled, so the replay goes on
+    import json
+
+    live = _live(tmp_path)
+    bucket = _bucket(live, tmp_path)
+    start, end = T0 + timedelta(hours=1), T0 + timedelta(hours=3)
+    gap = f"date={start:%Y-%m-%d}/hour={start:%H}"
+    (bucket / f"raw/feed={TU_FEED.name}/{gap}.tar").unlink()
+    manifest = bucket / f"manifest/feed={TU_FEED.name}/{gap}.jsonl"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(
+        json.dumps({"feed": TU_FEED.name, "outcome": "unchanged"}) + "\n"
+    )
+    replayed = tmp_path / "replay"
+    replayed.mkdir()
+    stats = rp.replay(
+        rp.LocalTars(bucket),
+        [TU_FEED],
+        start,
+        end,
+        replayed,
+        open_catalog(replayed, env={}),
+    )
+    assert not stats.missing_hours and stats.hours == 1
+    assert stats.empty_hours == [rp._key(TU_FEED.name, start)]
+    # a manifest that did land a file means the tar is missing: stop
+    manifest.write_text(
+        json.dumps({"outcome": "new", "path": "raw/x.pb.gz"}) + "\n"
+    )
+    replayed2 = tmp_path / "replay2"
+    replayed2.mkdir()
+    stats = rp.replay(
+        rp.LocalTars(bucket),
+        [TU_FEED],
+        start,
+        end,
+        replayed2,
+        open_catalog(replayed2, env={}),
+    )
+    assert stats.missing_hours and stats.hours == 0

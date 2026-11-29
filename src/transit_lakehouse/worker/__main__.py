@@ -108,6 +108,8 @@ def _replay_or_verify(args, catalog, feeds) -> int:
     )
     for name in stats.skipped:
         print(f"skipped {name}: already built to the end")
+    for key in stats.empty_hours:
+        print(f"empty {key}: the manifest shows nothing landed")
     for key in stats.missing_hours:
         print(f"missing {key}")
     if stats.missing_hours and not args.allow_missing:
