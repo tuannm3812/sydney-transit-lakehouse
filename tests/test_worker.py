@@ -638,3 +638,36 @@ def test_landed_up_to_skips_newer_folders(tmp_path: Path) -> None:
         f"{feed}/date=2026-11-18/hour=01/b.pb.gz",
         f"{feed}/date=2026-11-17/hour=23/a.pb.gz",
     ]
+
+
+def test_latency_per_feed(data_dir: Path) -> None:
+    from transit_lakehouse.worker.latency import latency, table_text
+
+    ts = int(T0.timestamp())
+    land(
+        data_dir,
+        TU_FEED.name,
+        [tu_bytes(ts + 30 * i, {"A": [i]}) for i in range(3)],
+    )
+    catalog = open_catalog(data_dir, env={})
+    # Committed 45 s after the last fetch (T0 + 60 s).
+    run_once(
+        data_dir,
+        catalog,
+        [TU_FEED],
+        now=lambda: T0 + timedelta(seconds=105),
+    )
+    rows = latency(catalog, T0, T0 + timedelta(hours=1))
+    assert [r.feed for r in rows] == [TU_FEED.name]
+    (r,) = rows
+    # Fetched at 0, 30 and 60 s: 105, 75 and 45 s to the table.
+    assert (r.files, r.p50, r.max) == (3, 75, 105)
+    assert round(r.p95) == 102 and not r.ok
+    assert "| No |" in table_text(rows)
+    # Rows fetched before the window (a backfill) are left out.
+    assert (
+        latency(catalog, T0 + timedelta(seconds=45), T0 + timedelta(hours=1))[
+            0
+        ].files
+        == 1
+    )
