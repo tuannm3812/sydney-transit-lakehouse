@@ -16,6 +16,7 @@ dropped silently.
 from __future__ import annotations
 
 import gzip
+import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -230,7 +231,9 @@ def snapshot_from_bytes(feed: str, rel: str, stored: bytes) -> Snapshot:
     )
     try:
         payload = gzip.decompress(stored) if rel.endswith(".gz") else stored
-    except (OSError, EOFError, gzip.BadGzipFile) as exc:
+    # A valid gzip header over corrupt DEFLATE data raises zlib.error,
+    # which is none of the others (review 2026-11-29, #11).
+    except (OSError, EOFError, gzip.BadGzipFile, zlib.error) as exc:
         snap.decode_error = f"read_error: {exc}"
         return snap
     return decode(payload, snap)

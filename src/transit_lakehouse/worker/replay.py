@@ -290,10 +290,17 @@ def replay(
     catalog: Catalog,
     *,
     maintain_every: int | None = MAINTAIN_EVERY,
+    allow_missing: bool = False,
     now=None,
 ) -> ReplayStats:
     """Rebuild the tables for ``[start, end)`` into ``catalog``, using
-    ``data_dir`` as the scratch folder for the hour files."""
+    ``data_dir`` as the scratch folder for the hour files.
+
+    A feed stops at its first hour with no tar, so its watermark never
+    passes history that is not there yet (an upload still to come): a
+    later run fills the gap and goes on. ``allow_missing`` skips such
+    hours instead, for a real collector outage (review 2026-11-29,
+    #10)."""
     _guard_scratch(data_dir)
     stats = ReplayStats()
     since = 0
@@ -364,7 +371,14 @@ def replay(
             files = _extract(source, feed.name, hour, data_dir)
             if not files:
                 stats.missing_hours.append(_key(feed.name, hour))
-                continue
+                if allow_missing:
+                    continue
+                log.warning(
+                    "%s: no tar for %s; stopping this feed there",
+                    feed.name,
+                    _key(feed.name, hour),
+                )
+                break
             run = run_once(data_dir, catalog, [feed])
             if run.files:
                 # A refetched hour may hold nothing past the watermark.
