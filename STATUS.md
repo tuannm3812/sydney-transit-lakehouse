@@ -59,7 +59,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 
 
 ## Reports
 
-Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass).
+Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (final, fail on 29 Nov; fixes in D-061).
 
 ## Phase 1, started 2026-11-18 on branches (docs/9_phase1.md)
 
@@ -73,7 +73,8 @@ Built against tests and captured data while the capture run finishes; nothing is
 - [x] Compaction by closed hour and snapshot expiry, hourly in `run --loop` (D-032); real 8 am hour: its 273 files merged into 4, so the bus tables went from 282 files to 13 (the 3 am hour's few files stay as they are), rows unchanged, 426 MB peak
 - [x] Memory on Linux (Docker, 900 MB cap): realtime about 530 MB, timetable about 737 MB, no OOM
 - [x] Gate-day backfill ready: replay builds straight into the live lakehouse, oldest first, and resumes after a cut; `scripts/backfill.sh` dry-run in Docker on 27 Nov matches a live-only build (D-056)
-- [ ] **Gate day, about 28 Nov:** S3 backfill into the live lakehouse, then start the worker (runbook in docs/4_next_steps.md, D-043, D-056)
+- [x] Gate day: S3 backfill into the live lakehouse finished 28 Nov 17:14 UTC; the live worker started 22:23 UTC at fb2d0ae (D-043, D-056)
+- [ ] **Phase 1 gate check.** First try 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24), bus trip updates p95 62.0 s at a 60 s loop; the 54 table-hours that replayed were identical. Fixes in D-061 (30 s loop, lighter compaction; full day replays under a 650 MiB cap in the cloud). Next: deploy, then rerun the check (needs Mike's SSH approval naming the commit)
 - [ ] Redpanda + Spark benchmark: one on-demand day around 3 Dec, outside the Phase 1 gate (D-041; Mike starts and stops the instance)
 - [ ] Re-decide the long-term host before the AWS credits run out (D-015)
 
