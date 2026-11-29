@@ -1,6 +1,6 @@
 # Spark benchmark rehearsal, 27 Nov 2026
 
-Generated evidence for docs/13_spark_benchmark.md and D-056: `bench report` output and `worker verify` lines from the cloud sandbox (4 cores, 15 GB), on real S3 hours of 25 Nov 2026. Raw metrics stayed in the sandbox.
+Generated evidence for docs/13_spark_benchmark.md and D-062: `bench report` output and `worker verify` lines from the cloud sandbox (4 cores, 15 GB), on real S3 hours of 25 Nov 2026. Raw metrics stayed in the sandbox.
 
 ## Run 1: flat out, 21:00-22:00 UTC, 11 realtime feeds
 

@@ -22,7 +22,7 @@ Three bands run alongside the flow:
 - **Quality and monitoring**: capture and freshness checks with a stuck-feed warning are live now; dbt tests and a public quality page come in Phase 2.
 - **Replay and recovery** (Phase 1): raw protobuf is kept, so a parser fix replays bronze and rebuilds silver and gold.
 
-The data model is in [docs/7_data_model.md](docs/7_data_model.md), the on-disk layout in [docs/2_architecture.md](docs/2_architecture.md), and the dated reasoning in [docs/3_decisions.md](docs/3_decisions.md).
+The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table and column in [docs/14_data_dictionary.md](docs/14_data_dictionary.md), the on-disk layout in [docs/2_architecture.md](docs/2_architecture.md), and the dated reasoning in [docs/3_decisions.md](docs/3_decisions.md).
 
 ## Status
 

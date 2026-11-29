@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-11-27 (day 9; gate due 27 Nov 16:00 UTC).*
+*Rewritten in place. Last updated 2026-11-28 (Phase 0 gate passed, D-058).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -10,7 +10,7 @@
 
 Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 0 gate about 28 Nov, Phase 1 gate about 2 Dec, Phase 2 gate about 9 Dec, Phase 3 gate about 13 Dec, launch about 20 Dec (was about 10 Jan 2027).
 
-- Gate day (pre-approved runbook, D-043): gate check and R0-02, worker deploy, overnight S3 backfill (D-040). The SSH approval names the commit.
+- Gate day (pre-approved runbook, D-043, D-056): gate check and R0-02, S3 backfill into the live lakehouse, then the worker starts. The SSH approval names the commit.
 - Phase 2's 7-day quality clock starts when the worker goes live (D-039).
 - Spark benchmark: one on-demand day around 3 Dec, outside the Phase 1 gate (D-041).
 - Phase 3 starts now in the cloud on replayed S3 hours (D-042); dashboard with Evidence (D-044).
@@ -34,8 +34,8 @@ Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 
 - [x] Static GTFS timetable and Service Alerts collected (D-019)
 - [x] 24-hour report committed to `docs/reports/quota-24h.md`; quota and volume confirmed in D-024
 - [x] Light rail (Inner West) and ferries enabled after the 24 h report (D-025); 12 feeds, 70% of quota
-- [ ] Day 1 to day 7 capture ≥ 99% (record each day below)
-- [ ] Gate passed and recorded as a decision
+- [x] Day 1 to day 7 capture ≥ 99% (record each day below)
+- [x] Gate passed and recorded as a decision: 28 Nov 00:28 UTC, window 21 Nov 00:28 to 28 Nov 00:28 UTC, all 12 feeds, lowest 99.84% (bus TU); D-058, report R0-02 (`docs/reports/phase0-gate-20261128.md`)
 
 ## Daily capture log
 
@@ -51,6 +51,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 
 | 7 | 2026-11-24 | 100.00% (all 12 feeds) | ≤ 20 s realtime VP/TU; 84 s alerts | Server cron 24 Nov 00:05 – 25 Nov 00:05 UTC; longest realtime gap 33 s, no warnings or D-037 tags. Fourth clean day of the restarted gate. Prune 266 hours (3.99 GB), 0 failed; uploads 0 failed (3,029 objects); 52 GB free. |
 | 8 | 2026-11-25 | 100.00% capture (all 12 feeds); ferries VP and TU fail freshness | ≤ 15 s buses, trains, metro, light rail; 85 s alerts; ferries about 3,950 s | Server cron 25 Nov 00:05 – 26 Nov 00:05 UTC. TfNSW froze both ferry feeds on an empty snapshot overnight (I-22), so freshness failed while capture was 100%. Under D-055 empty snapshots are exempt and the day passes once the change is deployed. Other 10 feeds pass. Prune 265 hours (3.32 GB), 0 failed; 53 GB free. |
 | 9 | 2026-11-26 | 99.93% (service alerts); all 12 feeds pass | not recorded | Server cron 26 Nov 00:05 – 27 Nov 00:05 UTC on 6625e13 (D-055 live); longest realtime gap 59 s, no D-037 tags, no alerts. Gate preview 27 Nov 00:45 UTC over 20 Nov 16:45 onward: exit 0, all 12 feeds pass (lowest 99.48% bus TU). Uploads 0 failed; 47 GB free before the 01:40 prune. |
+| 10 | 2026-11-27 | 99.58% (service alerts); all 12 feeds pass | ≤ 21 s realtime VP/TU; 85 s alerts | Server cron 27 Nov 00:05 – 28 Nov 00:05 UTC, exit 0; longest realtime gap 65 s (light rail TU), a few single missed polls, no D-037 tags, no alerts. Prune 266 hours (4.58 GB), 0 failed; 48 GB free. **Gate check 28 Nov 00:28 UTC over 21 Nov 00:28 – 28 Nov 00:28: exit 0, all 12 feeds pass, lowest 99.84% (bus TU); I-18 allowed under D-037 on 10 feeds (D-058, R0-02).** |
 
 ## Blocked on Mike
 
@@ -58,7 +59,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 
 
 ## Reports
 
-Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim).
+Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (final, fail on 29 Nov; fixes in D-061).
 
 ## Phase 1, started 2026-11-18 on branches (docs/9_phase1.md)
 
@@ -71,8 +72,10 @@ Built against tests and captured data while the capture run finishes; nothing is
 - [x] Bus stop-prediction size: stored relative to the trip delay, 29% smaller (D-028)
 - [x] Compaction by closed hour and snapshot expiry, hourly in `run --loop` (D-032); real 8 am hour: its 273 files merged into 4, so the bus tables went from 282 files to 13 (the 3 am hour's few files stay as they are), rows unchanged, 426 MB peak
 - [x] Memory on Linux (Docker, 900 MB cap): realtime about 530 MB, timetable about 737 MB, no OOM
-- [ ] **Gate day, about 28 Nov:** deploy the worker, then the overnight S3 backfill (D-043, D-040)
-- [x] Redpanda + Spark benchmark built and rehearsed in the cloud on the real 25 Nov 8 am peak hour: Spark's tables equal the worker replay's, 28 of 28 table-hours identical (D-056, docs/13_spark_benchmark.md)
+- [x] Gate-day backfill ready: replay builds straight into the live lakehouse, oldest first, and resumes after a cut; `scripts/backfill.sh` dry-run in Docker on 27 Nov matches a live-only build (D-056)
+- [x] Gate day: S3 backfill into the live lakehouse finished 28 Nov 17:14 UTC; the live worker started 22:23 UTC at fb2d0ae (D-043, D-056)
+- [ ] **Phase 1 gate check.** First try 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24), bus trip updates p95 62.0 s at a 60 s loop; the 54 table-hours that replayed were identical. Fixes in D-061 (30 s loop, lighter compaction; full day replays under a 650 MiB cap in the cloud). Next: deploy, then rerun the check (needs Mike's SSH approval naming the commit)
+- [x] Redpanda + Spark benchmark built and rehearsed in the cloud on the real 25 Nov 8 am peak hour: Spark's tables equal the worker replay's, 28 of 28 table-hours identical (D-062, docs/13_spark_benchmark.md)
 - [ ] Redpanda + Spark benchmark day, around 3 Dec, outside the Phase 1 gate (D-041; Mike starts and stops the instance; runbook in docs/13_spark_benchmark.md)
 - [ ] Re-decide the long-term host before the AWS credits run out (D-015)
 
@@ -86,6 +89,8 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] After-midnight trips: TfNSW dates them by calendar day; gold moves them to their service day (D-035)
 - [x] Record when a trip leaves the feed in silver (Mike, 22 Nov, D-036): 4,716 last-stop arrivals on the real hours
 - [x] Review of the merged gold models (23 Nov): ghost candidates only for operators with realtime that day (D-038); unreadable snapshots no longer count as capture; loop routes paired per call; route mart keeps regions apart
+- [x] Gate check `gold gate` (D-057): each service day judged on its build, quality bars per mode, every mode present, capture, operator coverage (D-038) and trip-left rows (D-036); `gold gate-report` drafts R2-02
+- [x] Data dictionary for every layer, generated from the code and the dbt YAML; a test fails on an undocumented column or a stale page (docs/14_data_dictionary.md)
 - [ ] Excess wait time, incremental nightly builds
 - [ ] **After the worker is live:** a full day of every mode, then the 7-day quality clock (D-039, gate about 9 Dec), the volume test and the public quality page
 
@@ -100,8 +105,11 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [x] Evidence dashboard over a public Parquet extract (D-044, D-045); CI builds it on synthetic data
 - [x] Run on 2 real service days (22 and 23 Nov) from S3 hours: R3-01, `docs/reports/phase3-realdays-20261124.md`. 0.45% of Monday's judged trips missing (161 of 166 at Busways North West; refreshed 25 Nov on D-048, D-052 and D-053), 2,274 bus bunches on D-051 and D-054, no pipeline miss in 40 hand-checked trips; three judging rules fixed (D-047)
 - [x] Mike: verdicts on the two hand-check sheets, all 40 agree (25 Nov)
-- [ ] Replay expires and compacts as it goes (I-20) and the gold window keeps the day before (I-21), before the S3 backfill
-- [ ] Trains judged from their trip ids; light rail arrivals (O-04)
+- [x] Replay expires and compacts as it goes (I-20, D-056)
+- [x] The gold window keeps the day before (I-21, D-060)
+- [x] Trains judged: runs dated from the timetable, stops by stop id, hidden-early and origin arrivals carry no time (D-059); every train bar passes on 25 and 26 Nov
+- [ ] Light rail arrivals (O-04)
+- [x] Gold builds one service day at a time and fits the host's 300 MB (I-23, D-060)
 - [ ] Live radar from the latest trip updates (after the worker is live)
 - [ ] Dashboard host and portfolio link (Mike's choice)
 - [ ] Hand-check of 20 trips on backfilled history (the gate): pass at 18 of 20 with no pipeline miss (D-046)

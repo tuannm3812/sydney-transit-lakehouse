@@ -1,36 +1,435 @@
 version: 2
+# Every column has a description, its DuckDB type and, under
+# config.meta, its unit. tests/test_dictionary.py builds gold on the
+# synthetic route and fails when a column is missing here or its type
+# differs; docs/14_data_dictionary.md is generated from this file.
 models:
   - name: fct_stop_arrival
-    description: Realtime trip x passed stop, scheduled against observed.
+    description: >
+      Realtime trip x passed stop, scheduled against observed. A stop
+      is passed when it drops out of the trip's remaining-stop list;
+      its observed time is the last prediction made while it was still
+      listed, capped at the poll that dropped it.
     tests:
       - unique_combination:
           arguments:
             columns: [mode, trip_id, start_date, stop_sequence]
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney) the trip belongs to.
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode of the realtime feed.
+        data_type: VARCHAR
+      - name: trip_id
+        description: Trip id.
+        data_type: VARCHAR
+      - name: start_date
+        description: >
+          Realtime start date, YYYYMMDD; for Sydney Trains, filled from
+          the timetable run (D-059).
+        data_type: VARCHAR
+      - name: stop_sequence
+        description: Position of the stop in the trip's timetable pattern.
+        data_type: INTEGER
+      - name: stop_id
+        description: Stop or platform id.
+        data_type: VARCHAR
       - name: sched_arrival_utc
+        description: Timetabled arrival (departure where no arrival is published).
+        data_type: TIMESTAMP WITH TIME ZONE
         tests: [not_null]
+        config:
+          meta: {unit: "UTC instant"}
       - name: observed_arrival_utc
+        description: >
+          The observed arrival: the last prediction while the stop was
+          listed, or left_feed_at when that prediction is later
+          (method = capped_at_exit).
+        data_type: TIMESTAMP WITH TIME ZONE
         tests: [not_null]
+        config:
+          meta: {unit: "UTC instant"}
+      - name: delay_s
+        description: observed_arrival_utc minus sched_arrival_utc.
+        data_type: INTEGER
+        config:
+          meta: {unit: "seconds, + late"}
+      - name: predicted_arrival_utc
+        description: >
+          The last prediction before the stop dropped out, rebuilt from
+          the D-028 encoding (row shifted by the trip-delay change).
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: skipped
+        description: The feed marked the stop SKIPPED.
+        data_type: BOOLEAN
+      - name: dropped_with
+        description: Stops that dropped out of the list in the same poll, this one included.
+        data_type: INTEGER
+        config:
+          meta: {unit: "count"}
+      - name: last_listed_at
+        description: Poll time of the last trip state that still listed the stop.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: left_feed_at
+        description: Poll time of the first trip state without the stop; an upper bound on the arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: schedule_disagreement_s
+        description: >
+          The realtime feed's implied scheduled time (time minus delay)
+          minus the timetable's. Non-zero means the trip_id join picked
+          the wrong trip. Null when the feed sent a delay but no time.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds"}
+      - name: method
+        description: last_prediction, or capped_at_exit when the prediction was later than left_feed_at.
+        data_type: VARCHAR
+      - name: early_hidden
+        description: >
+          Sydney Trains stop with a zero delay: the feed never reports a
+          train early, so this is on time or early by an unknown amount
+          and delay_s is a ceiling (D-059).
+        data_type: BOOLEAN
+      - name: time_known
+        description: >
+          False when the row has no real arrival time: a run of more
+          than capped_group_max_stops stops capped together (D-054), a
+          hidden-early train stop, or a train's origin (D-059).
+          Headways and on-time figures skip these rows.
+        data_type: BOOLEAN
+
   - name: fct_trip_outcome
-    description: Scheduled trip x service day outcome with confidence.
+    description: >
+      Scheduled trip x service day outcome with confidence, for every
+      mode whose trip updates were captured that day. never_seen is a
+      ghost candidate, not proof the trip did not run.
     tests:
       - unique_combination:
           arguments:
             columns: [service_date, trip_id]
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: trip_id
+        description: Timetable trip id.
+        data_type: VARCHAR
+      - name: start_date
+        description: The start_date TfNSW's realtime feeds give this trip (YYYYMMDD; the next day for trips after 24:00).
+        data_type: VARCHAR
+      - name: mode
+        description: bus, train, metro, lightrail, ferry, coach or other, from the network seed or the route type.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional, from the network seed, else from the first stop and the sydney_box var.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: network
+        description: TfNSW network (timetable route_desc).
+        data_type: VARCHAR
+      - name: agency_id
+        description: Operator id.
+        data_type: VARCHAR
+      - name: agency_name
+        description: Operator name.
+        data_type: VARCHAR
+      - name: direction_id
+        description: Direction, 0 or 1.
+        data_type: INTEGER
+      - name: trip_headsign
+        description: Destination shown on the vehicle.
+        data_type: VARCHAR
+      - name: stop_count
+        description: Stops in the trip's timetable pattern.
+        data_type: INTEGER
+        config:
+          meta: {unit: "count"}
+      - name: sched_start_utc
+        description: Timetabled first departure.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: sched_end_utc
+        description: Timetabled last arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
       - name: outcome
+        description: >
+          ran (got within ran_max_stops_left stops of its end, or left
+          the feed less than partial_min_early_minutes before its
+          scheduled end), partial (seen, then left with stops to go),
+          cancelled (the feed said CANCELED), never_seen (no trip update
+          and no position, operator covered), or not_judged (capture did
+          not cover the trip, or its operator had no realtime that day).
+        data_type: VARCHAR
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [ran, partial, cancelled, never_seen, not_judged]
+      - name: confidence
+        description: >
+          high, medium or low. never_seen is high when other trips of the
+          route were seen and positions covered the trip, medium with
+          only the first, low otherwise; ran is high when seen in trip
+          updates. Null for not_judged.
+        data_type: VARCHAR
+      - name: seen_tu
+        description: Any trip update mentioned the trip.
+        data_type: BOOLEAN
+      - name: seen_vp
+        description: Any plausible vehicle position named the trip.
+        data_type: BOOLEAN
+      - name: tu_covered
+        description: >
+          Trip updates of the mode were captured from
+          outcome_lead_minutes before the start to outcome_grace_minutes
+          after the end. Only covered trips are judged.
+        data_type: BOOLEAN
+      - name: vp_covered
+        description: Vehicle positions of the mode were captured over the whole scheduled run.
+        data_type: BOOLEAN
+      - name: operator_covered
+        description: Another trip of the same operator and mode appeared in trip updates that day (D-038).
+        data_type: BOOLEAN
+      - name: first_seen_at
+        description: First poll with a trip state for the trip.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: last_state_at
+        description: Last poll that wrote a non-REMOVED trip state.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: left_feed_at
+        description: Poll of the trip's REMOVED row, the first snapshot without it (D-036).
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: min_stops_left
+        description: >
+          Stops to go: the smaller of the fewest stops a trip update
+          listed and the stops still ahead when it left the feed (D-047).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: last_status
+        description: The trip's last status before it left the feed (SCHEDULED, CANCELED, ...).
+        data_type: VARCHAR
+      - name: first_position_at
+        description: First plausible vehicle position for the trip.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: last_position_at
+        description: Last plausible vehicle position for the trip.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: positions
+        description: Plausible vehicle position rows for the trip.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: route_trips_seen
+        description: Other trips of the same route and mode seen that day.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: timetable_version
+        description: Timetable version in effect for the service day (stg_service_day, D-047).
+        data_type: VARCHAR
+      - name: version_fallback
+        description: No version was fetched before the day ended, so the earliest was used.
+        data_type: BOOLEAN
+
   - name: fct_headway
+    description: >
+      Gap between consecutive vehicles of a route and direction at each
+      stop, observed against the timetable's gap between the same two
+      trips. Only arrivals with a real time count (time_known).
     tests:
       - unique_combination:
           arguments:
             columns: [service_date, route_id, direction_id, stop_id, stop_sequence, trip_id]
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: direction_id
+        description: Direction, 0 or 1.
+        data_type: INTEGER
+      - name: stop_id
+        description: Stop id.
+        data_type: VARCHAR
+      - name: stop_sequence
+        description: Position of the stop in this trip's pattern.
+        data_type: INTEGER
+      - name: visit
+        description: Which call at this stop (1 first, 2 second on a loop); vehicles pair per visit.
+        data_type: BIGINT
+      - name: prev_trip_id
+        description: The vehicle that arrived just before.
+        data_type: VARCHAR
+      - name: trip_id
+        description: This vehicle's trip.
+        data_type: VARCHAR
+      - name: observed_arrival_utc
+        description: This vehicle's observed arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: observed_headway_s
+        description: Observed gap to the previous vehicle.
+        data_type: INTEGER
+        config:
+          meta: {unit: "seconds"}
+      - name: scheduled_headway_s
+        description: Timetabled gap between the same two trips; negative when they overtook.
+        data_type: INTEGER
+        config:
+          meta: {unit: "seconds"}
+      - name: overtaken
+        description: The later trip in the timetable arrived first (D-051).
+        data_type: BOOLEAN
+      - name: bunched
+        description: Observed gap under bunching_ratio (1/3) of the absolute timetabled gap.
+        data_type: BOOLEAN
+
   - name: mart_route_reliability
+    description: >
+      Route x service day x local hour of scheduled start: trip
+      outcomes, on-time share and delay at stops, and the bunched share
+      of gaps.
     tests:
       - unique_combination:
           arguments:
             columns: [service_date, mode, region, route_id, local_hour]
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: agency_name
+        description: Operator name.
+        data_type: VARCHAR
+      - name: local_hour
+        description: Sydney hour of the trips' scheduled start.
+        data_type: BIGINT
+        config:
+          meta: {unit: "hour 0-23, Sydney"}
+      - name: trips_scheduled
+        description: Trips the timetable scheduled.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_covered
+        description: Trips captured from lead to grace by a feed carrying their operator.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_judged
+        description: Trips with an outcome other than not_judged.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_ran
+        description: Trips with outcome ran.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_partial
+        description: Trips with outcome partial.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_cancelled
+        description: Trips with outcome cancelled.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_never_seen
+        description: Trips with outcome never_seen.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: never_seen_share
+        description: trips_never_seen / trips_covered; null when none covered.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+      - name: stop_arrivals
+        description: Stop arrivals counted (not skipped; with a time, or hidden-early).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: on_time_share
+        description: Share of those arrivals from on_time_early_s (60 s) early to on_time_late_s (300 s) late.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+      - name: mean_delay_s
+        description: Mean arrival delay.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds, + late"}
+      - name: p90_delay_s
+        description: 90th percentile arrival delay.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds, + late"}
+      - name: headways
+        description: Gaps measured (fct_headway rows).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: bunched_share
+        description: Share of those gaps that were bunched.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}

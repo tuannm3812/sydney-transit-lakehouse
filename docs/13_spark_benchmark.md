@@ -1,6 +1,6 @@
 # 13. Redpanda + Spark benchmark
 
-*2026-11-27. Decisions: D-023 (the benchmark), D-041 (one on-demand day, outside the Phase 1 gate), D-056 (this design).*
+*2026-11-27. Decisions: D-023 (the benchmark), D-041 (one on-demand day, outside the Phase 1 gate), D-062 (this design).*
 
 The benchmark answers one question for the long-term host decision (D-015, due before the AWS credits end in early March 2027): what do Redpanda and Spark Structured Streaming cost in latency, money and operations compared with the light worker, on the same feeds? It replays offloaded S3 hours (D-026), so it never calls TfNSW and never touches the collector host.
 
@@ -50,7 +50,7 @@ Mike starts and stops the instance (D-041). Nothing here runs on the collector h
 4. **Run.** `nohup scripts/bench/run_day.sh sydney-transit-lakehouse-raw-7342 2026-12-02 &`. It runs, in order:
    - **A, paced:** the day at real time (`--speed 1`, about 24 h) into `data-bench/paced`, for latency and steady-state memory and CPU;
    - **B, flat out:** the same day into `data-bench/flat`, for backfill throughput (about 2 h at the rehearsal's 13×);
-   - **C, worker:** `worker replay` of the same day under its 900 MB cap, timed, in 4-hour chunks with `worker expire --older-than 0h` between them, because replay does not expire as it goes yet (I-20, open; the workaround R3-01 used). Then `worker verify` of A and B against it.
+   - **C, worker:** `worker replay` of the same day under its 900 MB cap, timed (replay compacts and expires as it goes since I-20 was fixed, D-056), then `worker verify` of A and B against it.
 
    It first builds the worker image, builds the bench image with the same protobuf, and stops if they still differ. If the stream container exits part-way, the producer is killed, the stream's log is kept in `data-bench/stream-<run>.log` and the script stops with its exit code.
 

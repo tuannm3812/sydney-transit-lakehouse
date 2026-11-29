@@ -13,13 +13,13 @@ Phase 1 turns the landed raw snapshots into Iceberg tables with a small always-o
 | 1 | **Light worker core** (`transit_lakehouse.worker`): tolerant decode, `bronze.snapshot`, `silver.vehicle_position`, `silver.stop_prediction`, `silver.trip_status`, watermarks, snapshot expiry | PR open | nothing |
 | 2 | **Real-data dry run**: run item 1 on a captured peak hour and an overnight hour; record rows, Parquet size, memory and seconds per snapshot | done 19 Nov (docs/reports/worker-dryrun-20261119.md); rerun after the memory fix | nothing |
 | 3 | **Replay from S3** (`worker replay --bucket … --start … --end …` reads the hourly tars one hour at a time, D-026) and `worker verify --other …` (row count and order-free digest per table, feed and hour) for the gate | built 19 Nov, tested against tars made by the offload code | the worker live on the server, then a day replayed from S3 |
-| 4 | **Latency report**: fetch → committed row, p50/p95 per feed, against the 60 s SLA | planned | the worker running live |
+| 4 | **Latency report**: fetch → committed row, p50/p95 per feed, against the 60 s SLA. `worker latency --start … --end …` reads `bronze.snapshot` (`ingested_at` minus `fetched_at`) and exits 1 if any feed's p95 is over 60 s; start the window after go-live, because backfilled rows lag by design | built 29 Nov; first gate check 29 Nov: bus trip updates p95 62.0 s at a 60 s loop, so the loop is now 30 s (D-061, R1-02) | the worker running live |
 | 5 | **Static timetable versions** (`silver.timetable_*`, D-029): one version per landed zip, stop times stored once per distinct trip pattern | built 19 Nov, synthetic tests; real zip to measure | a static zip from S3 for a real run |
 | 6 | **Service Alerts** (`silver.alert`, `silver.alert_scope`, type-2 history by content hash; TfNSW's field 7 repaired, D-030) | done: real 17 Nov 20:00 to 22:00 UTC replayed, 314 alerts, replay identical, 159 MB | |
 | 7 | **Compaction** of small files by closed hour (D-032), and per-trip delay encoding to shrink bus `stop_prediction` (D-028) | done | |
-| 8 | **Deploy the worker** on the collector host (`docker compose --profile worker up -d worker`) | ready after item 2 | **the Phase 0 gate (about 28 Nov, D-033)**; pre-approved runbook (D-043), SSH approval names the commit |
+| 8 | **Deploy the worker** on the collector host: S3 backfill into the live lakehouse with `scripts/backfill.sh`, then `docker compose --profile worker up -d --no-deps worker` (D-056, runbook in docs/4_next_steps.md) | ready; dry-run in Docker on 27 Nov | **the Phase 0 gate (about 28 Nov, D-033)**; pre-approved runbook (D-043), SSH approval names the commit |
 | 9 | **Iceberg warehouse on S3** (prefix `lakehouse/` in the raw bucket; the role needs delete on that prefix only, for expiry and compaction) | proposed | Mike approves the IAM change |
-| 10 | **Redpanda + Spark benchmark** (docs/13_spark_benchmark.md, D-056): `bench` compose profile replays S3 hours into Redpanda and runs Spark into a separate lakehouse; compare latency, cost and ops load with the worker | built 27 Nov; rehearsed on a real peak hour, `verify` identical (28 of 28 table-hours) | Mike starts an on-demand 8–16 GB instance for the run day, about 3 Dec (D-041) |
+| 10 | **Redpanda + Spark benchmark** (docs/13_spark_benchmark.md, D-062): `bench` compose profile replays S3 hours into Redpanda and runs Spark into a separate lakehouse; compare latency, cost and ops load with the worker | built 27 Nov; rehearsed on a real peak hour, `verify` identical (28 of 28 table-hours) | Mike starts an on-demand 8–16 GB instance for the run day, about 3 Dec (D-041) |
 | 11 | **Re-decide the long-term host** before the AWS credits end (D-015) | open | Mike |
 
 ## Tables built by item 1
@@ -38,7 +38,7 @@ All tables are partitioned by `obs_date` (the UTC date of the poll, D-006) and `
 ```bash
 pip install -e ".[worker]"
 python -m transit_lakehouse.worker run --once            # one pass over new raw files
-python -m transit_lakehouse.worker run --loop 60         # always-on
+python -m transit_lakehouse.worker run --loop 30         # always-on (D-061)
 python -m transit_lakehouse.worker status                # rows and watermarks
 python -m transit_lakehouse.worker expire --older-than 24h
 ```

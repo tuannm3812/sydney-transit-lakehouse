@@ -93,24 +93,13 @@ run_stream paced "$speed"
 run_stream flat 0
 compose down -v
 
-# replay does not expire as it goes (I-20, open), so a whole day slows
-# to minutes per hour; replay in 4-hour chunks with expiry between, the
-# workaround used for R3-01. Chunks continue from the tables'
-# watermarks, so the rows are the same as one replay.
-log "run worker: replay $start to $end in 4-hour chunks"
+# replay compacts and expires as it goes since I-20 was fixed (D-056),
+# so one run covers the whole day.
+log "run worker: replay $start to $end"
 sample worker
 SECONDS=0
-chunk="$start"
-while [ "$chunk" \< "$end" ]; do
-  next="$(python3 -c "import sys, datetime as d
-f = '%Y-%m-%dT%H'
-n = d.datetime.strptime(sys.argv[1], f) + d.timedelta(hours=4)
-print(min(n.strftime(f), sys.argv[2]))" "$chunk" "$end")"
-  worker replay --bucket "$bucket" $feeds --start "$chunk" --end "$next" \
-    | tee -a data-bench/run_day.log
-  worker expire --older-than 0h >> data-bench/run_day.log
-  chunk="$next"
-done
+worker replay --bucket "$bucket" $feeds --scratch /bench/worker-scratch \
+  --start "$start" --end "$end" | tee -a data-bench/run_day.log
 log "worker replay took $SECONDS s"
 for dir in paced flat; do
   log "verify worker vs $dir"
