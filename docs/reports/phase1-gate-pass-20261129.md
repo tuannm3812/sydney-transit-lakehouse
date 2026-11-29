@@ -17,7 +17,7 @@ evidence: gate-check run notes on the collector host (cleaned up after the run);
 
 ## Summary
 
-> The gate **passed**: the full day replayed from object storage matched the live tables on all 672 table-hours, and every feed landed within 60 s at p95, the slowest at 26.8 s. This supersedes the verdict of R1-02.
+> The gate **passed**: the full day replayed from object storage matched the live tables on all 672 table-hours, and every feed's rows were stamped within 60 s of fetch at p95, the slowest at 26.8 s. The stamp is taken just before the commits, so commit time is not in that figure (see Limits). This supersedes the verdict of R1-02.
 
 - **The replay of 28 Nov finished inside the 650 MB cap**, peak 562 MB, in 42 min 56 s (section 3.1).
 - **Verify found 672 of 672 table-hours identical** across all 11 realtime feeds (section 3.2).
@@ -121,11 +121,11 @@ There were 195 passes in the window. The longest gap between two passes was 42 s
 ## Limits
 
 - **The latency window is short and off-peak.** It covers 1.6 hours on a Sunday night in Sydney, not a weekday morning peak, when bus trip-update passes are largest.
-- **The latency is measured to `ingested_at`.** That is stamped just before each commit, so the time to a committed row is a few seconds more.
+- **The latency is measured to `ingested_at`, not to the committed row.** `ingested_at` is stamped just before each pass's commits, so the time to a committed row is the figure above plus that pass's commit time, which this run did not record. Passes start every 30 s and no gap between them was over 42 s, so commits did not take the 33 s of headroom on most passes, but that is an inference, not a measurement (external review 2026-11-29). The worker now logs each pass's stamp-to-last-commit time; the weekday peak run reports it.
 - **The replay day is the one R1-02 used.** A second day was not replayed.
 
 ## Next steps
 
 - **Gate recorded** as D-064 and ticked in STATUS.md; R1-02 is marked Superseded.
-- **Measure a weekday peak.** Run `worker latency` over Monday 30 Nov 20:00 to 23:00 UTC (7 to 10 am Sydney). It is read-only, but it still needs Mike's SSH approval naming the commit.
+- **Measure a weekday peak, to the committed row.** Run `worker latency` over Monday 30 Nov 20:00 to 23:00 UTC (7 to 10 am Sydney), on a worker that logs stamp-to-commit time, and report p95 plus the longest commit time. It is read-only, but it still needs Mike's SSH approval naming the commit.
 - **Phase 2 gate** (D-039, D-057): the gold build and its 7-day quality clock start on the live worker, once Mike turns the nightly gold build on.
