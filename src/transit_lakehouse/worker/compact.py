@@ -128,6 +128,13 @@ def _connect(spill: Path):
     return con
 
 
+def _discard(table: Table, path: str) -> None:
+    try:
+        table.io.delete(path)
+    except OSError:
+        log.warning("could not remove unused part %s", path)
+
+
 def parts(
     files: list[DataFile], max_rows: int = MAX_ROWS_PER_FILE
 ) -> list[list[DataFile]]:
@@ -205,20 +212,27 @@ def compact(
                         stats.done = False
                         return stats
                     new = []
-                    for part in parts(files, MAX_ROWS_PER_FILE):
-                        release_memory()
-                        new.append(_rewrite(con, name, table, part))
-                    rows = sum(f.record_count for f in new)
-                    if rows != sum(f.record_count for f in files):
-                        raise RuntimeError(f"{name}: row count changed")
-                    with (
-                        table.transaction() as tx,
-                        tx.update_snapshot().overwrite() as ow,
-                    ):
-                        for old in files:
-                            ow.delete_data_file(old)
+                    try:
+                        for part in parts(files, MAX_ROWS_PER_FILE):
+                            release_memory()
+                            new.append(_rewrite(con, name, table, part))
+                        rows = sum(f.record_count for f in new)
+                        if rows != sum(f.record_count for f in files):
+                            raise RuntimeError(f"{name}: row count changed")
+                        with (
+                            table.transaction() as tx,
+                            tx.update_snapshot().overwrite() as ow,
+                        ):
+                            for old in files:
+                                ow.delete_data_file(old)
+                            for f in new:
+                                ow.append_data_file(f)
+                    except BaseException:
+                        # No snapshot points at the parts already written,
+                        # so expiry would never find them: remove them.
                         for f in new:
-                            ow.append_data_file(f)
+                            _discard(table, f.file_path)
+                        raise
                     stats.groups += 1
                     stats.files_in += len(files)
                     stats.files_out += len(new)
