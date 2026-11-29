@@ -1,28 +1,877 @@
 version: 2
 # Views over the live Iceberg files, created by
 # transit_lakehouse.gold.views before every build (D-027 to D-030).
+#
+# Every column carries a description and, under config.meta, its unit,
+# the GTFS or GTFS-realtime field it comes from and when it is null.
+# Types come from the worker's own schemas (worker/tables.py and
+# worker/timetable.py). docs/14_data_dictionary.md is generated from
+# this file, and tests/test_dictionary.py fails when a column of a
+# table has no description here.
 sources:
   - name: bronze
     schema: bronze
     tables:
       - name: snapshot
+        description: >
+          One row per landed realtime snapshot the worker read, readable
+          or not: the audit trail between the raw files and silver.
+        columns:
+          - name: feed
+            description: Feed name from config/feeds.toml, e.g. buses_tripupdates.
+          - name: mode
+            description: >
+              Mode, from the feed name prefix: bus, train, metro,
+              lightrail, ferry or nswtrains; `all` for the statewide
+              service alerts feed.
+            config:
+              meta: {source: "derived from feed"}
+          - name: kind
+            description: Feed kind, trip_updates, vehicle_positions or service_alerts.
+          - name: source_file
+            description: >
+              The raw file, relative to the data directory
+              (`raw/feed=…/date=…/hour=…/<fetched_at>_<sha12>.pb.gz`).
+          - name: sha12
+            description: >
+              First 12 hex characters of the sha256 of the uncompressed
+              payload, taken from the file name.
+          - name: fetched_at
+            description: When the collector received the response, from the file name.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: header_ts
+            description: The feed's own header timestamp.
+            config:
+              meta:
+                unit: "UTC instant"
+                source: "FeedMessage.header.timestamp"
+                nulls: "the header has no timestamp or the file failed to read"
+          - name: obs_date
+            description: UTC date of fetched_at; the partition column (D-006).
+            config:
+              meta: {unit: "UTC date"}
+          - name: stored_bytes
+            description: Size of the raw file on disk, after gzip (D-017).
+            config:
+              meta: {unit: "bytes"}
+          - name: entities
+            description: Entities decoded from the file.
+            config:
+              meta: {unit: "count", source: "FeedMessage.entity"}
+          - name: entity_errors
+            description: Entities that failed to decode even without field 7, so gave no rows.
+            config:
+              meta: {unit: "count"}
+          - name: entities_repaired
+            description: >
+              Entities decoded only after dropping the TfNSW string in
+              TripDescriptor field 7 (D-020).
+            config:
+              meta: {unit: "count"}
+          - name: decode_error
+            description: >
+              `partial_decode: …` when the envelope was walked by hand
+              (rows still emitted); `read_error: …` or `decode_error: …`
+              when the whole file failed, which emits no silver rows
+              and leaves the previous snapshot as the baseline (D-049).
+            config:
+              meta: {nulls: "the file decoded cleanly"}
+          - name: rows_emitted
+            description: Silver rows written from this file, over all tables.
+            config:
+              meta: {unit: "count"}
+          - name: ingested_at
+            description: When the worker committed the row.
+            config:
+              meta: {unit: "UTC instant"}
+
   - name: silver
     schema: silver
     tables:
       - name: trip_status
+        description: >
+          Change-only trip history from the trip-update feeds: a row
+          when a trip appears or its status, route, vehicle, start time,
+          stop count or delay changes, and a REMOVED row when it leaves
+          the feed (D-027, D-036). Each row holds until the next row of
+          the same (mode, trip_id, start_date).
+        columns:
+          - name: mode
+            description: Mode, from the feed name prefix (as in bronze.snapshot).
+            config:
+              meta: {source: "derived from feed"}
+          - name: feed
+            description: Feed name from config/feeds.toml.
+          - name: trip_id
+            description: >
+              Trip id; for an added trip with no id, `entity:` plus the
+              feed entity id. Joins to timetable_trip.trip_id.
+            config:
+              meta: {source: "TripUpdate.trip.trip_id (else FeedEntity.id)"}
+          - name: start_date
+            description: >
+              Calendar date the trip runs on, as YYYYMMDD text. A trip
+              timetabled after 24:00 of service day D arrives dated D + 1;
+              gold moves it back (stg_rt_trip_state).
+            config:
+              meta:
+                unit: "YYYYMMDD, Sydney"
+                source: "TripUpdate.trip.start_date"
+                nulls: "always for Sydney Trains, which sends none; gold dates those runs from the timetable (D-059)"
+          - name: start_time
+            description: Scheduled start time as HH:MM:SS text (hours can pass 24).
+            config:
+              meta:
+                unit: "HH:MM:SS, GTFS service-day clock"
+                source: "TripUpdate.trip.start_time"
+                nulls: "the feed sends none"
+          - name: route_id
+            description: >
+              Route id as the realtime feed gives it. Realtime route ids
+              can differ from the timetable's, so gold takes the route
+              from the timetable trip.
+            config:
+              meta: {source: "TripUpdate.trip.route_id", nulls: "the feed sends none"}
+          - name: direction_id
+            description: Direction, 0 or 1.
+            config:
+              meta: {source: "TripUpdate.trip.direction_id", nulls: "the feed sends none"}
+          - name: trip_status
+            description: >
+              SCHEDULED, ADDED, UNSCHEDULED, CANCELED (the GTFS-realtime
+              spelling) and so on, or REMOVED, which is not a GTFS status:
+              the trip was in the previous snapshot and is missing from
+              this one (D-036).
+            config:
+              meta: {source: "TripUpdate.trip.schedule_relationship"}
+          - name: vehicle_id
+            description: Vehicle the trip update names.
+            config:
+              meta: {source: "TripUpdate.vehicle.id", nulls: "the feed sends none"}
+          - name: delay_s
+            description: Trip-level delay, as sent; TfNSW rarely sends it.
+            config:
+              meta:
+                unit: "seconds, + late"
+                source: "TripUpdate.delay"
+                nulls: "the feed sends none"
+          - name: current_delay_s
+            description: >
+              The trip's current delay: the delay of its first listed
+              stop (arrival, else departure). The base that
+              stop_prediction rows are stored against (D-028).
+            config:
+              meta:
+                unit: "seconds, + late"
+                source: "StopTimeUpdate.arrival|departure.delay of the first stop"
+                nulls: "no listed stop carries a delay"
+          - name: stop_count
+            description: >
+              Stops the update lists. Bus feeds drop each stop once
+              passed, so it shrinks along the trip; metro, light rail and
+              ferry feeds keep passed stops (D-047). 0 on a REMOVED row.
+            config:
+              meta: {unit: "count", source: "len(TripUpdate.stop_time_update)"}
+          - name: observed_at
+            description: >
+              The update's own timestamp, else the feed header
+              timestamp. A REMOVED row takes the header timestamp of the
+              snapshot the trip was missing from.
+            config:
+              meta:
+                unit: "UTC instant"
+                source: "TripUpdate.timestamp, else FeedMessage.header.timestamp"
+                nulls: "neither timestamp is sent"
+          - name: fetched_at
+            description: Poll time of the snapshot the row came from.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: obs_date
+            description: UTC date of fetched_at; a partition column (D-006).
+            config:
+              meta: {unit: "UTC date"}
+          - name: source_file
+            description: The raw file the row came from (as in bronze.snapshot).
+
       - name: stop_prediction
         description: >
           Change-only, stored against the trip delay (D-028): the
           prediction at a later moment is the latest row shifted by the
           change in `trip_status.current_delay_s` since `trip_delay_s`.
+          A row is written when a stop is new, or its implied scheduled
+          time (time minus delay), its delay relative to the trip delay
+          or its status changes; a late trip whose every stop moves by
+          the same amount writes a trip_status row only.
+        columns:
+          - name: mode
+            description: Mode, from the feed name prefix.
+            config:
+              meta: {source: "derived from feed"}
+          - name: feed
+            description: Feed name from config/feeds.toml.
+          - name: trip_id
+            description: Trip id (as in trip_status).
+            config:
+              meta: {source: "TripUpdate.trip.trip_id (else FeedEntity.id)"}
+          - name: start_date
+            description: Calendar date the trip runs on, YYYYMMDD (as in trip_status).
+            config:
+              meta:
+                unit: "YYYYMMDD, Sydney"
+                source: "TripUpdate.trip.start_date"
+                nulls: "always for Sydney Trains (D-059)"
+          - name: route_id
+            description: Route id as the realtime feed gives it.
+            config:
+              meta: {source: "TripUpdate.trip.route_id", nulls: "the feed sends none"}
+          - name: direction_id
+            description: Direction, 0 or 1.
+            config:
+              meta: {source: "TripUpdate.trip.direction_id", nulls: "the feed sends none"}
+          - name: stop_sequence
+            description: >
+              Position of the stop in the trip, matching
+              timetable_pattern_stop.stop_sequence.
+            config:
+              meta:
+                source: "StopTimeUpdate.stop_sequence"
+                nulls: "Sydney Trains sends only a stop id; gold fills it from the timetable pattern (D-059)"
+          - name: stop_id
+            description: Stop or platform id; joins to timetable_stop.stop_id.
+            config:
+              meta: {source: "StopTimeUpdate.stop_id", nulls: "the feed sends none"}
+          - name: arrival_time
+            description: Predicted arrival when the row was written.
+            config:
+              meta:
+                unit: "UTC instant"
+                source: "StopTimeUpdate.arrival.time"
+                nulls: "no arrival time sent"
+          - name: arrival_delay_s
+            description: Predicted arrival delay when the row was written.
+            config:
+              meta:
+                unit: "seconds, + late"
+                source: "StopTimeUpdate.arrival.delay"
+                nulls: "no arrival delay sent"
+          - name: departure_time
+            description: Predicted departure when the row was written.
+            config:
+              meta:
+                unit: "UTC instant"
+                source: "StopTimeUpdate.departure.time"
+                nulls: "no departure time sent"
+          - name: departure_delay_s
+            description: Predicted departure delay when the row was written.
+            config:
+              meta:
+                unit: "seconds, + late"
+                source: "StopTimeUpdate.departure.delay"
+                nulls: "no departure delay sent"
+          - name: stop_status
+            description: SCHEDULED, SKIPPED, NO_DATA or UNSCHEDULED.
+            config:
+              meta: {source: "StopTimeUpdate.schedule_relationship"}
+          - name: trip_delay_s
+            description: >
+              The trip's current delay (trip_status.current_delay_s) at
+              the moment this row was written. To get the prediction at
+              a later moment, add (current_delay_s then - trip_delay_s)
+              to arrival_time (D-028).
+            config:
+              meta:
+                unit: "seconds, + late"
+                nulls: "no listed stop of the trip carried a delay"
+          - name: observed_at
+            description: The update's own timestamp, else the feed header timestamp.
+            config:
+              meta:
+                unit: "UTC instant"
+                source: "TripUpdate.timestamp, else FeedMessage.header.timestamp"
+                nulls: "neither timestamp is sent"
+          - name: fetched_at
+            description: Poll time of the snapshot the row came from.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: obs_date
+            description: UTC date of fetched_at; a partition column.
+            config:
+              meta: {unit: "UTC date"}
+          - name: source_file
+            description: The raw file the row came from.
+
       - name: vehicle_position
+        description: >
+          One row per new vehicle report: written when a vehicle's own
+          timestamp differs from the previous snapshot (or, without a
+          timestamp, when it moved). Implausible readings are kept and
+          flagged, never dropped.
+        columns:
+          - name: mode
+            description: Mode, from the feed name prefix.
+            config:
+              meta: {source: "derived from feed"}
+          - name: feed
+            description: Feed name from config/feeds.toml.
+          - name: vehicle_id
+            description: Vehicle id; `entity:` plus the feed entity id when the feed sends none.
+            config:
+              meta: {source: "VehiclePosition.vehicle.id (else FeedEntity.id)"}
+          - name: vehicle_label
+            description: Label shown to riders (fleet or run number).
+            config:
+              meta: {source: "VehiclePosition.vehicle.label", nulls: "the feed sends none"}
+          - name: trip_id
+            description: Trip the vehicle is serving.
+            config:
+              meta: {source: "VehiclePosition.trip.trip_id", nulls: "the vehicle is not on a trip"}
+          - name: start_date
+            description: Calendar date the trip runs on, YYYYMMDD.
+            config:
+              meta:
+                unit: "YYYYMMDD, Sydney"
+                source: "VehiclePosition.trip.start_date"
+                nulls: "no trip, or Sydney Trains (D-059)"
+          - name: route_id
+            description: Route id as the realtime feed gives it.
+            config:
+              meta: {source: "VehiclePosition.trip.route_id", nulls: "no trip or none sent"}
+          - name: direction_id
+            description: Direction, 0 or 1.
+            config:
+              meta: {source: "VehiclePosition.trip.direction_id", nulls: "no trip or none sent"}
+          - name: latitude
+            description: WGS84 latitude.
+            config:
+              meta: {unit: "degrees", source: "VehiclePosition.position.latitude", nulls: "no position sent"}
+          - name: longitude
+            description: WGS84 longitude.
+            config:
+              meta: {unit: "degrees", source: "VehiclePosition.position.longitude", nulls: "no position sent"}
+          - name: bearing
+            description: Heading, clockwise from true north.
+            config:
+              meta: {unit: "degrees", source: "VehiclePosition.position.bearing", nulls: "none sent"}
+          - name: speed_mps
+            description: Speed.
+            config:
+              meta: {unit: "metres per second", source: "VehiclePosition.position.speed", nulls: "none sent"}
+          - name: occupancy_status
+            description: GTFS-realtime occupancy, e.g. MANY_SEATS_AVAILABLE.
+            config:
+              meta: {source: "VehiclePosition.occupancy_status", nulls: "none sent"}
+          - name: current_stop_sequence
+            description: Sequence of the stop the vehicle is at or heading to.
+            config:
+              meta: {source: "VehiclePosition.current_stop_sequence", nulls: "none sent"}
+          - name: stop_id
+            description: Stop the vehicle is at or heading to.
+            config:
+              meta: {source: "VehiclePosition.stop_id", nulls: "none sent"}
+          - name: current_status
+            description: INCOMING_AT, STOPPED_AT or IN_TRANSIT_TO.
+            config:
+              meta: {source: "VehiclePosition.current_status", nulls: "none sent"}
+          - name: event_ts
+            description: When the vehicle took the reading; the time to use for movement.
+            config:
+              meta: {unit: "UTC instant", source: "VehiclePosition.timestamp", nulls: "none sent"}
+          - name: observed_at
+            description: The feed header timestamp of the snapshot.
+            config:
+              meta: {unit: "UTC instant", source: "FeedMessage.header.timestamp", nulls: "the header has no timestamp"}
+          - name: fetched_at
+            description: Poll time of the snapshot the row came from.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: obs_date
+            description: UTC date of fetched_at; a partition column.
+            config:
+              meta: {unit: "UTC date"}
+          - name: quarantined
+            description: True when the reading is implausible (quarantine_reason says why).
+          - name: quarantine_reason
+            description: >
+              no_position (missing or 0,0), outside_nsw (outside lat -38
+              to -28, lon 140.5 to 154), speed_over_150kmh, or
+              timestamp_in_future (over 10 minutes after the poll).
+            config:
+              meta: {nulls: "the reading looks plausible"}
+          - name: source_file
+            description: The raw file the row came from.
+
       - name: alert
+        description: >
+          Type-2 history of service alerts: a row when an alert
+          appears (`new`), its content changes (`changed`) or it leaves
+          the feed (`removed`). Each row holds until the next row of the
+          same alert_id.
+        columns:
+          - name: mode
+            description: Always `all`, as the alerts feed is statewide.
+            config:
+              meta: {source: "derived from feed"}
+          - name: feed
+            description: Feed name, service_alerts.
+          - name: alert_id
+            description: Alert id, stable across versions.
+            config:
+              meta: {source: "FeedEntity.id"}
+          - name: event
+            description: new, changed or removed.
+          - name: content_hash
+            description: >
+              First 16 hex characters of the sha256 of the alert's
+              serialised content: the version id. Links to alert_scope.
+            config:
+              meta: {nulls: "removed rows"}
+          - name: cause
+            description: GTFS-realtime cause, e.g. CONSTRUCTION.
+            config:
+              meta: {source: "Alert.cause", nulls: "none sent, or a removed row"}
+          - name: effect
+            description: GTFS-realtime effect, e.g. DETOUR or NO_SERVICE.
+            config:
+              meta: {source: "Alert.effect", nulls: "none sent, or a removed row"}
+          - name: severity_level
+            description: INFO, WARNING or SEVERE.
+            config:
+              meta: {source: "Alert.severity_level", nulls: "none sent, or a removed row"}
+          - name: header_text
+            description: Headline, English translation where there is one, else the first.
+            config:
+              meta: {source: "Alert.header_text", nulls: "none sent, or a removed row"}
+          - name: description_text
+            description: Body text, English where there is one.
+            config:
+              meta: {source: "Alert.description_text", nulls: "none sent, or a removed row"}
+          - name: url
+            description: Link to more information.
+            config:
+              meta: {source: "Alert.url", nulls: "none sent, or a removed row"}
+          - name: active_start
+            description: Earliest start over the alert's active periods.
+            config:
+              meta: {unit: "UTC instant", source: "Alert.active_period.start", nulls: "no period has a start, or a removed row"}
+          - name: active_end
+            description: Latest end over the alert's active periods.
+            config:
+              meta: {unit: "UTC instant", source: "Alert.active_period.end", nulls: "no period has an end, or a removed row"}
+          - name: active_periods
+            description: Every active period as a JSON list of [start, end] epoch seconds (null for an open end).
+            config:
+              meta: {unit: "JSON, epoch seconds", source: "Alert.active_period", nulls: "removed rows"}
+          - name: observed_at
+            description: The feed header timestamp of the snapshot.
+            config:
+              meta: {unit: "UTC instant", source: "FeedMessage.header.timestamp", nulls: "the header has no timestamp"}
+          - name: fetched_at
+            description: Poll time of the snapshot the row came from.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: obs_date
+            description: UTC date of fetched_at; a partition column.
+            config:
+              meta: {unit: "UTC date"}
+          - name: source_file
+            description: The raw file the row came from.
+
       - name: alert_scope
+        description: >
+          What each alert version affects: one row per informed entity,
+          written with each new or changed version (join on alert_id and
+          content_hash).
+        columns:
+          - name: mode
+            description: Always `all`.
+            config:
+              meta: {source: "derived from feed"}
+          - name: feed
+            description: Feed name, service_alerts.
+          - name: alert_id
+            description: Alert id.
+            config:
+              meta: {source: "FeedEntity.id"}
+          - name: content_hash
+            description: Version of the alert this scope belongs to (alert.content_hash).
+          - name: agency_id
+            description: Affected operator.
+            config:
+              meta: {source: "EntitySelector.agency_id", nulls: "not part of this selector"}
+          - name: route_id
+            description: Affected route.
+            config:
+              meta: {source: "EntitySelector.route_id", nulls: "not part of this selector"}
+          - name: route_type
+            description: Affected GTFS route type.
+            config:
+              meta: {source: "EntitySelector.route_type", nulls: "not part of this selector"}
+          - name: stop_id
+            description: Affected stop.
+            config:
+              meta: {source: "EntitySelector.stop_id", nulls: "not part of this selector"}
+          - name: trip_id
+            description: Affected trip.
+            config:
+              meta: {source: "EntitySelector.trip.trip_id", nulls: "not part of this selector"}
+          - name: start_date
+            description: Start date of the affected trip, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD, Sydney", source: "EntitySelector.trip.start_date", nulls: "not part of this selector"}
+          - name: direction_id
+            description: Affected direction.
+            config:
+              meta: {source: "EntitySelector.direction_id", nulls: "not part of this selector"}
+          - name: fetched_at
+            description: Poll time of the snapshot the row came from.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: obs_date
+            description: UTC date of fetched_at; a partition column.
+            config:
+              meta: {unit: "UTC date"}
+          - name: source_file
+            description: The raw file the row came from.
+
       - name: timetable_version
+        description: >
+          One row per landed static GTFS zip (D-029). The version id is
+          the file stem, `<fetched_at>_<sha12>`, so a republish of the
+          same content is still a new, dated version.
+        columns:
+          - name: version
+            description: Version id, the landed file stem; the partition column.
+          - name: source_file
+            description: The landed zip, relative to the data directory.
+          - name: fetched_at
+            description: When the collector downloaded the zip.
+            config:
+              meta: {unit: "UTC instant"}
+          - name: feed_publisher_name
+            description: Publisher named in the zip.
+            config:
+              meta: {source: "feed_info.feed_publisher_name", nulls: "no feed_info.txt"}
+          - name: feed_version
+            description: TfNSW's own version label.
+            config:
+              meta: {source: "feed_info.feed_version", nulls: "no feed_info.txt"}
+          - name: feed_start_date
+            description: First date the zip covers, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD", source: "feed_info.feed_start_date", nulls: "no feed_info.txt"}
+          - name: feed_end_date
+            description: Last date the zip covers, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD", source: "feed_info.feed_end_date", nulls: "no feed_info.txt"}
+          - name: agencies
+            description: Rows written to timetable_agency for this version.
+            config:
+              meta: {unit: "count"}
+          - name: routes
+            description: Rows written to timetable_route.
+            config:
+              meta: {unit: "count"}
+          - name: stops
+            description: Rows written to timetable_stop.
+            config:
+              meta: {unit: "count"}
+          - name: trips
+            description: Rows written to timetable_trip.
+            config:
+              meta: {unit: "count"}
+          - name: patterns
+            description: Distinct stop patterns the version's trips use.
+            config:
+              meta: {unit: "count"}
+          - name: new_patterns
+            description: Patterns no earlier version had, so stored with this one.
+            config:
+              meta: {unit: "count"}
+          - name: stop_times
+            description: Rows in the zip's stop_times.txt.
+            config:
+              meta: {unit: "count"}
+          - name: ingested_at
+            description: When the worker committed the version.
+            config:
+              meta: {unit: "UTC instant"}
+
       - name: timetable_agency
+        description: agency.txt, per version.
+        columns:
+          - name: version
+            description: Timetable version (timetable_version.version); the partition column.
+          - name: agency_id
+            description: Operator id.
+            config:
+              meta: {source: "agency.agency_id"}
+          - name: agency_name
+            description: Operator name.
+            config:
+              meta: {source: "agency.agency_name"}
+          - name: agency_url
+            description: Operator website.
+            config:
+              meta: {source: "agency.agency_url"}
+          - name: agency_timezone
+            description: Operator time zone, as published.
+            config:
+              meta: {source: "agency.agency_timezone"}
+
       - name: timetable_route
+        description: routes.txt, per version.
+        columns:
+          - name: version
+            description: Timetable version; the partition column.
+          - name: route_id
+            description: Route id.
+            config:
+              meta: {source: "routes.route_id"}
+          - name: agency_id
+            description: Operator of the route.
+            config:
+              meta: {source: "routes.agency_id"}
+          - name: route_short_name
+            description: Public route name, e.g. 333 or T1.
+            config:
+              meta: {source: "routes.route_short_name"}
+          - name: route_long_name
+            description: Long name, usually the end points.
+            config:
+              meta: {source: "routes.route_long_name"}
+          - name: route_desc
+            description: >
+              TfNSW network name (e.g. Sydney Buses Network); gold maps it
+              to mode and region with the network_region seed.
+            config:
+              meta: {source: "routes.route_desc"}
+          - name: route_type
+            description: GTFS or extended route type (e.g. 700 bus, 401 metro).
+            config:
+              meta: {source: "routes.route_type"}
+
       - name: timetable_stop
+        description: stops.txt, per version.
+        columns:
+          - name: version
+            description: Timetable version; the partition column.
+          - name: stop_id
+            description: Stop, platform or station id.
+            config:
+              meta: {source: "stops.stop_id"}
+          - name: stop_code
+            description: Code shown to riders.
+            config:
+              meta: {source: "stops.stop_code", nulls: "none published"}
+          - name: stop_name
+            description: Stop name.
+            config:
+              meta: {source: "stops.stop_name"}
+          - name: stop_lat
+            description: WGS84 latitude.
+            config:
+              meta: {unit: "degrees", source: "stops.stop_lat"}
+          - name: stop_lon
+            description: WGS84 longitude.
+            config:
+              meta: {unit: "degrees", source: "stops.stop_lon"}
+          - name: location_type
+            description: 0 stop or platform, 1 station, 2 entrance, and so on.
+            config:
+              meta: {source: "stops.location_type", nulls: "none published (means 0)"}
+          - name: parent_station
+            description: Station a platform belongs to.
+            config:
+              meta: {source: "stops.parent_station", nulls: "none"}
+          - name: platform_code
+            description: Platform label.
+            config:
+              meta: {source: "stops.platform_code", nulls: "none"}
+
       - name: timetable_calendar
+        description: calendar.txt, per version.
+        columns:
+          - name: version
+            description: Timetable version; the partition column.
+          - name: service_id
+            description: Service pattern id that trips point at.
+            config:
+              meta: {source: "calendar.service_id"}
+          - name: monday
+            description: 1 when the service runs on Mondays in the date range.
+            config:
+              meta: {source: "calendar.monday"}
+          - name: tuesday
+            description: 1 when it runs on Tuesdays.
+            config:
+              meta: {source: "calendar.tuesday"}
+          - name: wednesday
+            description: 1 when it runs on Wednesdays.
+            config:
+              meta: {source: "calendar.wednesday"}
+          - name: thursday
+            description: 1 when it runs on Thursdays.
+            config:
+              meta: {source: "calendar.thursday"}
+          - name: friday
+            description: 1 when it runs on Fridays.
+            config:
+              meta: {source: "calendar.friday"}
+          - name: saturday
+            description: 1 when it runs on Saturdays.
+            config:
+              meta: {source: "calendar.saturday"}
+          - name: sunday
+            description: 1 when it runs on Sundays.
+            config:
+              meta: {source: "calendar.sunday"}
+          - name: start_date
+            description: First service date, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD", source: "calendar.start_date"}
+          - name: end_date
+            description: Last service date, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD", source: "calendar.end_date"}
+
       - name: timetable_calendar_date
+        description: calendar_dates.txt, per version.
+        columns:
+          - name: version
+            description: Timetable version; the partition column.
+          - name: service_id
+            description: Service pattern id.
+            config:
+              meta: {source: "calendar_dates.service_id"}
+          - name: date
+            description: The date of the exception, YYYYMMDD.
+            config:
+              meta: {unit: "YYYYMMDD", source: "calendar_dates.date"}
+          - name: exception_type
+            description: 1 service added on that date, 2 service removed.
+            config:
+              meta: {source: "calendar_dates.exception_type"}
+
       - name: timetable_trip
+        description: >
+          trips.txt, per version, with each trip's stop pattern and
+          the three columns derived from its stop times.
+        columns:
+          - name: version
+            description: Timetable version; the partition column.
+          - name: trip_id
+            description: Trip id; realtime trip ids join here.
+            config:
+              meta: {source: "trips.trip_id"}
+          - name: route_id
+            description: Route of the trip.
+            config:
+              meta: {source: "trips.route_id"}
+          - name: service_id
+            description: Service pattern (calendar) of the trip.
+            config:
+              meta: {source: "trips.service_id"}
+          - name: trip_headsign
+            description: Destination shown on the vehicle.
+            config:
+              meta: {source: "trips.trip_headsign", nulls: "none published"}
+          - name: direction_id
+            description: Direction, 0 or 1.
+            config:
+              meta: {source: "trips.direction_id", nulls: "none published"}
+          - name: shape_id
+            description: Route shape the trip follows.
+            config:
+              meta: {source: "trips.shape_id", nulls: "none published"}
+          - name: block_id
+            description: Vehicle block the trip belongs to.
+            config:
+              meta: {source: "trips.block_id", nulls: "none published"}
+          - name: pattern_id
+            description: >
+              Id of the trip's stop pattern (timetable_pattern), a
+              digest of its stop times, shared by every trip in any
+              version with identical stops and times.
+            config:
+              meta: {source: "derived from stop_times", nulls: "the trip has no stop times"}
+          - name: first_departure_s
+            description: Earliest departure of the trip, from the service-day origin.
+            config:
+              meta:
+                unit: "seconds after the GTFS service-day origin (can pass 86,400)"
+                source: "min(stop_times.departure_time)"
+                nulls: "the trip has no stop times"
+          - name: stop_count
+            description: Stop times the trip has.
+            config:
+              meta: {unit: "count", source: "count(stop_times)", nulls: "the trip has no stop times"}
+
+      - name: timetable_pattern
+        description: >
+          One row per distinct stop pattern, the first time any version
+          uses it: a small index, so "which patterns exist" is cheap.
+        columns:
+          - name: pattern_id
+            description: Pattern id (timetable_trip.pattern_id).
+            config:
+              meta: {source: "derived from stop_times"}
+          - name: first_version
+            description: The version that first used the pattern; the partition column.
+          - name: example_trip_id
+            description: The lowest trip id of that version with this pattern.
+          - name: stop_count
+            description: Stops in the pattern.
+            config:
+              meta: {unit: "count"}
+
       - name: timetable_pattern_stop
+        description: >
+          stop_times.txt, stored once per distinct pattern instead of per
+          trip and version (D-029). A trip's stop times are the rows of
+          its pattern_id.
+        columns:
+          - name: pattern_id
+            description: Pattern id.
+            config:
+              meta: {source: "derived from stop_times"}
+          - name: first_version
+            description: The version that first used the pattern; the partition column.
+          - name: stop_sequence
+            description: Order of the stop in the trip.
+            config:
+              meta: {source: "stop_times.stop_sequence"}
+          - name: stop_id
+            description: Stop or platform.
+            config:
+              meta: {source: "stop_times.stop_id"}
+          - name: arrival_s
+            description: Scheduled arrival.
+            config:
+              meta:
+                unit: "seconds after the GTFS service-day origin (can pass 86,400)"
+                source: "stop_times.arrival_time"
+                nulls: "none published (untimed stop)"
+          - name: departure_s
+            description: Scheduled departure.
+            config:
+              meta:
+                unit: "seconds after the GTFS service-day origin (can pass 86,400)"
+                source: "stop_times.departure_time"
+                nulls: "none published (untimed stop)"
+          - name: pickup_type
+            description: 0 regular pickup, 1 none, 2 phone, 3 ask the driver.
+            config:
+              meta: {source: "stop_times.pickup_type", nulls: "none published (means 0)"}
+          - name: drop_off_type
+            description: 0 regular drop-off, 1 none, 2 phone, 3 ask the driver.
+            config:
+              meta: {source: "stop_times.drop_off_type", nulls: "none published (means 0)"}
+          - name: shape_dist_traveled
+            description: Distance along the shape at this stop.
+            config:
+              meta: {unit: "the shape's distance units", source: "stop_times.shape_dist_traveled", nulls: "none published"}
+          - name: timepoint
+            description: 1 when the time is exact, 0 when approximate.
+            config:
+              meta: {source: "stop_times.timepoint", nulls: "none published"}

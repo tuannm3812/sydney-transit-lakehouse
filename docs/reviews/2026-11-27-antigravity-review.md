@@ -1,27 +1,17 @@
 # Antigravity review, 2026-11-27
 
-Antigravity CLI (agy), Gemini 4 Hydrogen, plan mode (read-only), on 06059d3..154e8e8 (PR #47, the public dashboard pages). Run at Mike's request; the full text is the [PR comment](https://github.com/tuannm3812/sydney-transit-lakehouse/pull/47#issuecomment-7220770847). The findings are summarised below as written.
+Antigravity (Gemini 4 Hydrogen, read-only) on `06059d32..c520327`, the gate-day backfill of PR #46 (D-056), run at Mike's request with `scripts/agents/antigravity_review.sh`. The review text is posted as written on [PR #46](https://github.com/tuannm3812/sydney-transit-lakehouse/pull/46#issuecomment-7220770340). PR #46 had already merged, so the fixes are in the follow-up PR.
+
+Verdict, in short: D-056 fixes D-040's watermark reversal, and all six findings of the second 25 Nov review stay closed. Three resume edge cases in `replay` and two minor items remain.
 
 ## What happened to the findings
 
 | Finding | Status |
 |---|---|
-| 1. Bunching map sums stop-hours the extract already cut at 3 gaps, and `spots` and `routes` group by route short name only (A) | Fixed in PR #47: the map text says only stop-hours with 3 or more gaps count, and both queries group by region and route id; the routes table shows the region |
-| 2. Ghost-page confidence note describes the never-seen rule only; vanished trips are always medium (A) | Fixed in PR #47: the note says so |
-| 3. Overview overstates scope and cadence; about page omits the 3-hour grace; early-results note shows with no days (A) | Fixed in PR #47: judged modes named, cadence per feed (15 s positions, ferries 30 s, 30 s trip updates, 60 s alerts) and start dates, 10 minutes before to 3 hours after, and the note needs at least one day |
-| 4. Config comment names a `mode_colour` column that does not exist; `coach` and `nswtrains` not handled the same everywhere (A) | Fixed in PR #47: comment corrected; both map to a neutral grey in the source queries, the pages and the replay viewer |
-
-Decisions to revisit, not part of this PR: I-20 and I-21 before the backfill (gate-day thread, D-056), the missing D-050 id in the decisions log, and O-04 (trains and light rail headways).
-
-## Verdict
-
-The change is limited to `dashboard/`; it introduces no pipeline or gold-layer correctness bugs and keeps the D-051 fix (`spots` reads `bunching_hotspots`). All six findings of the second 25 Nov review hold as closed.
-
-## Findings
-
-| # | Severity | File | Finding |
-|---|---|---|---|
-| 1 | A | `dashboard/pages/bunching.md` | `spots` sums `bunching_hotspots` across directions and hours with `having sum(headways) >= 10`, but `publish.py` already keeps only cells with `headways >= 3`, so the prose overstates what a circle counts; `spots` and `routes` group by `route_short_name` without region or route id, so routes sharing a short name merge. |
-| 2 | A | `dashboard/pages/ghosts.md` | The three-tier confidence rule applies only to never-seen trips; `fct_trip_outcome` gives vanished trips `medium` always. |
-| 3 | A | `dashboard/pages/index.md`, `about.md` | "Every timetabled trip" and "every 15 to 30 seconds since 17 November" overstate scope and cadence (D-019, D-025, O-04); the about page omits the 3-hour grace (`outcome_grace_minutes`); the early-results check passes with 0 service days. |
-| 4 | A | `dashboard/evidence.config.yaml`, `sources/transit/*.sql`, `static/replay/index.html` | Stale config comment (`mode_colour`); `coach` and `nswtrains` handled differently across the source queries, the pages and the replay viewer. |
+| 1. A watermark in the hour before `start` was taken as a finished hour; a run cut mid-hour there lost the rest of that hour and ran its last file unseeded (B) | Fixed in the follow-up PR. Replay keeps a per-feed record in the scratch folder (`replay-state/<feed>.json`) of the last hour it finished and the watermark then. It carries on with the next hour only when the tables' lowest watermark matches that record and the file is still in the scratch folder. Otherwise it fetches the watermark's hour again. Test: `test_resume_after_a_cut_in_the_middle_of_an_hour`, which failed on `c520327`. |
+| 2. A table with no watermark while the others have one (a cut in the very first hour with no seed hour) made the next run mark the seed in every table, dropping the lagging table's rows (B) | Fixed: the seed mark is written only to tables with no watermark, and such a feed restarts from the first hour in the scratch record. If there is no record, replay stops and says to rebuild. Test: `test_resume_when_one_table_is_behind`, which failed on `c520327`. |
+| 3. Timetables did not move back to their watermark, so publishes between a cut run and a later start were skipped (B) | Fixed: the timetable watermark wins over `start`, as for the realtime feeds. `test_backfill_never_leaves_a_hole` now includes the timetable feed and checks the versions. |
+| 4. `--maintain-every 0` turned off the end-of-run compaction and expiry (A) | Fixed: 0 means "only at the end"; `None` (code only) means never. Test: `test_maintain_every_zero_still_maintains_at_the_end`. |
+| 5. `backfill.sh` aborted in `grep` before its own "OFFLOAD_BUCKET is not set" message (A) | Fixed: the `grep` no longer fails the script. |
+| Decisions to revisit: nightly gold before I-21 is fixed | The runbook now says to build gold without a service-date window until I-21 is fixed, and that a full-history build under the 900 MB cap is not measured yet. |
+| Decisions to revisit: D-050 gap, O-04 timing | Not changed here. |

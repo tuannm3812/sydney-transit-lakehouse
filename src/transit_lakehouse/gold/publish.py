@@ -182,14 +182,7 @@ def publish(
     """
     out.mkdir(parents=True, exist_ok=True)
     window = _window(date_from, date_to)
-    hotspot = (
-        WINDOWED_HOTSPOT.format(
-            window=window.replace("service_date", "h.service_date")
-        )
-        if window
-        else "select * from gold.mart_bunching_hotspot"
-    )
-    con.execute(f"create or replace temp view public_hotspot as {hotspot}")
+    prepare(con, date_from, date_to)
     rows = {}
     for name, sql in TABLES.items():
         if name in DATED and window:
@@ -203,6 +196,23 @@ def publish(
         ).fetchall()
         rows[name] = n
     return rows
+
+
+def prepare(
+    con: duckdb.DuckDBPyConnection,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> None:
+    """Create ``public_hotspot``, which the bunching tables read."""
+    window = _window(date_from, date_to)
+    hotspot = (
+        WINDOWED_HOTSPOT.format(
+            window=window.replace("service_date", "h.service_date")
+        )
+        if window
+        else "select * from gold.mart_bunching_hotspot"
+    )
+    con.execute(f"create or replace temp view public_hotspot as {hotspot}")
 
 
 def _window(date_from: date | None, date_to: date | None) -> str:

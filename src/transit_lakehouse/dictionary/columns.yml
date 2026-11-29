@@ -1,0 +1,192 @@
+# Column descriptions for the files and tables that are not dbt
+# sources or models: the raw snapshot files, the poll manifest,
+# gold.dq_results and the public extract. Bronze, silver and gold
+# columns are described in src/transit_lakehouse/gold/dbt/models.
+# docs/14_data_dictionary.md is generated from both; see
+# python -m transit_lakehouse.dictionary --help.
+
+raw_path:
+  description: >
+    One file per changed snapshot, landed only when the sha256 of the
+    payload differs from the feed's previous snapshot (D-009). Realtime
+    snapshots are the exact bytes TfNSW sent, gzipped (`.pb.gz`, level
+    6, mtime 0, D-017; files landed before 17 Nov are plain `.pb`). The
+    static timetable lands as the `.zip` TfNSW sent. Raw files are never
+    parsed or filtered at ingest, and they are the replay source for
+    every later table (D-005).
+  pattern: "raw/feed=<feed>/date=<YYYY-MM-DD>/hour=<HH>/<fetched_at>_<sha12>.pb.gz"
+  parts:
+    - name: feed
+      unit: ""
+      description: Feed name from config/feeds.toml.
+    - name: date
+      unit: "UTC date"
+      description: UTC date of the poll (D-006).
+    - name: hour
+      unit: "UTC hour, 00-23"
+      description: UTC hour of the poll.
+    - name: fetched_at
+      unit: "UTC, YYYYMMDDTHHMMSS.ffffffZ"
+      description: When the response arrived; the worker reads fetched_at from here.
+    - name: sha12
+      unit: "hex"
+      description: First 12 hex characters of the sha256 of the uncompressed payload.
+
+manifest:
+  description: >
+    One JSON line per poll attempt, success or not (D-007), in
+    `manifest/feed=<feed>/date=<YYYY-MM-DD>/hour=<HH>.jsonl`. Capture rate,
+    freshness and quota reports are computed from it, so no code path
+    may skip a line. It lives on the collector host and is not in git.
+  columns:
+    - name: feed
+      unit: ""
+      nulls: ""
+      description: Feed name from config/feeds.toml.
+    - name: fetched_at
+      unit: "ISO-8601 UTC"
+      nulls: ""
+      description: When the response (or the error) arrived.
+    - name: status
+      unit: "HTTP status"
+      nulls: "network error, no response"
+      description: HTTP status code; 304 for an unchanged static timetable (D-021).
+    - name: outcome
+      unit: ""
+      nulls: ""
+      description: >
+        new (landed), unchanged (same sha256 as the previous snapshot, or
+        a 304), http_error or network_error. Capture counts new and
+        unchanged as successes.
+    - name: latency_ms
+      unit: "milliseconds"
+      nulls: ""
+      description: Request time, from send to response or error.
+    - name: size_bytes
+      unit: "bytes"
+      nulls: ""
+      description: Payload size as received, before gzip; 0 when nothing was downloaded.
+    - name: stored_bytes
+      unit: "bytes"
+      nulls: ""
+      description: Size on disk after gzip; 0 unless the snapshot was landed.
+    - name: sha256
+      unit: "hex"
+      nulls: "failed polls"
+      description: sha256 of the uncompressed payload; on a 304, the last landed one.
+    - name: header_timestamp
+      unit: "epoch seconds"
+      nulls: "failed polls, the static timetable, or no header timestamp"
+      description: The feed's FeedHeader.timestamp; freshness is fetched_at minus this.
+    - name: entity_count
+      unit: "count"
+      nulls: "failed polls and the static timetable"
+      description: Entities in the snapshot, counted by a shallow parse when the full parse fails (D-020).
+    - name: path
+      unit: ""
+      nulls: "not landed (unchanged or failed)"
+      description: The landed raw file, relative to the data directory.
+    - name: error
+      unit: ""
+      nulls: "a clean poll"
+      description: >
+        The classifier's reason and up to 300 characters of the
+        response body on failure; `partial_decode: …` when the payload
+        landed but the official bindings could not parse it (D-020).
+    - name: headers
+      unit: "JSON object"
+      nulls: ""
+      description: >
+        Response headers whose names mention limit, quota, retry, error
+        or x-, plus etag and last-modified: how the quota report sees
+        TfNSW's rate limits. Never holds the API key.
+
+gold_tables:
+  dq_results:
+    description: >
+      Every dbt model and test result of every gold build, pass or fail,
+      appended from dbt's run_results.json (transit_lakehouse/gold/dq.py).
+      The public quality page reads it.
+    columns:
+      - name: run_id
+        data_type: VARCHAR
+        description: dbt invocation id of the build.
+      - name: run_at
+        data_type: TIMESTAMP WITH TIME ZONE
+        unit: "UTC instant"
+        description: When the build's results were recorded.
+      - name: service_date_from
+        data_type: DATE
+        unit: "Sydney date"
+        description: First service day of the build window; null for a full build.
+      - name: service_date_to
+        data_type: DATE
+        unit: "Sydney date"
+        description: Last service day of the build window; null for a full build.
+      - name: node
+        data_type: VARCHAR
+        description: dbt unique id without its resource type, e.g. transit_gold.fct_trip_outcome.
+      - name: resource_type
+        data_type: VARCHAR
+        description: model, test or seed.
+      - name: status
+        data_type: VARCHAR
+        description: dbt status, e.g. success, pass, warn, fail or error.
+      - name: failures
+        data_type: BIGINT
+        unit: "count"
+        description: Failing rows a test returned; null for models.
+      - name: message
+        data_type: VARCHAR
+        description: dbt's message for the node.
+      - name: seconds
+        data_type: DOUBLE
+        unit: "seconds"
+        description: Execution time of the node.
+
+# The public extract (gold/publish.py) is a projection of gold. A
+# column with the same name as a column of its source table means the
+# same thing; only the others are described here.
+public:
+  service_days:
+    source: mart_route_honesty
+    description: One row per service day with judged trips, newest first.
+    columns:
+      trips_scheduled: Trips scheduled that day, summed over routes.
+      trips_judged: Trips judged that day, summed over routes.
+      trips_ran: Trips that ran, summed over routes.
+      trips_missing: Missing trips, summed over routes.
+      trips_vanished: Vanished trips, summed over routes.
+      trips_cancelled: Cancelled trips, summed over routes.
+  route_honesty:
+    source: mart_route_honesty
+    description: Route x service day, judged trips only (D-038).
+  ghost_trips:
+    source: fct_ghost_trip
+    description: Ghost candidates, missing or vanished.
+    columns:
+      sched_start: Scheduled start in Sydney time, HH:MM.
+  route_hour:
+    source: mart_route_reliability
+    description: Route x service day x local hour, where a trip was judged or a gap measured.
+  bunching_hotspots:
+    source: mart_bunching_hotspot
+    description: Hot spots with 3 or more gaps and a known stop position (the map).
+  bunching_by_hour:
+    source: mart_bunching_hotspot
+    description: Every gap by mode, day type and local hour (the by-hour chart, D-051).
+    columns:
+      headways: Gaps, summed over routes and stops.
+      bunched: Bunched gaps, summed over routes and stops.
+      overtaken: Overtaken gaps, summed over routes and stops.
+  bunching_events:
+    source: fct_bunching_event
+    description: Bunches, two vehicles bunched at 3 or more stops.
+    columns:
+      first_bunched: First bunched arrival in Sydney time, HH:MM.
+  quality:
+    source: dq_results
+    description: The latest build's models and tests (the quality page).
+  trip_match:
+    source: dq_trip_match
+    description: Realtime trips that match the timetable, per day and mode.

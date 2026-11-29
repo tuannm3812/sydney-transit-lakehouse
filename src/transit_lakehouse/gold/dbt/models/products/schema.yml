@@ -1,6 +1,7 @@
 version: 2
 # Phase 3 products (D-045): the timetable honesty tracker and the
 # bunching radar, read by the dashboard and the hand-check.
+# Columns follow the rules in marts/schema.yml.
 models:
   - name: fct_ghost_trip
     description: >
@@ -11,18 +12,202 @@ models:
           arguments:
             columns: [service_date, trip_id]
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: trip_id
+        description: Timetable trip id.
+        data_type: VARCHAR
+      - name: start_date
+        description: The start_date the realtime feeds give the trip, YYYYMMDD.
+        data_type: VARCHAR
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: network
+        description: TfNSW network (timetable route_desc).
+        data_type: VARCHAR
+      - name: agency_id
+        description: Operator id.
+        data_type: VARCHAR
+      - name: agency_name
+        description: Operator name.
+        data_type: VARCHAR
+      - name: direction_id
+        description: Direction, 0 or 1.
+        data_type: INTEGER
+      - name: trip_headsign
+        description: Destination shown on the vehicle.
+        data_type: VARCHAR
       - name: ghost_kind
+        description: missing (outcome never_seen) or vanished (outcome partial).
+        data_type: VARCHAR
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [missing, vanished]
+      - name: confidence
+        description: high, medium or low, from fct_trip_outcome.
+        data_type: VARCHAR
+      - name: sched_start_utc
+        description: Timetabled first departure.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: sched_end_utc
+        description: Timetabled last arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: sched_start_local
+        description: Timetabled first departure in Sydney time.
+        data_type: TIMESTAMP
+        config:
+          meta: {unit: "Sydney wall-clock time"}
+      - name: local_hour
+        description: Sydney hour of the scheduled start.
+        data_type: BIGINT
+        config:
+          meta: {unit: "hour 0-23, Sydney"}
+      - name: day_type
+        description: weekday or weekend, from the service date.
+        data_type: VARCHAR
+      - name: stop_count
+        description: Stops in the trip's pattern.
+        data_type: INTEGER
+        config:
+          meta: {unit: "count"}
+      - name: stops_done
+        description: Vanished trips only, stops passed before the trip left the feed.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: share_done
+        description: Vanished trips only, stops_done / stop_count.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+      - name: vanished_at
+        description: Vanished trips only, when the trip left the feed (else its last state).
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: route_trips_seen
+        description: Other trips of the route seen that day.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: seen_vp
+        description: Any plausible vehicle position named the trip.
+        data_type: BOOLEAN
+      - name: vp_covered
+        description: Vehicle positions of the mode were captured over the whole scheduled run.
+        data_type: BOOLEAN
+      - name: first_seen_at
+        description: First poll with a trip state for the trip.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: last_state_at
+        description: Last poll that wrote a non-REMOVED trip state.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: timetable_version
+        description: Timetable version in effect for the service day.
+        data_type: VARCHAR
+
   - name: mart_route_honesty
     description: Route x service day share of judged trips that ran.
     tests:
       - unique_combination:
           arguments:
             columns: [service_date, mode, region, route_id]
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: day_type
+        description: weekday or weekend.
+        data_type: VARCHAR
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: agency_id
+        description: Operator id.
+        data_type: VARCHAR
+      - name: agency_name
+        description: Operator name.
+        data_type: VARCHAR
+      - name: trips_scheduled
+        description: Trips the timetable scheduled.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_judged
+        description: Trips with an outcome other than not_judged; the denominator of the shares.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_ran
+        description: Trips that ran.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_cancelled
+        description: Trips the feed cancelled.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_missing
+        description: Trips never seen (ghost kind missing).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_missing_high
+        description: Missing trips with high confidence.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: trips_vanished
+        description: Trips that left the feed with stops to go (ghost kind vanished).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: ran_share
+        description: trips_ran / trips_judged; null when none judged.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+      - name: ghost_share
+        description: (trips_missing + trips_vanished) / trips_judged; null when none judged.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+
   - name: mart_bunching_hotspot
     description: >
       Route x direction x stop x day type x local hour bunched share of
@@ -32,6 +217,87 @@ models:
           arguments:
             columns: [mode, region, route_id, direction_id, stop_id,
               day_type, local_hour]
+    columns:
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: direction_id
+        description: Direction, 0 or 1.
+        data_type: INTEGER
+      - name: stop_id
+        description: Stop id.
+        data_type: VARCHAR
+      - name: day_type
+        description: weekday or weekend.
+        data_type: VARCHAR
+      - name: local_hour
+        description: Sydney hour of the observed arrival.
+        data_type: BIGINT
+        config:
+          meta: {unit: "hour 0-23, Sydney"}
+      - name: service_days
+        description: Service days that contributed gaps.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: headways
+        description: Gaps with a non-zero timetabled gap.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: bunched
+        description: Gaps that were bunched.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: overtaken
+        description: Gaps where the later trip arrived first.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: bunched_share
+        description: bunched / headways, to 4 places.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+      - name: median_gap_ratio
+        description: Median of observed gap / absolute timetabled gap.
+        data_type: FLOAT
+        config:
+          meta: {unit: "ratio"}
+      - name: median_scheduled_s
+        description: Median absolute timetabled gap.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds"}
+      - name: median_observed_s
+        description: Median observed gap.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds"}
+      - name: stop_name
+        description: Stop name, from the latest service day's timetable version.
+        data_type: VARCHAR
+      - name: stop_lat
+        description: Stop latitude.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "degrees"}
+      - name: stop_lon
+        description: Stop longitude.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "degrees"}
+
   - name: fct_bunching_event
     description: >
       Pairs of consecutive vehicles bunched at bunch_min_stops stops or
@@ -41,3 +307,89 @@ models:
           arguments:
             columns: [service_date, route_id, direction_id,
               lead_trip_id, follow_trip_id]
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: region
+        description: sydney or regional.
+        data_type: VARCHAR
+      - name: route_id
+        description: Timetable route id.
+        data_type: VARCHAR
+      - name: route_short_name
+        description: Public route name.
+        data_type: VARCHAR
+      - name: direction_id
+        description: Direction, 0 or 1.
+        data_type: INTEGER
+      - name: lead_trip_id
+        description: The earlier trip in the timetable.
+        data_type: VARCHAR
+      - name: follow_trip_id
+        description: The later trip in the timetable.
+        data_type: VARCHAR
+      - name: stops_paired
+        description: Stops where the two were consecutive.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: stops_bunched
+        description: Of those, stops where the gap was bunched.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: stops_overtaken
+        description: Of those, stops where the follower arrived first.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: first_bunched_at
+        description: First bunched arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: last_bunched_at
+        description: Last bunched arrival.
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
+      - name: first_bunched_stop_id
+        description: Bunched stop with the lowest stop sequence.
+        data_type: VARCHAR
+      - name: last_bunched_stop_id
+        description: Bunched stop with the highest stop sequence.
+        data_type: VARCHAR
+      - name: min_gap_s
+        description: Smallest bunched observed gap.
+        data_type: INTEGER
+        config:
+          meta: {unit: "seconds"}
+      - name: scheduled_gap_s
+        description: Median absolute timetabled gap between the two, rounded.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "seconds"}
+      - name: first_bunched_local
+        description: first_bunched_at in Sydney time.
+        data_type: TIMESTAMP
+        config:
+          meta: {unit: "Sydney wall-clock time"}
+      - name: local_hour
+        description: Sydney hour of first_bunched_at.
+        data_type: BIGINT
+        config:
+          meta: {unit: "hour 0-23, Sydney"}
+      - name: day_type
+        description: weekday or weekend.
+        data_type: VARCHAR
+      - name: share_of_stops
+        description: stops_bunched / stops_paired, to 3 places.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}

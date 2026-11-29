@@ -24,7 +24,7 @@ Hub         │   → GET with "Authorization: apikey …"                      
 - `manifest/feed=<feed>/date=YYYY-MM-DD/hour=HH.jsonl` has one line per poll attempt: `fetched_at`, `status`, `outcome` (`new`, `unchanged`, `http_error`, `network_error`), `latency_ms`, `size_bytes`, `sha256`, the feed header timestamp, entity count, the landed path, the error, and the limit-related response headers.
 - `_heartbeat` holds the last successful poll time and drives the container healthcheck.
 
-The UTC partitioning is explained in D-006, the dedupe rule in D-009 and the capture definition in D-007.
+Every manifest field, with its type and unit, is in [14_data_dictionary.md](14_data_dictionary.md). The UTC partitioning is explained in D-006, the dedupe rule in D-009 and the capture definition in D-007.
 
 ### Why files first, not Redpanda yet
 
@@ -32,7 +32,7 @@ See D-005. The Phase 0 gate is about the source: can we capture it at 99% within
 
 ## Phase 1: light worker (D-023, D-027)
 
-`python -m transit_lakehouse.worker run --loop 60` reads new raw files since each table's watermark, diffs each against the snapshot before it, and commits `bronze.snapshot` and the silver tables to Iceberg (SQLite catalog, warehouse under `data/lakehouse/`). The plan and work items are in docs/9_phase1.md.
+`python -m transit_lakehouse.worker run --loop 30` (D-061) reads new raw files since each table's watermark, diffs each against the snapshot before it, and commits `bronze.snapshot` and the silver tables to Iceberg (SQLite catalog, warehouse under `data/lakehouse/`). The plan and work items are in docs/9_phase1.md.
 
 ## Phase 2: gold marts (D-035)
 
