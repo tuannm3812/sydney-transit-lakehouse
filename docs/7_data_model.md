@@ -1,6 +1,6 @@
 # 7. Data model and storage plan
 
-*Draft, 2026-11-18. Numbers marked "measure" are open until `checks profile` runs on the server.*
+*First drafted 2026-11-18; brought up to date 2026-11-29 for main 835b881. Every table and column, with its type, unit, null rule and source field, is in the generated [data dictionary](14_data_dictionary.md). This page explains how the layers fit together.*
 
 ## The question the data answers
 
@@ -8,63 +8,90 @@ TfNSW publishes two things about every trip. The **static timetable** says a tri
 
 | Product | Question | Built from |
 |---|---|---|
-| Timetable honesty (ghost buses) | Did each scheduled trip show up in the live feed, by route and hour? | static trips × trip updates × vehicle positions |
-| Bunching radar | Are buses on a route arriving in clumps instead of evenly spaced? | vehicle positions along route shapes, timetabled headways |
-| Prediction accuracy | How good is "due in 5 minutes"? | every trip-update prediction × the arrival that followed |
+| Timetable honesty (ghost buses) | Did each scheduled trip show up in the live feed? | `fct_trip_outcome` → `fct_ghost_trip`, `mart_route_honesty` |
+| Bunching radar | Are vehicles on a route arriving in clumps instead of evenly spaced? | `fct_stop_arrival` → `fct_headway` → `fct_bunching_event`, `mart_bunching_hotspot` |
+| Route reliability | How often is a route on time, and how late is it? | `mart_route_reliability` |
 | Ask the network | Plain-English questions over the gold tables | gold tables, with the dbt docs as the SQL agent's catalogue |
 
 ## Sources (what the collector lands)
 
-| Feed | Cadence | Unit inside | Size per snapshot (17 Nov) |
-|---|---|---|---|
-| Vehicle positions (bus, trains, metro) | 15 s | one entity per vehicle: trip, position, timestamp, occupancy | bus p50 162 kB |
-| Trip updates (bus, trains, metro) | 30 s | one entity per trip, holding one stop-time update per remaining stop | bus p50 2.7 MB, p95 8.6 MB |
-| Service alerts | 60 s | one entity per alert, with the routes, stops and trips it affects | 466 kB |
-| Static GTFS | 6 h, conditional (D-021) | zip of routes, trips, stops, stop_times, calendar, shapes | 287 MB |
+12 feeds are enabled in `config/feeds.toml` (D-019, D-025). NSW TrainLink is configured but off.
 
-**The join key** between static and realtime is `(trip_id, start_date)`. `trip_id` alone repeats every service day. Vehicles join through the trip descriptor in each position.
+| Mode | Vehicle positions | Trip updates |
+|---|---|---|
+| Bus (statewide, regional operators included) | 15 s | 30 s |
+| Sydney Trains | 15 s | 30 s |
+| Metro | 15 s | 30 s |
+| Light rail, Inner West line only | 15 s | 30 s |
+| Sydney Ferries | 30 s | 30 s |
 
-**TfNSW-specific quirks:** a string in `TripDescriptor` field 7 breaks the standard bindings (D-020), so silver needs a tolerant proto. Trains use v2 paths.
+Plus **service alerts** for every mode every 60 s, and the **static GTFS** timetable every 6 hours as a conditional request, landed only when it changes (D-021; TfNSW publishes about three a day). The 24-hour volume and quota figures are in [docs/reports/quota-24h.md](reports/quota-24h.md) and D-024.
+
+**The join key** between static and realtime is `(trip_id, service day)`. `trip_id` alone repeats every service day. Realtime gives the day as `start_date`, the calendar day the trip runs on, which gold moves back one day for trips timetabled after 24:00. Sydney Trains sends no `start_date`, so gold dates each train run from the timetable (D-059). Vehicles join through the trip descriptor in each position.
 
 ## Layers
 
-### Bronze: raw, immutable
+| Layer | Where | Tables | Written by |
+|---|---|---|---|
+| Landing | `data/raw/`, `data/manifest/` on the collector host, hourly tars on S3 (D-026) | raw snapshots, poll manifest | collector |
+| Bronze | Iceberg, `data/lakehouse/` | `bronze.snapshot` | light worker (D-027) |
+| Silver | Iceberg, `data/lakehouse/` | `stop_prediction`, `trip_status`, `vehicle_position`, `alert`, `alert_scope`, nine `timetable_*` tables | light worker (D-027, D-029, D-030) |
+| Gold | DuckDB, `data/gold/transit.duckdb` | marts, products, quality tables, `dq_results` | `gold build`, dbt (D-035, D-060) |
+| Public | Parquet, `data/gold/public/` | nine dashboard tables | `gold publish` (D-045) |
 
-This is what the collector writes today: one gzipped protobuf per changed snapshot under `raw/feed=/date=/hour=`, plus the poll manifest. It is the replay source for every later fix, and nothing is parsed or filtered at ingest.
+### Landing: raw, immutable
+
+One gzipped protobuf per changed snapshot under `raw/feed=/date=/hour=` (UTC), plus one manifest line per poll attempt. Raw is the replay source for every later fix, and nothing is parsed or filtered at ingest.
+
+### Bronze: one row per raw file
+
+`bronze.snapshot` records every raw file the worker read, readable or not, with its entity counts, decode errors and the rows it produced. It is the lineage and latency table.
 
 ### Silver: one row per fact, changes only
 
-| Table | Grain | Key | Notes |
-|---|---|---|---|
-| `vehicle_position` | vehicle × report | (vehicle_id, vehicle timestamp) | Kept in full; bunching needs every point. Drop rows whose vehicle timestamp did not advance. |
-| `stop_prediction` | trip × stop × change | (trip_id, start_date, stop_id, observed_at) | Write a row only when the predicted arrival or departure changes. This is the big saving (measure). |
-| `trip_status` | trip × change | (trip_id, start_date, observed_at) | Scheduled, added, cancelled, as reported. |
-| `alert` / `alert_scope` | alert × version | (alert_id, version) | Scope rows link to route, stop or trip. |
-| `timetable_*` | per published version | version = static zip sha256 | Every daily version is kept, so each service day joins to the timetable that was live then. |
+| Table | One row per | Key |
+|---|---|---|
+| `trip_status` | trip × change, plus a `REMOVED` row when the trip leaves the feed (D-036) | mode, trip_id, start_date |
+| `stop_prediction` | trip × stop × change, stored against the trip delay (D-028) | mode, trip_id, start_date, stop_sequence, stop_id |
+| `vehicle_position` | vehicle report; implausible ones kept and flagged `quarantined` | mode, vehicle_id, event_ts |
+| `alert` | alert version: `new`, `changed`, `removed` (type 2) | alert_id, content_hash |
+| `alert_scope` | alert version × affected agency, route, stop or trip | alert_id, content_hash |
+| `timetable_version` | landed static zip | version |
+| `timetable_agency`, `_route`, `_stop`, `_calendar`, `_calendar_date`, `_trip` | GTFS row × version | version + the GTFS key |
+| `timetable_pattern`, `timetable_pattern_stop` | distinct stop pattern (and its stops), stored once (D-029) | pattern_id (+ stop_sequence) |
 
-Iceberg tables are partitioned by service date and mode, sorted by trip and stop, with zstd Parquet.
+Realtime tables are partitioned by `obs_date` (the UTC poll date) and `mode`, sorted within each write by mode, trip and stop (or vehicle), zstd Parquet, every column optional. Timetable tables are partitioned by `version`, and the pattern tables by `first_version`. Small files are compacted by closed hour (D-032).
+
+Three encodings need care when reading silver directly, and the dictionary explains each: a stop's prediction at a later moment is its latest row shifted by the trip-delay change since (D-028); `REMOVED` is not a GTFS status (D-036); and a file that failed to decode writes only its bronze row (D-049).
 
 ### Gold: small answer tables
 
 | Table | Grain | Holds |
 |---|---|---|
-| `trip_outcome` | scheduled trip × day | **ran** (seen live), **cancelled** (feed said so), **never seen** (scheduled, no live record), plus a confidence level and first and last seen times |
-| `route_honesty` | route × hour × day | share of trips in each outcome |
-| `headway` | consecutive buses × stop | observed gap against the timetabled gap; bunched when observed < ⅓ of scheduled |
-| `prediction_error` | trip × stop × lead time | predicted vs actual, at 0–2, 2–5, 5–10 and 10–20 minutes out |
+| `fct_stop_arrival` | realtime trip × passed stop | scheduled and observed arrival, delay, and whether the time is real (`time_known`, D-054, D-059) |
+| `fct_trip_outcome` | scheduled trip × service day | `ran`, `partial`, `cancelled`, `never_seen` or `not_judged`, with confidence and coverage flags (D-038, D-047) |
+| `fct_headway` | consecutive vehicles × stop | observed against timetabled gap; bunched under ⅓, overtakes included (D-051) |
+| `mart_route_reliability` | route × service day × local hour | outcome counts, on-time share, delay, bunched share |
+| `fct_ghost_trip` | judged trip that went `missing` or `vanished` | the honesty tracker's rows (D-045) |
+| `mart_route_honesty` | route × service day | ran share and ghost share of judged trips |
+| `fct_bunching_event` | pair of vehicles bunched at 3+ stops | the bunching radar's events |
+| `mart_bunching_hotspot` | route × direction × stop × day type × hour | bunched share, over every day built |
+| `dq_*`, `dq_results` | service day (or poll date) × mode; dbt node × build | the Phase 2 quality bars and every test result |
 
-**"Never seen" is not "did not run".** A vehicle's tracker can fail. The confidence level uses the evidence available: no trip update *and* no position for the whole trip, other trips on the route reporting normally, and the run's length. Public wording is "timetable honesty", never "the bus did not run".
+The per-day tables are replaced one Sydney service day at a time (D-060). The `staging` schema holds dbt's intermediate models and is not for queries.
+
+**"Never seen" is not "did not run".** A vehicle's tracker can fail. A trip is judged only when capture covered it from 10 minutes before its start to 3 hours after its end and its operator had realtime that day, and the confidence level uses the evidence available: other trips on the route reporting, and vehicle positions covering the run. Public wording is "timetable honesty", never "the bus did not run".
 
 ## Storage plan
 
 | Stage | Rule | Why |
 |---|---|---|
-| Collector disk | Raw for at most 7 days, then removed after a verified upload | 80 GB fills in about 17 days at 4.4 GB/day |
-| Object storage, raw | Every raw file, hourly bundles, moving to a cheaper class after 30 days | Replay and audit; cheap at rest |
-| Iceberg silver and gold | Kept | Small after change-only encoding (measure) |
+| Collector disk | Raw kept locally for 3 days, then pruned only after S3 holds a verified copy (D-026). Manifests are never pruned. | The 80 GB disk would fill in about 16 days at 4.9 GB a day (D-024) |
+| Object storage, raw | Every raw file, one tar per feed-hour in S3 Sydney, moving to Glacier Instant Retrieval after 30 days (docs/8_offload.md) | Replay and audit; about USD 5 a month after three months |
+| Iceberg silver and gold | Kept on the collector host; Iceberg on S3 waits for an IAM change (docs/9_phase1.md item 9) | Change-only encoding keeps silver small |
 | Raw retention beyond 90 days | Decide once silver is trusted (decisions-log entry) | Raw is the only way to fix a silver bug later |
 
-## Open measurements
+## Measured since the draft
 
-- **Change share per feed.** This is the share of trip-update rows and positions that change between consecutive snapshots. Measure it with `python -m transit_lakehouse.checks profile --feed buses_tripupdates --feed buses_vehiclepos --hour <UTC hour>` on a weekday peak hour and an overnight hour. It sets the silver size and whether 30 s is the right trip-update cadence.
-- **Timetable republish rate.** This is how often the static zip really changes. The answer comes from D-021 polls returning 304 or a new file.
+- **Change share.** Change-only stop predictions with the trip-delay encoding cut bus rows to 55% at the 8 am peak and 63% at 3 am (D-028, docs/reports/worker-dryrun-20261119.md).
+- **Timetable republish rate.** About three distinct zips a day (`worker/timetable.py`, D-029).

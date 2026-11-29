@@ -1,38 +1,224 @@
 version: 2
+# Data-quality tables, one row per service day (or poll date) and
+# mode. Columns follow the rules in marts/schema.yml.
 models:
   - name: dq_trip_match
     description: Realtime trips that match the day's timetable (target 95%).
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: realtime_trips
+        description: >
+          Realtime SCHEDULED or CANCELED trips judged: not unplanned, not
+          a blip, not unlisted (D-059).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: matched_trips
+        description: Of those, trips the timetable in effect schedules that day.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
       - name: match_share
+        description: matched_trips / realtime_trips.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.95}
+        config:
+          meta: {unit: "share 0-1"}
+      - name: unplanned_trips
+        description: Sydney Trains unplanned runs (route id starting RTTA), left out.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: blip_trips
+        description: Trip ids seen for under min_trip_seen_minutes (5), left out.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: unlisted_trips
+        description: Train trip ids no published timetable lists, left out (modes in unlisted_trip_modes).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+
   - name: dq_stop_arrival
+    description: Sanity of the observed stop times, per service day and mode.
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: arrivals
+        description: fct_stop_arrival rows.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
       - name: delay_sane_share
+        description: Share with a delay from -30 to +180 minutes.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.99}
+        config:
+          meta: {unit: "share 0-1"}
       - name: schedule_agree_share
+        description: Share whose feed scheduled time agrees with the timetable within 60 s.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.95}
+        config:
+          meta: {unit: "share 0-1"}
+      - name: schedule_checked
+        description: Arrivals that carry the feed's own scheduled time; the gate judges the share only from 100 (D-059).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
       - name: before_exit_share
+        description: Share whose last prediction is no later than 2 minutes after the poll that dropped the stop.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.95}
+        config:
+          meta: {unit: "share 0-1"}
+      - name: capped_share
+        description: Share capped at the exit poll (method capped_at_exit).
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share 0-1"}
+
   - name: dq_position_plausibility
+    description: Share of vehicle positions not quarantined, per poll date and mode (D-060).
     columns:
+      - name: obs_date
+        description: UTC poll date (silver obs_date).
+        data_type: DATE
+        config:
+          meta: {unit: "UTC date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: positions
+        description: Vehicle position rows.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
       - name: plausible_share
+        description: Share not quarantined.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.99}
+        config:
+          meta: {unit: "share 0-1"}
+      - name: outside_nsw
+        description: Rows quarantined as outside_nsw.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: too_fast
+        description: Rows quarantined as speed_over_150kmh.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: no_position
+        description: Rows quarantined as no_position.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: future_clock
+        description: Rows quarantined as timestamp_in_future.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+
   - name: dq_arrival_position
     description: >
       Observed arrivals checked against vehicle positions: the share
       with the bus within 150 m of the stop (target 90%).
     columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: arrivals_checked
+        description: Arrivals with a real time and a position within 30 s on both sides.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: median_m
+        description: Median distance from the nearer bracketing position to the stop.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "metres"}
+      - name: p95_m
+        description: 95th percentile of that distance.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "metres"}
       - name: within_150m_share
+        description: Share within 150 m.
+        data_type: DOUBLE
         tests:
           - share_at_least:
               arguments: {threshold: 0.9}
+        config:
+          meta: {unit: "share 0-1"}
+
+  - name: dq_trip_left
+    description: >
+      Trips leaving the feed (D-036) per service day and mode, for the
+      Phase 2 gate (D-057).
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: mode
+        description: Mode.
+        data_type: VARCHAR
+      - name: removed_rows
+        description: REMOVED trip_status rows.
+        data_type: HUGEINT
+        config:
+          meta: {unit: "count"}
+      - name: removed_with_stops
+        description: REMOVED rows whose stop count is not 0 (REMOVED rows are written with 0, so this should stay 0).
+        data_type: HUGEINT
+        config:
+          meta: {unit: "count"}
+      - name: worst_removed_share
+        description: The largest share of the previous snapshot's trips ended by one snapshot.
+        data_type: DOUBLE
+        config:
+          meta: {unit: "share"}
+      - name: mass_endings
+        description: >
+          Snapshots that ended more than mass_removal_share (50%) of at
+          least mass_removal_min_trips (50) trips.
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: empty_endings
+        description: Mass endings at an empty readable snapshot of a mode in empty_feed_modes (train), counted apart (D-059).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
