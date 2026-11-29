@@ -4,7 +4,7 @@
 
 Phase 1 turns the landed raw snapshots into Iceberg tables with a small always-on worker, then measures Redpanda + Spark Structured Streaming on the same feeds as a benchmark. Work starts now on branches, against tests and captured data, while the Phase 0 capture run finishes. Nothing in Phase 1 touches the running collector.
 
-**Gate:** `worker replay` of a full day from S3 into an empty lakehouse, then `worker verify` against the live tables, reports every table-hour identical (ignoring the ingest timestamp), and p95 latency from fetch to committed row is within 60 s on the live worker.
+**Gate:** `worker replay` of a full day from S3 into an empty lakehouse, then `worker verify` against the live tables, reports every table-hour identical (ignoring the ingest timestamp), and p95 latency from fetch to committed row is within 60 s on the live worker. **Passed 29 Nov 2026 at d16ed73 (D-064, R1-03)**; the first try failed (R1-02).
 
 ## Work items
 
