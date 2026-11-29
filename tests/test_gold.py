@@ -260,3 +260,76 @@ def test_dq_record_appends_every_node(tmp_path: Path) -> None:
         ("test", "fail", 2),
         ("test", "fail", 2),
     ]
+
+
+def test_a_failed_dbt_run_does_not_record_the_last_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # dbt failing before it writes run_results.json (a parse error) left
+    # the last run's file, recorded again as this run's evidence
+    # (review 2026-11-29, #5)
+    from transit_lakehouse.gold import __main__ as gold_main
+
+    data_dir = tmp_path / "data"
+    paths = gold_paths(data_dir)
+    paths["target"].mkdir(parents=True)
+    (paths["target"] / "run_results.json").write_text(
+        json.dumps(
+            {
+                "metadata": {"invocation_id": "old"},
+                "results": [
+                    {
+                        "unique_id": "model.transit_gold.fct_trip_outcome",
+                        "status": "success",
+                    }
+                ],
+            }
+        )
+    )
+    monkeypatch.setattr(gold_main, "build_views", lambda *a, **k: [])
+    monkeypatch.setattr(gold_main, "run_dbt", lambda *a, **k: False)
+    assert build(data_dir, None, {}, None) == 1
+    assert (
+        not paths["db"].exists()
+        or not duckdb.connect(str(paths["db"]))
+        .execute(
+            "select count(*) from information_schema.tables"
+            " where table_name = 'dq_results'"
+        )
+        .fetchone()[0]
+    )
+
+
+def test_a_windowed_view_keeps_alerts_written_before_it(
+    tmp_path: Path,
+) -> None:
+    # An alert written on 20 Nov and unchanged since is still in force
+    # on the 25th; the per-day views must not prune it away with the
+    # 20th's other files (review 2026-11-29, #8).
+    from datetime import date
+
+    from tests.test_worker import AL_FEED, alert_entity, alerts_bytes
+
+    data_dir = tmp_path / "data"
+    t = datetime(2026, 11, 20, 3, 0, tzinfo=UTC)
+    Lander(data_dir).land(
+        AL_FEED.name,
+        t,
+        alerts_bytes(int(t.timestamp()), [alert_entity("A1", "x", "R")]),
+    )
+    catalog = open_catalog(data_dir, env={})
+    run_once(data_dir, catalog, [AL_FEED])
+    with duckdb.connect() as con:
+        refresh_views(con, catalog, date(2026, 11, 24), date(2026, 11, 25))
+        assert con.execute("select count(*) from silver.alert").fetchone() == (
+            1,
+        )
+        assert (
+            con.execute("select count(*) from silver.alert_scope").fetchone()[
+                0
+            ]
+            > 0
+        )
+        assert con.execute(
+            "select count(*) from bronze.snapshot"
+        ).fetchone() == (0,)

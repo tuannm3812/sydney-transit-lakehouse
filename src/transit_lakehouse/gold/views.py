@@ -51,6 +51,11 @@ from pyiceberg.types import (
 NAMESPACES = ("bronze", "silver")
 # Tables partitioned by poll date; ``since`` prunes their files.
 DATED = frozenset({"obs_date"})
+# Change logs whose rows stay true until a later row replaces them: an
+# alert written once can be active for days, so pruning them to the
+# build's poll dates loses alerts still in force (review 2026-11-29,
+# #8). Both are small (one row per alert version).
+UNPRUNED = frozenset({"silver.alert", "silver.alert_scope"})
 
 _DUCK_TYPES: dict[type[IcebergType], str] = {
     StringType: "VARCHAR",
@@ -151,7 +156,10 @@ def refresh_views(
         for ident in sorted(idents):
             name = ".".join(ident)
             table = catalog.load_table(name)
-            files = live_files(table, since, until)
+            if name in UNPRUNED:
+                files = live_files(table)
+            else:
+                files = live_files(table, since, until)
             con.execute(view_sql(name, table.schema(), files))
             out.append(ViewInfo(name, len(files), len(table.schema().fields)))
     return out
