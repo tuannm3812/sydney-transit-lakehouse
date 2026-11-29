@@ -32,7 +32,7 @@ See D-005. The Phase 0 gate is about the source: can we capture it at 99% within
 
 ## Phase 1: light worker (D-023, D-027)
 
-`python -m transit_lakehouse.worker run --loop 60` reads new raw files since each table's watermark, diffs each against the snapshot before it, and commits `bronze.snapshot` and the silver tables to Iceberg (SQLite catalog, warehouse under `data/lakehouse/`). The plan and work items are in docs/9_phase1.md.
+`python -m transit_lakehouse.worker run --loop 30` (D-061) reads new raw files since each table's watermark, diffs each against the snapshot before it, and commits `bronze.snapshot` and the silver tables to Iceberg (SQLite catalog, warehouse under `data/lakehouse/`). The plan and work items are in docs/9_phase1.md.
 
 ## Phase 2: gold marts (D-035)
 

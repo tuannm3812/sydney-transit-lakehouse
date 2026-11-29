@@ -1,10 +1,12 @@
 """Light worker CLI (D-023, D-027).
 
     python -m transit_lakehouse.worker run --once      # one pass
-    python -m transit_lakehouse.worker run --loop 60   # always-on
+    python -m transit_lakehouse.worker run --loop 30   # always-on (D-061)
     python -m transit_lakehouse.worker expire --older-than 24h
     python -m transit_lakehouse.worker status          # rows, watermarks
     python -m transit_lakehouse.worker compact         # merge small files
+    python -m transit_lakehouse.worker latency --start 2026-11-29T00:00 \\
+        --end 2026-11-30T00:00                         # fetch to table, s
 
     python -m transit_lakehouse.worker --data-dir /tmp/r replay \\
         --bucket B --feed buses_tripupdates --start 2026-11-17T00 \\
@@ -28,6 +30,7 @@ import logging
 import os
 import signal
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -171,6 +174,16 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         help="leave these out (e.g. static_gtfs, loaded on its own)",
     )
+    lat = sub.add_parser(
+        "latency",
+        help="fetch-to-table seconds per feed; exits 1 if any p95 is "
+        "over 60 s (Phase 1 gate)",
+    )
+    lat.add_argument(
+        "--start", required=True, help="UTC time, 2026-11-29T00:00"
+    )
+    lat.add_argument("--end", required=True, help="UTC time, exclusive")
+    lat.add_argument("--json", action="store_true")
     ver = sub.add_parser(
         "verify", help="compare --data-dir's tables with --other's"
     )
@@ -202,6 +215,20 @@ def main(argv: list[str] | None = None) -> int:
         with single_run(args.data_dir):
             print(compact(catalog, max_groups=args.max_groups).summary())
         return 0
+    if args.cmd == "latency":
+        import json
+        from dataclasses import asdict
+
+        from transit_lakehouse.worker.latency import latency, table_text
+
+        start = datetime.fromisoformat(args.start).replace(tzinfo=UTC)
+        end = datetime.fromisoformat(args.end).replace(tzinfo=UTC)
+        rows = latency(catalog, start, end)
+        if args.json:
+            print(json.dumps([asdict(r) | {"ok": r.ok} for r in rows]))
+        else:
+            print(table_text(rows))
+        return 0 if rows and all(r.ok for r in rows) else 1
     if args.cmd == "expire":
         removed = expire(catalog, parse_window(args.older_than))
         for name, n in removed.items():

@@ -40,7 +40,11 @@ from transit_lakehouse.worker.tables import SORT_KEYS, TABLES, ensure_tables
 log = logging.getLogger(__name__)
 
 MIN_FILES = 4  # fewer files in an hour are left alone
-BATCH_ROWS = 50_000
+# Measured on a real 3.1M-row bus stop_prediction hour (R1-02): DuckDB
+# at 200 MB and 2 threads added 359 MB to the process, at 100 MB, one
+# thread and 20,000-row batches 196 MB, for 7 s instead of 4 s a group.
+BATCH_ROWS = 20_000
+MEMORY_LIMIT = "100MB"
 
 
 @dataclass
@@ -87,14 +91,29 @@ def plan(
     ]
 
 
+def release_memory() -> None:
+    """Hand freed heap back to the OS (glibc only; a no-op elsewhere).
+
+    Arrow's system allocator frees into glibc's heap, which keeps it, so
+    after a run a replay process holds ~90 MB it no longer uses. Trimming
+    before each group lets compaction reuse it instead of adding to it.
+    """
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 def _connect(spill: Path):
     import duckdb
 
     con = duckdb.connect()
-    limit = os.environ.get("WORKER_DUCKDB_MEMORY", "200MB")
+    limit = os.environ.get("WORKER_COMPACT_MEMORY", MEMORY_LIMIT)
     con.execute(f"SET memory_limit = '{limit}'")
     con.execute(f"SET temp_directory = '{spill}'")
-    con.execute("SET threads = 2")
+    con.execute("SET threads = 1")
     con.execute("SET enable_progress_bar = false")
     return con
 
@@ -147,6 +166,7 @@ def compact(
                 for files in plan(table, before, min_files):
                     if max_groups is not None and stats.groups >= max_groups:
                         return stats
+                    release_memory()
                     new = _rewrite(con, name, table, files)
                     if new.record_count != sum(f.record_count for f in files):
                         raise RuntimeError(f"{name}: row count changed")

@@ -135,3 +135,19 @@ def test_old_tables_get_metadata_cleanup(tmp_path: Path) -> None:
     table = ensure_tables(catalog)["silver.trip_status"]
     for key, value in METADATA_PROPERTIES.items():
         assert table.properties[key] == value
+
+
+def test_compaction_duckdb_fits_the_replay_cap(tmp_path, monkeypatch):
+    # D-061: 100 MB and one thread kept a 3.1M-row bus hour inside a
+    # 650 MiB replay; the env var still overrides the limit.
+    from transit_lakehouse.worker.compact import _connect, release_memory
+
+    release_memory()  # no-op off glibc, never raises
+    con = _connect(tmp_path)
+    limit = con.execute("SELECT current_setting('memory_limit')").fetchone()
+    threads = con.execute("SELECT current_setting('threads')").fetchone()
+    assert limit[0] in ("95.3 MiB", "100.0 MB") and threads[0] == 1
+    monkeypatch.setenv("WORKER_COMPACT_MEMORY", "50MB")
+    con = _connect(tmp_path)
+    limit = con.execute("SELECT current_setting('memory_limit')").fetchone()
+    assert limit[0] != "95.3 MiB"
