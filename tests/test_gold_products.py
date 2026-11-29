@@ -443,6 +443,51 @@ def test_publish_window_drops_edge_days(db: Path, tmp_path: Path) -> None:
         assert diff == 0, name
 
 
+def test_windowed_hotspots_place_stops_by_the_window_timetable(
+    db: Path, tmp_path: Path
+) -> None:
+    # A stop that moved between timetable versions: the windowed publish
+    # took names and positions from the whole-history mart, grouped by
+    # stop id alone (review 2026-11-29, PR #47 #8). Here the window's
+    # day runs on a version v2 where every stop is 0.01 degrees north.
+    import shutil
+
+    copy = tmp_path / "transit.duckdb"
+    with duckdb.connect(str(db)) as con:
+        con.execute("checkpoint")
+    shutil.copyfile(db, copy)
+    with duckdb.connect(str(copy)) as con:
+        con.execute(
+            "create table silver.stop_v1 as"
+            " select * from silver.timetable_stop"
+        )
+        con.execute(
+            "create or replace view silver.timetable_stop as"
+            " select * from silver.stop_v1 union all"
+            " select * replace ('v2' as version, stop_lat + 0.01 as stop_lat)"
+            " from silver.stop_v1"
+        )
+        con.execute(
+            "update gold.fct_trip_outcome set timetable_version = 'v2'"
+        )
+        publish.publish(
+            con, tmp_path / "out", date(2026, 11, 18), date(2026, 11, 18)
+        )
+        built = dict(
+            con.execute(
+                "select stop_id, any_value(stop_lat)"
+                " from gold.mart_bunching_hotspot group by 1"
+            ).fetchall()
+        )
+    got = duckdb.sql(
+        "select stop_id, any_value(stop_lat) from read_parquet("
+        f"'{tmp_path / 'out' / 'bunching_hotspots.parquet'}') group by 1"
+    ).fetchall()
+    assert got
+    for stop_id, lat in got:
+        assert lat == pytest.approx(built[stop_id] + 0.01)
+
+
 def test_bunching_by_hour_keeps_every_gap(db: Path, tmp_path: Path) -> None:
     # The hot-spot map drops stop-hours with fewer than 3 gaps; the
     # by-hour chart must not, or quiet routes vanish from it (D-051).

@@ -54,5 +54,5 @@ Raw snapshots land in object storage by feed and hour. A small worker decodes th
 
 - **A few days are not a pattern.** Rankings of routes and stops need weeks of data before they are fair. Every table shows how many trips or gaps a figure rests on.
 - **Never seen is not proof.** A bus can run with a broken tracker. Every report hand-checks a seeded sample of flagged trips against the raw snapshots; in the first two days, none of the 40 trips checked was lost by the pipeline.
-- **Only what the feeds carry.** Operators without live data are not judged. Sydney Trains trips are not judged yet, and light rail is not in the bunching radar, because those feeds lack a field the checks need.
+- **Only what the feeds carry.** Operators without live data are not judged. The Sydney Trains feed never reports a train early, so an early train counts as on time, and a train's first stop has no arrival time. Light rail is not in the bunching radar, because its feed gives no stop arrivals.
 - **Times are Sydney time** on the charts. Service days follow the timetable, so a trip after midnight belongs to the day before.

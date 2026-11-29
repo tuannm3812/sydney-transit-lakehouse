@@ -114,8 +114,14 @@ WINDOWED_HOTSPOT = """
             case when isodow(h.service_date) >= 6 then 'weekend'
                 else 'weekday' end as day_type,
             hour(timezone('Australia/Sydney', h.observed_arrival_utc))
-                as local_hour
+                as local_hour,
+            d.version
         from gold.fct_headway h
+        join (
+            select service_date, any_value(timetable_version) as version
+            from gold.fct_trip_outcome
+            group by 1
+        ) d on d.service_date = h.service_date
         where h.scheduled_headway_s <> 0{window}
     ),
     agg as (
@@ -128,6 +134,9 @@ WINDOWED_HOTSPOT = """
             stop_id,
             day_type,
             local_hour,
+            -- the stop as the newest timetable in the window had it, as
+            -- mart_bunching_hotspot does for every day built
+            arg_max(version, service_date) as version,
             count(distinct service_date) as service_days,
             count(*) as headways,
             count(*) filter (bunched) as bunched,
@@ -140,19 +149,15 @@ WINDOWED_HOTSPOT = """
         from h
         group by mode, region, route_id, direction_id, stop_id, day_type,
             local_hour
-    ),
-    stops as (
-        select
-            stop_id,
-            any_value(stop_name) as stop_name,
-            any_value(stop_lat) as stop_lat,
-            any_value(stop_lon) as stop_lon
-        from gold.mart_bunching_hotspot
-        group by stop_id
     )
-    select a.*, s.stop_name, s.stop_lat, s.stop_lon
+    select
+        a.* exclude (version),
+        s.stop_name,
+        s.stop_lat,
+        s.stop_lon
     from agg a
-    left join stops s using (stop_id)
+    left join silver.timetable_stop s
+        on s.version = a.version and s.stop_id = a.stop_id
 """
 
 # Tables with one row per service day or finer; ``date_from`` and

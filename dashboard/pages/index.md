@@ -22,7 +22,7 @@ sidebar_position: 1
     <li class="chip" style="--c: #00959A"><span class="dot"></span>Metro</li>
     <li class="chip" style="--c: #EE343F"><span class="dot"></span>Light rail</li>
     <li class="chip" style="--c: #5AB031"><span class="dot"></span>Ferries</li>
-    <li class="chip later" style="--c: #F6891F"><span class="dot"></span>Trains, not judged yet</li>
+    <li class="chip" style="--c: #F6891F"><span class="dot"></span>Trains</li>
   </ul>
 </div>
 
