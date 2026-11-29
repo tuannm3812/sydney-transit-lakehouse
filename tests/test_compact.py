@@ -122,6 +122,33 @@ def test_expire_deletes_old_metadata(tmp_path: Path) -> None:
     assert {p.name for p in meta.glob("*.metadata.json")} == jsons
 
 
+def test_expire_without_sweep_deletes_what_old_snapshots_used(
+    tmp_path: Path,
+) -> None:
+    # D-063: expire reads only the expired snapshots and the oldest kept
+    # one, yet leaves exactly the live files, as the full sweep would.
+    from transit_lakehouse.worker.runner import expire
+
+    data_dir = tmp_path / "data"
+    catalog = _build(data_dir)
+    expected = rows(catalog, "silver.stop_prediction")
+    compact(catalog, now=T0 + timedelta(hours=2))
+    expire(catalog, timedelta(seconds=0), sweep=False)
+    base = data_dir / "lakehouse" / "warehouse" / "silver" / "stop_prediction"
+    table = catalog.load_table("silver.stop_prediction")
+    snap = table.current_snapshot()
+    live = {Path(snap.manifest_list).name} | {
+        Path(m.manifest_path).name for m in snap.manifests(table.io)
+    }
+    assert {p.name for p in (base / "metadata").glob("*.avro")} == live
+    data = {Path(t.file.file_path).name for t in table.scan().plan_files()}
+    on_disk = {p.name for p in (base / "data").glob("**/*.parquet")}
+    assert on_disk == data
+    assert rows(catalog, "silver.stop_prediction") == expected
+    # Run twice: files an earlier run already deleted are not an error.
+    expire(catalog, timedelta(seconds=0), sweep=False)
+
+
 def test_old_tables_get_metadata_cleanup(tmp_path: Path) -> None:
     from transit_lakehouse.worker.tables import (
         METADATA_PROPERTIES,

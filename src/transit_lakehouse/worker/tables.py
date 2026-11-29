@@ -59,9 +59,14 @@ WATERMARK_PREFIX = "transit.watermark."
 # The worker commits about once a minute, and each commit writes a new
 # metadata JSON. Keep only the last few, so metadata does not grow by
 # ~1,440 files a table a day (D-032).
+# Merge manifests on append: a plain fast append adds one manifest per
+# commit, so planning and expiry read thousands of them after a day; with
+# merging the current snapshot holds a handful (D-063). Set on existing
+# tables too, like the metadata cleanup.
 METADATA_PROPERTIES = {
     "write.metadata.delete-after-commit.enabled": "true",
     "write.metadata.previous-versions-max": "20",
+    "commit.manifest-merge.enabled": "true",
 }
 TABLE_PROPERTIES = {
     "write.parquet.compression-codec": "zstd",

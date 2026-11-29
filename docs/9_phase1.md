@@ -40,7 +40,7 @@ pip install -e ".[worker]"
 python -m transit_lakehouse.worker run --once            # one pass over new raw files
 python -m transit_lakehouse.worker run --loop 30         # always-on (D-061)
 python -m transit_lakehouse.worker status                # rows and watermarks
-python -m transit_lakehouse.worker expire --older-than 24h
+python -m transit_lakehouse.worker expire --older-than 2h
 ```
 
 It reads `DATA_DIR` (default `data`), writes the catalog and warehouse under `DATA_DIR/lakehouse/`, and never calls the TfNSW API. `LAKEHOUSE_CATALOG_URI` and `LAKEHOUSE_WAREHOUSE` override the locations.

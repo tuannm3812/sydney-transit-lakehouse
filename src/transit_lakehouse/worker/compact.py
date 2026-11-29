@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import tempfile
+import time
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -50,6 +51,7 @@ MEMORY_LIMIT = "100MB"
 @dataclass
 class CompactStats:
     groups: int = 0
+    done: bool = True  # False: stopped at max_groups or budget_s
     files_in: int = 0
     files_out: int = 0
     rows: int = 0
@@ -152,9 +154,16 @@ def compact(
     now: datetime | None = None,
     min_files: int = MIN_FILES,
     max_groups: int | None = None,
+    budget_s: float | None = None,
 ) -> CompactStats:
-    """Merge small files in every closed hour of the realtime tables."""
+    """Merge small files in every closed hour of the realtime tables.
+
+    With ``budget_s``, no new group starts after that many seconds, so
+    ``run --loop`` can spread an hour's compaction over several passes
+    and new data keeps landing in between (D-063). ``done`` says whether
+    every group was merged."""
     now = now or datetime.now(UTC)
+    deadline = None if budget_s is None else time.monotonic() + budget_s
     before = now.replace(minute=0, second=0, microsecond=0)
     stats = CompactStats()
     tables = ensure_tables(catalog)
@@ -164,7 +173,11 @@ def compact(
             for name in TABLES:
                 table = tables[name]
                 for files in plan(table, before, min_files):
-                    if max_groups is not None and stats.groups >= max_groups:
+                    n = stats.groups
+                    full = max_groups is not None and n >= max_groups
+                    late = deadline is not None and time.monotonic() > deadline
+                    if full or late:
+                        stats.done = False
                         return stats
                     release_memory()
                     new = _rewrite(con, name, table, files)
