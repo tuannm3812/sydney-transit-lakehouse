@@ -1,7 +1,7 @@
 """Light worker CLI (D-023, D-027).
 
     python -m transit_lakehouse.worker run --once      # one pass
-    python -m transit_lakehouse.worker run --loop 60   # always-on
+    python -m transit_lakehouse.worker run --loop 30   # always-on (D-061)
     python -m transit_lakehouse.worker expire --older-than 24h
     python -m transit_lakehouse.worker status          # rows, watermarks
     python -m transit_lakehouse.worker compact         # merge small files

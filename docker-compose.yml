@@ -59,7 +59,9 @@ services:
     build: .
     profiles: ["worker"]
     entrypoint: ["python", "-m", "transit_lakehouse.worker"]
-    command: ["run", "--loop", "60"]
+    # Every 30 s, so p95 fetch-to-row stays inside the 60 s SLA: at 60 s
+    # the loop wait alone put bus trip updates at 62 s (D-061, R1-02).
+    command: ["run", "--loop", "30"]
     environment:
       DATA_DIR: /data
       # For `replay --bucket` (the gate-day backfill, D-040): S3 reads

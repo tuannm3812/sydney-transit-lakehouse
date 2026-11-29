@@ -38,7 +38,7 @@ All tables are partitioned by `obs_date` (the UTC date of the poll, D-006) and `
 ```bash
 pip install -e ".[worker]"
 python -m transit_lakehouse.worker run --once            # one pass over new raw files
-python -m transit_lakehouse.worker run --loop 60         # always-on
+python -m transit_lakehouse.worker run --loop 30         # always-on (D-061)
 python -m transit_lakehouse.worker status                # rows and watermarks
 python -m transit_lakehouse.worker expire --older-than 24h
 ```
