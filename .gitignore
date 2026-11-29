@@ -5,6 +5,7 @@
 
 # Landed data and generated reports stay out of git
 data/
+data-bench/
 *.pb
 docs/reports/*
 !docs/reports/.gitkeep
@@ -18,6 +19,7 @@ docs/reports/*
 !docs/reports/phase3-realdays-20261124.md
 !docs/reports/handcheck-20261122.md
 !docs/reports/handcheck-20261123.md
+!docs/reports/bench-rehearsal-20261127.md
 
 # Python
 __pycache__/
