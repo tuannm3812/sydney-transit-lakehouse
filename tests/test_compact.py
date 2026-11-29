@@ -178,3 +178,35 @@ def test_compaction_duckdb_fits_the_replay_cap(tmp_path, monkeypatch):
     con = _connect(tmp_path)
     limit = con.execute("SELECT current_setting('memory_limit')").fetchone()
     assert limit[0] != "95.3 MiB"
+
+
+def test_large_hour_is_merged_in_row_capped_parts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # I-26: a weekday peak hour is written as several merged files of at
+    # most MAX_ROWS_PER_FILE rows, and merged files are not merged again.
+    import transit_lakehouse.worker.compact as cp
+
+    catalog = _build(tmp_path / "data")
+    name = "silver.stop_prediction"
+    before = rows(catalog, name)
+    sizes = [
+        t.file.record_count
+        for t in catalog.load_table(name).scan().plan_files()
+    ]
+    monkeypatch.setattr(cp, "MAX_ROWS_PER_FILE", max(sizes))
+    stats = compact(catalog, now=T0 + timedelta(hours=2))
+    assert stats.files_out > stats.groups  # some group was split
+    assert rows(catalog, name) == before
+    assert compact(catalog, now=T0 + timedelta(hours=2)).groups == 0
+
+
+def test_parts_keep_order_and_cap_rows() -> None:
+    from types import SimpleNamespace
+
+    from transit_lakehouse.worker.compact import parts
+
+    files = [SimpleNamespace(record_count=n) for n in (5, 4, 3, 9, 1)]
+    out = parts(files, max_rows=9)
+    got = [[f.record_count for f in p] for p in out]
+    assert got == [[5, 4], [3], [9], [1]]

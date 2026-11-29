@@ -215,9 +215,16 @@ def run_loop(
         hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
         if hour != compacted_hour:
             try:
-                done = compact(catalog, budget_s=COMPACT_BUDGET_S)
-                log.info("compact: %s", done.summary())
-                if done.done:
+                merged = compact(catalog, budget_s=COMPACT_BUDGET_S)
+                log.info("compact: %s", merged.summary())
+                done = merged.done
+            except Exception:
+                # A failed merge must not hold up expiry (I-26): the
+                # snapshots would pile up and slow every commit.
+                log.exception("compact failed")
+                done = True
+            if done:
+                try:
                     sweep = time.monotonic() - swept_at > SWEEP_EVERY_S
                     gone = expire(catalog, EXPIRE_AFTER, sweep=sweep)
                     log.info(
@@ -226,10 +233,9 @@ def run_loop(
                         ", swept" if sweep else "",
                     )
                     swept_at = time.monotonic() if sweep else swept_at
-                    compacted_hour = hour
-            except Exception:
-                log.exception("compact or expire failed")
-                compacted_hour = hour  # try again next hour, not each pass
+                except Exception:
+                    log.exception("expire failed")
+                compacted_hour = hour  # next try is next hour
         deadline = tick + interval_s
         while not should_stop() and time.monotonic() < deadline:
             time.sleep(min(1.0, deadline - time.monotonic()))
