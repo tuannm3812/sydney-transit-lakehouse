@@ -229,9 +229,14 @@ def configured_modes(feeds_path: Path | None) -> list[str]:
 
     The lakehouse only knows modes that have arrived at least once; a
     feed that never delivered would never be required. The config keeps
-    every enabled mode expected (second Codex review, D-067)."""
-    if feeds_path is None or not feeds_path.exists():
+    every enabled mode expected (second Codex review, D-067). A path
+    that is given but missing is an error, not an empty config: a wrong
+    mount would otherwise drop the configured modes in silence (third
+    Codex review)."""
+    if feeds_path is None:
         return []
+    if not feeds_path.exists():
+        raise FileNotFoundError(f"feeds config not found: {feeds_path}")
     from transit_lakehouse.collector.config import load_feeds
     from transit_lakehouse.worker.silver import mode_of
 

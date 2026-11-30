@@ -190,12 +190,15 @@ def upload(
             fd, name = tempfile.mkstemp(dir=tmp_dir, suffix=".tar")
             os.close(fd)
             body = Path(name)
-            build_tar(part, body)
         else:
             body = part.path
-        size = body.stat().st_size
-        digest = sha256_b64(body)
         try:
+            # Building and hashing sit inside the try, so a failure there
+            # also removes the temp tar (third Codex review).
+            if part.kind == "raw":
+                build_tar(part, body)
+            size = body.stat().st_size
+            digest = sha256_b64(body)
             if not remote_matches(s3, bucket, part.key, size, digest):
                 with body.open("rb") as fh:
                     s3.put_object(

@@ -152,3 +152,20 @@ def test_only_one_offload_run_at_a_time(tmp_path) -> None:
         pass
     with core.offload_lock(tmp_path):  # released again
         pass
+
+
+def test_a_failed_tar_build_leaves_no_temp_file(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Third Codex review: the temp tar was only removed after upload."""
+    _land(tmp_path, "buses_vehiclepos", "2026-11-20", "04")
+
+    def broken(part, out):
+        out.write_bytes(b"half")
+        raise OSError("disk full")
+
+    monkeypatch.setattr(core, "build_tar", broken)
+    res = core.upload(tmp_path, FakeS3(), "b", NOW, log=lambda _: None)
+    assert res.failed == 1
+    tmp_dir = tmp_path / core.STATE_DIR / "tmp"
+    assert list(tmp_dir.glob("*.tar")) == []

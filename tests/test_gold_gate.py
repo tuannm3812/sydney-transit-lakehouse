@@ -763,6 +763,11 @@ def test_cli_exit_code_and_json(tmp_path: Path) -> None:
     (data / "gold").mkdir(parents=True)
     make_db(data / "gold" / "transit.duckdb")
     out = tmp_path / "gate.json"
+    feeds = tmp_path / "no-feeds.toml"
+    feeds.write_text(  # no trip-update feed: no extra modes required
+        "[[feeds]]\nname = 'buses_vehiclepos'\n"
+        "kind = 'vehicle_positions'\npath = '/b'\n"
+    )
     args = [
         "--data-dir",
         str(data),
@@ -770,7 +775,7 @@ def test_cli_exit_code_and_json(tmp_path: Path) -> None:
         "--json",
         str(out),
         "--feeds",
-        str(tmp_path / "no-feeds.toml"),
+        str(feeds),
     ]
     assert main(args) == 1  # 2 of 7 days
     assert json.loads(out.read_text())["streak_days"] == 2
@@ -844,4 +849,6 @@ def test_configured_modes_read_the_trip_update_feeds(tmp_path: Path) -> None:
         "path = '/c'\nenabled = false\n"
     )
     assert gate.configured_modes(path) == ["bus"]
-    assert gate.configured_modes(tmp_path / "missing.toml") == []
+    assert gate.configured_modes(None) == []
+    with pytest.raises(FileNotFoundError):
+        gate.configured_modes(tmp_path / "missing.toml")
