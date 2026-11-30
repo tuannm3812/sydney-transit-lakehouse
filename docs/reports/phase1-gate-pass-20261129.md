@@ -127,5 +127,5 @@ There were 195 passes in the window. The longest gap between two passes was 42 s
 ## Next steps
 
 - **Gate recorded** as D-064 and ticked in STATUS.md; R1-02 is marked Superseded.
-- **Measure a weekday peak, to the committed row.** Run `worker latency` over Monday 30 Nov 20:00 to 23:00 UTC (7 to 10 am Sydney), on a worker that logs stamp-to-commit time, and report p95 plus the longest commit time. It is read-only, but it still needs Mike's SSH approval naming the commit.
+- **Measure a weekday peak, to the committed row.** Run `worker latency` over 29 Nov 20:00 to 23:00 UTC (Monday 30 Nov, 7 to 10 am Sydney), and add each pass's duration from the worker log (`run: … in N s`), an upper bound on its stamp-to-commit time; report p95 plus the longest pass. It is read-only, but it still needs Mike's SSH approval naming the commit.
 - **Phase 2 gate** (D-039, D-057): the gold build and its 7-day quality clock start on the live worker, once Mike turns the nightly gold build on.
