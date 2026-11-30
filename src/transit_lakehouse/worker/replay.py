@@ -148,6 +148,23 @@ def _hour_dir(data_dir: Path, feed: str, hour: datetime) -> Path:
     )
 
 
+def _manifest_key(feed: str, hour: datetime) -> str:
+    return f"manifest/feed={feed}/date={hour:%Y-%m-%d}/hour={hour:%H}.jsonl"
+
+
+def _landed_nothing(
+    source: TarSource, feed: str, hour: datetime, data_dir: Path
+) -> bool:
+    """True when the hour's offloaded manifest exists and no poll in it
+    landed a file: the collector ran, so no tar is the right answer."""
+    with tempfile.NamedTemporaryFile(dir=data_dir, suffix=".jsonl") as tmp:
+        if not source.fetch(_manifest_key(feed, hour), Path(tmp.name)):
+            return False
+        lines = Path(tmp.name).read_text().splitlines()
+    records = [json.loads(line) for line in lines if line.strip()]
+    return bool(records) and not any(r.get("path") for r in records)
+
+
 def _extract(source: TarSource, feed: str, hour: datetime, data_dir: Path):
     """Unpack one hour; return its files' paths relative to data_dir."""
     target = _hour_dir(data_dir, feed, hour)
@@ -175,6 +192,8 @@ class ReplayStats:
     files: int = 0
     rows: dict[str, int] = field(default_factory=dict)
     missing_hours: list[str] = field(default_factory=list)
+    # no tar, and the hour's manifest shows nothing landed (I-22)
+    empty_hours: list[str] = field(default_factory=list)
     timetables: int = 0
     maintenance: int = 0
     skipped: list[str] = field(default_factory=list)
@@ -290,10 +309,18 @@ def replay(
     catalog: Catalog,
     *,
     maintain_every: int | None = MAINTAIN_EVERY,
+    allow_missing: bool = False,
     now=None,
 ) -> ReplayStats:
     """Rebuild the tables for ``[start, end)`` into ``catalog``, using
-    ``data_dir`` as the scratch folder for the hour files."""
+    ``data_dir`` as the scratch folder for the hour files.
+
+    An hour with no tar is skipped when its offloaded manifest shows
+    nothing landed (a frozen feed, I-22, or only failed polls).
+    Otherwise the feed stops there, so its watermark never passes
+    history that is not there yet (an upload still to come): a later
+    run fills the gap and goes on. ``allow_missing`` skips such hours
+    too, for a known collector outage (review 2026-11-29, #10)."""
     _guard_scratch(data_dir)
     stats = ReplayStats()
     since = 0
@@ -363,8 +390,18 @@ def replay(
         for hour in hours(first, end):
             files = _extract(source, feed.name, hour, data_dir)
             if not files:
+                if _landed_nothing(source, feed.name, hour, data_dir):
+                    stats.empty_hours.append(_key(feed.name, hour))
+                    continue
                 stats.missing_hours.append(_key(feed.name, hour))
-                continue
+                if allow_missing:
+                    continue
+                log.warning(
+                    "%s: no tar for %s; stopping this feed there",
+                    feed.name,
+                    _key(feed.name, hour),
+                )
+                break
             run = run_once(data_dir, catalog, [feed])
             if run.files:
                 # A refetched hour may hold nothing past the watermark.

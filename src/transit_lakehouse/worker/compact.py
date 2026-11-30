@@ -192,7 +192,8 @@ def compact(
 
     With ``budget_s``, no new group starts after that many seconds, so
     ``run --loop`` can spread an hour's compaction over several passes
-    and new data keeps landing in between (D-063). ``done`` says whether
+    and new data keeps landing in between (D-063). The first group
+    always runs, so every pass makes progress. ``done`` says whether
     every group was merged."""
     now = now or datetime.now(UTC)
     deadline = None if budget_s is None else time.monotonic() + budget_s
@@ -207,7 +208,15 @@ def compact(
                 for files in plan(table, before, min_files):
                     n = stats.groups
                     full = max_groups is not None and n >= max_groups
-                    late = deadline is not None and time.monotonic() > deadline
+                    # One group always runs: when planning alone used
+                    # the budget, every pass stopped before its first
+                    # group, compaction never finished and expiry never
+                    # ran (review 2026-11-29, PR #6).
+                    late = (
+                        deadline is not None
+                        and n > 0
+                        and time.monotonic() > deadline
+                    )
                     if full or late:
                         stats.done = False
                         return stats

@@ -39,10 +39,33 @@ versions as (
     select version, fetched_at from {{ source('silver', 'timetable_version') }}
 ),
 
+-- A trip with no start_date (Sydney Trains) is dated here by the Sydney
+-- date it was fetched on, and by the day before when fetched before
+-- 4 am, as its after-midnight runs belong to that day. Dating it from
+-- the timetable (stg_rt_run) needs the version this model picks, so
+-- the fetch date stands in; without it a same-day publish that fixes
+-- only train trips could never win (review 2026-11-29, #2).
+undated as (
+    select distinct
+        trip_id,
+        timezone('{{ var("sydney_tz") }}', fetched_at)::date as d,
+        hour(timezone('{{ var("sydney_tz") }}', fetched_at)) < 4 as early
+    from {{ source('silver', 'trip_status') }}
+    where start_date is null and trip_id is not null
+),
+
 rt_trips as (
     select distinct {{ gtfs_date('start_date') }} as service_date, trip_id
     from {{ source('silver', 'trip_status') }}
     where start_date is not null and trip_id is not null
+
+    union
+
+    select d as service_date, trip_id from undated
+
+    union
+
+    select (d - interval 1 day)::date, trip_id from undated where early
 ),
 
 -- Only the latest version fetched before the day and those fetched

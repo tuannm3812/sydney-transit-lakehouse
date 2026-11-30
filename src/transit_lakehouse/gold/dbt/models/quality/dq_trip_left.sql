@@ -35,17 +35,29 @@ snaps as (
         and (decode_error is null or decode_error like 'partial_decode%')
 ),
 
+-- The share is the snapshot's: every trip it ended, whatever service
+-- day each belongs to, over the trips the feed carried before it. A
+-- snapshot after midnight ends trips of two service days, and split
+-- by day neither half need pass the share (review 2026-11-29, #6).
+per_snapshot as (
+    select feed, fetched_at, sum(removed) as snapshot_removed
+    from removals
+    group by all
+),
+
 joined as (
     select
         r.*,
         s.entities,
         s.prev_entities,
+        p.snapshot_removed / s.prev_entities as removed_share,
         s.prev_entities >= {{ var('mass_removal_min_trips') }}
-            and r.removed / s.prev_entities
+            and p.snapshot_removed / s.prev_entities
                 > {{ var('mass_removal_share') }} as mass,
         s.entities = 0
             and r.mode in {{ mode_list('empty_feed_modes') }} as empty_ok
     from removals r
+    join per_snapshot p on p.feed = r.feed and p.fetched_at = r.fetched_at
     left join snaps s on s.feed = r.feed and s.fetched_at = r.fetched_at
 )
 
@@ -54,8 +66,7 @@ select
     mode,
     sum(removed) as removed_rows,
     sum(with_stops) as removed_with_stops,
-    max(removed / prev_entities) filter (prev_entities > 0)
-        as worst_removed_share,
+    max(removed_share) filter (prev_entities > 0) as worst_removed_share,
     count(*) filter (mass and not empty_ok) as mass_endings,
     count(*) filter (mass and empty_ok) as empty_endings
 from joined

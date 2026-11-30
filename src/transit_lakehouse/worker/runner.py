@@ -73,12 +73,17 @@ class RunStats:
     unseeded: list[str] = field(default_factory=list)
     timetables: list[VersionStats] = field(default_factory=list)
     seconds: float = 0.0
+    # Longest time from a flush's ingested_at stamp to its last commit.
+    # worker latency measures fetch to that stamp, so the time to a
+    # committed row is at most this much more (review 2026-11-29, #9).
+    commit_s: float = 0.0
 
     def summary(self) -> str:
         parts = ", ".join(f"{k} +{v:,}" for k, v in self.rows.items() if v)
         text = (
             f"{self.files} files, {self.commits} commits in "
-            f"{self.seconds:.1f} s" + (f": {parts}" if parts else "")
+            f"{self.seconds:.1f} s (stamp to last commit "
+            f"{self.commit_s:.1f} s)" + (f": {parts}" if parts else "")
         )
         for tt in self.timetables:
             text += (
@@ -124,6 +129,7 @@ def run_once(
 
     def flush() -> None:
         stamp = now()
+        stamped = time.monotonic()
         cols = rows.snapshots.data
         cols["ingested_at"] = [stamp] * len(rows.snapshots)
         for name, buffer in rows.by_table().items():
@@ -136,6 +142,7 @@ def run_once(
             marks[name].update(pending[name])
             buffer.clear()
             pending[name] = {}
+        stats.commit_s = max(stats.commit_s, time.monotonic() - stamped)
 
     for feed in buildable(feeds):
         names = TABLES_FOR_KIND[feed.kind]
