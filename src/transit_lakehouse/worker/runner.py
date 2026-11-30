@@ -206,7 +206,7 @@ def run_loop(
     (compact.py), at most ``COMPACT_BUDGET_S`` per pass, so an hour's
     compaction spreads over passes and new files keep landing; then old
     snapshots expire. A backlog that runs into the next hour expires
-    once an hour anyway (D-067). Metadata is swept once a day (D-063)."""
+    once an hour anyway (D-068). Metadata is swept once a day (D-063)."""
     from transit_lakehouse.worker.compact import compact
 
     compacted_hour = expired_hour = behind_since = None
@@ -225,21 +225,22 @@ def run_loop(
             try:
                 merged = compact(catalog, budget_s=COMPACT_BUDGET_S)
                 log.info("compact: %s", merged.summary())
-                done = merged.done
+                done, failed = merged.done, False
             except Exception:
                 # A failed merge must not hold up expiry (I-26): the
                 # snapshots would pile up and slow every commit.
                 log.exception("compact failed")
-                done = True
+                done, failed = False, True
+            # A failure leaves work behind, like an unfinished backlog.
             behind_since = None if done else behind_since or hour
             # A backlog that runs into the next hour must not hold up
             # expiry either: every slice and pass adds snapshots, each
-            # commit slows, and the backlog clears ever slower (D-067).
+            # commit slows, and the backlog clears ever slower (D-068).
             behind = behind_since is not None and behind_since != hour
-            if (done or behind) and expired_hour != hour:
+            if (done or failed or behind) and expired_hour != hour:
                 swept_at = _expire(catalog, swept_at)
                 expired_hour = hour
-            if done:
+            if done or failed:
                 compacted_hour = hour  # next try is next hour
         deadline = tick + interval_s
         while not should_stop() and time.monotonic() < deadline:
