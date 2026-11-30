@@ -77,7 +77,7 @@ A day is `open` until trip updates were captured past its last trip's end plus t
 | 7 | **Trip left the feed** in silver (`REMOVED` row in `trip_status`, D-036), for last-stop arrivals and when a trip vanished | built (Mike, 22 Nov); R2-01 section 3.7 | nothing |
 | 8 | **Operator coverage**, so ghost rates count only operators that publish realtime | built (D-038): same operator and mode seen in trip updates that service day | nothing |
 | 9 | **Excess wait time** from headways | planned | nothing |
-| 10 | **Incremental builds by service day** (`gold build --day`, D-060) and a nightly run, scheduled away from the worker's hourly compaction | built; 25 to 27 Nov each built at 300 MB (peak 842 MB); the nightly schedule waits | the worker live on the host |
+| 10 | **Incremental builds by service day** (`gold build --day`, D-060) and a nightly run, scheduled away from the worker's hourly compaction | built; 25 to 27 Nov each built at 300 MB (peak 842 MB); nightly at 19:15 UTC by `scripts/gold_nightly.sh`, with the gate check after it (D-069) | Mike's go-ahead to install it on the host |
 | 11 | **Volume test**: rows within 3 standard deviations of the same hour over the last 4 weeks | planned | four weeks of silver |
 | 12 | **Public quality page** from `gold.dq_results`, capture rate and freshness | planned | the public dashboard host |
 | 13 | **A full-day run** of every mode with the plan's 3-hour grace, memory and time measured | planned | the worker live, after the Phase 0 gate (about 28 Nov) |

@@ -84,9 +84,10 @@ services:
     # Phase 2 gold marts (D-035): a dbt build on DuckDB over the silver
     # tables, one service day at a time (D-060):
     # `docker compose --profile gold run --rm gold build --day <date>`.
-    # Not scheduled yet: it waits for the worker to run live. DuckDB is
-    # held to 300 MB and one thread; a one-day build peaked at 842 MB
-    # on 25-27 Nov replayed (I-23).
+    # Nightly from cron via scripts/gold_nightly.sh at 19:15 UTC, which
+    # also runs the Phase 2 gate check (D-069). DuckDB is held to 300 MB
+    # and one thread; a one-day build peaked at 842 MB on 25-27 Nov
+    # replayed (I-23).
     build: .
     profiles: ["gold"]
     entrypoint: ["python", "-m", "transit_lakehouse.gold"]
@@ -97,6 +98,8 @@ services:
       GOLD_THREADS: "1"
     volumes:
       - ./data:/data
+      # `gold gate --feeds` reads the live feed set (D-067).
+      - ./config:/app/config:ro
     mem_limit: 900m
     cpus: 1.0
 
