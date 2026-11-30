@@ -73,36 +73,71 @@ last_prediction as (
     select * from {{ ref('stg_rt_last_prediction') }}
 ),
 
+-- Each listed stop's latest predicted time, shifted to the trip delay
+-- at exit. A row with a delay but no time (most Sydney Trains rows,
+-- D-059) is placed at its timetabled time plus that delay, as
+-- fct_stop_arrival does. A stop with neither (a skipped stop, a trip
+-- no timetable places) is left out; a trip none of whose stops has a
+-- time gets no count at all, not 0, and falls back to the stop counts:
+-- before, a delay-only train read as 0 stops ahead, so one that
+-- vanished early was judged ran (review 2026-11-29, #1).
+stop_eta as (
+    select
+        p.mode,
+        p.trip_id,
+        p.start_date,
+        case
+            when p.raw_predicted_at is not null then p.raw_predicted_at
+            when p.row_delay_s is not null
+                then {{ gtfs_to_utc(
+                    's.day_origin_utc',
+                    'coalesce(ps.arrival_s, ps.departure_s)'
+                ) }} + to_seconds(p.row_delay_s::bigint)
+        end as eta,
+        p.row_trip_delay_s,
+        p.changed_at
+    from last_prediction p
+    left join sched s
+        on s.mode = p.mode
+        and s.trip_id = p.trip_id
+        and s.start_date = p.start_date
+    left join {{ ref('stg_pattern_stop') }} ps
+        on ps.pattern_id = s.pattern_id
+        and ps.stop_sequence = p.stop_sequence
+),
+
 stops_ahead as (
     select
         rt.mode,
         rt.trip_id,
         rt.start_date,
-        count(*) filter (
-            where case
-                when p.row_trip_delay_s is null or rt.exit_delay_s is null
-                    then p.raw_predicted_at
-                else p.raw_predicted_at + to_seconds(
-                    (rt.exit_delay_s - p.row_trip_delay_s)::bigint
-                )
-            end > ref.left_at
-        ) as stops_ahead
+        case when count(e.eta) > 0 then
+            count(*) filter (
+                where case
+                    when e.row_trip_delay_s is null or rt.exit_delay_s is null
+                        then e.eta
+                    else e.eta + to_seconds(
+                        (rt.exit_delay_s - e.row_trip_delay_s)::bigint
+                    )
+                end > ref.left_at
+            )
+        end as stops_ahead
     from rt
-    join last_prediction p
-        on p.mode = rt.mode
-        and p.trip_id = rt.trip_id
-        and p.start_date = rt.start_date
+    join stop_eta e
+        on e.mode = rt.mode
+        and e.trip_id = rt.trip_id
+        and e.start_date = rt.start_date
     join (
         select
-            p.mode,
-            p.trip_id,
-            p.start_date,
-            coalesce(any_value(r.left_feed_at), max(p.changed_at)) as left_at
-        from last_prediction p
+            e.mode,
+            e.trip_id,
+            e.start_date,
+            coalesce(any_value(r.left_feed_at), max(e.changed_at)) as left_at
+        from stop_eta e
         join rt r
-            on r.mode = p.mode
-            and r.trip_id = p.trip_id
-            and r.start_date = p.start_date
+            on r.mode = e.mode
+            and r.trip_id = e.trip_id
+            and r.start_date = e.start_date
         group by all
     ) ref
         on ref.mode = rt.mode

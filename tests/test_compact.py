@@ -178,3 +178,18 @@ def test_compaction_duckdb_fits_the_replay_cap(tmp_path, monkeypatch):
     con = _connect(tmp_path)
     limit = con.execute("SELECT current_setting('memory_limit')").fetchone()
     assert limit[0] != "95.3 MiB"
+
+
+def test_a_spent_budget_still_merges_one_group(tmp_path: Path) -> None:
+    # Planning can take longer than the budget; each pass must still
+    # merge a group, or compaction never finishes and expiry never runs
+    # (review 2026-11-29, PR #6).
+    catalog = _build(tmp_path / "data")
+    later = T0 + timedelta(hours=2)
+    first = compact(catalog, now=later, budget_s=0)
+    assert first.groups == 1 and not first.done
+    passes = 1
+    while not compact(catalog, now=later, budget_s=0).done:
+        passes += 1
+        assert passes < 20
+    assert _files(catalog, "silver.stop_prediction") == 1

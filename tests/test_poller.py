@@ -223,3 +223,28 @@ async def test_not_modified_resets_failure_count(settings: Settings) -> None:
     rec, backoff = await c.poll_once(static)
     assert rec.status == 503
     assert backoff <= 2.0  # first failure: base backoff, no ramp
+
+
+@respx.mock
+async def test_error_text_never_keeps_the_key(
+    settings: Settings, feed: Feed
+) -> None:
+    # An error body or exception text that quotes the key is stored
+    # with the key taken out (D-001; review 2026-11-29, #12).
+    from dataclasses import replace
+
+    secret = "CANARY-0123456789abcdef"
+    settings = replace(settings, api_key=secret)
+    respx.get(feed.url).mock(
+        return_value=httpx.Response(401, text=f"bad key apikey {secret}")
+    )
+    rec, _ = await _collector(settings).poll_once(feed)
+    assert secret not in (rec.error or "")
+    assert "[redacted]" in rec.error
+    respx.get(feed.url).mock(
+        side_effect=httpx.LocalProtocolError(
+            f"Illegal header value b'apikey {secret}'"
+        )
+    )
+    rec, _ = await _collector(settings).poll_once(feed)
+    assert secret not in (rec.error or "")

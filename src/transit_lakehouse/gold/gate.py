@@ -192,17 +192,32 @@ def service_days(
     ]
 
 
+# Per-day gold tables that keep every day built (D-060), one per kind:
+# the modes they hold stay required when a mode is missing from the
+# latest build's window (review 2026-11-29, #4).
+_HISTORY = {
+    "trip_updates": "gold.dq_trip_match",
+    "vehicle_positions": "gold.dq_position_plausibility",
+}
+
+
 def feed_modes(con: duckdb.DuckDBPyConnection, kind: str) -> list[str]:
-    """Modes with a feed of this kind anywhere in the lakehouse."""
-    return [
-        m
-        for (m,) in _rows(
-            con,
-            "select distinct mode from bronze.snapshot"
-            " where kind = ? and mode is not null order by 1",
-            (kind,),
+    """Modes with a feed of this kind anywhere in the lakehouse.
+
+    bronze.snapshot holds only the last build's window (D-060), so a
+    mode absent from it all would drop out of the gate; the per-day
+    history tables keep it."""
+    sql = (
+        "select distinct mode from bronze.snapshot"
+        " where kind = ? and mode is not null"
+    )
+    history = _HISTORY.get(kind)
+    if history and _relation_exists(con, history):
+        sql += (
+            f" union select distinct mode from {history}"  # noqa: S608
+            " where mode is not null"
         )
-    ]
+    return [m for (m,) in _rows(con, f"{sql} order by 1", (kind,))]
 
 
 def trip_update_modes(con: duckdb.DuckDBPyConnection) -> list[str]:
@@ -308,10 +323,10 @@ def check_bars(
             (day,),
         )
         rows = {m: v for m, v, _ in found}
+        # A row measured on 0 samples has a null share; it is a small
+        # sample, not a missing row (review 2026-11-29, PR #3).
         small = {
-            m: n
-            for m, v, n in found
-            if sample and v is not None and (n or 0) < MIN_SAMPLE
+            m: n or 0 for m, v, n in found if sample and (n or 0) < MIN_SAMPLE
         }
         expected = (
             [m for m in modes if m in vp_modes]
@@ -321,7 +336,7 @@ def check_bars(
         name = f"bar:{bar.model}.{bar.column}"
         for mode in expected:
             value = rows.get(mode)
-            if value is not None:
+            if value is not None or mode in small:
                 continue
             exempt = (bar.model, mode) in BAR_EXEMPT
             out.append(
@@ -334,7 +349,7 @@ def check_bars(
                 )
             )
         for mode, value in rows.items():
-            if value is None:
+            if value is None and mode not in small:
                 continue
             if mode in small:
                 # Too few rows to judge a share: shown, not failed.
@@ -343,7 +358,9 @@ def check_bars(
                         name,
                         mode,
                         WARN,
-                        value=round(float(value), 6),
+                        value=None
+                        if value is None
+                        else round(float(value), 6),
                         bar=bar.threshold,
                         detail=f"only {small[mode]} rows to measure"
                         f" (under {MIN_SAMPLE})",

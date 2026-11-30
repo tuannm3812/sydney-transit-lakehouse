@@ -49,7 +49,14 @@ sample() {  # one stats file per run, so runs do not mix
 trap '[ -n "$sampler" ] && kill $sampler 2>/dev/null || true' EXIT
 
 run_stream() {  # $1 = folder under data-bench, $2 = speed
-  local dir="$1" pace="$2" name="bench-stream-$1" code
+  local dir="$1" pace="$2" name="bench-stream-$1" code produced
+  # Redpanda starts empty each run (down -v), so a folder left by an
+  # earlier run holds Spark checkpoints for offsets that no longer exist
+  # and output rows of that run (review 2026-11-29, PR #7).
+  if [ -n "$(ls -A "data-bench/$dir" 2>/dev/null)" ]; then
+    log "run $dir: data-bench/$dir is not empty; move it away first"
+    exit 1
+  fi
   log "run $dir: speed $pace, $start to $end"
   compose down -v --remove-orphans
   docker rm -f "$name" >/dev/null 2>&1 || true
@@ -67,15 +74,25 @@ run_stream() {  # $1 = folder under data-bench, $2 = speed
     docker ps -q --filter label=com.docker.compose.service=bench-produce \
       | xargs -r docker kill >/dev/null ) &
   local watch=$!
+  # The producer fails when the watcher kills it after a stream crash;
+  # read its status here, so set -e does not exit before the stream's
+  # log is kept and the watcher stopped (review 2026-11-29, PR #9).
+  set +e
   compose run --rm -e BENCH_DATA_DIR="/bench/$dir" bench-produce \
     produce --bucket "$bucket" --start "$start" --end "$end" \
     --speed "$pace" | tee -a data-bench/run_day.log
+  produced="${PIPESTATUS[0]}"
+  set -e
+  if [ "$produced" != 0 ]; then
+    docker stop "$name" >/dev/null 2>&1 || true
+  fi
   code="$(docker wait "$name")"
   kill "$watch" 2>/dev/null || true
   docker logs "$name" > "data-bench/stream-$dir.log" 2>&1
   docker rm "$name" >/dev/null
-  if [ "$code" != 0 ]; then
-    log "run $dir: stream exited $code, see data-bench/stream-$dir.log"
+  if [ "$code" != 0 ] || [ "$produced" != 0 ]; then
+    log "run $dir: stream exited $code, producer $produced;" \
+      "see data-bench/stream-$dir.log"
     exit 1
   fi
   compose run --rm -e BENCH_DATA_DIR="/bench/$dir" bench-produce \
