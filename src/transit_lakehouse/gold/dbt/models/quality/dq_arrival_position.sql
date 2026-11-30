@@ -24,7 +24,7 @@ with arr as (
 ),
 
 pos as (
-    select trip_id, start_date, event_ts, latitude, longitude
+    select mode, trip_id, start_date, event_ts, latitude, longitude
     from {{ ref('stg_rt_vehicle_position') }}
     where trip_id is not null and not coalesce(quarantined, false)
 ),
@@ -33,7 +33,8 @@ before as (
     select a.*, p.event_ts as t1, p.latitude as lat1, p.longitude as lon1
     from arr a
     asof join pos p
-        on p.trip_id = a.trip_id and p.start_date = a.start_date
+        on p.mode = a.mode
+        and p.trip_id = a.trip_id and p.start_date = a.start_date
         and p.event_ts <= a.t
 ),
 
@@ -41,7 +42,8 @@ bracketed as (
     select b.*, p.event_ts as t2, p.latitude as lat2, p.longitude as lon2
     from before b
     asof join pos p
-        on p.trip_id = b.trip_id and p.start_date = b.start_date
+        on p.mode = b.mode
+        and p.trip_id = b.trip_id and p.start_date = b.start_date
         and p.event_ts >= b.t
     where epoch(b.t - b.t1) <= 30
 ),

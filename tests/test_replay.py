@@ -243,3 +243,39 @@ def test_an_hour_where_nothing_landed_is_skipped(tmp_path: Path) -> None:
         open_catalog(replayed2, env={}),
     )
     assert stats.missing_hours and stats.hours == 0
+
+
+def test_the_seed_is_found_past_a_frozen_hour(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The hour before the start landed nothing (I-22): the seed comes
+    from the hour before that, not from nothing (D-067)."""
+    import json
+
+    live = _live(tmp_path)
+    bucket = _bucket(live, tmp_path)
+    start, end = T0 + timedelta(hours=2), T0 + timedelta(hours=3)
+    frozen = T0 + timedelta(hours=1)
+    gap = f"date={frozen:%Y-%m-%d}/hour={frozen:%H}"
+    (bucket / f"raw/feed={TU_FEED.name}/{gap}.tar").unlink()
+    manifest = bucket / f"manifest/feed={TU_FEED.name}/{gap}.jsonl"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"outcome": "unchanged"}) + "\n")
+
+    def first_emitted(lookback: int) -> int:
+        monkeypatch.setattr(rp, "SEED_LOOKBACK_HOURS", lookback)
+        out = tmp_path / f"replay-{lookback}"
+        out.mkdir()
+        catalog = open_catalog(out, env={})
+        rp.replay(rp.LocalTars(bucket), [TU_FEED], start, end, out, catalog)
+        snap = catalog.load_table("bronze.snapshot").scan().to_arrow()
+        first = min(snap.column("fetched_at").to_pylist())
+        return next(
+            r["rows_emitted"]
+            for r in snap.to_pylist()
+            if r["fetched_at"] == first
+        )
+
+    unseeded = first_emitted(1)
+    seeded = first_emitted(24)
+    assert seeded < unseeded

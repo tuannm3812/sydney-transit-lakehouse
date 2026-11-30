@@ -166,10 +166,15 @@ class Collector:
                 headers=self._conditional_headers(feed),
             )
             status = resp.status_code
-            headers = keep_headers(resp.headers)
+            headers = {
+                k: self._redact(v)
+                for k, v in keep_headers(resp.headers).items()
+            }
             payload = resp.content
             if status != 200:
-                error = self._redact(resp.text[:300])
+                # Redact first: a key straddling the cut would keep its
+                # first part (second Codex review, D-067).
+                error = self._redact(resp.text)[:300]
         except httpx.HTTPError as exc:
             error = self._redact(f"{type(exc).__name__}: {exc}")
         fetched_at = self.clock()

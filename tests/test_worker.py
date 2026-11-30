@@ -729,3 +729,13 @@ def test_a_pass_reports_its_stamp_to_commit_time(data_dir: Path) -> None:
     stats = run_once(data_dir, open_catalog(data_dir, env={}), [TU_FEED])
     assert stats.commits > 0 and stats.commit_s > 0
     assert "stamp to last commit" in stats.summary()
+
+
+def test_latency_counts_files_with_no_stamp() -> None:
+    """A file with no ingested_at fails its feed (D-067)."""
+    from transit_lakehouse.worker.latency import FeedLatency, table_text
+
+    assert not FeedLatency("a", 3, 1.0, 2.0, 3.0, unmeasured=1).ok
+    none = FeedLatency("a", 1, None, None, None, unmeasured=1)
+    assert not none.ok and "n/a" in table_text([none])
+    assert FeedLatency("a", 3, 1.0, 2.0, 3.0).ok

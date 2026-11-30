@@ -224,6 +224,31 @@ def trip_update_modes(con: duckdb.DuckDBPyConnection) -> list[str]:
     return feed_modes(con, "trip_updates")
 
 
+def configured_modes(feeds_path: Path | None) -> list[str]:
+    """Modes of the enabled trip-update feeds in the collector config.
+
+    The lakehouse only knows modes that have arrived at least once; a
+    feed that never delivered would never be required. The config keeps
+    every enabled mode expected (second Codex review, D-067). A path
+    that is given but missing is an error, not an empty config: a wrong
+    mount would otherwise drop the configured modes in silence (third
+    Codex review)."""
+    if feeds_path is None:
+        return []
+    if not feeds_path.exists():
+        raise FileNotFoundError(f"feeds config not found: {feeds_path}")
+    from transit_lakehouse.collector.config import load_feeds
+    from transit_lakehouse.worker.silver import mode_of
+
+    return sorted(
+        {
+            mode_of(f.name)
+            for f in load_feeds(feeds_path)
+            if f.kind == "trip_updates"
+        }
+    )
+
+
 # --- checks --------------------------------------------------------------
 
 
@@ -671,9 +696,12 @@ def run_gate(
     grace_minutes: int = 180,
     modes: list[str] | None = None,
     now: datetime | None = None,
+    expected_modes: list[str] | None = None,
 ) -> dict[str, Any]:
     bars = quality_bars()
-    modes = modes or trip_update_modes(con)
+    modes = modes or sorted(
+        set(trip_update_modes(con)) | set(expected_modes or [])
+    )
     judged = [
         judge_day(con, d, complete, end, modes, bars)
         for d, complete, end in service_days(con, grace_minutes)
