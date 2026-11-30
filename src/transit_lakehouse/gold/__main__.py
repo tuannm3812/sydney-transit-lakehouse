@@ -253,6 +253,7 @@ def run_gate(args: argparse.Namespace) -> int:
             days_needed=args.days,
             grace_minutes=args.grace_minutes,
             modes=args.mode or None,
+            expected_modes=gate.configured_modes(args.feeds),
         )
     if args.json:
         gate.write_json(result, args.json)
@@ -319,6 +320,12 @@ def main(argv: list[str] | None = None) -> int:
         help="as the build's outcome_grace_minutes",
     )
     g.add_argument("--mode", action="append", help="repeat; default all")
+    g.add_argument(
+        "--feeds",
+        type=Path,
+        default=Path(os.environ.get("FEEDS_CONFIG", "config/feeds.toml")),
+        help="collector config: its trip-update modes are always expected",
+    )
     g.add_argument("--json", type=Path, help="write the result here")
     gr = sub.add_parser("gate-report", help="draft the R2-02 gate report")
     gate_report.add_arguments(gr)

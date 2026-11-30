@@ -40,6 +40,22 @@ if [ "$a" != "$b" ]; then
 fi
 log "protobuf $a in both images"
 
+# A rerun must start clean, and is checked before the 24 h run, not
+# after it: a run folder holds Spark checkpoints for offsets that no
+# longer exist, the worker's lakehouse would resume instead of
+# rebuilding, and stats files are appended to (review 2026-11-29, PR #7;
+# second Codex review, D-067).
+for dir in paced flat worker worker-scratch; do
+  if [ -n "$(ls -A "data-bench/$dir" 2>/dev/null)" ]; then
+    log "data-bench/$dir is not empty; move it away first"
+    exit 1
+  fi
+done
+if ls data-bench/stats-*.jsonl >/dev/null 2>&1; then
+  log "data-bench holds stats files of an earlier run; move them away first"
+  exit 1
+fi
+
 sampler=""
 sample() {  # one stats file per run, so runs do not mix
   [ -n "$sampler" ] && kill "$sampler" 2>/dev/null || true
@@ -50,13 +66,6 @@ trap '[ -n "$sampler" ] && kill $sampler 2>/dev/null || true' EXIT
 
 run_stream() {  # $1 = folder under data-bench, $2 = speed
   local dir="$1" pace="$2" name="bench-stream-$1" code produced
-  # Redpanda starts empty each run (down -v), so a folder left by an
-  # earlier run holds Spark checkpoints for offsets that no longer exist
-  # and output rows of that run (review 2026-11-29, PR #7).
-  if [ -n "$(ls -A "data-bench/$dir" 2>/dev/null)" ]; then
-    log "run $dir: data-bench/$dir is not empty; move it away first"
-    exit 1
-  fi
   log "run $dir: speed $pace, $start to $end"
   compose down -v --remove-orphans
   docker rm -f "$name" >/dev/null 2>&1 || true

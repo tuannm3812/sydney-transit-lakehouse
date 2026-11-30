@@ -50,6 +50,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(f"bucket {args.bucket} reachable")
     now = datetime.now(UTC)
+    try:
+        with core.offload_lock(args.data_dir):
+            res = _run(args, s3, now)
+    except core.OffloadBusyError as exc:
+        print(f"{exc}; not running", file=sys.stderr)
+        return 0  # the running one does the work; the next cron retries
+    print(
+        f"{args.command}: {res.uploaded} done, {res.skipped} already done, "
+        f"{res.failed} failed, {res.bytes:,} bytes"
+    )
+    return 1 if res.failed else 0
+
+
+def _run(args, s3, now):
     if args.command == "upload":
         res = core.upload(
             args.data_dir,
@@ -68,11 +82,7 @@ def main(argv: list[str] | None = None) -> int:
             keep=parse_window(args.keep),
             dry_run=args.dry_run,
         )
-    print(
-        f"{args.command}: {res.uploaded} done, {res.skipped} already done, "
-        f"{res.failed} failed, {res.bytes:,} bytes"
-    )
-    return 1 if res.failed else 0
+    return res
 
 
 if __name__ == "__main__":

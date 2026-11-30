@@ -138,3 +138,17 @@ def test_round_trip_against_moto(tmp_path: Path, monkeypatch) -> None:
             tmp_path, s3, "raw-bucket", NOW, keep, log=lambda _: None
         )
         assert pr.uploaded == 1 and not old.exists()
+
+
+def test_only_one_offload_run_at_a_time(tmp_path) -> None:
+    """Overlapping runs once shared one temp tar (D-067)."""
+    import pytest
+
+    with (
+        core.offload_lock(tmp_path),
+        pytest.raises(core.OffloadBusyError),
+        core.offload_lock(tmp_path),
+    ):
+        pass
+    with core.offload_lock(tmp_path):  # released again
+        pass

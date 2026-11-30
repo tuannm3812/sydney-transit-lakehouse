@@ -763,7 +763,15 @@ def test_cli_exit_code_and_json(tmp_path: Path) -> None:
     (data / "gold").mkdir(parents=True)
     make_db(data / "gold" / "transit.duckdb")
     out = tmp_path / "gate.json"
-    args = ["--data-dir", str(data), "gate", "--json", str(out)]
+    args = [
+        "--data-dir",
+        str(data),
+        "gate",
+        "--json",
+        str(out),
+        "--feeds",
+        str(tmp_path / "no-feeds.toml"),
+    ]
     assert main(args) == 1  # 2 of 7 days
     assert json.loads(out.read_text())["streak_days"] == 2
     assert main([*args, "--days", "2"]) == 0
@@ -816,3 +824,24 @@ def test_gate_on_a_real_dbt_build(gold_db: Path) -> None:  # noqa: F811
     assert checks[("modes", "bus")]["status"] == "pass"
     assert checks[("operators:rule", "bus")]["status"] == "pass"
     assert checks[("operators:mart", "bus")]["status"] == "pass"
+
+
+def test_a_configured_mode_that_never_arrived_fails(db: Path) -> None:
+    # No train row anywhere in the lakehouse: still expected (D-067).
+    res = run(db, expected_modes=["train"])
+    assert "train" in res["modes"]
+    assert ("2026-11-25", "modes", "train") in failed(res)
+
+
+def test_configured_modes_read_the_trip_update_feeds(tmp_path: Path) -> None:
+    path = tmp_path / "feeds.toml"
+    path.write_text(
+        "[[feeds]]\nname = 'buses_tripupdates'\nkind = 'trip_updates'\n"
+        "path = '/a'\n"
+        "[[feeds]]\nname = 'buses_vehiclepos'\nkind = 'vehicle_positions'\n"
+        "path = '/b'\n"
+        "[[feeds]]\nname = 'ferries_tripupdates'\nkind = 'trip_updates'\n"
+        "path = '/c'\nenabled = false\n"
+    )
+    assert gate.configured_modes(path) == ["bus"]
+    assert gate.configured_modes(tmp_path / "missing.toml") == []

@@ -148,6 +148,9 @@ def _hour_dir(data_dir: Path, feed: str, hour: datetime) -> Path:
     )
 
 
+SEED_LOOKBACK_HOURS = 24
+
+
 def _manifest_key(feed: str, hour: datetime) -> str:
     return f"manifest/feed={feed}/date={hour:%Y-%m-%d}/hour={hour:%H}.jsonl"
 
@@ -365,9 +368,18 @@ def replay(
         if refetch:
             # Seed: the last snapshot of the hour before, so the first
             # rows are diffed as the live worker diffed them.
-            seed = _extract(
-                source, feed.name, first - timedelta(hours=1), data_dir
-            )
+            # An hour that landed nothing (a frozen feed, I-22) holds no
+            # seed, so look further back past such hours, up to a day
+            # (second Codex review, D-067).
+            back = first - timedelta(hours=1)
+            seed = _extract(source, feed.name, back, data_dir)
+            for _ in range(SEED_LOOKBACK_HOURS - 1):
+                if seed or not _landed_nothing(
+                    source, feed.name, back, data_dir
+                ):
+                    break
+                back -= timedelta(hours=1)
+                seed = _extract(source, feed.name, back, data_dir)
             if seed:
                 seed = _trim_to_readable(data_dir, feed.name, seed)
         elif min(marks.values()):

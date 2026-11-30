@@ -78,3 +78,15 @@ def test_repeated_401_backs_off_long() -> None:
     v = classify(401, {}, AUTH_GRACE_FAILURES, now=NOW)
     assert v.reason == "unauthorised"
     assert v.backoff_s >= AUTH_BACKOFF_S
+
+
+def test_backoff_survives_a_days_long_outage() -> None:
+    # 2.0 ** 1024 overflows; days of 15 s failures get there (D-067).
+    import random
+
+    from transit_lakehouse.collector.policy import (
+        MAX_BACKOFF_S,
+        exponential_backoff,
+    )
+
+    assert exponential_backoff(5000, random.Random(1)) <= MAX_BACKOFF_S
