@@ -205,10 +205,11 @@ def run_loop(
     Once an hour the closed hours' small files are compacted
     (compact.py), at most ``COMPACT_BUDGET_S`` per pass, so an hour's
     compaction spreads over passes and new files keep landing; then old
-    snapshots expire. Metadata is swept once a day (D-063)."""
+    snapshots expire. A backlog that runs into the next hour expires
+    once an hour anyway (D-067). Metadata is swept once a day (D-063)."""
     from transit_lakehouse.worker.compact import compact
 
-    compacted_hour = None
+    compacted_hour = expired_hour = behind_since = None
     swept_at = time.monotonic()
     while not should_stop():
         tick = time.monotonic()
@@ -230,22 +231,35 @@ def run_loop(
                 # snapshots would pile up and slow every commit.
                 log.exception("compact failed")
                 done = True
+            behind_since = None if done else behind_since or hour
+            # A backlog that runs into the next hour must not hold up
+            # expiry either: every slice and pass adds snapshots, each
+            # commit slows, and the backlog clears ever slower (D-067).
+            behind = behind_since is not None and behind_since != hour
+            if (done or behind) and expired_hour != hour:
+                swept_at = _expire(catalog, swept_at)
+                expired_hour = hour
             if done:
-                try:
-                    sweep = time.monotonic() - swept_at > SWEEP_EVERY_S
-                    gone = expire(catalog, EXPIRE_AFTER, sweep=sweep)
-                    log.info(
-                        "expire: %d snapshots%s",
-                        sum(gone.values()),
-                        ", swept" if sweep else "",
-                    )
-                    swept_at = time.monotonic() if sweep else swept_at
-                except Exception:
-                    log.exception("expire failed")
                 compacted_hour = hour  # next try is next hour
         deadline = tick + interval_s
         while not should_stop() and time.monotonic() < deadline:
             time.sleep(min(1.0, deadline - time.monotonic()))
+
+
+def _expire(catalog: Catalog, swept_at: float) -> float:
+    """Expire old snapshots, sweeping once a day; return ``swept_at``."""
+    try:
+        sweep = time.monotonic() - swept_at > SWEEP_EVERY_S
+        gone = expire(catalog, EXPIRE_AFTER, sweep=sweep)
+        log.info(
+            "expire: %d snapshots%s",
+            sum(gone.values()),
+            ", swept" if sweep else "",
+        )
+        return time.monotonic() if sweep else swept_at
+    except Exception:
+        log.exception("expire failed")
+        return swept_at
 
 
 COMPACT_BUDGET_S = 15.0  # per pass; one bus hour takes ~7 s (D-061)
