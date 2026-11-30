@@ -172,6 +172,8 @@ public:
   bunching_hotspots:
     source: mart_bunching_hotspot
     description: Hot spots with 3 or more gaps and a known stop position (the map).
+    columns:
+      last_day: The newest service day in the cell; the site takes each stop's name and position from its newest cell.
   bunching_by_hour:
     source: mart_bunching_hotspot
     description: Every gap by mode, day type and local hour (the by-hour chart, D-051).

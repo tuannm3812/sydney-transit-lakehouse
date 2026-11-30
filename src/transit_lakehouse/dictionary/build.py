@@ -248,6 +248,14 @@ def public_tables(gold: list[TableDoc]) -> list[TableDoc]:
     for name, table in by_name.items():
         cols = ", ".join(f'"{c.name}" {c.type}' for c in table.columns)
         con.execute(f"create table gold.{name} ({cols})")
+    # The bunching tables place stops from the timetable (publish.py);
+    # only the columns that query reads are needed to type them.
+    con.execute("create schema silver")
+    con.execute(
+        "create table silver.timetable_stop (version varchar,"
+        " stop_id varchar, stop_name varchar, stop_lat double,"
+        " stop_lon double)"
+    )
     prepare(con)
     out = []
     for name, sql in TABLES.items():

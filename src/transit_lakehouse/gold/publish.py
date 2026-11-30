@@ -138,6 +138,7 @@ WINDOWED_HOTSPOT = """
             -- mart_bunching_hotspot does for every day built
             arg_max(version, service_date) as version,
             count(distinct service_date) as service_days,
+            max(service_date) as last_day,
             count(*) as headways,
             count(*) filter (bunched) as bunched,
             count(*) filter (overtaken) as overtaken,
@@ -211,11 +212,11 @@ def prepare(
     """Create ``public_hotspot``, which the bunching tables read."""
     window = _window(date_from, date_to)
     hotspot = (
+        # Unwindowed too, so every publish carries last_day (the map
+        # takes each stop's newest name and position by it).
         WINDOWED_HOTSPOT.format(
             window=window.replace("service_date", "h.service_date")
         )
-        if window
-        else "select * from gold.mart_bunching_hotspot"
     )
     con.execute(f"create or replace temp view public_hotspot as {hotspot}")
 

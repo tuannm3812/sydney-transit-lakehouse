@@ -16,11 +16,13 @@ select
     end as mode_name,
     region,
     route_id,
-    any_value(route_short_name) as route_short_name,
+    arg_max(route_short_name, last_day) as route_short_name,
     stop_id,
-    any_value(stop_name) as stop_name,
-    any_value(stop_lat) as stop_lat,
-    any_value(stop_lon) as stop_lon,
+    -- the stop as the newest day had it (a timetable change can rename
+    -- or move it within the window)
+    arg_max(stop_name, last_day) as stop_name,
+    arg_max(stop_lat, last_day) as stop_lat,
+    arg_max(stop_lon, last_day) as stop_lon,
     day_type,
     sum(headways) as headways,
     sum(bunched) as bunched,

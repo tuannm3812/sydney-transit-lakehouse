@@ -40,7 +40,9 @@ from transit.quality
 ## Realtime trips that match the timetable
 
 ```sql match
-select service_date, mode_name, realtime_trips, matched_trips, match_share
+select
+    service_date, mode_name, realtime_trips, matched_trips, match_share,
+    unplanned_trips + blip_trips + unlisted_trips as set_aside
 from transit.trip_match
 order by service_date desc, mode_name
 ```
@@ -48,10 +50,13 @@ order by service_date desc, mode_name
 <DataTable data={match} emptySet=pass emptyMessage="No rows for this selection yet" rows=20>
   <Column id=service_date title="Day" />
   <Column id=mode_name title="Mode" />
-  <Column id=realtime_trips title="Live trips" fmt=num0 />
+  <Column id=realtime_trips title="Live trips checked" fmt=num0 />
   <Column id=matched_trips title="Matched trips" fmt=num0 />
   <Column id=match_share title="Matched" fmt=pct1 />
+  <Column id=set_aside title="Set aside" fmt=num0 />
 </DataTable>
+
+A live trip is checked unless it is one the timetable could not hold, and those are set aside: Sydney Trains' unplanned runs, trip ids seen for only a moment, and train trip ids in no published timetable (D-059).
 
 ## Checks that failed
 
@@ -71,9 +76,13 @@ order by node
 
 A check can fail on a day the site does not show: each build starts a day early and the first day is only partly captured, so its few trips can miss a threshold.
 
-{:else}
+{:else if summary.length > 0 && summary[0].tests > 0}
 
 Every check in the last build passed.
+
+{:else}
+
+No check results are recorded for this build.
 
 {/if}
 

@@ -13,6 +13,11 @@ sidebar_position: 3
   };
   // Stadia Maps (D-069): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
+  // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
+  const tileCredit =
+    '<a href="https://stadiamaps.com/" target="_blank" rel="noopener">© Stadia Maps</a> ' +
+    '<a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
 </script>
 
 <div class="lede">
@@ -64,7 +69,7 @@ having sum(headways) >= 10 and sum(bunched) >= 3
   startingLong={151.1}
   startingZoom={10}
   basemap={baseTiles}
-  attribution="© Stadia Maps © OpenMapTiles © OpenStreetMap contributors"
+  attribution={tileCredit}
   height={520}
   title="Where gaps are bunched"
   tooltipType=hover
