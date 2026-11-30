@@ -2,7 +2,7 @@
 
     python -m transit_lakehouse.worker run --once      # one pass
     python -m transit_lakehouse.worker run --loop 30   # always-on (D-061)
-    python -m transit_lakehouse.worker expire --older-than 24h
+    python -m transit_lakehouse.worker expire --older-than 2h
     python -m transit_lakehouse.worker status          # rows, watermarks
     python -m transit_lakehouse.worker compact         # merge small files
     python -m transit_lakehouse.worker latency --start 2026-11-29T00:00 \\
@@ -99,6 +99,7 @@ def _replay_or_verify(args, catalog, feeds) -> int:
             scratch,
             catalog,
             maintain_every=args.maintain_every,
+            allow_missing=args.allow_missing,
         )
     print(
         f"replayed {stats.hours} hours, {stats.files} files, "
@@ -107,8 +108,13 @@ def _replay_or_verify(args, catalog, feeds) -> int:
     )
     for name in stats.skipped:
         print(f"skipped {name}: already built to the end")
+    for key in stats.empty_hours:
+        print(f"empty {key}: the manifest shows nothing landed")
     for key in stats.missing_hours:
         print(f"missing {key}")
+    if stats.missing_hours and not args.allow_missing:
+        print("stopped at the first missing hour of each feed above")
+        return 1
     return 0
 
 
@@ -135,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         "--max-files", type=int, help="per feed per run (backfill pacing)"
     )
     exp = sub.add_parser("expire", help="expire old Iceberg snapshots")
-    exp.add_argument("--older-than", default="24h")
+    exp.add_argument("--older-than", default="2h")
     sub.add_parser("status", help="rows and watermarks per table")
     cmp = sub.add_parser(
         "compact",
@@ -167,6 +173,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     rep.add_argument(
         "--feed", action="append", help="default: every enabled feed"
+    )
+    rep.add_argument(
+        "--allow-missing",
+        action="store_true",
+        help="skip hours with no tar (a known collector outage) instead "
+        "of stopping the feed there and exiting 1",
     )
     rep.add_argument(
         "--exclude-feed",
@@ -228,7 +240,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps([asdict(r) | {"ok": r.ok} for r in rows]))
         else:
             print(table_text(rows))
-        return 0 if rows and all(r.ok for r in rows) else 1
+        # Every enabled realtime feed must have rows in the window: one
+        # healthy feed alone passed before (review 2026-11-29, PR #5).
+        expected = {f.name for f in load_feeds(args.feeds) if f.is_realtime}
+        missing = sorted(expected - {r.feed for r in rows})
+        for name in missing:
+            print(f"missing {name}: no files in the window")
+        return 0 if rows and not missing and all(r.ok for r in rows) else 1
     if args.cmd == "expire":
         removed = expire(catalog, parse_window(args.older_than))
         for name, n in removed.items():

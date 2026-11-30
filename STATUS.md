@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-11-28 (Phase 0 gate passed, D-058).*
+*Rewritten in place. Last updated 2026-11-29 (Phase 1 gate passed, D-064).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -59,7 +59,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets: Phase 
 
 ## Reports
 
-Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (final, fail on 29 Nov; fixes in D-061).
+Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (superseded: failed on 29 Nov, fixes in D-061 and D-063), R1-03 Phase 1 gate rerun (final, pass).
 
 ## Phase 1, started 2026-11-18 on branches (docs/9_phase1.md)
 
@@ -74,8 +74,10 @@ Built against tests and captured data while the capture run finishes; nothing is
 - [x] Memory on Linux (Docker, 900 MB cap): realtime about 530 MB, timetable about 737 MB, no OOM
 - [x] Gate-day backfill ready: replay builds straight into the live lakehouse, oldest first, and resumes after a cut; `scripts/backfill.sh` dry-run in Docker on 27 Nov matches a live-only build (D-056)
 - [x] Gate day: S3 backfill into the live lakehouse finished 28 Nov 17:14 UTC; the live worker started 22:23 UTC at fb2d0ae (D-043, D-056)
-- [ ] **Phase 1 gate check.** First try 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24), bus trip updates p95 62.0 s at a 60 s loop; the 54 table-hours that replayed were identical. Fixes in D-061 (30 s loop, lighter compaction; full day replays under a 650 MiB cap in the cloud). Next: deploy, then rerun the check (needs Mike's SSH approval naming the commit)
-- [ ] Redpanda + Spark benchmark: one on-demand day around 3 Dec, outside the Phase 1 gate (D-041; Mike starts and stops the instance)
+- [x] **Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03):** 28 Nov replayed from S3 inside 650 MB (peak 562 MB), 672 of 672 table-hours identical, p95 fetch to the pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s; commit time not yet measured). The first try that morning failed (R1-02): replay OOM in compaction (I-24) and bus trip updates p95 62.0 s; fixed by D-061 (30 s loop, lighter compaction) and D-063 (maintenance no longer pauses loading, I-25)
+- [ ] Weekday peak latency to the committed row: `worker latency` over 29 Nov 20:00 to 23:00 UTC (Mon 30 Nov 7 to 10 am Sydney), plus each pass's duration from the worker log as an upper bound on stamp-to-commit time; needs Mike's SSH approval naming the commit
+- [x] Redpanda + Spark benchmark built and rehearsed in the cloud on the real 25 Nov 8 am peak hour: Spark's tables equal the worker replay's, 28 of 28 table-hours identical (D-062, docs/13_spark_benchmark.md)
+- [ ] Redpanda + Spark benchmark day, around 3 Dec, outside the Phase 1 gate (D-041; Mike starts and stops the instance; runbook in docs/13_spark_benchmark.md)
 - [ ] Re-decide the long-term host before the AWS credits run out (D-015)
 
 ## Phase 2, started 2026-11-21 on branches (docs/11_phase2.md)

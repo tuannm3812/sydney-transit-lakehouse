@@ -141,6 +141,16 @@ class Collector:
     def stop(self) -> None:
         self._stop.set()
 
+    def _redact(self, text: str) -> str:
+        """Error text with the API key taken out, before the manifest
+        keeps it (D-001; review 2026-11-29, #12)."""
+        key = self.settings.api_key
+        if len(key) < 8:  # a test stub; a real key is far longer
+            return text
+        for shown in (key, repr(key)[1:-1], repr(key.encode())[2:-1]):
+            text = text.replace(shown, "[redacted]")
+        return text
+
     async def poll_once(self, feed: Feed) -> tuple[PollRecord, float]:
         """Fetch one snapshot. Returns the record and a backoff in s."""
         await self.limiter.wait()
@@ -156,12 +166,17 @@ class Collector:
                 headers=self._conditional_headers(feed),
             )
             status = resp.status_code
-            headers = keep_headers(resp.headers)
+            headers = {
+                k: self._redact(v)
+                for k, v in keep_headers(resp.headers).items()
+            }
             payload = resp.content
             if status != 200:
-                error = resp.text[:300]
+                # Redact first: a key straddling the cut would keep its
+                # first part (second Codex review, D-067).
+                error = self._redact(resp.text)[:300]
         except httpx.HTTPError as exc:
-            error = f"{type(exc).__name__}: {exc}"
+            error = self._redact(f"{type(exc).__name__}: {exc}")
         fetched_at = self.clock()
         latency_ms = (time.monotonic() - started) * 1000
 

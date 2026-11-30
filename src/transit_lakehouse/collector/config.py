@@ -128,6 +128,14 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
             "TFNSW_API_KEY is not set. Copy .env.example to .env and "
             "paste your Open Data Hub key (see docs/5_api_token_setup.md)."
         )
+    if any(c.isspace() or not c.isprintable() for c in api_key):
+        # Never echo the value: httpx puts a header it cannot send into
+        # its error text, which the manifest keeps (review 2026-11-29,
+        # #12).
+        raise ConfigError(
+            "TFNSW_API_KEY contains whitespace or a control character; "
+            "check .env (the value is not shown)."
+        )
     feeds_path = Path(env.get("FEEDS_CONFIG", "config/feeds.toml"))
     return Settings(
         api_key=api_key,

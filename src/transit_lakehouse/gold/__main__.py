@@ -116,9 +116,15 @@ def build(
     views = build_views(data_dir, since, until)
     for v in views:
         log.info("view %s over %d files", v.name, v.files)
-    ok = run_dbt(dbt_args("build", data_dir, variables, select), paths["db"])
     results = paths["target"] / "run_results.json"
-    if results.exists():
+    # A dbt run that fails before it writes its results (a parse error)
+    # must not leave the last run's file to be recorded as this one's
+    # (review 2026-11-29, #5).
+    results.unlink(missing_ok=True)
+    ok = run_dbt(dbt_args("build", data_dir, variables, select), paths["db"])
+    if not results.exists():
+        log.error("dbt wrote no run_results.json; nothing recorded")
+    else:
         window = (
             variables.get("service_date_from"),
             variables.get("service_date_to"),
@@ -248,6 +254,7 @@ def run_gate(args: argparse.Namespace) -> int:
             days_needed=args.days,
             grace_minutes=args.grace_minutes,
             modes=args.mode or None,
+            expected_modes=gate.configured_modes(args.feeds),
         )
     if args.json:
         gate.write_json(result, args.json)
@@ -326,6 +333,12 @@ def main(argv: list[str] | None = None) -> int:
         help="as the build's outcome_grace_minutes",
     )
     g.add_argument("--mode", action="append", help="repeat; default all")
+    g.add_argument(
+        "--feeds",
+        type=Path,
+        default=Path(os.environ.get("FEEDS_CONFIG", "config/feeds.toml")),
+        help="collector config: its trip-update modes are always expected",
+    )
     g.add_argument("--json", type=Path, help="write the result here")
     gr = sub.add_parser("gate-report", help="draft the R2-02 gate report")
     gate_report.add_arguments(gr)

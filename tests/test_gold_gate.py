@@ -19,6 +19,14 @@ from transit_lakehouse.gold import gate, gate_report
 from transit_lakehouse.gold.__main__ import main
 from transit_lakehouse.reports.render import parse
 
+DBT_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "transit_lakehouse"
+    / "gold"
+    / "dbt"
+)
+
 D1, D2 = date(2026, 11, 25), date(2026, 11, 26)
 MODES = ("bus", "ferry")
 SNAP_INSERT = (
@@ -205,46 +213,40 @@ def db(tmp_path: Path) -> Path:
     return make_db(tmp_path / "transit.duckdb")
 
 
-def retrip(con: duckdb.DuckDBPyConnection) -> None:
-    """gold.dq_trip_left from the staging and bronze rows, as dbt does."""
-    con.execute(
-        """
-        create or replace table gold.dq_trip_left as
-        with removals as (
-            select service_date, feed, mode, fetched_at,
-                count(*) as removed,
-                count(*) filter (coalesce(stop_count, -1) <> 0)
-                    as with_stops
-            from staging.stg_rt_trip_state
-            where trip_status = 'REMOVED' group by all
-        ),
-        snaps as (
-            select feed, fetched_at, entities,
-                lag(entities) over (partition by feed order by fetched_at)
-                    as prev_entities
-            from bronze.snapshot
-            where kind = 'trip_updates'
-                and (decode_error is null
-                    or decode_error like 'partial_decode%')
-        ),
-        joined as (
-            select r.*, s.entities, s.prev_entities,
-                s.prev_entities >= 50
-                    and r.removed / s.prev_entities > 0.5 as mass,
-                s.entities = 0 and r.mode = 'train' as empty_ok
-            from removals r
-            left join snaps s
-                on s.feed = r.feed and s.fetched_at = r.fetched_at
-        )
-        select service_date, mode, sum(removed) as removed_rows,
-            sum(with_stops) as removed_with_stops,
-            max(removed / prev_entities) filter (prev_entities > 0)
-                as worst_removed_share,
-            count(*) filter (mass and not empty_ok) as mass_endings,
-            count(*) filter (mass and empty_ok) as empty_endings
-        from joined group by all
-        """
+def render_model(path: Path) -> str:
+    """A dbt model's SQL with its Jinja filled in as dbt would, for the
+    hand-made tables here: the test runs the production model, not a
+    copy of it (review 2026-11-29, #13)."""
+    import jinja2
+    import yaml
+
+    project = DBT_DIR / "dbt_project.yml"
+    variables = yaml.safe_load(project.read_text())["vars"]
+
+    def var(name: str):
+        return variables[name]
+
+    def mode_list(name: str) -> str:
+        return "(" + ", ".join(f"'{m}'" for m in variables[name]) + ")"
+
+    def ref(name: str) -> str:
+        return f"staging.{name}" if name.startswith("stg_") else f"gold.{name}"
+
+    env = jinja2.Environment(autoescape=False)  # noqa: S701 (SQL)
+    return env.from_string(path.read_text()).render(
+        var=var,
+        mode_list=mode_list,
+        ref=ref,
+        source=lambda schema, table: f"{schema}.{table}",
+        per_day=lambda *a, **k: "",
+        window_rows=lambda *a, **k: "",
     )
+
+
+def retrip(con: duckdb.DuckDBPyConnection) -> None:
+    """gold.dq_trip_left from the staging and bronze rows, by the model."""
+    sql = render_model(DBT_DIR / "models" / "quality" / "dq_trip_left.sql")
+    con.execute(f"create or replace table gold.dq_trip_left as {sql}")
 
 
 def run(db: Path, **kw) -> dict:
@@ -285,6 +287,21 @@ def test_two_green_days_are_a_run_of_two(db: Path) -> None:
     assert not res["passed"]
     assert res["earliest_pass_day"] == "2026-12-01"
     assert run(db, days_needed=2)["passed"]
+
+
+def test_a_mode_missing_from_the_window_is_still_required(db: Path) -> None:
+    # bronze.snapshot holds only the last build's window (D-060): the
+    # ferry feed absent from it all must not drop ferry from the gate,
+    # whose history says it ran (review 2026-11-29, #4)
+    sql(
+        db,
+        "delete from bronze.snapshot where mode = 'ferry'",
+        "delete from gold.dq_trip_match"
+        " where mode = 'ferry' and service_date = date '2026-11-26'",
+    )
+    res = run(db)
+    assert res["modes"] == ["bus", "ferry"]
+    assert ("2026-11-26", "modes", "ferry") in failed(res)
 
 
 def test_a_day_whose_grace_has_not_passed_is_open(db: Path) -> None:
@@ -372,6 +389,33 @@ def test_mode_option_leaves_other_modes_out(db: Path) -> None:
     assert failed(res) == set()
     modes = {c["mode"] for d in res["days"] for c in d["checks"]}
     assert modes == {None, "bus"}
+
+
+def test_a_share_from_no_rows_warns(db: Path) -> None:
+    # a train day with only delay predictions checks no schedule at all:
+    # the share is null, which is a small sample, not a missing row
+    # (D-059; review 2026-11-29, PR #3)
+    sql(
+        db,
+        "update gold.dq_stop_arrival set schedule_agree_share = null,"
+        " schedule_checked = 0 where mode = 'ferry'",
+    )
+    res = run(db)
+    assert failed(res) == set()
+    [check] = [
+        c
+        for c in res["days"][0]["checks"]
+        if c["check"] == "bar:dq_stop_arrival.schedule_agree_share"
+        and c["mode"] == "ferry"
+    ]
+    assert check["status"] == "warn" and check["value"] is None
+    # a mode with no row at all still fails
+    sql(db, "delete from gold.dq_stop_arrival where mode = 'ferry'")
+    assert (
+        "2026-11-25",
+        "bar:dq_stop_arrival.schedule_agree_share",
+        "ferry",
+    ) in failed(run(db))
 
 
 def test_a_share_from_few_rows_warns(db: Path) -> None:
@@ -637,6 +681,37 @@ def test_one_snapshot_ending_most_trips_fails(
     assert failed(run(db)) == {("2026-11-25", "trip_left:burst", "bus")}
 
 
+def test_a_burst_split_across_two_service_days_still_fails(db: Path) -> None:
+    # One snapshot ends all 120 trips, 60 of the 25th (after midnight)
+    # and 60 of the 26th: each day's half is exactly 50%, not over it,
+    # but the snapshot ended 100% (review 2026-11-29, #6).
+    t = datetime(2026, 11, 25, 14, 30, tzinfo=UTC)
+    with duckdb.connect(str(db)) as con:
+        con.execute(
+            SNAP_INSERT
+            + " ('bus_tripupdates', 'bus', 'trip_updates', ?, 120)",
+            [t],
+        )
+        con.execute(
+            SNAP_INSERT + " ('bus_tripupdates', 'bus', 'trip_updates', ?, 0)",
+            [t + timedelta(seconds=30)],
+        )
+        for i in range(120):
+            con.execute(
+                "insert into staging.stg_rt_trip_state values"
+                " ('bus', 'bus_tripupdates', ?, ?, 'REMOVED', 0, ?)",
+                [
+                    f"x{i}",
+                    "2026-11-25" if i < 60 else "2026-11-26",
+                    t + timedelta(seconds=30),
+                ],
+            )
+    assert {f for f in failed(run(db)) if f[1] == "trip_left:burst"} == {
+        ("2026-11-25", "trip_left:burst", "bus"),
+        ("2026-11-26", "trip_left:burst", "bus"),
+    }
+
+
 def test_an_empty_train_feed_only_warns(db: Path) -> None:
     # Sydney Trains empties for about 90 s at 1 am Sydney (D-059).
     t = datetime(2026, 11, 25, 14, 0, tzinfo=UTC)
@@ -688,7 +763,20 @@ def test_cli_exit_code_and_json(tmp_path: Path) -> None:
     (data / "gold").mkdir(parents=True)
     make_db(data / "gold" / "transit.duckdb")
     out = tmp_path / "gate.json"
-    args = ["--data-dir", str(data), "gate", "--json", str(out)]
+    feeds = tmp_path / "no-feeds.toml"
+    feeds.write_text(  # no trip-update feed: no extra modes required
+        "[[feeds]]\nname = 'buses_vehiclepos'\n"
+        "kind = 'vehicle_positions'\npath = '/b'\n"
+    )
+    args = [
+        "--data-dir",
+        str(data),
+        "gate",
+        "--json",
+        str(out),
+        "--feeds",
+        str(feeds),
+    ]
     assert main(args) == 1  # 2 of 7 days
     assert json.loads(out.read_text())["streak_days"] == 2
     assert main([*args, "--days", "2"]) == 0
@@ -741,3 +829,26 @@ def test_gate_on_a_real_dbt_build(gold_db: Path) -> None:  # noqa: F811
     assert checks[("modes", "bus")]["status"] == "pass"
     assert checks[("operators:rule", "bus")]["status"] == "pass"
     assert checks[("operators:mart", "bus")]["status"] == "pass"
+
+
+def test_a_configured_mode_that_never_arrived_fails(db: Path) -> None:
+    # No train row anywhere in the lakehouse: still expected (D-067).
+    res = run(db, expected_modes=["train"])
+    assert "train" in res["modes"]
+    assert ("2026-11-25", "modes", "train") in failed(res)
+
+
+def test_configured_modes_read_the_trip_update_feeds(tmp_path: Path) -> None:
+    path = tmp_path / "feeds.toml"
+    path.write_text(
+        "[[feeds]]\nname = 'buses_tripupdates'\nkind = 'trip_updates'\n"
+        "path = '/a'\n"
+        "[[feeds]]\nname = 'buses_vehiclepos'\nkind = 'vehicle_positions'\n"
+        "path = '/b'\n"
+        "[[feeds]]\nname = 'ferries_tripupdates'\nkind = 'trip_updates'\n"
+        "path = '/c'\nenabled = false\n"
+    )
+    assert gate.configured_modes(path) == ["bus"]
+    assert gate.configured_modes(None) == []
+    with pytest.raises(FileNotFoundError):
+        gate.configured_modes(tmp_path / "missing.toml")

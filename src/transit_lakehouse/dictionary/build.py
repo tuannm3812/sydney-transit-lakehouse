@@ -184,7 +184,7 @@ def manifest_table() -> TableDoc:
 
 def _refresh(model: str, folder: str) -> str:
     sql = (DBT_MODELS / folder / f"{model}.sql").read_text()
-    if "per_day('obs_date')" in sql:
+    if "per_day('obs_date'" in sql:
         return "replaced per poll date (D-060)"
     if "per_day()" in sql:
         return "replaced per service day (D-060)"

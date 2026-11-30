@@ -95,3 +95,25 @@ def test_a_later_day_keeps_the_earlier_one(data_dir) -> None:
         ("2026-11-19", "2026-11-19"),
         ("2026-11-20", "2026-11-20"),
     ]
+
+
+def test_a_day_rebuilt_to_no_rows_is_cleared(data_dir) -> None:
+    # delete+insert deletes only the keys of its new rows, so a day whose
+    # rebuild produces nothing kept its old rows (review 2026-11-29, #3)
+    grace = {"outcome_grace_minutes": 20}
+    build_days(data_dir, [DAY], grace, None)
+    later = DAY + timedelta(days=3)
+    db = gold_paths(data_dir)["db"]
+    with duckdb.connect(str(db)) as con:
+        for m in PER_DAY:
+            con.execute(
+                f"insert into gold.{m} select * replace"  # noqa: S608
+                f" (date '{later}' as service_date)"
+                f" from gold.{m} limit 1"
+            )
+    build_days(data_dir, [later], grace, None)
+    assert all(
+        later.isoformat() not in [d for d, _ in rows]
+        for m, rows in counts(data_dir).items()
+        if m in PER_DAY
+    )

@@ -223,3 +223,52 @@ async def test_not_modified_resets_failure_count(settings: Settings) -> None:
     rec, backoff = await c.poll_once(static)
     assert rec.status == 503
     assert backoff <= 2.0  # first failure: base backoff, no ramp
+
+
+@respx.mock
+async def test_error_text_never_keeps_the_key(
+    settings: Settings, feed: Feed
+) -> None:
+    # An error body or exception text that quotes the key is stored
+    # with the key taken out (D-001; review 2026-11-29, #12).
+    from dataclasses import replace
+
+    secret = "CANARY-0123456789abcdef"
+    settings = replace(settings, api_key=secret)
+    respx.get(feed.url).mock(
+        return_value=httpx.Response(401, text=f"bad key apikey {secret}")
+    )
+    rec, _ = await _collector(settings).poll_once(feed)
+    assert secret not in (rec.error or "")
+    assert "[redacted]" in rec.error
+    respx.get(feed.url).mock(
+        side_effect=httpx.LocalProtocolError(
+            f"Illegal header value b'apikey {secret}'"
+        )
+    )
+    rec, _ = await _collector(settings).poll_once(feed)
+    assert secret not in (rec.error or "")
+
+
+@respx.mock
+async def test_a_key_at_the_cut_or_in_a_header_is_redacted(
+    settings: Settings, feed: Feed
+) -> None:
+    # Second Codex review (D-067): redact before truncating, and in the
+    # headers the manifest keeps.
+    from dataclasses import replace
+
+    secret = "CANARY-0123456789abcdef"
+    settings = replace(settings, api_key=secret)
+    body = "x" * (300 - 10) + secret
+    respx.get(feed.url).mock(
+        return_value=httpx.Response(
+            403,
+            text=body,
+            headers={"X-Error-Detail": f"bad apikey {secret}"},
+        )
+    )
+    rec, _ = await _collector(settings).poll_once(feed)
+    assert secret[:10] not in (rec.error or "")
+    assert secret not in rec.headers.get("x-error-detail", "")
+    assert "[redacted]" in rec.headers["x-error-detail"]

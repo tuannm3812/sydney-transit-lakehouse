@@ -44,13 +44,27 @@
    build (service_date_from/to) replaces only the days in its window and
    keeps the rest, so a nightly build reads one day of silver however
    long the history grows (I-23). Without a window it replaces every day
-   it produces. #}
-{% macro per_day(key="service_date") -%}
+   it produces.
+   delete+insert alone deletes only the keys its new rows carry, so a
+   day rebuilt to no rows (a correction that removes its last ghost)
+   kept its old rows. The pre-hook clears the whole window first, in
+   the same transaction (review 2026-11-29, #3). days_before widens it
+   as in_service_window does, for a model keyed by poll date. #}
+{% macro per_day(key="service_date", days_before=0) -%}
+    {%- set hooks = [] -%}
+    {%- if var("service_date_from") or var("service_date_to") -%}
+        {%- set where = "true " ~ in_service_window(key, days_before) -%}
+        {%- do hooks.append(
+            "{% if is_incremental() %}delete from {{ this }} where "
+            ~ where ~ "{% endif %}"
+        ) -%}
+    {%- endif -%}
     {{ config(
         materialized="incremental",
         incremental_strategy="delete+insert",
         unique_key=key,
-        on_schema_change="sync_all_columns"
+        on_schema_change="sync_all_columns",
+        pre_hook=hooks
     ) }}
 {%- endmacro %}
 

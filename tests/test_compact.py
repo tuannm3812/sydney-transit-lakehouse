@@ -122,6 +122,33 @@ def test_expire_deletes_old_metadata(tmp_path: Path) -> None:
     assert {p.name for p in meta.glob("*.metadata.json")} == jsons
 
 
+def test_expire_without_sweep_deletes_what_old_snapshots_used(
+    tmp_path: Path,
+) -> None:
+    # D-063: expire reads only the expired snapshots and the oldest kept
+    # one, yet leaves exactly the live files, as the full sweep would.
+    from transit_lakehouse.worker.runner import expire
+
+    data_dir = tmp_path / "data"
+    catalog = _build(data_dir)
+    expected = rows(catalog, "silver.stop_prediction")
+    compact(catalog, now=T0 + timedelta(hours=2))
+    expire(catalog, timedelta(seconds=0), sweep=False)
+    base = data_dir / "lakehouse" / "warehouse" / "silver" / "stop_prediction"
+    table = catalog.load_table("silver.stop_prediction")
+    snap = table.current_snapshot()
+    live = {Path(snap.manifest_list).name} | {
+        Path(m.manifest_path).name for m in snap.manifests(table.io)
+    }
+    assert {p.name for p in (base / "metadata").glob("*.avro")} == live
+    data = {Path(t.file.file_path).name for t in table.scan().plan_files()}
+    on_disk = {p.name for p in (base / "data").glob("**/*.parquet")}
+    assert on_disk == data
+    assert rows(catalog, "silver.stop_prediction") == expected
+    # Run twice: files an earlier run already deleted are not an error.
+    expire(catalog, timedelta(seconds=0), sweep=False)
+
+
 def test_old_tables_get_metadata_cleanup(tmp_path: Path) -> None:
     from transit_lakehouse.worker.tables import (
         METADATA_PROPERTIES,
@@ -151,3 +178,82 @@ def test_compaction_duckdb_fits_the_replay_cap(tmp_path, monkeypatch):
     con = _connect(tmp_path)
     limit = con.execute("SELECT current_setting('memory_limit')").fetchone()
     assert limit[0] != "95.3 MiB"
+
+
+def test_large_hour_is_merged_in_row_capped_parts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # I-26: a weekday peak hour is written as several merged files of at
+    # most MAX_ROWS_PER_FILE rows, and merged files are not merged again.
+    import transit_lakehouse.worker.compact as cp
+
+    catalog = _build(tmp_path / "data")
+    name = "silver.stop_prediction"
+    before = rows(catalog, name)
+    sizes = [
+        t.file.record_count
+        for t in catalog.load_table(name).scan().plan_files()
+    ]
+    monkeypatch.setattr(cp, "MAX_ROWS_PER_FILE", max(sizes))
+    stats = compact(catalog, now=T0 + timedelta(hours=2))
+    assert stats.files_out > stats.groups  # some group was split
+    assert rows(catalog, name) == before
+    assert compact(catalog, now=T0 + timedelta(hours=2)).groups == 0
+
+
+def test_parts_keep_order_and_cap_rows() -> None:
+    from types import SimpleNamespace
+
+    from transit_lakehouse.worker.compact import parts
+
+    files = [SimpleNamespace(record_count=n) for n in (5, 4, 3, 9, 1)]
+    out = parts(files, max_rows=9)
+    got = [[f.record_count for f in p] for p in out]
+    assert got == [[5, 4], [3], [9], [1]]
+
+
+def test_failed_part_leaves_no_orphan_files(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # If a later part fails, the parts already written are removed: no
+    # snapshot points at them, so expiry would never delete them.
+    import pytest
+
+    import transit_lakehouse.worker.compact as cp
+
+    data_dir = tmp_path / "data"
+    catalog = _build(data_dir)
+    name = "silver.stop_prediction"
+    sizes = [
+        t.file.record_count
+        for t in catalog.load_table(name).scan().plan_files()
+    ]
+    monkeypatch.setattr(cp, "MAX_ROWS_PER_FILE", max(sizes))
+    real, calls = cp._rewrite, []
+
+    def flaky(con, table_name, table, part):
+        calls.append(1)
+        if len(calls) == 2:
+            raise OSError("Out of Memory Error")
+        return real(con, table_name, table, part)
+
+    monkeypatch.setattr(cp, "_rewrite", flaky)
+    with pytest.raises(OSError):
+        compact(catalog, now=T0 + timedelta(hours=2))
+    folder = data_dir / "lakehouse" / "warehouse" / "silver"
+    assert not list(folder.glob("**/compact-*.parquet"))
+
+
+def test_a_spent_budget_still_merges_one_group(tmp_path: Path) -> None:
+    # Planning can take longer than the budget; each pass must still
+    # merge a group, or compaction never finishes and expiry never runs
+    # (review 2026-11-29, PR #6).
+    catalog = _build(tmp_path / "data")
+    later = T0 + timedelta(hours=2)
+    first = compact(catalog, now=later, budget_s=0)
+    assert first.groups == 1 and not first.done
+    passes = 1
+    while not compact(catalog, now=later, budget_s=0).done:
+        passes += 1
+        assert passes < 20
+    assert _files(catalog, "silver.stop_prediction") == 1

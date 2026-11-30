@@ -3,7 +3,7 @@
 -- position present, clock not in the future; D-027). Kept per poll
 -- date (D-060): the build of day D replaces poll dates D - 1 and D,
 -- the files it reads, so the night after rewrites D once it is whole.
-{{ per_day('obs_date') }}
+{{ per_day('obs_date', days_before=1) }}
 select
     obs_date,
     mode,

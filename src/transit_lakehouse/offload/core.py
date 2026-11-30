@@ -17,17 +17,43 @@ Manifests are uploaded but never pruned: capture checks read them.
 from __future__ import annotations
 
 import base64
+import fcntl
 import hashlib
 import json
+import os
 import shutil
 import tarfile
+import tempfile
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
 STATE_DIR = "_offload"
+
+
+class OffloadBusyError(RuntimeError):
+    """Another upload or prune holds the offload lock."""
+
+
+@contextmanager
+def offload_lock(data_dir: Path):
+    """One upload or prune at a time. Two overlapping runs (an hourly
+    cron firing while a backlog run is still going) once shared one temp
+    tar, so an hour could be archived with another hour's bytes and then
+    pruned (second Codex review, D-067)."""
+    path = data_dir / STATE_DIR / "offload.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise OffloadBusyError(
+                f"another offload run holds {path}"
+            ) from exc
+        yield
 
 
 class S3Like(Protocol):
@@ -160,13 +186,19 @@ def upload(
             continue
         tmp_dir.mkdir(parents=True, exist_ok=True)
         if part.kind == "raw":
-            body = tmp_dir / "upload.tar"
-            build_tar(part, body)
+            # Its own file even under the lock (D-067).
+            fd, name = tempfile.mkstemp(dir=tmp_dir, suffix=".tar")
+            os.close(fd)
+            body = Path(name)
         else:
             body = part.path
-        size = body.stat().st_size
-        digest = sha256_b64(body)
         try:
+            # Building and hashing sit inside the try, so a failure there
+            # also removes the temp tar (third Codex review).
+            if part.kind == "raw":
+                build_tar(part, body)
+            size = body.stat().st_size
+            digest = sha256_b64(body)
             if not remote_matches(s3, bucket, part.key, size, digest):
                 with body.open("rb") as fh:
                     s3.put_object(

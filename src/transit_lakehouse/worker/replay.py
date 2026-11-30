@@ -94,6 +94,9 @@ class LocalTars:
     def __init__(self, root: Path) -> None:
         self.root = root
 
+    def exists(self, key: str) -> bool:
+        return (self.root / key).exists()
+
     def fetch(self, key: str, dest: Path) -> bool:
         src = self.root / key
         if not src.exists():
@@ -108,13 +111,18 @@ class S3Tars:
     def __init__(self, client: Any, bucket: str) -> None:
         self.client, self.bucket = client, bucket
 
-    def fetch(self, key: str, dest: Path) -> bool:
+    def exists(self, key: str) -> bool:
         try:
             self.client.head_object(Bucket=self.bucket, Key=key)
         except Exception as exc:  # botocore ClientError 404
             if "404" in str(exc) or "Not Found" in str(exc):
                 return False
             raise
+        return True
+
+    def fetch(self, key: str, dest: Path) -> bool:
+        if not self.exists(key):
+            return False
         self.client.download_file(self.bucket, key, str(dest))
         return True
 
@@ -138,6 +146,26 @@ def _hour_dir(data_dir: Path, feed: str, hour: datetime) -> Path:
         / f"date={hour:%Y-%m-%d}"
         / f"hour={hour:%H}"
     )
+
+
+SEED_LOOKBACK_HOURS = 24
+
+
+def _manifest_key(feed: str, hour: datetime) -> str:
+    return f"manifest/feed={feed}/date={hour:%Y-%m-%d}/hour={hour:%H}.jsonl"
+
+
+def _landed_nothing(
+    source: TarSource, feed: str, hour: datetime, data_dir: Path
+) -> bool:
+    """True when the hour's offloaded manifest exists and no poll in it
+    landed a file: the collector ran, so no tar is the right answer."""
+    with tempfile.NamedTemporaryFile(dir=data_dir, suffix=".jsonl") as tmp:
+        if not source.fetch(_manifest_key(feed, hour), Path(tmp.name)):
+            return False
+        lines = Path(tmp.name).read_text().splitlines()
+    records = [json.loads(line) for line in lines if line.strip()]
+    return bool(records) and not any(r.get("path") for r in records)
 
 
 def _extract(source: TarSource, feed: str, hour: datetime, data_dir: Path):
@@ -167,6 +195,8 @@ class ReplayStats:
     files: int = 0
     rows: dict[str, int] = field(default_factory=dict)
     missing_hours: list[str] = field(default_factory=list)
+    # no tar, and the hour's manifest shows nothing landed (I-22)
+    empty_hours: list[str] = field(default_factory=list)
     timetables: int = 0
     maintenance: int = 0
     skipped: list[str] = field(default_factory=list)
@@ -282,10 +312,18 @@ def replay(
     catalog: Catalog,
     *,
     maintain_every: int | None = MAINTAIN_EVERY,
+    allow_missing: bool = False,
     now=None,
 ) -> ReplayStats:
     """Rebuild the tables for ``[start, end)`` into ``catalog``, using
-    ``data_dir`` as the scratch folder for the hour files."""
+    ``data_dir`` as the scratch folder for the hour files.
+
+    An hour with no tar is skipped when its offloaded manifest shows
+    nothing landed (a frozen feed, I-22, or only failed polls).
+    Otherwise the feed stops there, so its watermark never passes
+    history that is not there yet (an upload still to come): a later
+    run fills the gap and goes on. ``allow_missing`` skips such hours
+    too, for a known collector outage (review 2026-11-29, #10)."""
     _guard_scratch(data_dir)
     stats = ReplayStats()
     since = 0
@@ -330,9 +368,18 @@ def replay(
         if refetch:
             # Seed: the last snapshot of the hour before, so the first
             # rows are diffed as the live worker diffed them.
-            seed = _extract(
-                source, feed.name, first - timedelta(hours=1), data_dir
-            )
+            # An hour that landed nothing (a frozen feed, I-22) holds no
+            # seed, so look further back past such hours, up to a day
+            # (second Codex review, D-067).
+            back = first - timedelta(hours=1)
+            seed = _extract(source, feed.name, back, data_dir)
+            for _ in range(SEED_LOOKBACK_HOURS - 1):
+                if seed or not _landed_nothing(
+                    source, feed.name, back, data_dir
+                ):
+                    break
+                back -= timedelta(hours=1)
+                seed = _extract(source, feed.name, back, data_dir)
             if seed:
                 seed = _trim_to_readable(data_dir, feed.name, seed)
         elif min(marks.values()):
@@ -355,8 +402,18 @@ def replay(
         for hour in hours(first, end):
             files = _extract(source, feed.name, hour, data_dir)
             if not files:
+                if _landed_nothing(source, feed.name, hour, data_dir):
+                    stats.empty_hours.append(_key(feed.name, hour))
+                    continue
                 stats.missing_hours.append(_key(feed.name, hour))
-                continue
+                if allow_missing:
+                    continue
+                log.warning(
+                    "%s: no tar for %s; stopping this feed there",
+                    feed.name,
+                    _key(feed.name, hour),
+                )
+                break
             run = run_once(data_dir, catalog, [feed])
             if run.files:
                 # A refetched hour may hold nothing past the watermark.

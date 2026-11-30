@@ -4,7 +4,7 @@
 
 Phase 1 turns the landed raw snapshots into Iceberg tables with a small always-on worker, then measures Redpanda + Spark Structured Streaming on the same feeds as a benchmark. Work starts now on branches, against tests and captured data, while the Phase 0 capture run finishes. Nothing in Phase 1 touches the running collector.
 
-**Gate:** `worker replay` of a full day from S3 into an empty lakehouse, then `worker verify` against the live tables, reports every table-hour identical (ignoring the ingest timestamp), and p95 latency from fetch to committed row is within 60 s on the live worker.
+**Gate:** `worker replay` of a full day from S3 into an empty lakehouse, then `worker verify` against the live tables, reports every table-hour identical (ignoring the ingest timestamp), and p95 latency from fetch to committed row is within 60 s on the live worker. **Passed 29 Nov 2026 at d16ed73 (D-064, R1-03)**; the first try failed (R1-02).
 
 ## Work items
 
@@ -19,7 +19,7 @@ Phase 1 turns the landed raw snapshots into Iceberg tables with a small always-o
 | 7 | **Compaction** of small files by closed hour (D-032), and per-trip delay encoding to shrink bus `stop_prediction` (D-028) | done | |
 | 8 | **Deploy the worker** on the collector host: S3 backfill into the live lakehouse with `scripts/backfill.sh`, then `docker compose --profile worker up -d --no-deps worker` (D-056, runbook in docs/4_next_steps.md) | ready; dry-run in Docker on 27 Nov | **the Phase 0 gate (about 28 Nov, D-033)**; pre-approved runbook (D-043), SSH approval names the commit |
 | 9 | **Iceberg warehouse on S3** (prefix `lakehouse/` in the raw bucket; the role needs delete on that prefix only, for expiry and compaction) | proposed | Mike approves the IAM change |
-| 10 | **Redpanda + Spark benchmark**: compose profile that replays raw into Redpanda and runs Spark into a separate `bench` namespace; compare latency, cost and ops load with the worker | planned | Mike approves an on-demand 8–16 GB instance for the run hours |
+| 10 | **Redpanda + Spark benchmark** (docs/13_spark_benchmark.md, D-062): `bench` compose profile replays S3 hours into Redpanda and runs Spark into a separate lakehouse; compare latency, cost and ops load with the worker | built 27 Nov; rehearsed on a real peak hour, `verify` identical (28 of 28 table-hours) | Mike starts an on-demand 8–16 GB instance for the run day, about 3 Dec (D-041) |
 | 11 | **Re-decide the long-term host** before the AWS credits end (D-015) | open | Mike |
 
 ## Tables built by item 1
@@ -40,7 +40,7 @@ pip install -e ".[worker]"
 python -m transit_lakehouse.worker run --once            # one pass over new raw files
 python -m transit_lakehouse.worker run --loop 30         # always-on (D-061)
 python -m transit_lakehouse.worker status                # rows and watermarks
-python -m transit_lakehouse.worker expire --older-than 24h
+python -m transit_lakehouse.worker expire --older-than 2h
 ```
 
 It reads `DATA_DIR` (default `data`), writes the catalog and warehouse under `DATA_DIR/lakehouse/`, and never calls the TfNSW API. `LAKEHOUSE_CATALOG_URI` and `LAKEHOUSE_WAREHOUSE` override the locations.

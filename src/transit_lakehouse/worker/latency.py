@@ -28,12 +28,18 @@ class FeedLatency:
     feed: str
     files: int
     p50: float
-    p95: float
-    max: float
+    p95: float | None
+    max: float | None
+    unmeasured: int = 0  # files with no ingested_at
 
     @property
     def ok(self) -> bool:
-        return self.p95 <= SLA_SECONDS
+        # A file with no stamp is no evidence of being on time (D-067).
+        return (
+            self.unmeasured == 0
+            and self.p95 is not None
+            and self.p95 <= SLA_SECONDS
+        )
 
 
 def latency(
@@ -63,20 +69,24 @@ def latency(
                    epoch(ingested_at) - epoch(fetched_at) AS seconds
             FROM read_parquet(?, union_by_name = true)
             WHERE fetched_at >= ? AND fetched_at < ?
-              AND ingested_at IS NOT NULL
         )
         SELECT feed, count(*),
                quantile_cont(seconds, 0.5),
                quantile_cont(seconds, 0.95),
-               max(seconds)
+               max(seconds),
+               count(*) - count(seconds)
         FROM lag GROUP BY feed ORDER BY feed
         """,
         [[t.file.file_path for t in tasks], start, end],
     ).fetchall()
     con.close()
+
+    def num(x) -> float | None:
+        return None if x is None else float(x)
+
     return [
-        FeedLatency(feed, int(n), float(p50), float(p95), float(mx))
-        for feed, n, p50, p95, mx in rows
+        FeedLatency(feed, int(n), num(p50), num(p95), num(mx), int(nulls))
+        for feed, n, p50, p95, mx, nulls in rows
     ]
 
 
@@ -88,7 +98,11 @@ def table_text(rows: list[FeedLatency]) -> str:
     ]
     for r in rows:
         lines.append(
-            f"| `{r.feed}` | {r.files:,} | {r.p50:.1f} s | {r.p95:.1f} s "
-            f"| {r.max:.1f} s | {'Yes' if r.ok else 'No'} |"
+            f"| `{r.feed}` | {r.files:,} | {_s(r.p50)} | {_s(r.p95)} "
+            f"| {_s(r.max)} | {'Yes' if r.ok else 'No'} |"
         )
     return "\n".join(lines)
+
+
+def _s(x: float | None) -> str:
+    return "n/a" if x is None else f"{x:.1f} s"

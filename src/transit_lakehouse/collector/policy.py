@@ -55,7 +55,11 @@ def exponential_backoff(
 ) -> float:
     """Exponential backoff with equal jitter, capped."""
     rng = rng or random.Random()  # noqa: S311 - jitter, not crypto
-    ceiling = min(MAX_BACKOFF_S, BASE_BACKOFF_S * 2 ** max(failures - 1, 0))
+    # The exponent is capped: 2.0 ** 1024 overflows a float, which a
+    # days-long outage reaches (second Codex review, D-067). 2 ** 30 is
+    # far past MAX_BACKOFF_S already.
+    step = min(max(failures - 1, 0), 30)
+    ceiling = min(MAX_BACKOFF_S, BASE_BACKOFF_S * 2**step)
     return ceiling / 2 + rng.uniform(0, ceiling / 2)
 
 

@@ -297,6 +297,22 @@ def test_corrupt_file_is_recorded_not_skipped(data_dir: Path) -> None:
     assert row["entities"] == 0
 
 
+def test_corrupt_deflate_data_is_a_read_error(data_dir: Path) -> None:
+    # a good gzip header over corrupt compressed data raises zlib.error,
+    # which once escaped and stalled the feed (review 2026-11-29, #11)
+    import gzip
+
+    good = gzip.compress(b"x" * 1000)
+    rel = "raw/feed=buses_tripupdates/date=2026-11-18/hour=02/"
+    path = data_dir / rel / "20261118T020000.000000Z_abcdef123456.pb.gz"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(good[:10] + b"\xff" * 20 + good[30:])
+    snap = read_snapshot(
+        data_dir, TU_FEED.name, path.relative_to(data_dir).as_posix()
+    )
+    assert snap.decode_error.startswith("read_error")
+
+
 def test_unreadable_file_does_not_end_every_trip(data_dir: Path) -> None:
     ts = int(T0.timestamp())
     good, _ = land(
@@ -671,3 +687,55 @@ def test_latency_per_feed(data_dir: Path) -> None:
         ].files
         == 1
     )
+
+
+def test_latency_command_fails_a_feed_with_no_rows(
+    data_dir: Path, tmp_path: Path, capsys
+) -> None:
+    # one healthy feed passed the gate command on its own, whatever the
+    # other feeds did (review 2026-11-29, PR #5)
+    from transit_lakehouse.worker.__main__ import main
+
+    ts = int(T0.timestamp())
+    land(data_dir, TU_FEED.name, [tu_bytes(ts, {"A": [0]})])
+    run_once(
+        data_dir,
+        open_catalog(data_dir, env={}),
+        [TU_FEED],
+        now=lambda: T0 + timedelta(seconds=5),
+    )
+    feeds = tmp_path / "feeds.toml"
+    feeds.write_text(
+        '[[feeds]]\nname = "buses_tripupdates"\nkind = "trip_updates"\n'
+        'path = "/tu"\n'
+        '[[feeds]]\nname = "buses_vehiclepos"\nkind = "vehicle_positions"\n'
+        'path = "/vp"\n'
+        '[[feeds]]\nname = "static_gtfs"\nkind = "static_gtfs"\n'
+        'path = "/gtfs"\n'
+    )
+    args = ["--data-dir", str(data_dir), "--feeds", str(feeds), "latency"]
+    window = ["--start", "2026-11-17T00:00", "--end", "2026-11-19T00:00"]
+    assert main([*args, *window]) == 1
+    assert "missing buses_vehiclepos" in capsys.readouterr().out
+    feeds.write_text(feeds.read_text().split('[[feeds]]\nname = "buses_v')[0])
+    assert main([*args, *window]) == 0
+
+
+def test_a_pass_reports_its_stamp_to_commit_time(data_dir: Path) -> None:
+    # worker latency stops at the pre-commit stamp; the pass log gives
+    # the commit time on top of it (review 2026-11-29, #9)
+    ts = int(T0.timestamp())
+    land(data_dir, TU_FEED.name, [tu_bytes(ts, {"A": [0]})])
+    stats = run_once(data_dir, open_catalog(data_dir, env={}), [TU_FEED])
+    assert stats.commits > 0 and stats.commit_s > 0
+    assert "stamp to last commit" in stats.summary()
+
+
+def test_latency_counts_files_with_no_stamp() -> None:
+    """A file with no ingested_at fails its feed (D-067)."""
+    from transit_lakehouse.worker.latency import FeedLatency, table_text
+
+    assert not FeedLatency("a", 3, 1.0, 2.0, 3.0, unmeasured=1).ok
+    none = FeedLatency("a", 1, None, None, None, unmeasured=1)
+    assert not none.ok and "n/a" in table_text([none])
+    assert FeedLatency("a", 3, 1.0, 2.0, 3.0).ok

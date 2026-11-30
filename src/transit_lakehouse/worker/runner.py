@@ -26,6 +26,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from pyiceberg.catalog import Catalog
+from pyiceberg.manifest import ManifestEntryStatus
 
 from transit_lakehouse.collector.config import Feed
 from transit_lakehouse.worker.decode import (
@@ -72,12 +73,17 @@ class RunStats:
     unseeded: list[str] = field(default_factory=list)
     timetables: list[VersionStats] = field(default_factory=list)
     seconds: float = 0.0
+    # Longest time from a flush's ingested_at stamp to its last commit.
+    # worker latency measures fetch to that stamp, so the time to a
+    # committed row is at most this much more (review 2026-11-29, #9).
+    commit_s: float = 0.0
 
     def summary(self) -> str:
         parts = ", ".join(f"{k} +{v:,}" for k, v in self.rows.items() if v)
         text = (
             f"{self.files} files, {self.commits} commits in "
-            f"{self.seconds:.1f} s" + (f": {parts}" if parts else "")
+            f"{self.seconds:.1f} s (stamp to last commit "
+            f"{self.commit_s:.1f} s)" + (f": {parts}" if parts else "")
         )
         for tt in self.timetables:
             text += (
@@ -123,6 +129,7 @@ def run_once(
 
     def flush() -> None:
         stamp = now()
+        stamped = time.monotonic()
         cols = rows.snapshots.data
         cols["ingested_at"] = [stamp] * len(rows.snapshots)
         for name, buffer in rows.by_table().items():
@@ -135,6 +142,7 @@ def run_once(
             marks[name].update(pending[name])
             buffer.clear()
             pending[name] = {}
+        stats.commit_s = max(stats.commit_s, time.monotonic() - stamped)
 
     for feed in buildable(feeds):
         names = TABLES_FOR_KIND[feed.kind]
@@ -194,11 +202,15 @@ def run_loop(
 ) -> None:
     """Run every ``interval_s`` seconds until ``should_stop()``.
 
-    Once an hour, after a run, the closed hours' small files are
-    compacted (compact.py)."""
+    Once an hour the closed hours' small files are compacted
+    (compact.py), at most ``COMPACT_BUDGET_S`` per pass, so an hour's
+    compaction spreads over passes and new files keep landing; then old
+    snapshots expire. A backlog that runs into the next hour expires
+    once an hour anyway (D-068). Metadata is swept once a day (D-063)."""
     from transit_lakehouse.worker.compact import compact
 
-    compacted_hour = None
+    compacted_hour = expired_hour = behind_since = None
+    swept_at = time.monotonic()
     while not should_stop():
         tick = time.monotonic()
         try:
@@ -211,18 +223,53 @@ def run_loop(
         hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
         if hour != compacted_hour:
             try:
-                log.info("compact: %s", compact(catalog).summary())
-                gone = expire(catalog, EXPIRE_AFTER)
-                log.info("expire: %d snapshots", sum(gone.values()))
-                compacted_hour = hour
+                merged = compact(catalog, budget_s=COMPACT_BUDGET_S)
+                log.info("compact: %s", merged.summary())
+                done, failed = merged.done, False
             except Exception:
-                log.exception("compact or expire failed")
+                # A failed merge must not hold up expiry (I-26): the
+                # snapshots would pile up and slow every commit.
+                log.exception("compact failed")
+                done, failed = False, True
+            # A failure leaves work behind, like an unfinished backlog.
+            behind_since = None if done else behind_since or hour
+            # A backlog that runs into the next hour must not hold up
+            # expiry either: every slice and pass adds snapshots, each
+            # commit slows, and the backlog clears ever slower (D-068).
+            behind = behind_since is not None and behind_since != hour
+            if (done or failed or behind) and expired_hour != hour:
+                swept_at = _expire(catalog, swept_at)
+                expired_hour = hour
+            if done or failed:
+                compacted_hour = hour  # next try is next hour
         deadline = tick + interval_s
         while not should_stop() and time.monotonic() < deadline:
             time.sleep(min(1.0, deadline - time.monotonic()))
 
 
-EXPIRE_AFTER = timedelta(hours=24)  # run --loop expires hourly (D-032)
+def _expire(catalog: Catalog, swept_at: float) -> float:
+    """Expire old snapshots, sweeping once a day; return ``swept_at``."""
+    try:
+        sweep = time.monotonic() - swept_at > SWEEP_EVERY_S
+        gone = expire(catalog, EXPIRE_AFTER, sweep=sweep)
+        log.info(
+            "expire: %d snapshots%s",
+            sum(gone.values()),
+            ", swept" if sweep else "",
+        )
+        return time.monotonic() if sweep else swept_at
+    except Exception:
+        log.exception("expire failed")
+        return swept_at
+
+
+COMPACT_BUDGET_S = 15.0  # per pass; one bus hour takes ~7 s (D-061)
+SWEEP_EVERY_S = 24 * 3600.0
+# Every commit copies the whole table metadata in PyIceberg, so a commit
+# slows with the snapshots it keeps: about 0.1 s at 200 snapshots, 1 s
+# at 1,000. At a 30 s loop, 24 h would keep 2,880; 2 h keeps ~240 and
+# still covers a gold build or a verify reading an older snapshot (D-063).
+EXPIRE_AFTER = timedelta(hours=2)
 
 
 def _files(table) -> tuple[set[str], set[str]]:
@@ -241,20 +288,30 @@ def _files(table) -> tuple[set[str], set[str]]:
     return data, meta
 
 
-def expire(catalog: Catalog, older_than: timedelta) -> dict[str, int]:
+def expire(
+    catalog: Catalog, older_than: timedelta, *, sweep: bool = True
+) -> dict[str, int]:
     """Expire Iceberg snapshots older than ``older_than``, and delete the
     data files, manifests and manifest lists that only those snapshots
     used.
 
-    The worker commits about once a minute, so without expiry the table
-    metadata grows by ~1,440 snapshots a day; and compaction's merged
+    The worker commits every 30 s (D-061), so without expiry the table
+    metadata grows by ~2,880 snapshots a day; and compaction's merged
     files stay on disk until the snapshots that point at them go.
     PyIceberg drops expired snapshots from the metadata but leaves their
-    files, so this deletes them, then sweeps metadata files nothing
-    points at (D-032). The table properties trim old metadata JSON on
-    each commit. Covers the realtime and timetable tables. The current
-    snapshot is always kept, and a table with nothing to expire gets no
-    commit.
+    files, so this deletes them (D-032). Only the expired snapshots and
+    the oldest kept one are read, never every live snapshot (D-063):
+
+    - a data file can go once the snapshot that deleted it is the oldest
+      kept one or older, because the line of snapshots is straight and
+      a deleted file never comes back;
+    - a manifest can go if an expired snapshot listed it and the oldest
+      kept one does not, for the same reason.
+
+    ``sweep`` then removes metadata files nothing points at; it reads
+    every live snapshot, so ``run --loop`` sweeps once a day only. The
+    current snapshot is always kept, and a table with nothing to expire
+    gets no commit.
     """
     started = time.time()
     cutoff = datetime.now(UTC) - older_than
@@ -271,14 +328,50 @@ def expire(catalog: Catalog, older_than: timedelta) -> dict[str, int]:
         ]
         out[name] = len(old)
         if old:  # no commit, so no new metadata file, when nothing expires
-            data_before, _ = _files(table)
+            gone = _only_expired(table, old)
             table.maintenance.expire_snapshots().older_than(cutoff).commit()
             table.refresh()
-            data_after, _ = _files(table)
-            for path in sorted(data_before - data_after):
-                table.io.delete(path)
-        _sweep_metadata(table, started)
+            for path in sorted(gone):
+                _delete(table, path)
+        if sweep:
+            _sweep_metadata(table, started)
     return out
+
+
+def _only_expired(table, old) -> set[str]:
+    """Files that only the snapshots in ``old`` use (see ``expire``)."""
+    ids = {s.snapshot_id for s in old}
+    kept = [s for s in table.snapshots() if s.snapshot_id not in ids]
+    oldest = min(kept, key=lambda s: s.sequence_number)
+    kept_manifests = {m.manifest_path for m in oldest.manifests(table.io)}
+    gone: set[str] = set()
+    for snap in [*old, oldest]:
+        for manifest in snap.manifests(table.io):
+            if (
+                snap.snapshot_id in ids
+                and manifest.manifest_path not in kept_manifests
+            ):
+                gone.add(manifest.manifest_path)
+            if (
+                manifest.added_snapshot_id == snap.snapshot_id
+                and manifest.deleted_files_count
+            ):
+                for entry in manifest.fetch_manifest_entry(
+                    table.io, discard_deleted=False
+                ):
+                    if entry.status == ManifestEntryStatus.DELETED:
+                        gone.add(entry.data_file.file_path)
+        if snap.snapshot_id in ids:
+            gone.add(snap.manifest_list)
+    return gone
+
+
+def _delete(table, path: str) -> None:
+    """Delete one file; one already gone (an earlier run's) is fine."""
+    try:
+        table.io.delete(path)
+    except (FileNotFoundError, OSError):
+        log.debug("already gone: %s", path)
 
 
 def _sweep_metadata(table, before: float) -> int:
