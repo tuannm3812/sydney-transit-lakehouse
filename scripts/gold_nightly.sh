@@ -15,16 +15,20 @@
 # green days in a row; that is not a failure of this script.
 #
 # Before building it checks that no other build or backfill is running
-# and that the host has MIN_FREE_MB available (the build peaks at about
-# 850 MB, I-23). It waits up to an hour for memory, then gives up with
-# exit 3; a missed night is fixed by building that day again. It needs
-# no TfNSW key and never prints one. Logs to docs/reports/gold-nightly.log.
+# and that the host has room for the build, which peaks at about 850 MB
+# (I-23): MIN_FREE_MB of memory and swap together, of which at least
+# MIN_RAM_MB is RAM (D-070: the 2 GB host has about 830 MB free beside
+# the collector and worker, so the rest comes from a swap file). It waits up to an hour, then
+# gives up with exit 3; a missed night is fixed by building that day
+# again. It needs no TfNSW key and never prints one. Logs to
+# docs/reports/gold-nightly.log.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 LOG=${GOLD_LOG:-docs/reports/gold-nightly.log}
 GATE_SINCE=${GATE_SINCE:-2026-11-29}
 MIN_FREE_MB=${MIN_FREE_MB:-1100}
+MIN_RAM_MB=${MIN_RAM_MB:-600}
 exec >>"$LOG" 2>&1
 
 say() { echo "$(date -u +%FT%TZ) gold-nightly: $*"; }
@@ -53,18 +57,24 @@ else
   DAYS=("$(TZ=Australia/Sydney date -d yesterday +%F)")
 fi
 
-free_mb() { awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo; }
+ram_mb() { awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo; }
+free_mb() {
+  awk '/^(MemAvailable|SwapFree):/ {kb += $2} END {print int(kb / 1024)}' \
+    /proc/meminfo
+}
+room() { [ "$(free_mb)" -ge "$MIN_FREE_MB" ] && [ "$(ram_mb)" -ge "$MIN_RAM_MB" ]; }
+memory() { echo "$(ram_mb) MB RAM, $(free_mb) MB with swap"; }
 for _ in $(seq 12); do
-  [ "$(free_mb)" -ge "$MIN_FREE_MB" ] && break
-  say "only $(free_mb) MB available (need ${MIN_FREE_MB}), waiting 5 min"
+  room && break
+  say "only $(memory) (need ${MIN_RAM_MB} and ${MIN_FREE_MB}), waiting 5 min"
   sleep 300
 done
-if [ "$(free_mb)" -lt "$MIN_FREE_MB" ]; then
-  say "still only $(free_mb) MB available, giving up on ${DAYS[*]}"
+if ! room; then
+  say "still only $(memory), giving up on ${DAYS[*]}"
   exit 3
 fi
 
-say "build ${DAYS[*]} ($(free_mb) MB available)"
+say "build ${DAYS[*]} ($(memory) available)"
 start=$(date +%s)
 if ! docker compose --profile gold run --rm --no-deps gold build \
     --day "${DAYS[@]}"; then
