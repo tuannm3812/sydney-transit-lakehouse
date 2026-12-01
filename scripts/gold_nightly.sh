@@ -12,7 +12,8 @@
 # It builds each day with `gold build --day` (one Sydney service day at
 # a time, D-060), then runs `gold gate` read-only from GATE_SINCE and
 # writes the result to data/gold/gate.json. The gate exits 1 until 7
-# green days in a row; that is not a failure of this script.
+# green days in a row; that is not a failure of this script. A build
+# with a failed model or test still gets the gate run, then exits 4.
 #
 # Before building it checks that no other build or backfill is running
 # and that the host has room for the build, which peaks at about 850 MB
@@ -76,12 +77,13 @@ fi
 
 say "build ${DAYS[*]} ($(memory) available)"
 start=$(date +%s)
-if ! docker compose --profile gold run --rm --no-deps gold build \
-    --day "${DAYS[@]}"; then
-  say "build FAILED for ${DAYS[*]} after $(($(date +%s) - start)) s"
-  exit 1
-fi
-say "build done in $(($(date +%s) - start)) s"
+# dbt exits 1 when any test fails, including a quality bar the gate
+# only warns on (train timetable agreement from under 100 rows, D-059),
+# so the gate runs either way: it judges the build from dq_results.
+built=0
+docker compose --profile gold run --rm --no-deps gold build \
+  --day "${DAYS[@]}" || built=$?
+say "build exit ${built} for ${DAYS[*]} in $(($(date +%s) - start)) s"
 
 set +e
 docker compose --profile gold run --rm --no-deps gold gate \
@@ -90,3 +92,4 @@ rc=$?
 set -e
 say "gate exit ${rc} (0 = passed; 1 = fewer than 7 green days so far)"
 [ "$rc" -le 1 ] || exit "$rc"
+[ "$built" -eq 0 ] || exit 4
