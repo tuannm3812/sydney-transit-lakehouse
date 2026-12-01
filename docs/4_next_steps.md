@@ -61,6 +61,17 @@ docker compose --profile gold run --rm gold build --day $(python3 -c "import dat
 docker compose --profile gold run --rm gold build --day $(TZ=Australia/Sydney date -d yesterday +%F)
 ```
 
+The nightly run is `scripts/gold_nightly.sh` from cron (D-069). It builds yesterday's Sydney service day, then runs the Phase 2 gate check from 29 Nov (the first service day the live worker covered) and writes `data/gold/gate.json`. It stops if another gold run or a backfill is going, and waits up to an hour for 1,100 MB of free memory before it gives up (exit 3). Install it once, and catch up the days the gate needs by hand:
+
+```bash
+git pull && docker compose --profile gold build gold
+scripts/gold_nightly.sh 2026-11-29 2026-11-30      # one-off catch-up, about 8 min
+tail -n 20 docs/reports/gold-nightly.log
+(crontab -l; echo '15 19 * * * cd ~/sydney-transit-lakehouse && scripts/gold_nightly.sh') | crontab -
+```
+
+19:15 UTC is 06:15 Sydney in summer time: after the day's grace, and before the worker compacts the busy 7 am hour. In winter time it is 05:15 Sydney, and the script waits until 06:05 itself. The days before 29 Nov (17 to 28 Nov, about 45 min) are for the dashboard and Phase 3, not the gate: build them in a quiet overnight window with `scripts/gold_nightly.sh 2026-11-17 ... 2026-11-28`.
+
 Each day reads only the silver files from the UTC date before it, and replaces only that day in the per-day tables. A day built again replaces itself, so a failed night is fixed by building that day again.
 
 **Undo.** `docker compose --profile worker stop worker` stops the worker and leaves the collector alone. Raw files and S3 are never changed by steps 3 and 4. A bad build is redone by stopping the worker and deleting `data/lakehouse/` and `data/backfill/` (a delete on the server, so it needs its own approval), then step 3 again.
