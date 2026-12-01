@@ -89,7 +89,7 @@ having sum(headways) >= 10 and sum(bunched) >= 3
 -- the selection: a quiet hour with no bunching stays on the chart.
 with hours as (
     select
-        lpad(local_hour::varchar, 2, '0') || ':00' as hour,
+        local_hour as hour,
         mode_name,
         sum(headways) as gaps,
         sum(bunched) as bunched,
@@ -113,8 +113,10 @@ order by hour
   y=bunched_share
   series=mode_name
   seriesColors={modeColours}
-  xType=category
-  sort=false
+  xType=value
+  xMin=0
+  xMax=23
+  xAxisTitle="Hour of the day"
   yFmt=pct1
   title="Share of gaps that were bunched, by hour (Sydney time)"
   subtitle="Hours with at least 50 gaps; modes with no bunched gaps are left out"
