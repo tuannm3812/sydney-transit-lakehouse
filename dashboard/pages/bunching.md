@@ -11,7 +11,7 @@ sidebar_position: 3
     'Bus': '#00B5EF', 'Trains': '#F6891F', 'Metro': '#00959A',
     'Light rail': '#EE343F', 'Ferries': '#5AB031', 'NSW TrainLink': '#B9C0C7', 'Coaches': '#B9C0C7'
   };
-  // Stadia Maps (D-069): authorised by the site's domain, no key.
+  // Stadia Maps (D-072): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
   // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
   const tileCredit =
