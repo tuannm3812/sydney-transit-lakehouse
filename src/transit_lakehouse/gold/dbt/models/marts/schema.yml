@@ -47,13 +47,14 @@ models:
         description: >
           The observed arrival: the last prediction while the stop was
           listed, or left_feed_at when that prediction is later
-          (method = capped_at_exit).
+          (method = capped_at_exit). For method = left_early it is only
+          when the stop left the feed, not an arrival (time_known false).
         data_type: TIMESTAMP WITH TIME ZONE
         tests: [not_null]
         config:
           meta: {unit: "UTC instant"}
       - name: delay_s
-        description: observed_arrival_utc minus sched_arrival_utc.
+        description: observed_arrival_utc minus sched_arrival_utc; null for method = left_early (D-073).
         data_type: INTEGER
         config:
           meta: {unit: "seconds, + late"}
@@ -91,7 +92,7 @@ models:
         config:
           meta: {unit: "seconds"}
       - name: method
-        description: last_prediction, or capped_at_exit when the prediction was later than left_feed_at.
+        description: last_prediction; capped_at_exit when the prediction was later than left_feed_at; left_early when the stop left the feed more than left_early_minutes (15) before both its timetabled time and its prediction, so it was not passed (D-073).
         data_type: VARCHAR
       - name: early_hidden
         description: >
