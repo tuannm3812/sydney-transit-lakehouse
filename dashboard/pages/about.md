@@ -2,6 +2,7 @@
 title: About
 hide_title: true
 sidebar_position: 6
+hide_toc: false
 ---
 
 ```sql totals
@@ -30,18 +31,8 @@ from transit.quality
 </div>
 
 {#if totals.length > 0 && totals[0].service_days > 0}
-<p>This edition covers {totals[0].service_days} service {totals[0].service_days === 1 ? 'day' : 'days'}, {totals[0].first_label} to {totals[0].last_label}, and {totals[0].judged_label} checked trips.{#if build.length > 0 && build[0].built_label}{' '}It was built on {build[0].built_label} (UTC).{/if}</p>
+<p class="edition"><span>Edition: <b>{totals[0].first_label} to {totals[0].last_label}</b>, {totals[0].service_days} service {totals[0].service_days === 1 ? 'day' : 'days'}</span><span>{totals[0].judged_label} trips checked</span>{#if build.length > 0 && build[0].built_label}<span>Built {build[0].built_label} (UTC)</span>{/if}</p>
 {/if}
-
-## The data
-
-- **Live feeds**: Transport for NSW's GTFS-realtime vehicle positions and trip updates for buses, Sydney Trains, Metro, Inner West light rail and ferries, and the statewide service alerts. A collector polls vehicle positions every 15 seconds (ferries 30), trip updates every 30 and alerts every 60, and keeps every distinct snapshot, untouched. Buses, trains and metro have been collected since 17 November 2026, light rail and ferries since 18 November.
-- **Timetable**: Transport for NSW's complete static GTFS timetable, fetched as it is republished, so each day is judged against the timetable in effect that day.
-- **Source and licence**: Transport for NSW Open Data Hub, under Creative Commons Attribution 4.0. Map tiles © [Stadia Maps](https://stadiamaps.com/), © [OpenMapTiles](https://openmaptiles.org/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-
-## How it is built
-
-Raw snapshots land in object storage by feed and hour. A small worker decodes them into Apache Iceberg tables (vehicle positions, stop predictions, trip states, alerts and the timetable), and dbt on DuckDB builds the marts this site reads. The site itself is static: it reads a public extract of those marts and nothing else. The code, the decisions log and every report are in the [GitHub repository](https://github.com/tuannm3812/sydney-transit-lakehouse).
 
 ## How a trip is judged
 
@@ -50,9 +41,25 @@ Raw snapshots land in object storage by feed and hour. A small worker decodes th
 3. A judged trip that no trip update or vehicle position ever named is **never seen**. One that left the feed with more than two stops to go, more than ten minutes before its scheduled end, **vanished**. Everything else **ran**, or was cancelled in the feed.
 4. Bunching compares each pair of consecutive vehicles at each stop with the gap the timetable planned between the same two trips. A gap under a third of the plan is bunched, and a pair bunched at three or more stops is a **bunch**. A bus that overtakes the one ahead counts.
 
-## Limits
+## What the numbers cannot tell you
 
 - **A few days are not a pattern.** Rankings of routes and stops need weeks of data before they are fair. Every table shows how many trips or gaps a figure rests on.
-- **Never seen is not proof.** A bus can run with a broken tracker. Every report hand-checks a seeded sample of flagged trips against the raw snapshots; in the first two days, none of the 40 trips checked was lost by the pipeline.
+- **Never seen is not proof.** A bus can run with a broken tracker. Every report hand-checks a seeded sample of flagged trips against the raw snapshots; in the first two days, none of the 40 trips checked was lost by the pipeline (hand checks for [22 Nov](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/handcheck-20261122.md) and [23 Nov](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/handcheck-20261123.md)).
 - **Only what the feeds carry.** Operators without live data are not judged. The Sydney Trains feed never reports a train early, so an early train counts as on time, and a train's first stop has no arrival time. Light rail is not in the bunching radar, because its feed gives no stop arrivals.
 - **Times are Sydney time** on the charts. Service days follow the timetable, so a trip after midnight belongs to the day before.
+- **Map tiles come from Stadia Maps**, a third party; the site itself sets no cookies and has no tracking.
+
+## The data
+
+- **Live feeds**: Transport for NSW's GTFS-realtime vehicle positions and trip updates for buses, Sydney Trains, Metro, Inner West light rail and ferries, and the statewide service alerts. A collector polls vehicle positions every 15 seconds (ferries 30), trip updates every 30 and alerts every 60, and keeps every distinct snapshot, untouched. Buses, trains and metro have been collected since 17 November 2026, light rail and ferries since 18 November.
+- **Timetable**: Transport for NSW's complete static GTFS timetable, fetched as it is republished, so each day is judged against the timetable in effect that day.
+- **Source and licence**: the [Transport for NSW Open Data Hub](https://opendata.transport.nsw.gov.au/), under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Map tiles © [Stadia Maps](https://stadiamaps.com/), © [OpenMapTiles](https://openmaptiles.org/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+## How it is built
+
+<details>
+  <summary>The pipeline, for technical readers</summary>
+
+Raw snapshots land in object storage by feed and hour. A small worker decodes them into Apache Iceberg tables (vehicle positions, stop predictions, trip states, alerts and the timetable), and dbt on DuckDB builds the marts this site reads. The site itself is static: it reads a public extract of those marts and nothing else. The code, the decisions log and every report are in the [GitHub repository](https://github.com/tuannm3812/sydney-transit-lakehouse).
+
+</details>

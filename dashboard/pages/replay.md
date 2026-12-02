@@ -6,10 +6,10 @@ sidebar_position: 4
 
 <div class="lede">
   <span class="eyebrow">Map replay</span>
-  <h1 class="question">Watch a day on the network</h1>
-  <p class="context">Every vehicle position of a day, played back every 30 seconds. Pick a day and an hour, then press play. Bunched pairs are drawn larger.</p>
+  <h1 class="question">Watch an hour on the network</h1>
+  <p class="context">Replay recorded vehicle positions, sampled every 30 seconds. Motion between samples is interpolated. Larger dots mark vehicles in a detected bunch.</p>
 </div>
 
-<iframe src="/replay-map/index.html" title="Map replay" style="width: 100%; height: 680px; border: 1px solid var(--line); border-radius: 10px;" loading="lazy"></iframe>
+<iframe class="replay-frame" src="/replay-map/index.html" title="Map replay: recorded vehicle positions for a chosen hour" loading="lazy"></iframe>
 
-<a href="/replay-map/index.html">Open the replay on its own page</a>
+<p class="caption">Pick a day and an hour, then press Play. Hover or tap a vehicle for its route and destination. <a href="/replay-map/index.html">Open the replay on its own page</a>.</p>

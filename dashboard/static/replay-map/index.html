@@ -9,57 +9,105 @@
 <link rel="stylesheet" href="/replay-map/vendor/maplibre-gl.css">
 <script src="/replay-map/vendor/maplibre-gl.js"></script>
 <script src="/replay-map/vendor/deck.gl.min.js"></script>
+
 <style>
+  /* The dashboard's own copy of the face (static/fonts), so the page
+     calls no font service. */
+  @font-face { font-family: 'Google Sans'; font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/GoogleSans-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Google Sans'; font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/GoogleSans-Bold.woff2') format('woff2'); }
+  /* Same tokens as the dashboard (pages/+layout.svelte). The theme
+     follows the dashboard's own switch when framed, else the system. */
   :root {
-    --bg: #ffffff; --ink: #1b2430; --muted: #5a6370; --line: #d8dee3;
-    --panel: rgba(255, 255, 255, 0.94);
+    --bg: #ffffff; --ink: #14222d; --muted: #5b6a76; --line: #dce3e8;
+    --panel: rgba(255, 255, 255, 0.95); --focus: #32658a;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #111418; --ink: #e8ebee; --muted: #a3abb4;
-      --line: #2c333b; --panel: rgba(17, 20, 24, 0.94); }
+    :root:not([data-theme="light"]) { --bg: #0f171e; --ink: #eef3f6;
+      --muted: #94a4b0; --line: #283642; --panel: rgba(15, 23, 30, 0.95);
+      --focus: #86b4d8; color-scheme: dark; }
   }
+  :root[data-theme="dark"] { --bg: #0f171e; --ink: #eef3f6;
+    --muted: #94a4b0; --line: #283642; --panel: rgba(15, 23, 30, 0.95);
+    --focus: #86b4d8; color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: var(--bg);
-    color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+    color: var(--ink);
+    font: 14px/1.4 'Google Sans', Inter, system-ui, sans-serif; }
   #map { position: absolute; inset: 0; }
   .panel { position: absolute; left: 12px; right: 12px; bottom: 12px;
     background: var(--panel); border: 1px solid var(--line);
     border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px;
     z-index: 2; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px;
+    align-items: center; }
+  label { display: inline-flex; align-items: center; gap: 6px; }
   select, button { font: inherit; color: var(--ink); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
-  button { cursor: pointer; min-width: 64px; }
-  input[type=range] { flex: 1; min-width: 160px; }
-  .clock { font-variant-numeric: tabular-nums; font-weight: 600;
-    min-width: 64px; }
+    border: 1px solid var(--line); border-radius: 8px; padding: 0 10px;
+    min-height: 44px; }
+  button { cursor: pointer; min-width: 88px; font-weight: 600; }
+  button:disabled, select:disabled { opacity: 0.6; cursor: progress; }
+  select:focus-visible, button:focus-visible,
+  input:focus-visible { outline: 2px solid var(--focus);
+    outline-offset: 2px; }
+  input[type=range] { flex: 1; min-width: 160px; min-height: 44px;
+    margin: 0; accent-color: var(--focus); }
+  .clock { font-variant-numeric: tabular-nums; font-weight: 700;
+    font-size: 1.1rem; min-width: 56px; }
   .muted { color: var(--muted); }
-  .legend { display: flex; flex-wrap: wrap; gap: 10px; }
+  #load-status:empty { display: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px;
+    font-size: 13px; color: var(--muted); }
   .legend span::before { content: ""; display: inline-block; width: 10px;
-    height: 10px; border-radius: 50%; margin-right: 4px;
+    height: 10px; border-radius: 50%; margin-right: 5px;
     background: var(--c); vertical-align: -1px; }
+  .legend .hot::before { width: 14px; height: 14px; vertical-align: -3px;
+    background: transparent; border: 2px solid var(--ink);
+    box-sizing: border-box; }
   #empty { position: absolute; inset: 0; display: none; place-items: center;
     padding: 16px; text-align: center; }
+  /* MapLibre's own buttons follow the theme. */
+  :root[data-theme="dark"] .maplibregl-ctrl-group,
+  :root[data-theme="dark"] .maplibregl-ctrl-attrib {
+    background: #1c2731; }
+  :root[data-theme="dark"] .maplibregl-ctrl-group button + button {
+    border-top-color: #283642; }
+  :root[data-theme="dark"] .maplibregl-ctrl-icon,
+  :root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+    filter: invert(1); }
+  /* Phones: a compact panel, so the map keeps most of the frame. */
+  @media (max-width: 560px) {
+    .panel { left: 8px; right: 8px; bottom: 8px; padding: 8px; gap: 6px; }
+    label .lbl { position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #hour { max-width: 9.5rem; }
+    .legend { display: none; }
+  }
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="empty"><p>No replay data has been published yet.</p></div>
-<div class="panel">
+<div class="panel" aria-label="Replay controls">
   <div class="row">
-    <label>Day <select id="day"></select></label>
-    <label>Hour <select id="hour"></select></label>
-    <button id="play" type="button">Play</button>
-    <label>Speed <select id="speed">
+    <label><span class="lbl">Day</span> <select id="day"></select></label>
+    <label><span class="lbl">Hour</span> <select id="hour"></select></label>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <label><span class="lbl">Speed</span> <select id="speed">
       <option value="30">30×</option>
       <option value="60" selected>60×</option>
       <option value="120">120×</option>
     </select></label>
-    <span class="clock" id="clock">--:--</span>
+    <span class="clock" id="clock" aria-hidden="true">--:--</span>
     <span class="muted" id="count"></span>
+    <span class="muted" id="load-status" role="status"></span>
   </div>
   <div class="row">
     <input id="time" type="range" min="0" max="3599" value="0" step="1"
-      aria-label="Time in the hour">
+      aria-label="Time in the hour, Sydney time">
   </div>
   <div class="row legend" id="legend"></div>
 </div>
@@ -78,16 +126,42 @@ const NAMES = { bus: 'Bus', train: 'Trains', metro: 'Metro',
 const DATA = '/replay-map/data/';
 const $ = (id) => document.getElementById(id);
 let index = null, hour = null, tracks = [], bunches = [], t = 0;
-let playing = false, last = null;
+let playing = false, last = null, loading = false;
+// Bumped on every day or hour choice; a fetch that returns after a
+// newer choice is dropped, so a slow hour never overwrites a fast one.
+let selectionVersion = 0;
+
+// Theme: follow the dashboard's switch (html[data-theme] on the parent
+// page, same origin) when framed, else the system setting.
+const media = window.matchMedia('(prefers-color-scheme: dark)');
+function parentTheme() {
+  try {
+    if (window.parent !== window) {
+      return window.parent.document.documentElement.getAttribute('data-theme');
+    }
+  } catch (e) { /* not same origin: fall back to the system */ }
+  return null;
+}
+function currentTheme() {
+  const p = parentTheme();
+  if (p === 'dark' || p === 'light') return p;
+  return media.matches ? 'dark' : 'light';
+}
+// Stadia Maps (D-072): authorised by the site's domain, so no key ships
+// in the page; localhost works without one.
+const TILES = {
+  light: 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png',
+  dark: 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}.png'
+};
+let theme = currentTheme();
+document.documentElement.setAttribute('data-theme', theme);
 
 const map = new maplibregl.Map({
   container: 'map',
   style: {
     version: 8,
     sources: { base: { type: 'raster', tileSize: 256,
-      // Stadia Maps (D-072): authorised by the site's domain, so no
-      // key ships in the page; localhost works without one.
-      tiles: ['https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png'],
+      tiles: [TILES[theme]],
       maxzoom: 20,
       attribution: '<a href="https://stadiamaps.com/" target="_blank" rel="noopener">© Stadia Maps</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' } },
     layers: [{ id: 'base', type: 'raster', source: 'base',
@@ -115,6 +189,24 @@ const overlay = new deck.MapboxOverlay({ layers: [] });
 map.addControl(overlay);
 map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
+function applyTheme() {
+  const next = currentTheme();
+  if (next === theme) return;
+  theme = next;
+  document.documentElement.setAttribute('data-theme', theme);
+  const src = map.getSource('base');
+  if (src && src.setTiles) src.setTiles([TILES[theme]]);
+  draw();
+}
+media.addEventListener('change', applyTheme);
+try {
+  if (window.parent !== window) {
+    new MutationObserver(applyTheme).observe(
+      window.parent.document.documentElement,
+      { attributes: true, attributeFilter: ['data-theme'] });
+  }
+} catch (e) { /* not same origin: the system setting still applies */ }
+
 function sydneyClock(epoch) {
   return new Date(epoch * 1000).toLocaleTimeString('en-AU', {
     timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit',
@@ -134,29 +226,37 @@ function at(track, s) {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 }
 
-function bunchedTrips(epoch) {
-  const out = new Set();
+// Bunch events active at this moment (a minute either side). Trips are
+// keyed by mode and trip id for the dots; pairs are counted as distinct
+// (mode, lead, follow) events, so a trip in two bunches, or the same
+// trip id on two modes, does not skew the count.
+function activeBunches(epoch) {
+  const trips = new Set(), pairs = new Set();
   for (const b of bunches) {
     if (epoch >= b.first_at - 60 && epoch <= b.last_at + 60) {
-      out.add(b.lead_trip_id); out.add(b.follow_trip_id);
+      trips.add(`${b.mode}:${b.lead_trip_id}`);
+      trips.add(`${b.mode}:${b.follow_trip_id}`);
+      pairs.add(JSON.stringify([b.mode, b.lead_trip_id, b.follow_trip_id]));
     }
   }
-  return out;
+  return { trips, pairs: pairs.size };
 }
 
 function draw() {
   if (!hour) return;
   const epoch = hour.t0 + t;
-  const hot = bunchedTrips(epoch);
+  const { trips: hot, pairs } = activeBunches(epoch);
   const now = [];
   for (const tr of tracks) {
     const pos = at(tr, t);
-    if (pos) now.push({ tr, pos, hot: hot.has(tr.t) });
+    if (pos) now.push({ tr, pos, hot: hot.has(`${tr.m}:${tr.t}`) });
   }
-  $('clock').textContent = sydneyClock(epoch);
-  const pairs = hot.size / 2 | 0;
+  const clock = sydneyClock(epoch);
+  $('clock').textContent = clock;
+  $('time').setAttribute('aria-valuetext', `${clock} Sydney time`);
   $('count').textContent = `${now.length} vehicle${now.length === 1 ? '' : 's'} on the map` +
     (pairs ? `, ${pairs} bunched pair${pairs === 1 ? '' : 's'}` : '');
+  const outline = theme === 'dark' ? [238, 243, 246] : [20, 34, 45];
   overlay.setProps({ layers: [
     new deck.TripsLayer({
       id: 'trails', data: tracks,
@@ -169,59 +269,115 @@ function draw() {
     new deck.ScatterplotLayer({
       id: 'now', data: now, getPosition: (d) => d.pos,
       getFillColor: (d) => MODES[d.tr.m] || [107, 118, 129],
-      getLineColor: [27, 36, 48], lineWidthMinPixels: 1,
+      getLineColor: outline, lineWidthMinPixels: 1,
       stroked: true, getRadius: (d) => (d.hot ? 9 : 4),
       radiusUnits: 'pixels', pickable: true,
-      updateTriggers: { getRadius: [epoch] }
+      updateTriggers: { getRadius: [epoch], getLineColor: [theme] }
     })
   ], getTooltip: ({ object }) => object && {
     text: `${NAMES[object.tr.m] || object.tr.m} ${object.tr.r || ''}` +
       (object.tr.h ? ` to ${object.tr.h}` : '') +
-      (object.hot ? '\nbunched' : '') }
+      (object.hot ? '\nin a bunch' : '') }
   });
 }
 
+function setPlaying(on) {
+  playing = on; last = null;
+  $('play').textContent = on ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-pressed', String(on));
+}
+
+function setLoading(on, message) {
+  loading = on;
+  for (const id of ['day', 'hour']) $(id).disabled = on;
+  $('load-status').textContent = message || '';
+}
+
 function tick(ts) {
-  if (playing) {
+  // Advance only while playing and not loading: while the next hour is
+  // on its way the clock waits, so it does not ask for it every frame.
+  if (playing && !loading) {
     if (last !== null) t += ((ts - last) / 1000) * Number($('speed').value);
     last = ts;
-    if (t >= 3600) { nextHour(); }
-    $('time').value = Math.min(3599, Math.floor(t));
-    draw();
+    if (t >= 3600) {
+      t = 3599; nextHour();
+    } else {
+      $('time').value = Math.floor(t);
+      draw();
+    }
+  } else {
+    last = null;
   }
   requestAnimationFrame(tick);
 }
 
-async function loadHour(file) {
-  const res = await fetch(DATA + file);
-  hour = await res.json();
-  tracks = hour.vehicles.filter((v) => v.p.length > 0);
-  t = 0; $('time').value = 0;
-  draw();
+async function readJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} for ${url}`);
+  return res.json();
+}
+
+async function loadHour(file, version) {
+  setLoading(true, 'Loading the hour…');
+  try {
+    const data = await readJSON(DATA + file);
+    if (version !== selectionVersion) return;
+    hour = data;
+    tracks = hour.vehicles.filter((v) => v.p.length > 0);
+    t = 0; $('time').value = 0;
+    setLoading(false);
+    draw();
+  } catch (e) {
+    if (version !== selectionVersion) return;
+    setPlaying(false);
+    setLoading(false, 'This hour could not be loaded. Try another hour.');
+  }
+}
+
+function selectHour(file) {
+  selectionVersion += 1;
+  return loadHour(file, selectionVersion);
 }
 
 function nextHour() {
   const sel = $('hour');
   if (sel.selectedIndex < sel.options.length - 1) {
-    sel.selectedIndex += 1; loadHour(sel.value);
-  } else { playing = false; $('play').textContent = 'Play'; t = 3599; }
+    sel.selectedIndex += 1; selectHour(sel.value);
+  } else {
+    setPlaying(false); $('time').value = 3599; draw();
+  }
 }
 
 async function loadDay(day) {
+  selectionVersion += 1;
+  const version = selectionVersion;
   const entry = index.days.find((d) => d.day === day);
-  const res = await fetch(`${DATA}${day}/bunches.json`);
-  bunches = res.ok ? await res.json() : [];
+  setLoading(true, 'Loading the day…');
+  let found = [];
+  try {
+    found = await readJSON(`${DATA}${day}/bunches.json`);
+  } catch (e) {
+    found = []; // No bunches file: the map still plays, without them.
+  }
+  if (version !== selectionVersion) return;
+  bunches = found;
   const sel = $('hour');
   sel.innerHTML = '';
   for (const h of entry.hours) {
     const o = document.createElement('option');
     o.value = h.file; o.textContent =
-      `${String(h.hour).padStart(2, '0')}:00 (${h.vehicles} vehicles in the hour)`;
+      `${String(h.hour).padStart(2, '0')}:00 (${h.vehicles} vehicles)`;
     sel.appendChild(o);
   }
   const peak = entry.hours.findIndex((h) => h.hour === 8);
   sel.selectedIndex = peak >= 0 ? peak : 0;
-  await loadHour(sel.value);
+  await loadHour(sel.value, version);
+}
+
+function showEmpty() {
+  $('empty').style.display = 'grid';
+  setLoading(false);
+  $('play').disabled = true;
 }
 
 async function start() {
@@ -233,10 +389,13 @@ async function start() {
     s.style.setProperty('--c', `rgb(${c.join(',')})`);
     s.textContent = NAMES[m]; legend.appendChild(s);
   }
-  const res = await fetch(DATA + 'index.json');
-  if (!res.ok) { $('empty').style.display = 'grid'; return; }
-  index = await res.json();
-  if (!index.days.length) { $('empty').style.display = 'grid'; return; }
+  const hot = document.createElement('span');
+  hot.className = 'hot'; hot.textContent = 'Larger dot: in a bunch';
+  legend.appendChild(hot);
+  try {
+    index = await readJSON(DATA + 'index.json');
+  } catch (e) { showEmpty(); return; }
+  if (!index.days || !index.days.length) { showEmpty(); return; }
   const sel = $('day');
   for (const d of index.days) {
     const o = document.createElement('option');
@@ -246,13 +405,10 @@ async function start() {
 }
 
 $('day').addEventListener('change', (e) => loadDay(e.target.value));
-$('hour').addEventListener('change', (e) => loadHour(e.target.value));
+$('hour').addEventListener('change', (e) => selectHour(e.target.value));
 $('time').addEventListener('input', (e) => { t = Number(e.target.value);
   draw(); });
-$('play').addEventListener('click', () => {
-  playing = !playing; last = null;
-  $('play').textContent = playing ? 'Pause' : 'Play';
-});
+$('play').addEventListener('click', () => setPlaying(!playing));
 requestAnimationFrame(tick);
 start();
 </script>

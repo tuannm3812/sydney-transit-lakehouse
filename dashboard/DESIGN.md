@@ -38,3 +38,19 @@ Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter a
 3. One `.notice` at most, for scope or caveats.
 4. Sections with a short sentence saying how to read the chart, then the chart or table.
 5. Definitions as a `.terms` grid, page links as `.next` cards.
+6. Every page with data carries an `.edition` line under the lede: the days covered and a link to how trips are classified (on Quality, the build time in Sydney time).
+7. Filters sit together under the lede with a `.caption` saying what they apply to. Supporting tables, exact rules and full audit lists go in `<details>`, so the page reads top-down without them.
+
+## Tables and charts
+
+- Tables lead with the outcome: the thing being judged, then the share flagged, then counts, then context columns (mode, operator, ids). Plain-English column titles, no `colorScale` on shares.
+- Rankings are counts of events, not league tables: say so in a caption. Tables are `sortable=false` when the order is the point.
+- Mode colours go to charts as `[light, dark]` tuples so dark mode keeps the exact TfNSW hues; other categorical charts use a named palette from `evidence.config.yaml` (`hotspots` is four Viridis steps for the bunching map).
+- Charts take `echartsOptions` for the chart font, and hour axes are numeric 0 to 23 labelled `HH:00` every three hours. Shares from fewer than 50 observations are left as gaps, not plotted.
+- Times and dates for display are formatted in `sources/*.sql` (node DuckDB has time zones; the browser's does not).
+
+## Status and accessibility
+
+- Status shows in form and words, not colour alone: the Quality page opens with one notice, ochre when checks need review (linking to them) and teal `.notice.ok` when all passed.
+- A skip link to the main article, a visible focus outline on everything you can press, and underlined links in running text.
+- The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-072), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.

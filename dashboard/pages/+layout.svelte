@@ -11,6 +11,8 @@
   ground, one blue for what you can press, TfNSW mode colours only on
   mode data, Viridis for every other data colour.
 -->
+<a class="skip-link" href="#evidence-main-article">Skip to content</a>
+
 <EvidenceDefaultLayout
 	{data}
 	title="Sydney timetable honesty"
@@ -49,6 +51,9 @@
 		--watch: #896521;
 		--watch-ground: #f6efe0;
 		--font-ui: 'Google Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+		/* Evidence's own controls read these */
+		--ui-font-family: var(--font-ui);
+		--ui-font-family-compact: var(--font-ui);
 	}
 	:global(html[data-theme='dark']) {
 		--ink: #eef3f6;
@@ -93,6 +98,82 @@
 	}
 	:global(table) {
 		font-variant-numeric: tabular-nums;
+	}
+	/* Evidence's tables default to about 12.7px; give them body-ish type */
+	:global(.markdown .table-container) {
+		font-size: 0.875rem;
+	}
+	:global(.markdown p a),
+	:global(.markdown li a),
+	:global(.markdown dd a) {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+	:global(a:focus-visible),
+	:global(button:focus-visible),
+	:global(input:focus-visible),
+	:global(select:focus-visible),
+	:global(summary:focus-visible) {
+		outline: 3px solid var(--press);
+		outline-offset: 3px;
+	}
+
+	.skip-link {
+		position: fixed;
+		left: 1rem;
+		top: 1rem;
+		z-index: 1000;
+		padding: 0.75rem 1rem;
+		border-radius: 8px;
+		background: var(--card);
+		color: var(--ink);
+		box-shadow: 0 0 0 2px var(--press);
+		transform: translateY(-200%);
+	}
+	.skip-link:focus {
+		transform: none;
+	}
+
+	/* The edition line: which days a page covers, on every page. */
+	:global(.edition) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		align-items: baseline;
+		margin: 0 0 1.25rem;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+	:global(.edition b) {
+		color: var(--ink);
+	}
+
+	/* Audit detail behind a native disclosure. */
+	:global(.markdown details) {
+		margin: 1rem 0;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		padding: 0.25rem 1rem;
+	}
+	:global(.markdown details > summary) {
+		cursor: pointer;
+		padding: 0.6rem 0;
+		font-weight: 700;
+		color: var(--press);
+	}
+	:global(.markdown details[open] > summary) {
+		border-bottom: 1px solid var(--line);
+		margin-bottom: 0.5rem;
+	}
+	:global(.caption) {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	:global(.figure.attention) {
+		background: var(--watch-ground);
+	}
+	:global(.figure.attention .value) {
+		color: var(--watch);
 	}
 
 	/* Page opener: an eyebrow naming the product, the question, and one
@@ -199,6 +280,16 @@
 		border-radius: 50%;
 		background: var(--c, var(--muted));
 	}
+	/* A legend, not a set of filters: no pill outline. */
+	:global(.chips.static .chip) {
+		border: 0;
+		padding: 0;
+		margin-right: 0.6rem;
+	}
+	:global(.figure.other) {
+		background: transparent;
+		border: 1px dashed var(--line);
+	}
 	:global(.chip.later) {
 		border-style: dashed;
 		color: var(--muted);
@@ -221,6 +312,22 @@
 	}
 	:global(.notice b) {
 		color: var(--ink);
+	}
+	/* The replay player is its own page in a frame; give it a real height
+	   that still fits a phone screen. */
+	:global(.replay-frame) {
+		display: block;
+		width: 100%;
+		height: min(680px, 80vh);
+		min-height: 460px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--ground);
+	}
+	/* All checks passed: the same shape on the teal "done" ground. */
+	:global(.notice.ok) {
+		border-left-color: var(--done);
+		background: var(--done-ground);
 	}
 
 	/* Glossary as a definition grid instead of a bullet list. */
