@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Nightly gold build and Phase 2 gate check (D-039, D-057, D-060, D-069).
+# Nightly gold build and Phase 2 gate check (D-039, D-057, D-060, D-069,
+# D-072).
 #
 #   scripts/gold_nightly.sh                         # yesterday, Sydney
 #   scripts/gold_nightly.sh 2026-11-29 2026-11-30   # these service days
 #
-# Run on the collector host from cron at 19:15 UTC (06:15 Sydney in
-# summer time), after the service day's 3-hour grace has passed and
-# before the worker compacts the busy morning hours. If it starts
-# before 06:05 Sydney (winter time), it waits until then.
+# Run on the collector host from cron at 23:30 UTC (10:30 Sydney in
+# summer time). A service day's last scheduled trip ends at about 05:45
+# Sydney the next morning, and the gate judges the day only from 3 hours
+# after that (D-072), so a build before about 08:45 Sydney leaves the
+# day open. If it starts before 09:00 Sydney, it waits until then.
 #
 # It builds each day with `gold build --day` (one Sydney service day at
 # a time, D-060), then runs `gold gate` read-only from GATE_SINCE and
@@ -47,12 +49,14 @@ fi
 if [ "$#" -gt 0 ]; then
   DAYS=("$@")
 else
-  # The day closes at 03:00 Sydney the next morning, plus 3 h of grace.
+  # The last trip ends at about 05:45 Sydney the next morning, and the
+  # gate's grace is 3 h after it (D-072).
+  ready_min=$((9 * 60))
   now_min=$((10#$(TZ=Australia/Sydney date +%H) * 60 \
     + 10#$(TZ=Australia/Sydney date +%M)))
-  if [ "$now_min" -lt $((6 * 60 + 5)) ]; then
-    wait_s=$(((6 * 60 + 5 - now_min) * 60))
-    say "before 06:05 Sydney, waiting ${wait_s} s"
+  if [ "$now_min" -lt "$ready_min" ]; then
+    wait_s=$(((ready_min - now_min) * 60))
+    say "before 09:00 Sydney, waiting ${wait_s} s"
     sleep "$wait_s"
   fi
   DAYS=("$(TZ=Australia/Sydney date -d yesterday +%F)")

@@ -84,7 +84,7 @@ services:
     # Phase 2 gold marts (D-035): a dbt build on DuckDB over the silver
     # tables, one service day at a time (D-060):
     # `docker compose --profile gold run --rm gold build --day <date>`.
-    # Nightly from cron via scripts/gold_nightly.sh at 19:15 UTC, which
+    # Nightly from cron via scripts/gold_nightly.sh at 23:30 UTC, which
     # also runs the Phase 2 gate check (D-069). DuckDB is held to 300 MB
     # and one thread; a one-day build peaked at 842 MB on 25-27 Nov
     # replayed (I-23).
