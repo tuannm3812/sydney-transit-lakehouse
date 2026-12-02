@@ -83,7 +83,6 @@
     .panel { left: 8px; right: 8px; bottom: 8px; padding: 8px; gap: 6px; }
     label .lbl { position: absolute; width: 1px; height: 1px;
       overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    #hour { max-width: 9.5rem; }
     .legend { display: none; }
   }
 </style>
@@ -366,7 +365,7 @@ async function loadDay(day) {
   for (const h of entry.hours) {
     const o = document.createElement('option');
     o.value = h.file; o.textContent =
-      `${String(h.hour).padStart(2, '0')}:00 (${h.vehicles} vehicles)`;
+      `${String(h.hour).padStart(2, '0')}:00 · ${h.vehicles.toLocaleString('en-AU')} vehicles`;
     sel.appendChild(o);
   }
   const peak = entry.hours.findIndex((h) => h.hour === 8);
