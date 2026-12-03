@@ -1,0 +1,99 @@
+route,direction_id,headsign,trip_id,stop_sequence,stop_id,stop_name,lat,lon
+292,0,Marsfield,2744637,1,200013,Sussex St At Erskine St,-33.86651979,151.20351758
+292,0,Marsfield,2744637,2,2000189,Clarence St Opp Barrack St,-33.86792536,151.20509871
+292,0,Marsfield,2744637,3,2000142,"Wynyard Station, Clarence St, Stand R",-33.8654933,151.20481725
+292,0,Marsfield,2744637,4,2066228,"Lane Cove Interchange, Longueville Rd, Stand C",-33.81245918,151.1717665
+292,0,Marsfield,2744637,5,2066229,Epping Rd At Coxs Lane,-33.81172045,151.16803907
+292,0,Marsfield,2744637,6,2066153,Centennial Av At Elizabeth Pde,-33.80836739,151.16541528
+292,0,Marsfield,2744637,7,2066191,Mowbray Rd After Centennial Av,-33.80621436,151.16593677
+292,0,Marsfield,2744637,8,2066188,Mowbray Rd Opp West Chatswood Library,-33.80582763,151.16325208
+292,0,Marsfield,2744637,9,2066186,Mowbray Rd At Girraween Av,-33.80545788,151.16112948
+292,0,Marsfield,2744637,10,2066260,Mowbray Rd At Mindarie St,-33.8052577,151.15958715
+292,0,Marsfield,2744637,11,2066179,Mowbray Rd At Hatfield St,-33.80491914,151.1576064
+292,0,Marsfield,2744637,12,2066181,Mowbray Rd Opp Mowbray Public School,-33.80440265,151.15395492
+292,0,Marsfield,2744637,13,2066233,Mowbray Rd Opp Hinkler Cres,-33.80405944,151.15157464
+292,0,Marsfield,2744637,14,2066184,Mowbray Rd Opp Fitzsimmons Av,-33.80377718,151.14979093
+292,0,Marsfield,2744637,15,211323,Epping Rd Before Pittwater Rd,-33.79753545,151.13767168
+292,0,Marsfield,2744637,16,211325,Epping Rd Opp Delhi Rd,-33.79463114,151.13454234
+292,0,Marsfield,2744637,17,211326,Epping Rd At Ryrie St,-33.79251506,151.13181806
+292,0,Marsfield,2744637,18,2113205,Epping Rd After Wicks Rd,-33.79091733,151.12975555
+292,0,Marsfield,2744637,19,211328,Epping Rd Before Lane Cove Rd,-33.78865686,151.12676559
+292,0,Marsfield,2744637,20,2113206,"Macquarie Park Station, Lane Cove Rd, Stand B",-33.78563381,151.12771019
+292,0,Marsfield,2744637,21,2113207,Lane Cove Rd Before Talavera Rd,-33.78286131,151.13058749
+292,0,Marsfield,2744637,22,2113189,Fontenoy Rd After Lane Cove Rd,-33.77948822,151.13337096
+292,0,Marsfield,2744637,23,2113191,Fontenoy Rd Opp Tuckwell Pl,-33.77815315,151.13153719
+292,0,Marsfield,2744637,24,2113193,Fontenoy Rd Opp Fontenoy Park,-33.77711126,151.13009521
+292,0,Marsfield,2744637,25,2113195,Fontenoy Rd At Khartoum Rd,-33.77601719,151.12859681
+292,0,Marsfield,2744637,26,2113197,Khartoum Rd Before Talavera Rd,-33.77822106,151.12601604
+292,0,Marsfield,2744637,27,211375,Khartoum Rd After Talavera Rd,-33.77935967,151.12484066
+292,0,Marsfield,2744637,28,2113215,Khartoum Rd Before Waterloo Rd,-33.78054578,151.12359201
+292,0,Marsfield,2744637,29,2113211,Waterloo Rd Opp Khartoum Rd,-33.78064554,151.12222644
+292,0,Marsfield,2744637,30,2113221,Waterloo Rd At Byfield St,-33.77977481,151.1210517
+292,0,Marsfield,2744637,31,2113213,"Macquarie University Station, Waterloo Rd, Stand C",-33.77847264,151.119306
+292,0,Marsfield,2744637,32,2113319,"Macquarie University Station, Herring Rd, Stand D",-33.77684909,151.11854839
+292,0,Marsfield,2744637,33,2113228,"Macquarie Centre, Stand D",-33.77617723,151.11977858
+292,0,Marsfield,2744637,34,211316,"Macquarie University Campus, University Av, Stand D",-33.7771402,151.11172161
+292,0,Marsfield,2744637,35,211317,"Shalom Centre, Balaclava Rd",-33.77692568,151.11004972
+292,0,Marsfield,2744637,36,212217,Epping Rd After Balaclava Rd,-33.77727961,151.10727208
+292,0,Marsfield,2744637,37,2122228,Culloden Rd After Epping Rd,-33.77430325,151.10546821
+292,0,Marsfield,2744637,38,212226,Culloden Rd After Waterloo Rd,-33.76995596,151.10992133
+292,0,Marsfield,2744637,39,212228,Culloden Rd At Talavera Rd,-33.76755629,151.11243899
+292,0,Marsfield,2744637,40,212229,Talavera Rd At Busaco Rd,-33.76581245,151.11069414
+292,0,Marsfield,2744637,41,212230,14 Busaco Rd,-33.76408061,151.11236979
+292,0,Marsfield,2744637,42,212231,15 Busaco Rd,-33.76250421,151.11424699
+292,1,City Sussex St,2227067,1,2066185,Mowbray Rd At Fitzsimmons Av,-33.80356645,151.14935982
+292,1,City Sussex St,2227067,2,2066183,Mowbray Rd At Hinkler Cres,-33.80391616,151.15181594
+292,1,City Sussex St,2227067,3,2066182,"Mowbray Public School, Mowbray Rd",-33.80441236,151.15500231
+292,1,City Sussex St,2227067,4,2066180,Mowbray Rd Before Hatfield St,-33.80470236,151.15708862
+292,1,City Sussex St,2227067,5,2066187,Mowbray Rd Opp Girraween Av,-33.80528671,151.16086215
+292,1,City Sussex St,2227067,6,2066189,"West Chatswood Library, Mowbray Rd",-33.80569222,151.16352613
+292,1,City Sussex St,2227067,7,2066190,Mowbray Rd Before Centennial Av,-33.8060629,151.16588624
+292,1,City Sussex St,2227067,8,2066154,Centennial Av Opp Elizabeth Pde,-33.80848786,151.16558303
+292,1,City Sussex St,2227067,9,2066249,Epping Rd After Centennial Av,-33.81099013,151.16539149
+292,1,City Sussex St,2227067,10,2066250,Epping Rd Opp Coxs Lane,-33.81163718,151.16836964
+292,1,City Sussex St,2227067,11,2066267,"Lane Cove Interchange, Longueville Rd, Stand A",-33.81226676,151.17159524
+292,1,City Sussex St,2227067,12,2000133,"Lang Park, York St",-33.86401751,151.2055548
+292,1,City Sussex St,2227067,13,200018,Sussex St Before Erskine St,-33.8661255,151.20345502
+309,1,Redfern Station - Gibbons St,2335764,1,2036108,"Port Botany Terminus, Bumborah Point Rd",-33.96979994,151.2247788
+309,1,Redfern Station - Gibbons St,2335764,2,2036104,Bumborah Point Rd Opp Friendship Rd,-33.97202518,151.22452137
+309,1,Redfern Station - Gibbons St,2335764,3,2036105,Military Rd Opp Botany Cemetery,-33.97340874,151.22673112
+309,1,Redfern Station - Gibbons St,2335764,4,2036106,Military Rd Opp Millennium Ct,-33.97200171,151.22860788
+309,1,Redfern Station - Gibbons St,2335764,5,2036107,Military Rd Before Bunnerong Rd,-33.97024692,151.23064035
+309,1,Redfern Station - Gibbons St,2335764,6,203631,Bunnerong Rd At Moorina Av,-33.96626258,151.23096174
+309,1,Redfern Station - Gibbons St,2335764,7,203632,Bunnerong Rd At Partanna Av,-33.96464709,151.23130331
+309,1,Redfern Station - Gibbons St,2335764,8,203633,Bunnerong Rd At Australia Av,-33.96270365,151.23148804
+309,1,Redfern Station - Gibbons St,2335764,9,203634,Bunnerong Rd After Perry St,-33.9598228,151.23116133
+309,1,Redfern Station - Gibbons St,2335764,10,203635,Bunnerong Rd Opp Daunt Av,-33.9571416,151.230531
+309,1,Redfern Station - Gibbons St,2335764,11,203636,Bunnerong Rd Before Beauchamp Rd,-33.95605395,151.23019597
+309,1,Redfern Station - Gibbons St,2335764,12,203695,Beauchamp Rd Opp Rhodes St,-33.95645555,151.22611814
+309,1,Redfern Station - Gibbons St,2335764,13,203696,Beauchamp Rd Opp Denison St,-33.95748142,151.22432009
+309,1,Redfern Station - Gibbons St,2335764,14,203697,Beauchamp Rd At Perry St,-33.95910526,151.22216234
+309,1,Redfern Station - Gibbons St,2335764,15,203698,Beauchamp Rd Opp McPherson St,-33.96042456,151.22047601
+309,1,Redfern Station - Gibbons St,2335764,16,201912,Botany Rd After Foreshore Dr,-33.96064324,151.21252879
+309,1,Redfern Station - Gibbons St,2335764,17,201913,"Botany Golf Club, Botany Rd",-33.9593645,151.20909217
+309,1,Redfern Station - Gibbons St,2335764,18,201914,Botany Rd Before Dent St,-33.95775386,151.20692595
+309,1,Redfern Station - Gibbons St,2335764,19,201915,Botany Rd At Fremlin St,-33.95528253,151.20516069
+309,1,Redfern Station - Gibbons St,2335764,20,201916,Botany Rd At Tupia St,-33.95355484,151.20219963
+309,1,Redfern Station - Gibbons St,2335764,21,201917,Botany Rd Opp Tenterden Rd,-33.95166207,151.19905758
+309,1,Redfern Station - Gibbons St,2335764,22,201918,Botany Rd At Chelmsford Av,-33.95052639,151.19748811
+309,1,Redfern Station - Gibbons St,2335764,23,201919,Botany Rd At Hale St,-33.94726573,151.19719802
+309,1,Redfern Station - Gibbons St,2335764,24,201920,Botany Rd Opp Hickson St,-33.9434257,151.19566871
+309,1,Redfern Station - Gibbons St,2335764,25,201921,"Botany Public School, Botany Rd",-33.94225497,151.19512471
+309,1,Redfern Station - Gibbons St,2335764,26,202017,"Mascot Shops, Botany Rd",-33.93125073,151.19416255
+309,1,Redfern Station - Gibbons St,2335764,27,202018,"Mascot Public School, Botany Rd",-33.92862694,151.19474708
+309,1,Redfern Station - Gibbons St,2335764,28,202019,"Mascot Memorial Park, Botany Rd",-33.92685749,151.19511413
+309,1,Redfern Station - Gibbons St,2335764,29,202080,Botany Rd At Carinya Av,-33.9239721,151.19570738
+309,1,Redfern Station - Gibbons St,2335764,30,202013,Botany Rd Before Gardeners Rd,-33.92179384,151.19617321
+309,1,Redfern Station - Gibbons St,2335764,31,201519,Botany Rd Opp Harcourt Pde,-33.91891794,151.1988635
+309,1,Redfern Station - Gibbons St,2335764,32,201580,Botany Rd At Shirley St,-33.91664375,151.20002698
+309,1,Redfern Station - Gibbons St,2335764,33,201521,Botany Rd At Beaconsfield St,-33.91478339,151.20068122
+309,1,Redfern Station - Gibbons St,2335764,34,201522,Botany Rd Before Collins St,-33.9129871,151.20130616
+309,1,Redfern Station - Gibbons St,2335764,35,201523,Botany Rd Opp Epsom Rd,-33.91037022,151.20221492
+309,1,Redfern Station - Gibbons St,2335764,36,201512,Botany Rd After Johnson St,-33.90819983,151.20271335
+309,1,Redfern Station - Gibbons St,2335764,37,201511,"Green Square Station, Botany Rd, Stand A",-33.90646399,151.20288735
+309,1,Redfern Station - Gibbons St,2335764,38,201526,Botany Rd At Mandible St,-33.90363478,151.20209994
+309,1,Redfern Station - Gibbons St,2335764,39,201527,Botany Rd Before McEvoy St,-33.90185338,151.20123441
+309,1,Redfern Station - Gibbons St,2335764,40,201528,Botany Rd At Buckland St,-33.89910974,151.20005154
+309,1,Redfern Station - Gibbons St,2335764,41,201529,"Waterloo Station, Botany Rd, Stand A",-33.89710728,151.19932652
+309,1,Redfern Station - Gibbons St,2335764,42,201530,Wyndham St At Boundary St,-33.89510229,151.19814764
+309,1,Redfern Station - Gibbons St,2335764,43,201646,"Redfern Station, Gibbons St, Stand B",-33.89332931,151.19888172

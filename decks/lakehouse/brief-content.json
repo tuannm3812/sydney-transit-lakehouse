@@ -1,0 +1,2481 @@
+{
+  "title": "Sydney Transport Live Lakehouse",
+  "identity": "uts",
+  "partner_logo": {
+    "path": "assets/project/tfnsw/tfnsw-logo.png",
+    "alt": "NSW Government and Transport for NSW logo",
+    "header_width": 99,
+    "header_height": 24,
+    "closing_width": 177,
+    "closing_height": 43,
+    "agenda_width": 152,
+    "agenda_height": 37
+  },
+  "author": "Manh Tuan Nguyen",
+  "affiliation": "TD School, University of Technology Sydney",
+  "date": "November 2026",
+  "notes_label": "Notes and sources",
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "cover_style": "report",
+      "section": "94693 Big Data Engineering",
+      "title": "Sydney Transport\nLive Lakehouse",
+      "subtitle": "This project keeps every 15-second position poll from Sydney's buses, a record no public archive has kept since June 2022.",
+      "image": {
+        "path": "assets/project/cover-photo-qvb.jpg",
+        "alt": "Two yellow Sydney buses at the bus stops on York Street in front of the Queen Victoria Building, with city towers behind."
+      },
+      "motif": {
+        "path": "assets/project/cover-motif.svg",
+        "alt": "Three rows of poll tiles: vehicle positions every tile in blue with one missed poll, trip updates every other tile in plum, and sparse service alerts in ochre."
+      },
+      "accent": "slate",
+      "question": "What is this project and where does it stand?",
+      "notes": {
+        "purpose": "Introduce the project and the purpose of this living deck.",
+        "script": [
+          "This deck tracks the Sydney transport live lakehouse from plan to launch. It is updated at each phase gate: the tracker chapter holds the current status, and the ideas chapter holds directions still being explored."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "partner_logo": {
+        "path": "assets/project/tfnsw/tfnsw-logo.png",
+        "alt": "NSW Government and Transport for NSW logo",
+        "width": 214,
+        "height": 52
+      }
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "section": "AGENDA",
+      "title": "Agenda",
+      "subtitle": "Plan first, then the live tracker and the ideas backlog",
+      "agenda_style": "kaggle",
+      "page_position": "right",
+      "chapter_fill": "accent_pale",
+      "accent": "slate",
+      "question": "Which sections are in this deck, and where do they begin?",
+      "notes": {
+        "purpose": "Locate each chapter.",
+        "script": [
+          "Context and design are stable reference chapters. The tracker chapter changes at every gate; the ideas chapter is the brainstorming space."
+        ],
+        "references": []
+      },
+      "contents": [
+        {
+          "title": "Overview",
+          "accent": "slate",
+          "entries": [
+            {
+              "title": "Project summary",
+              "from": "summary",
+              "through": "summary"
+            }
+          ]
+        },
+        {
+          "title": "Context",
+          "accent": "blue",
+          "entries": [
+            {
+              "title": "On the street",
+              "from": "street",
+              "through": "street"
+            },
+            {
+              "title": "Live data",
+              "from": "live-data",
+              "through": "quota"
+            },
+            {
+              "title": "Gap, audience",
+              "from": "gap",
+              "through": "proves"
+            }
+          ]
+        },
+        {
+          "title": "Design",
+          "accent": "plum",
+          "entries": [
+            {
+              "title": "Architecture",
+              "from": "architecture",
+              "through": "data-dictionary"
+            },
+            {
+              "title": "Quality, SLAs",
+              "from": "quality",
+              "through": "quality"
+            },
+            {
+              "title": "Stack",
+              "from": "stack",
+              "through": "stack"
+            }
+          ]
+        },
+        {
+          "title": "Tracker",
+          "accent": "ochre",
+          "entries": [
+            {
+              "title": "Plan and status",
+              "from": "phases",
+              "through": "phase0"
+            },
+            {
+              "title": "Live findings",
+              "from": "findings",
+              "through": "example-bunching"
+            },
+            {
+              "title": "Risks",
+              "from": "risks",
+              "through": "risks"
+            }
+          ]
+        },
+        {
+          "title": "Ideas",
+          "accent": "teal",
+          "entries": [
+            {
+              "title": "Product angles",
+              "from": "angles",
+              "through": "mvp"
+            },
+            {
+              "title": "Questions, next step",
+              "from": "questions",
+              "through": "next"
+            }
+          ]
+        }
+      ],
+      "illustration": {
+        "path": "assets/project/agenda-strip.png",
+        "alt": "One transit route drawn across the five chapter colours, with stations, a vehicle in each chapter and a row of poll ticks above."
+      }
+    },
+    {
+      "id": "summary",
+      "layout": "research_summary",
+      "section": "Overview",
+      "topic": "Project summary",
+      "accent": "slate",
+      "title": "Build the archive Sydney's realtime transit data doesn't have",
+      "subtitle": "**Status 3 December 2026:** Phase 0 and Phase 1 gates passed; nightly gold with its gate check is built for Phase 2",
+      "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
+      "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
+      "findings": [
+        {
+          "headline": "Phase 0 gate passed on 28 Nov",
+          "text": "A TfNSW outage cut day 3 to **93.82%**, so the 7-day clock restarted. Days 4 to 10 all passed; lowest feed over the week **99.84%**.",
+          "accent": "blue",
+          "figure": {
+            "path": "assets/project/sum-capture.png",
+            "alt": "Lowest-feed capture per day on an axis from 90 to 100%, with a dashed 99% gate line: day 1 100%, day 2 99.58%, day 3 93.82% in red below the line, day 4 99.98%, day 5 100%, day 6 99.31%, day 7 100%, day 8 100%, day 9 99.93%, day 10 99.58%."
+          }
+        },
+        {
+          "headline": "4.9 GB a day on disk",
+          "text": "Measured over a full day; **68%** is bus trip updates. Raw files move to **S3 every hour**; 3 days stay on disk.",
+          "accent": "ochre",
+          "figure": {
+            "path": "assets/project/sum-volume.png",
+            "alt": "Two bars: raw 15.8 GB per day, and 4.9 GB gzipped, of which 68% is bus trip updates."
+          }
+        },
+        {
+          "headline": "Every layer can be rebuilt",
+          "text": "Raw snapshots stay untouched, and a replay already rebuilt **30 of 30** silver table-hours identically.",
+          "accent": "plum",
+          "figure": {
+            "path": "assets/project/sum-replay.png",
+            "alt": "Raw, bronze, silver and gold boxes in a row, with a replay arrow from raw back to gold."
+          }
+        },
+        {
+          "headline": "Two headline products",
+          "text": "A **ghost-bus** honesty tracker and a live **bunching radar**, plus a text-to-SQL analyst.",
+          "accent": "teal",
+          "figure": {
+            "path": "assets/project/sum-products.png",
+            "alt": "A dashed ghost bus and two buses bunched together on one line."
+          }
+        }
+      ],
+      "next": "Pass the Phase 2 gate: 7 green days on the quality page (about 9 Dec); benchmark day about 3 Dec.",
+      "question": "What is the project, in one page?",
+      "notes": {
+        "purpose": "Give the whole project on one page.",
+        "script": [
+          "The core move is turning a polled API into an event stream and keeping every snapshot. Everything else depends on the archive, which is why collection comes first.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
+          "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      }
+    },
+    {
+      "id": "street",
+      "layout": "figure_evidence",
+      "section": "Context",
+      "topic": "On the street",
+      "accent": "blue",
+      "title": "Riders see the problem every day, but nobody keeps the record",
+      "subtitle": "Three everyday scenes¹, each answered by one feed the project keeps",
+      "question": "What problem does a rider actually see?",
+      "figures": [
+        {
+          "id": "bunch",
+          "title": "Bunching",
+          "path": "assets/project/street-bunching.jpg",
+          "alt": "Two Sydney buses nose to tail on York Street beside the Queen Victoria Building.",
+          "legend": "**5,760** position snapshots a day per feed, enough to see every pair arrive"
+        },
+        {
+          "id": "wait",
+          "title": "Waiting",
+          "path": "assets/project/street-waiting.jpg",
+          "alt": "Riders at a York Street bus stop beside the Queen Victoria Building as a double-deck bus passes.",
+          "legend": "Bus trip updates are **68%** of the 4.9 GB landed each day"
+        },
+        {
+          "id": "board",
+          "title": "Only now",
+          "path": "assets/project/street-board.jpg",
+          "alt": "Next departures board at Sydney Central station listing the coming trains on each line.",
+          "legend": "No public bus archive since 2022; ours keeps **every poll** since 17 Nov"
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "bunch",
+          "x": 0.34,
+          "y": 0.62,
+          "title": "Buses arrive in pairs",
+          "text": "Then nothing for a while: the **bunching radar** measures how often, where and when."
+        },
+        {
+          "figure": "wait",
+          "x": 0.89,
+          "y": 0.54,
+          "title": "Did the 8:05 ever run?",
+          "text": "A scheduled trip that never appears is a **ghost bus**; only the timetable joined to realtime shows it."
+        },
+        {
+          "figure": "board",
+          "x": 0.85,
+          "y": 0.34,
+          "title": "Boards show only the next few",
+          "text": "Once a service departs, its record is gone, so the **archive** is what this project adds."
+        }
+      ],
+      "caption": "Strip colours follow the feeds: blue for vehicle positions, plum for trip updates, slate for the raw archive.",
+      "takeaway": "Each everyday frustration becomes a **query** once the realtime feed is kept.",
+      "notes": {
+        "purpose": "Ground the project in what riders see before the data detail.",
+        "script": [
+          "Bunching, ghost trips and live-only boards are the three rider-visible problems; the products measure each one.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
+        ]
+      },
+      "source_in_notes": true,
+      "note": "¹ Illustrative photos from York Street and Central station, not measurements; the 8:05 trip is an example."
+    },
+    {
+      "id": "live-data",
+      "layout": "figure_evidence",
+      "section": "Context",
+      "topic": "Live data",
+      "accent": "blue",
+      "title": "The feeds are live, but they are snapshots you poll",
+      "subtitle": "TfNSW Open Data Hub, GTFS-realtime protobuf; cadences as configured on the collector",
+      "takeaway": "The project turns a polled API into a **true event stream** and keeps what TfNSW does not.",
+      "source": {
+        "label": "TfNSW Open Data Hub FAQ and GTFS-R Implementation Specification v2 (June 2025).",
+        "url": "https://opendata.transport.nsw.gov.au/faqs"
+      },
+      "question": "Is this really live data, and what are its limits?",
+      "notes": {
+        "purpose": "Establish that the data is genuinely live and why history must be collected.",
+        "script": [
+          "Licence is CC BY 4.0 per the FAQ; read the hub's terms before republishing raw snapshots."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "figures": [
+        {
+          "id": "polls",
+          "path": "assets/project/poll-timeline.png",
+          "alt": "Timeline of four minutes: before the collector starts, snapshots are served but not kept; after it starts, vehicle positions land every 15 s, trip updates every 30 s, service alerts every 60 s, and the static timetable as a zip when it changes.",
+          "title": "What a poller keeps, in a 3-minute slice¹",
+          "legend_items": [
+            {
+              "kind": "swatch",
+              "color": "#B9C0C7",
+              "label": "Served, not kept (outlined)"
+            },
+            {
+              "kind": "swatch",
+              "color": "#32658A",
+              "label": "Landed snapshot (filled, colour by feed)"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "polls",
+          "x": 0.305,
+          "y": 0.7777777777777778,
+          "title": "No continuous public archive",
+          "text": "TfNSW keeps Metro and Ferry history; for buses only 5 days of 2021 positions were released."
+        },
+        {
+          "figure": "polls",
+          "x": 0.456,
+          "y": 0.315,
+          "title": "History starts at the collector",
+          "text": "Ours started 17 Nov 2026; every earlier snapshot is gone."
+        },
+        {
+          "figure": "polls",
+          "x": 0.559,
+          "y": 0.7,
+          "title": "The timetable is versioned too",
+          "text": "Past timetables can't be re-downloaded, so each published version is kept."
+        }
+      ],
+      "caption": "Each row is one feed; filled marks are snapshots the collector lands, outlined marks are served but never kept.",
+      "note": "¹ Schematic, not to scale. Upstream feeds refresh every 10 to 15 s for buses and trains; the timetable is checked every 6 h."
+    },
+    {
+      "id": "quota",
+      "layout": "figure_evidence",
+      "section": "Context",
+      "topic": "Live data",
+      "accent": "blue",
+      "title": "Twelve feeds use 70% of the daily quota",
+      "subtitle": "Calls per day against TfNSW's 60,000 quota: 8 feeds measured over 24 hours, light rail and ferries added 18 Nov (projected)",
+      "question": "Can we poll often enough without breaking the quota?",
+      "figures": [
+        {
+          "id": "q",
+          "title": "Daily budget and per-second limit¹",
+          "path": "assets/project/quota-budget.png",
+          "alt": "Stacked bar: positions 17,280, trip updates 8,640 and alerts 1,440 calls a day for the original 8 feeds, 27,342 a day measured over 24 hours (46%). A teal-outlined segment adds Inner West light rail and Sydney Ferries, enabled 18 November: +14,400 to 41,764 a day, 70% projected, under a dashed 80% guard line. All 7 modes would need 60,480, over the 60,000 quota. Tiles: 60,000 calls a day quota; 70% projected for 12 feeds; 0 rate-limit hits since 17 Nov; 1 request a second. Below, one request a second has drawn no rate-limit hits, while a fourth request within one second returns 429."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "q",
+          "x": 0.2,
+          "y": 0.47,
+          "title": "46% measured, 0 rejections in 24 h",
+          "text": "The original 8 feeds: buses, trains and metro, plus alerts and the timetable."
+        },
+        {
+          "figure": "q",
+          "x": 0.66,
+          "y": 0.47,
+          "title": "Light rail and ferries are live",
+          "text": "Enabled 18 Nov, they take use to **70%**, under the 80% guard."
+        },
+        {
+          "figure": "q",
+          "x": 0.93,
+          "y": 0.8245762711864407,
+          "title": "The real limit is per second",
+          "text": "Bursts get 429 after about 3 requests, so the collector **staggers to 1 a second**."
+        }
+      ],
+      "caption": "The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.",
+      "note": "¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.",
+      "takeaway": "The quota now holds **12 feeds at 70%**; other light rail lines need their paths and quota checked first.",
+      "notes": {
+        "purpose": "Show the quota is not the bottleneck and what it allows next.",
+        "script": [
+          "Eight feeds use 46% of the daily quota; the per-second limit is what shapes the collector.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
+        ]
+      },
+      "source_in_notes": true
+    },
+    {
+      "id": "gap",
+      "layout": "figure_evidence",
+      "section": "Context",
+      "topic": "Gap, audience",
+      "accent": "blue",
+      "title": "Sydney's open bus history stops in 2022; this archive restarts it",
+      "subtitle": "Research and dashboards worldwide run on months of kept realtime data; Sydney's public record has gaps",
+      "question": "What gap does the project fill?",
+      "figures": [
+        {
+          "id": "pw",
+          "path": "assets/project/prior-work.png",
+          "alt": "Prior work in four period rows (2011 to 2016, 2020 to 2022, 2023 to 2026, Nov 2026), cards side by side by date; the axis on the left keeps real dates within each period and marks the compressed gaps between periods with a break. Cards are coloured by stream (open standards and archives, research, Sydney records, this project); key work is filled. Each card has a flag, what it solved (tick) and its limit (cross). Aug 2011 GTFS-realtime standard: one open format, history left to users. c. 2013 Porto bunching alerts: 13.8 stops ahead, 52.5% precision. 2016 Nashville Transit-Hub: 47% lower error at 15 min, streaming capture left as future work. Jun 2020 Xian et al. Sydney buses: 25 months, 518 GB every minute, ending June 2022 with no positions or alerts. Aug 2020 TransitMatters Boston: public on-time record for 4 rapid transit lines. Mar 2021 TfNSW historical API: Metro and Ferry history, buses only 5 days of 2021. By 2023 Cal-ITP California: statewide archive with dbt. Jan 2026 Montreal: trip-level error 1.85 min, needed 7 months of archive. Aug 2026 GTFS-Observations: polls every 60 s, raw data kept 14 days. Nov 2026 this project: 12 feeds, every poll kept, history from 17 Nov 2026. A gap card shows Sydney bus coverage from 2020 to 2027: the Xian et al. data from June 2020 to June 2022, TfNSW's 5 bus days in May 2021, then a hatched span of 4.4 years with no public bus archive until this project starts on 17 Nov 2026; a red pill proposes offering the archive to TfNSW Open Data as the bus realtime history.",
+          "title": ""
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "pw",
+          "x": 0.66,
+          "y": 0.635,
+          "title": "Models need history first",
+          "text": "Montreal's model needed **7 months** of archived positions before it could predict."
+        },
+        {
+          "figure": "pw",
+          "x": 0.96,
+          "y": 0.48,
+          "title": "Sydney's record has holes",
+          "text": "Buses: **5 days** of 2021 positions; the 518 GB archive **ends June 2022**."
+        },
+        {
+          "figure": "pw",
+          "x": 0.955,
+          "y": 0.71,
+          "title": "Live tools forget",
+          "text": "A hobby delay map keeps raw data **14 days**; this archive keeps **every poll**."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Offer the archive to **TfNSW Open Data** as Sydney's missing bus realtime history.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Position the project against research and Sydney's existing data, and propose it to TfNSW.",
+        "script": [
+          "Searched for Sydney precedents: Xian et al. (2024) stops in June 2022; TfNSW's historical API covers Metro and Ferry, buses only 5 days of 2021; GTFS-Observations keeps 14 days.",
+          "Lesson from Moreira-Matias: report precision and recall for bunching, since bunching is rare and accuracy flatters."
+        ],
+        "references": [
+          "https://arxiv.org/html/2601.18521v1",
+          "https://developers.googleblog.com/en/introducing-gtfs-realtime-to-exchange-realtime-transit-updates",
+          "https://mass.streetsblog.org/2020/08/11/transitmatters-releases-data-dashboard-to-visualize-t-delays",
+          "https://docs.calitp.org/data-infra/architecture/architecture_overview.html",
+          "https://www.nature.com/articles/s41597-024-03873-1",
+          "https://opendataforum.transport.nsw.gov.au/t/historical-gtfs-and-gtfs-realtime/2052?page=2",
+          "https://opendataforum.transport.nsw.gov.au/t/5844"
+        ]
+      }
+    },
+    {
+      "id": "stakeholders",
+      "layout": "figure_evidence",
+      "section": "Context",
+      "topic": "Gap, audience",
+      "accent": "blue",
+      "title": "One live dataset, cut differently for each audience",
+      "subtitle": "Is the network running as the timetable promises, and where does it break? Four readers ask it four ways",
+      "question": "Who is this for?",
+      "figures": [
+        {
+          "id": "au",
+          "path": "assets/project/audience-map.png",
+          "title": "",
+          "alt": "Four audience columns fed by one lakehouse strip. Journalists and councils ask whether there is evidence for more buses and get an on-time record, each number traced to a snapshot, viewed on a public quality page. Commuters ask whether the bus will actually come and get a reliability score per route and stop by hour, in a reliability dashboard. Planners and operators ask where delay starts and get headways and bunching per corridor every 15 s, in a ghost bus and bunching radar. Hiring managers ask whether this person can ship a pipeline and get a running system with tested SLAs and a monthly cost, in the public repo and this deck. Chips between columns: complaints become evidence; a late bus is a bunched corridor; the radar is the portfolio. The strip shows bronze raw to silver clean to gold marts: every poll since 17 Nov, one set of marts read by all four views."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "au",
+          "x": 0.85,
+          "y": 0.88,
+          "title": "A fix reaches everyone",
+          "text": "All four views read the **same gold marts**, so one corrected rule updates every view."
+        },
+        {
+          "figure": "au",
+          "x": 0.965,
+          "y": 0.725,
+          "title": "Audiences feed each other",
+          "text": "A late bus for a rider is a **bunched corridor** for a planner."
+        },
+        {
+          "figure": "au",
+          "x": 0.17,
+          "y": 0.62,
+          "title": "Evidence, not anecdote",
+          "text": "Journalists and councils can cite numbers that trace back to a **raw snapshot**."
+        },
+        {
+          "figure": "au",
+          "x": 0.93,
+          "y": 0.63,
+          "title": "The build is the evidence",
+          "text": "Hiring managers judge the **running system**: repo, SLAs and cost."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Build the **gold marts once**; every audience is a view, not a new pipeline.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Name the audiences and how they connect.",
+        "script": [
+          "Four readers, one dataset: the public, planners and the press make the product credible; for a portfolio, the running system is what a hiring manager judges."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ]
+      }
+    },
+    {
+      "id": "proves",
+      "layout": "full_width_figure",
+      "section": "Context",
+      "topic": "Gap, audience",
+      "accent": "blue",
+      "title": "What this project proves, milestone by milestone",
+      "image": {
+        "path": "assets/project/milestones.png",
+        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 about 28 November, Phase 1 about 2 December, Phase 2 about 9 December, Phase 3 about 13 December, Phase 4 and launch about 20 December. Four lanes by work type and a We are here marker at 3 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November, Phase 1 gate passed. Running: dbt gold marts; ghost trips and bunching radar on replayed S3 hours, with Evidence. Planned: a one-day Spark benchmark, the public quality page, the long-term host by March, the text-to-SQL analyst with a 30-question eval, and the write-up and launch. Each milestone lists its tools, ticked when running in the repo."
+      },
+      "caption": "",
+      "question": "What does the project prove to a hiring manager?",
+      "notes": {
+        "purpose": "Tie the build to the roles Mike is targeting.",
+        "script": [
+          "Each row should end up with a link to a file, a page or a demo in the final portfolio card.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      },
+      "source_in_notes": true
+    },
+    {
+      "id": "architecture",
+      "layout": "figure_evidence",
+      "section": "Design",
+      "topic": "Architecture",
+      "accent": "plum",
+      "title": "One small collector feeds a bronze, silver and gold lakehouse",
+      "subtitle": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark",
+      "caption": "",
+      "question": "How does data flow from feed to product?",
+      "notes": {
+        "purpose": "Walk the architecture top to bottom.",
+        "script": [
+          "Stress the separation: the collector is the only part that must never stop.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050."
+        ],
+        "references": [
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/2_architecture.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md"
+        ]
+      },
+      "figures": [
+        {
+          "id": "arch",
+          "path": "assets/project/architecture-wide.png",
+          "title": "",
+          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band runs the daily SLA check and live push alerts today, with dbt tests built and a public quality page later. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "arch",
+          "x": 0.29,
+          "y": 0.04,
+          "title": "The only part that must never stop",
+          "text": "Polls every 15 to 60 s, stamps fetch time and **skips unchanged snapshots** by hash."
+        },
+        {
+          "figure": "arch",
+          "x": 0.465,
+          "y": 0.04,
+          "title": "A light path that never stops",
+          "text": "A small **light worker** builds the tables; Redpanda and Spark run **on demand**."
+        },
+        {
+          "figure": "arch",
+          "x": 0.645,
+          "y": 0.04,
+          "title": "Medallion layers, written once",
+          "text": "The worker lands **bronze** and **silver** in Iceberg; dbt builds **gold** marts for DuckDB."
+        },
+        {
+          "figure": "arch",
+          "x": 0.85,
+          "y": 0.04,
+          "title": "Nothing ships untested",
+          "text": "dbt tests and a freshness monitor **gate the marts** before any product reads them."
+        }
+      ],
+      "takeaway": "Separating the tiny collector from heavy compute means **history keeps landing** when the worker, Spark or dbt is down.",
+      "source_in_notes": true
+    },
+    {
+      "id": "worked",
+      "layout": "figure_evidence",
+      "section": "Design",
+      "topic": "Architecture",
+      "accent": "plum",
+      "title": "One vehicle poll becomes a bronze row, a silver event and a headway",
+      "subtitle": "Tables and rules from the project plan; bronze and silver are live, gold is built ahead",
+      "question": "How does one poll become a reliability measure?",
+      "figures": [
+        {
+          "id": "w",
+          "path": "assets/project/worked-flow.png",
+          "title": "",
+          "alt": "Three columns, bronze, silver and gold, joined by arrows. Bronze, Land: raw_feed_snapshot, append only, one row per poll, with fields feed, fetched_at, payload protobuf bytes and sha256; each poll lands as a file and replay lets a parser fix rebuild silver; rule: never edited, a repeat sha256 is skipped; Phase 0, live. Silver, Clean: vehicle_position, one row per vehicle per poll, with vehicle_id, trip_id, event_ts, lat, lon, speed and a quarantined flag; two polls of the same vehicle become one event and a reading at 150 km/h is quarantined; rule: dedupe on vehicle_id and event_ts; Phase 1, built. Gold, Measure: fct_headway, consecutive vehicles at a stop, with stop_id, route, headway_s, scheduled_headway_s and a bunching flag; a drawing shows two buses closer than the scheduled gap, flagged as bunching; Phase 2, planned."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "w",
+          "x": 0.25,
+          "y": 0.335,
+          "title": "Keep the evidence untouched",
+          "text": "Raw protobuf lets a **parser bug be fixed by replay**."
+        },
+        {
+          "figure": "w",
+          "x": 0.58,
+          "y": 0.335,
+          "title": "Make polls into events",
+          "text": "The same vehicle seen twice is **one event**; a bus at 150 km/h is quarantined."
+        },
+        {
+          "figure": "w",
+          "x": 0.95,
+          "y": 0.335,
+          "title": "Measure against the promise",
+          "text": "Bunching is only visible when **actual headway** meets the schedule."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Now the worker is live, follow **one real bus** through these tables and replace this sketch.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Follow one record through the medallion layers.",
+        "script": [
+          "This is the pattern from the Airbnb warehouse deck: follow one record through every layer. Replace it with a real vehicle once silver exists.",
+          "Source: project plan §Data model and §Data quality checks, https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ]
+      }
+    },
+    {
+      "id": "data-dictionary",
+      "layout": "figure_evidence",
+      "section": "Design",
+      "topic": "Architecture",
+      "accent": "plum",
+      "title": "A data dictionary covers every column, generated from the code",
+      "subtitle": "Tables and columns per layer, what each column records, and the rules readers most often get wrong",
+      "question": "Can someone else query the lakehouse without asking?",
+      "figures": [
+        {
+          "id": "dd",
+          "path": "assets/project/data-dictionary.png",
+          "title": "",
+          "alt": "Data dictionary summary: 39 tables and files with 530 columns across six layers. Landing: 1 manifest of 13 columns, plus the raw snapshot files, one line per poll. Bronze: 1 table, bronze.snapshot, 15 columns, the audit trail to silver. Silver realtime: 5 tables, 89 columns, predictions, trips, positions and alerts. Silver timetable: 9 tables, 76 columns, one per GTFS file plus versions and patterns. Gold: 14 tables, 221 columns, 4 marts, 4 products and 6 quality checks. Public extract: 9 Parquet files, 116 columns, what the dashboard reads. Every column records type, unit, when it is null, meaning and source field. Generated from the code and the dbt YAML; a test fails if any column has no description. Three rules that trip readers up: stop predictions are stored against the trip delay, so add the delay change back to rebuild them; REMOVED is not a GTFS status and means the trip left the feed; Sydney Trains sends no start date, so gold dates each train run from the timetable."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "dd",
+          "x": 0.75,
+          "y": 0.025,
+          "title": "Raw to public, one page",
+          "text": "**39 tables and files**, from the poll manifest to the Parquet files the dashboard reads."
+        },
+        {
+          "figure": "dd",
+          "x": 0.985,
+          "y": 0.64,
+          "title": "It can't drift from the code",
+          "text": "Built from the schemas and dbt YAML; **a test fails** on any undocumented column."
+        },
+        {
+          "figure": "dd",
+          "x": 0.985,
+          "y": 0.71,
+          "title": "Written where readers trip",
+          "text": "Each rule links to the decision that made it, so a query writer can see **why**."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Anyone can query the lakehouse without asking: **530 columns**, each with its type, unit and source.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Show the lakehouse is documented for other people, not only built.",
+        "script": [
+          "29 Nov: repo main 691dbe8 (PR 54 merged), docs/14_data_dictionary.md, generated by python -m transit_lakehouse.dictionary; tests/test_dictionary.py fails on a missing description or a stale file. Counts summed from its Tables at a glance table: landing 1 (13 columns), bronze 1 (15), silver realtime 5 (89), silver timetable 9 (76), gold 14 (marts 4, products 4, quality 6; 221), public extract 9 Parquet (116): 39 and 530.",
+          "The three rules: stop predictions against the trip delay (D-028), REMOVED rows when a trip leaves the feed (D-036), Sydney Trains sends no start_date (D-059)."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/691dbe8/docs/14_data_dictionary.md"
+        ]
+      }
+    },
+    {
+      "id": "quality",
+      "layout": "figure_evidence",
+      "section": "Design",
+      "topic": "Quality, SLAs",
+      "accent": "plum",
+      "title": "Freshness and the timetable join beat their SLAs; one outage broke capture",
+      "subtitle": "SLAs from the repo; measured on EC2 from 17 November 2026",
+      "question": "How do we know the data can be trusted?",
+      "figures": [
+        {
+          "id": "q",
+          "path": "assets/project/quality-slas.png",
+          "title": "",
+          "alt": "Four quality check cards against their SLAs. Capture rate, at least 99% of scheduled polls per feed, fails the check: the lowest feed fell to 93.82% on day 3 in a TfNSW outage, in red, so the 7-day clock restarted. Freshness p95, 60 s for positions, 90 s for trip updates and 300 s for alerts: measured 6 to 15 s on day 1, at least 4 times faster. Stuck feed, same SHA-256 for over 5 minutes, warns only: 1 warning, light rail trip updates unchanged for 27 minutes overnight on 21 Nov. Referential integrity, trip_id and stop_id match that day's timetable above 95%, fails the mart: 99.7% of real bus trips matched over two hours; other modes next."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "q",
+          "x": 0.25,
+          "y": 0.205,
+          "title": "The check did its job",
+          "text": "A 36-minute TfNSW outage on 20 Nov **failed the gate**, so the 7-day clock restarted."
+        },
+        {
+          "figure": "q",
+          "x": 0.38,
+          "y": 0.77,
+          "title": "Severity follows ownership",
+          "text": "A frozen upstream **warns**; a fault in our pipeline **fails** the check."
+        },
+        {
+          "figure": "q",
+          "x": 0.93,
+          "y": 0.86,
+          "title": "The join holds for buses",
+          "text": "**99.7%** of 9,639 realtime bus trips matched on real data; other modes come next."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Published SLAs: queryable **within 60 s**, gold complete **by 04:00** Sydney time, **99%** daily capture.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Show the quality contract.",
+        "script": [
+          "The other four checks are duplicate snapshot, schema drift, delay sanity and volume. Capture rate and freshness are built first, in Phase 0."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
+        ]
+      }
+    },
+    {
+      "id": "stack",
+      "layout": "figure_evidence",
+      "section": "Design",
+      "topic": "Stack and cost",
+      "accent": "plum",
+      "title": "Each layer picks the cheap open tool that still scales",
+      "subtitle": "Decided stack, with the rejected alternative kept for the write-up",
+      "question": "Why these tools?",
+      "figures": [
+        {
+          "id": "st",
+          "path": "assets/project/stack-cards.png",
+          "title": "",
+          "alt": "Six cards with official logos: Ingest, live, Python collector on AWS EC2; Benchmark log, Redpanda on demand over Kafka or Kinesis; Processing, an always-on light worker that fits 2 GB, with Spark Structured Streaming over Flink; Table format, Apache Iceberg on object storage over Delta Lake or Hudi; Transform, dbt models and tests; Serve, DuckDB now and Trino later. Each card also shows its phase (Phase 0 live; Phases 1 and 2 planned) and the skill it shows; a key row explains the outline, the struck-through alternatives and the skill tags."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "st",
+          "x": 0.17,
+          "y": 0.09,
+          "title": "Fits a small VM",
+          "text": "Redpanda speaks the Kafka API in **1 GB**, so the **benchmark** path starts on demand without ZooKeeper."
+        },
+        {
+          "figure": "st",
+          "x": 0.155,
+          "y": 0.58,
+          "title": "Storage outlives engines",
+          "text": "Iceberg tables are read by Spark, DuckDB and Trino, so **engines swap without moving data**."
+        },
+        {
+          "figure": "st",
+          "x": 0.808,
+          "y": 0.58,
+          "title": "Scale is a swap, not a rewrite",
+          "text": "Each tool has a managed equivalent, at roughly **10 to 50 times** the single-VM cost."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Open formats keep the **managed upgrade** a configuration change.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Record the trade-offs behind the stack.",
+        "script": [
+          "The plan named Cloudflare R2 for storage; the AWS host makes S3 the Phase 1 default. Orchestration is Dagster or GitHub Actions cron."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "layout": "full_width_figure",
+      "section": "Tracker",
+      "topic": "Plan and status",
+      "accent": "ochre",
+      "title": "Where the build is heading: launch about 20 December",
+      "subtitle": "Plan revised 24 November, status at 3 December 2026: later phases run in parallel, so launch moves from about 10 Jan to about 20 Dec",
+      "caption": "",
+      "question": "What is the plan, and where are we in it?",
+      "notes": {
+        "purpose": "Show the phase plan and the current position.",
+        "script": [
+          "Move the 'current phase' marker as gates are passed, and update the gate slide.",
+          "Source: Project plan §Phased plan, redrawn; repo STATUS.md at 385fd4b and progress snapshot, 18 Nov 2026.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/385fd4b/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      },
+      "image": {
+        "path": "assets/project/phased-plan-wide.png",
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work now runs in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 13 December, Phase 4 7 to 20 December. A red line marks 3 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 now, nightly gold then 7 green days, gate about 9 December; Phase 3 building now on replayed S3 hours, gate about 13 December; Phase 4 not started, from about 7 December, launch about 20 December."
+      },
+      "source_in_notes": true
+    },
+    {
+      "id": "phase0",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Plan and status",
+      "accent": "ochre",
+      "title": "Phase 0 passed: a clean week on all 12 feeds after a restart",
+      "subtitle": "Collect first: status at 28 November 2026",
+      "question": "What is happening in Phase 0 right now?",
+      "figures": [
+        {
+          "id": "p0",
+          "path": "assets/project/phase0-status.png",
+          "title": "",
+          "alt": "Four Phase 0 work items with evidence and status. Collector and checks: CI green with lint, tests and Docker build, and push alerts on a silent feed checked every 5 minutes; done. Always-on host: AWS EC2 t3.small in Sydney with 12 feeds since 18 Nov, the daily prune keeps 3 days on disk with 0 failures, leaving 59 GB free; done. 24-hour quota and size report: 27,339 requests in 24 hours, 46% of the quota, 0 rejections, 4.9 GB a day on disk from 15.8 GB received; done 18 Nov. 7 days at 99% capture: day 3 fell to 93.82% in a TfNSW outage, so the clock restarted; 21 to 28 Nov all 12 feeds passed, lowest 99.84%; passed 28 Nov. Below, ten day tiles: day 1, 17 to 18 Nov, 100%; day 2, 19 Nov, 99.58%; day 3, 20 Nov, 93.82% in red; a red line marks the restart; day 4, 21 Nov, 99.98%; day 5, 22 Nov, 100%; day 6, 23 Nov, 99.31%; day 7, 24 Nov, 100%; day 8, 25 Nov, 100%; day 9, 26 Nov, 99.93%; day 10, 27 Nov, 99.58%; then a teal diamond: gate passed 28 November."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "p0",
+          "x": 0.37,
+          "y": 0.085,
+          "title": "Watched, not just tested",
+          "text": "A check every **5 minutes** pushes a phone alert when a feed goes silent or the disk runs low."
+        },
+        {
+          "figure": "p0",
+          "x": 0.4,
+          "y": 0.455,
+          "title": "Measured, then confirmed",
+          "text": "The 24-hour report confirmed **46% of the quota** with zero rejections."
+        },
+        {
+          "figure": "p0",
+          "x": 0.62,
+          "y": 0.96,
+          "title": "Strict on purpose",
+          "text": "A **36-minute** TfNSW outage restarted the clock. Short outages are now allowed, and empty overnight ferry feeds no longer count as stale."
+        }
+      ],
+      "caption": "",
+      "takeaway": "The restarted run passed on **28 Nov**: all 12 feeds above 99%, lowest **99.84%**; Phase 1 has started.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Live status of the current phase.",
+        "script": [
+          "Source: Repo STATUS.md and decisions D-004 to D-020 at 385fd4b; progress snapshot 18 Nov 2026 09:45 Sydney.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "First S3 upload, 18 Nov: repo 34ec863 docs/reports/offload-20261118.md.",
+          "26 Nov: STATUS.md on main 6625e13 (PR 44): day 6 (23 Nov) 99.31% within the D-037 allowance; day 7 (24 Nov) 100.00%; day 8 (25 Nov) 100.00% capture, ferry feeds froze on an empty snapshot 16:22 to 18:35 UTC (I-22), exempt from freshness under D-055, passes once deployed. Earliest gate pass about 27 Nov 16:00 UTC (28 Nov 3 am Sydney).",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050)."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/385fd4b/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/34ec863/docs/reports/offload-20261118.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md"
+        ]
+      }
+    },
+    {
+      "id": "findings",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "title": "Running it live changed four assumptions",
+      "subtitle": "What the first runs on a Mac and on EC2 showed, 16–17 November 2026",
+      "question": "What did running it live teach us?",
+      "figures": [
+        {
+          "id": "lf",
+          "path": "assets/project/live-findings.png",
+          "title": "",
+          "alt": "Four rows, each striking an assumption, showing what was measured live and what changed. All modes fit the quota: 60,480 calls a day for 7 modes against a 60,000 cap; changed to 6 feeds at 43% of the daily quota. 5 requests a second is safe: about 3 a second, then 429 with no rate-limit headers; changed to 1 request a second. A 30 GB disk lasts the gate: 23 GB raw a day, and gzipped the disk fills in about 4 days; changed to gzip landing, an 80 GB disk and S3 in Phase 1. Official bindings read TfNSW alerts: 7 of 297 entities put a string where a message belongs; changed to a shallow parse with raw bytes kept in full."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "lf",
+          "x": 0.29,
+          "y": 0.24,
+          "title": "Limits are found, not read",
+          "text": "The gateway sends **no rate-limit headers**, so only a live run could find the safe rate."
+        },
+        {
+          "figure": "lf",
+          "x": 0.5,
+          "y": 0.64,
+          "title": "Storage broke first",
+          "text": "The first sample showed **23 GB a day** raw; even the full-day 15.8 GB forced the move to **S3**, now live."
+        },
+        {
+          "figure": "lf",
+          "x": 0.55,
+          "y": 0.89,
+          "title": "Keep raw, parse later",
+          "text": "Because raw bytes are kept, a **tolerant parser** can rebuild the alerts history later."
+        }
+      ],
+      "caption": "",
+      "takeaway": "These trade-offs are the **write-up's best material**: each one is a measured constraint, not a guess.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Tell the trade-off story.",
+        "script": [
+          "Three bugs were also caught live: the checks container reading the wrong data dir, a first-run cron failure and a stale tools image. All were fixed and logged.",
+          "Source: Repo decisions D-004 to D-020, 17 Nov 2026.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
+        ]
+      }
+    },
+    {
+      "id": "volume",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "title": "Bus trip updates dominate a 15.8 GB day",
+      "subtitle": "Measured on EC2 over a full 24 hours, 17 to 18 November 2026, including the night",
+      "question": "How much data does the network produce?",
+      "figures": [
+        {
+          "id": "v",
+          "path": "assets/project/volume-day.png",
+          "title": "",
+          "alt": "Two bars to scale in GB per day. Raw received: 15.8, of which about 11.8 is bus trip updates. Gzipped on disk: 4.9, of which 3.4 is bus trip updates; gzip saves about 3.2 times overall. Three tiles: 4.7 MB median raw bus trip-updates snapshot, p95 8.9 MB; 2,881 bus snapshots in 24 hours, one every 30 s; 68% of the gzipped day is bus trip updates. A strip explains that 4.1 MB on average times 2,881 snapshots is about 11.8 GB a day raw from one feed, and every other feed together adds about 3.9 GB, 0.9 GB of it the timetable."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "v",
+          "x": 0.93,
+          "y": 0.47,
+          "title": "One feed is the bill",
+          "text": "Bus trip updates are **68%** of what lands; trimming them matters more than any other feed."
+        },
+        {
+          "figure": "v",
+          "x": 0.62,
+          "y": 0.47,
+          "title": "Polling, not change",
+          "text": "Each 30 s poll resends the **whole network**, so size grows with polls, not with events."
+        },
+        {
+          "figure": "v",
+          "x": 0.5,
+          "y": 0.31,
+          "title": "The disk is no longer the deadline",
+          "text": "Raw files now go to **S3 every hour** (D-026), ahead of the 1 Dec disk limit."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Volume, not compute, was the first scale limit: it is why **raw data moved to S3** early.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Show volume at scale.",
+        "script": [
+          "Source: Repo decision D-018, 17 Nov 2026.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
+        ]
+      }
+    },
+    {
+      "id": "phase3-first",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "source_in_notes": true,
+      "title": "First real days: ghosts are rare; bunching peaks after 3 pm",
+      "subtitle": "Ghost tracker and bunching radar on Sunday 22 and Monday 23 November, replayed from the S3 archive (interim report R3-01)",
+      "question": "Do the headline products work on real data?",
+      "figures": [
+        {
+          "id": "g",
+          "path": "assets/project/phase3-first.png",
+          "title": "",
+          "alt": "Three tiles and two charts from the first two real service days. On Monday 23 November 166 of 37,248 judged trips never appeared, 0.45%; 161 of the 166 were Busways North West trips; a hand-check of 40 trips found none dropped by the pipeline. Share of judged trips missing on Monday by route: 293 at 92% (23 of 25), 292 at 67% (66 of 98), 523 at 53% (23 of 43), 524 at 50% (23 of 46), 513 at 50% (15 of 30), against 0.45% across all routes; on Sunday 22 November only 3 trips were missing network-wide. Share of bus gaps bunched by hour on Monday, 6 am to 8 pm: 3.9% at 8 am, a peak of 4.3% at 4 pm, 1.1% at 8 pm; 1,003 of 2,274 bunches started between 3 and 7 pm."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "g",
+          "x": 0.25,
+          "y": 0.8,
+          "title": "One operator, not the network",
+          "text": "Route 292 lost **66 of 98** trips while the rest of Sydney lost under 1%; more days will show whether it repeats."
+        },
+        {
+          "figure": "g",
+          "x": 0.68,
+          "y": 0.52,
+          "title": "Bunching is an afternoon problem",
+          "text": "**44%** of Monday's 2,274 bunches started 3 to 7 pm; **48%** included one bus overtaking another."
+        },
+        {
+          "figure": "g",
+          "x": 0.96,
+          "y": 0.13,
+          "title": "Real feeds broke three rules",
+          "text": "Metro, light rail and ferries kept passed stops listed; fixed, vanished trips fell from **2,819 to 55**."
+        }
+      ],
+      "caption": "",
+      "takeaway": "The products answer the brief on real data, but **two days are not a pattern**; trains are not judged yet.",
+      "notes": {
+        "purpose": "Show the headline products working on real data, with their limits.",
+        "script": [
+          "Source: report R3-01 (interim), docs/reports/phase3-realdays-20261124.md on PR 42 head 39fc8e2 (merged in PR 42, 1be77b6; report tables at 099131a). D-048 leaves trips around the I-18 slowdown unjudged; D-053 matches realtime within a mode: Monday 166 of 37,248 judged (0.45%). D-051 counts overtakes as bunching; D-054 drops stops capped at one instant. Earlier editions: PR 33 (5a1b918), PR 39. D-038, D-045, D-046, D-047.",
+          "Limits: one Sunday and one Monday; trains not judged (O-04); missing trips are candidates, not proof; the Phase 3 gate runs later on backfilled history (D-046).",
+          "Bunching (D-051 + D-054): Monday 2,274 bunches, 2.44% of 1,464,287 bus gaps; Sunday 1,138, 2.19% of 840,387. 1,083 of 2,274 include an overtake (48%). Starting 3 to 7 pm: 1,003; 7 to 9 am: 504. Chart shows share of gaps bunched by the hour the second bus arrived. Top routes Monday: 333 (152), 309 (96), 390X (80). Hot spot: route 392 on Bunnerong Rd at 6 pm, 5 of 6 gaps (small sample). Two days only. Superseded: 2,844 (8ae76fa), 3,184 (9c3ff64)."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "example-ghost",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "source_in_notes": true,
+      "title": "Example: route 292 went dark towards the City after 8:58 am",
+      "subtitle": "Route 292, Busways North West, Monday 23 November: where it runs, every timetabled trip, and what the realtime feed showed",
+      "question": "What does a ghost trip look like?",
+      "figures": [
+        {
+          "id": "eg",
+          "path": "assets/project/example-ghost.png",
+          "title": "",
+          "alt": "Three panels. A map of route 292 from City, Sussex St through Lane Cove, West Chatswood, Macquarie Park and Macquarie Centre to Marsfield, with a lighter motorway line for City-bound trips. A strip of every timetabled trip on Monday 23 November in two lanes, To City and To Marsfield, from 4 am to midnight, coloured ran, never appeared or not judged (capture gap). Bars of trips by outcome: To City 15 ran, 34 never appeared, 13 not judged; To Marsfield 17 ran, 32 never appeared, 13 not judged. City-bound trips ran only from 5:55 to 8:58 am and Marsfield-bound trips only from 2:35 to 8:38 pm; every judged trip outside those hours was missing. 66 of 98 judged trips never appeared (67%); all 66 belong to one timetabled service, of which 121 other trips ran."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "eg",
+          "x": 0.2,
+          "y": 0.2,
+          "title": "67% here, 0.45% overall",
+          "text": "One route lost **two in three** judged trips while the network lost under 1%."
+        },
+        {
+          "figure": "eg",
+          "x": 0.95,
+          "y": 0.84,
+          "title": "Only peak trips showed up",
+          "text": "Outside the peaks **every judged trip** was missing; worth raising with the operator or TfNSW."
+        },
+        {
+          "figure": "eg",
+          "x": 0.2,
+          "y": 0.86,
+          "title": "Checked by hand",
+          "text": "Sampled trips were absent from **every raw snapshot**; Mike agreed with all 40 readings."
+        }
+      ],
+      "caption": "",
+      "takeaway": "The tracker finds **where** service went missing, down to the trip; next is whether it **repeats** across days.",
+      "notes": {
+        "purpose": "Make a ghost trip concrete with one real route.",
+        "script": [
+          "Source: gold export on PR 42 (D-051, D-053, D-054; gold 099131a; merged in PR 42, 1be77b6) and the 23 Nov timetable (stops and shapes, fetched 21 Nov 23:38 UTC), from the 'Run Phase 3 on 2 real days' thread; drawn by scripts/fig_examples_v2.py from scripts/data/*.csv. No street basemap (tile servers unreachable from the build), so maps show route lines and stops only.",
+          "Grey trips sit in the I-18 capture slowdown and are left unjudged by D-048, so they are not counted either way.",
+          "Hand-check: R3-01 section on the 40-trip sample; Mike agreed with all 40 readings on 25 Nov (PR 39).",
+          "Ran windows and counts computed from ghost_route292_20261123.csv; one-service fact (TA+6E#1+6, 121 other trips ran) from R3-01 section 3.5 on PR 42."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "example-bunching",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "source_in_notes": true,
+      "title": "Example: two route 309 buses 20 minutes apart ran as one",
+      "subtitle": "Route 309 towards Redfern, Monday 23 November: where bunching happens, and one pair of buses from 4:10 pm",
+      "question": "What does bunching look like?",
+      "figures": [
+        {
+          "id": "eb",
+          "path": "assets/project/example-bunching.png",
+          "title": "",
+          "alt": "Three panels. A map of route 309 from Port Botany through Botany, Mascot and Green Square to Redfern, each stop coloured by the share of gaps bunched over Monday on a 10 to 30% Viridis scale, rising from about 15% near Port Botany to about 29% around Green Square. A line chart of how far apart two buses timetabled 20 minutes apart were at each of their 43 shared stops: about 3 minutes at Port Botany, near zero by Botany where the later bus overtakes, and under 3 minutes all the way to Redfern, against a dashed 20 minute timetable line. A timeline of route 309 buses arriving at Redfern from 4:20 to 5:15 pm: a 12 minute gap with no bus, then 5 buses in 9 minutes including the pair."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "eb",
+          "x": 0.6,
+          "y": 0.24,
+          "title": "20 minutes became 3",
+          "text": "Timetabled 20 min apart, they left Port Botany **3 min apart** and stayed close for **all 43 stops**."
+        },
+        {
+          "figure": "eb",
+          "x": 0.2,
+          "y": 0.6,
+          "title": "Worse towards the city",
+          "text": "About **15%** of gaps bunch near Port Botany, rising to **29%** around Green Square."
+        },
+        {
+          "figure": "eb",
+          "x": 0.5,
+          "y": 0.66,
+          "title": "What riders feel",
+          "text": "A **12-minute** wait, then **5 buses in 9 minutes**: two buses' capacity doing one bus's job."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Bunching wastes **two buses' capacity** and leaves a **long gap** behind; the radar finds where it starts.",
+      "notes": {
+        "purpose": "Make bunching concrete with one real pair of buses.",
+        "script": [
+          "Source: gold export on PR 42 (D-051, D-053, D-054; gold 099131a; merged in PR 42, 1be77b6) and the 23 Nov timetable (stops and shapes, fetched 21 Nov 23:38 UTC), from the 'Run Phase 3 on 2 real days' thread; drawn by scripts/fig_examples_v2.py from scripts/data/*.csv. No street basemap (tile servers unreachable from the build), so maps show route lines and stops only.",
+          "Pair: trips 2335764 and 2335879; 43 shared stops, later bus ahead at 26 (overtakes first at stop 17), computed after dropping capped points (D-054). Map colours: route309_dir1_bunching_by_stop_20261123.csv, whole of Monday, bunched / gaps per stop: 20 of 129 (15.5%) at Port Botany to 35 of 122 (28.7%) on Botany Rd at Mandible St and 35 of 123 at Green Square."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "risks",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Decisions, risks",
+      "accent": "ochre",
+      "title": "Scope is now the top risk; the bus timetable join held",
+      "subtitle": "Quota and disk risks are retired: 70% of the quota with 0 limit hits, and raw goes to S3 every hour",
+      "question": "What could stop the project?",
+      "figures": [
+        {
+          "id": "r",
+          "path": "assets/project/risk-register.png",
+          "title": "",
+          "alt": "Four risk cards with likelihood, cause, mitigations and when each bites. Medium: trip_id mismatch with the timetable; timetable versioned in silver (D-029), buses matched 99.7% on real data against a 95% bar, and a dbt test reports it for each mode; bites on the first full day of the other modes. High: scope creep across eight angles; an MVP of ghost buses, bunching radar and replay, other angles in the backlog; bites every week. Medium: host cost after the credits, since only the Spark benchmark needs 8 to 16 GB; the worker fits a 900 MB cap on the t3.small, hourly compaction and raw to S3, Hetzner fallback; bites when the credits end in early March 2027. Medium: collector downtime loses history; a phone alert within 5 minutes of a silent feed (D-034), a lone 401 retries at normal cadence, raw copied to S3 every hour; it bit on 20 Nov when a TfNSW outage reset the gate. Retired: quota, rate limits and disk space, at 70% of the quota with 0 limit hits, the first daily prune freeing 8.06 GB and leaving 58 GB."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "r",
+          "x": 0.4,
+          "y": 0.37,
+          "title": "The join held for buses",
+          "text": "**99.7%** of real bus trips matched the timetable, so this risk drops to **Medium**."
+        },
+        {
+          "figure": "r",
+          "x": 0.9,
+          "y": 0.37,
+          "title": "Scope is a choice",
+          "text": "Three MVP features keep eight weeks honest; the rest is backlog, not failure."
+        },
+        {
+          "figure": "r",
+          "x": 0.9,
+          "y": 0.77,
+          "title": "History can't be refetched",
+          "text": "Every lost poll is gone for good; a **36-minute** TfNSW outage on 20 Nov restarted the gate."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Scope creep is the one **High** risk left; collector downtime **already bit once**, through TfNSW's outage.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Keep the risk register visible.",
+        "script": [
+          "Other risks: cloud bill creep (budget alerts, compaction, snapshot expiry) and feed schema changes (raw bronze, schema-drift check, replay).",
+          "Source: Project plan §Risks; repo decisions D-013, D-015 and D-018."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
+        ]
+      }
+    },
+    {
+      "id": "angles",
+      "layout": "full_width_figure",
+      "section": "Ideas",
+      "topic": "Product angles",
+      "accent": "teal",
+      "title": "Eight product angles, mapped by effort and archive needed",
+      "subtitle": "Effort from the plan; archive need from its notes on which angles come almost free once the lakehouse exists",
+      "question": "Which ideas are worth building, and when?",
+      "notes": {
+        "purpose": "Brainstorm map of all angles.",
+        "script": [
+          "Stretch needs: delay contagion needs weeks of archive and graph modelling over event time; weather lens needs BoM and road-hazard ingestion (check terms); missed connections need a streaming feature store and online inference; the daily brief needs gold marts and grounded numbers only.",
+          "Source: Project plan §Creative angles 1–8 (effort); the archive axis is our reading of the plan. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ]
+      },
+      "image": {
+        "path": "assets/project/angle-map.png",
+        "alt": "Grid of effort (high, medium, low) against archive needed (live, days, weeks). MVP cards, filled: bunching radar (live, medium), ghost buses and ask the network (days, medium), replay and time travel (days, low). Stretch cards, outlined: daily network brief (days, low), weather and events lens (weeks, medium; needs BoM and hazard feeds), delay contagion map and missed connection predictor (weeks, high)."
+      },
+      "caption": "",
+      "source_in_notes": true
+    },
+    {
+      "id": "mvp",
+      "layout": "figure_evidence",
+      "section": "Ideas",
+      "topic": "Product angles",
+      "accent": "teal",
+      "title": "The MVP is three angles plus the AI analyst",
+      "subtitle": "Angles that come almost free once the lakehouse exists",
+      "question": "What will the first release include?",
+      "figures": [
+        {
+          "id": "m",
+          "path": "assets/project/mvp-cards.png",
+          "title": "",
+          "alt": "Four MVP product cards. 1 Ghost buses and timetable honesty: scheduled trips that never appear or vanish mid-route, scored per route; reads trip updates, positions and the timetable; proves stream-to-batch joins, late data and idempotent upserts; ships in Phase 3. 2 Bunching radar: two buses on one route closer than a headway threshold, as an event log and heatmap; reads vehicle positions and stops; proves stateful streaming, windowing and geospatial joins; Phase 3. 8 Replay and time travel: scrub any past hour on a map from Iceberg snapshots; reads bronze and silver snapshots; proves table format internals and snapshot reads; Phase 3. 4 Ask the network: a text-to-SQL agent over the gold marts; reads gold marts only; proves LLM tool use, a semantic layer, guardrails and evals; Phase 4."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "m",
+          "x": 0.45,
+          "y": 0.27,
+          "title": "Honesty needs the join",
+          "text": "Ghost trips only show when realtime meets the **timetable**; buses already match **99.7%**."
+        },
+        {
+          "figure": "m",
+          "x": 0.95,
+          "y": 0.27,
+          "title": "No archive needed",
+          "text": "Bunching works on **live positions** alone, so it never waits for history."
+        },
+        {
+          "figure": "m",
+          "x": 0.95,
+          "y": 0.78,
+          "title": "The analyst reads gold only",
+          "text": "Grounding answers in **tested marts** keeps the agent's numbers auditable."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Anything not on this slide is **stretch** until the MVP ships.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Fix the MVP scope.",
+        "script": [
+          "Source: Project plan §Creative angles 1, 2, 4 and 8; repo brief §Products. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+        ]
+      }
+    },
+    {
+      "id": "questions",
+      "layout": "figure_evidence",
+      "section": "Ideas",
+      "topic": "Open questions",
+      "accent": "teal",
+      "title": "Four questions answered with evidence; five stay open",
+      "subtitle": "Brainstorm list, updated 23 November 2026; answered items keep their evidence",
+      "question": "What do we want to learn from the data?",
+      "figures": [
+        {
+          "id": "q",
+          "path": "assets/project/questions-board.png",
+          "title": "",
+          "alt": "Three columns of question cards. Answered with evidence: about 3 requests a second is the real burst limit, now 1 a second; 15.8 GB raw a day and 4.9 GB gzipped, with raw sent to S3 hourly since 18 Nov; 3 days of local raw kept after the S3 check, and the first prune freed 8.06 GB; 99.7% of bus trips match the timetable, with other modes on the first full day. Decide by March 2027: which host after the AWS credits (AWS USD 50+ a month or Hetzner about AUD 21); how long raw stays in S3 Standard (Glacier Instant Retrieval after 30 days, cost to review). Answer in Phases 2 to 3: end-to-end latency once the worker is live, against a 60 s SLA; which corridors bunch most at peak, from the Phase 2 marts; which operators a ghost rate can judge, only those that publish realtime (R2-01)."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "q",
+          "x": 0.29,
+          "y": 0.17,
+          "title": "Measured beats assumed",
+          "text": "Each answer **changed the build**, from throttling to S3 and the daily prune."
+        },
+        {
+          "figure": "q",
+          "x": 0.61,
+          "y": 0.48,
+          "title": "Decisions with a deadline",
+          "text": "The host choice must land **before the credits end** in early March 2027."
+        },
+        {
+          "figure": "q",
+          "x": 0.97,
+          "y": 0.48,
+          "title": "The next analytics question",
+          "text": "Ghost rates count only operators that **publish realtime**, or regional NSW looks 45% unreliable."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Move a question to **Answered** only with its evidence; add new ones freely.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Keep a running list of questions; move answered ones into the tracker with evidence.",
+        "script": [
+          "Add questions freely; delete only when answered and recorded.",
+          "Source: Repo decisions D-013, D-018 and D-020; STATUS.md, 17 Nov 2026. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/STATUS.md",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "layout": "full_width_figure",
+      "section": "Ideas",
+      "title": "Next: gold every night, then the Phase 2 gate",
+      "subtitle": "Steps overlap where the evidence allows; launch about 20 December",
+      "accent": "slate",
+      "question": "What happens next?",
+      "notes": {
+        "purpose": "Close on the next concrete action.",
+        "script": [
+          "Sources for the four steps: STATUS.md (gate about 28 Nov, D-033, D-037), docs/10_incidents.md I-19 (server rehearsal, 411 MB of 700 MB), R2-01 (first marts on bus hours), PR 30 and D-038 (gold review, 4 bugs, awaiting merge), cost slide (credits to early March 2027).",
+          "Close on the gate: 7 days at 99% capture, then the host decision and the move to S3.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
+          "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      },
+      "topic": "Next step",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/next-steps.png",
+        "alt": "Four steps in order. 1, now: run gold every night, reliability marts for buses, trains, metro, light rail and ferries; in hand: the Phase 1 gate passed with 672 of 672 table-hours identical, and gold builds one service day at a time; and a nightly build with the gate check after it, built 2 December. 2, now: pass the Phase 2 gate about 9 December, the data-quality page green 7 days straight; in hand: the first marts pass on real bus hours, and the gate check judges every mode every day; still to do: seven green days in a row. 3, later: ghosts and bunching, shipping the ghost-bus tracker and bunching radar about 13 December; in hand: first real days with 0.45% of trips missing, and 40 trips hand-checked with 0 lost; still to do: 20 ghost flags checked on history. 4, later: benchmark Redpanda and Spark on demand and pick the host before early March 2027; in hand: rehearsed on a real peak hour; still to do: one day around 3 December on 8 to 16 GB, and AWS or Hetzner before the credits end."
+      }
+    },
+    {
+      "id": "thanks",
+      "layout": "ending_story",
+      "ending_mode": "closing",
+      "header_style": "cover",
+      "section": "Close",
+      "title": "Thank you",
+      "qa_label": "Questions, ideas and code reviews welcome",
+      "contact": {
+        "name": "Manh Tuan Nguyen",
+        "email": "github.com/tuannm3812/sydney-transit-lakehouse"
+      },
+      "image": {
+        "path": "assets/project/close-photo.jpg",
+        "alt": "Two Sydney buses running close together along Druitt Street, a bunching pair, under city buildings."
+      },
+      "motif": {
+        "path": "assets/project/cover-motif.svg",
+        "alt": "The cover's three rows of poll tiles, repeated to close the deck."
+      },
+      "exhibits": [],
+      "insights": [],
+      "accent": "slate",
+      "question": "How can a reader follow or contribute?",
+      "notes": {
+        "purpose": "Close the main deck and point to the repo.",
+        "script": [
+          "The appendix follows: cost, deploy, decisions and borrowed ideas."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "appendix-toc",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Contents",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Appendix: the detail behind the story",
+      "subtitle": "Supporting slides for progress, target design, cost, decisions and sources",
+      "question": "Where is the supporting detail?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/appendix-toc.png",
+        "alt": "Appendix contents as an index with page numbers, in four groups: Progress (Phase 0 checklist, done and pending); Cost and deploy (monthly cost and credit runway, safe rollout runbook, what the deploy added); Decisions and lessons (decisions so far, practices from earlier projects); Sources (references, image credits)."
+      },
+      "notes": {
+        "purpose": "Signpost the appendix after the close.",
+        "script": [
+          "Point to the group that answers the question asked."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "progress",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Phase 0 progress",
+      "accent": "ochre",
+      "header_style": "appendix",
+      "source_in_notes": true,
+      "title": "Phase 0: all 19 tasks done; the gate passed on 28 Nov",
+      "subtitle": "STATUS.md checklist grouped by part of Phase 0, as of 28 November 2026",
+      "question": "What is done in Phase 0, and what is still pending?",
+      "notes": {
+        "purpose": "Detailed Phase 0 tracking: the STATUS.md checklist, pending tasks and what each needs.",
+        "script": [
+          "Tick items as STATUS.md changes; move pending tasks to done with their date.",
+          "Source: repo STATUS.md (Phase 0 checklist, 16 of 19 ticked, 18 Nov) and progress snapshot 18 Nov 2026 09:45 Sydney.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050)."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/385fd4b/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md"
+        ]
+      },
+      "image": {
+        "path": "assets/project/progress-overview.png",
+        "alt": "Phase 0 checklist grouped into five parts, all 19 done. Setup, all 6 done: repo scaffold and CI, API token guide, API key in .env, decisions log, open decisions settled (D-014), plan reconciled (D-019). Collector, all 5 done: polling positions every 15 s and trips every 30 s with backoff; fetch-time stamps, dedupe and gzip landing; first live run with 6 paths returning 200; timetable and alerts collected; light rail (L1) and ferries live at 70% of the quota (D-025). Hosting, all 3 done: VM bootstrap and deploy guide; AWS t3.small in Sydney with an 80 GB disk; collector on the always-on host. Checks and quota, all 3 done: capture and freshness checks with a stuck-feed warning; the 24-hour report tool; the 24-hour report committed, 46% of the quota with 0 rejections (D-024). Gate, both done: a clean week at 99% capture with the lowest feed at 99.84%, and the gate passed on 28 Nov and recorded as a decision. Now Phase 1: an always-on light worker builds bronze and silver from the raw files, Redpanda and Spark run on demand on the same feeds, and the 8 to 16 GB host is re-decided before the AWS credits end."
+      },
+      "caption": ""
+    },
+    {
+      "id": "phase-tasks",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Phases 1 to 4: task tags, with the built ones marked",
+      "subtitle": "The same grouping as Phase 0, drafted from the project plan; teal tags are built and tested ahead of their phase",
+      "question": "What work does each later phase hold?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/phase-tasks-draft.png",
+        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, next: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all planned), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table built; public quality page planned); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6: ghost-trip tracker, bunching radar, map replay, public dashboard, gold marts by 04:00, all planned; gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8: text-to-SQL agent, 30-question eval set, guardrails, technical write-up, 2-minute demo video, portfolio card and post, all planned; gate: at least 80% of the 30-question eval set."
+      },
+      "notes": {
+        "purpose": "Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.",
+        "script": [
+          "These are drafts from the plan, not commitments; each becomes a STATUS.md checklist when its phase starts.",
+          "Source: project plan §Architecture and stack, §Data model, §Phased plan, §Portfolio deliverables; repo D-015 and D-020."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "phase1-plan",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Phase 1 passed its gate: a replayed day matched the live tables",
+      "subtitle": "Live since 29 November with history back to 17 November; gate passed 29 November",
+      "question": "What does this phase involve, task by task?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/phase1-plan.png",
+        "alt": "Phase 1 tasks by part, with built tasks ticked in teal. Host: worker fits a 900 MB Docker cap (realtime about 530 MB, timetable about 737 MB), built; rehearsed on the server on one real S3 hour on 23 Nov, peaking at 411 MB of a 700 MB cap, built; live since 29 Nov after replaying S3 history from 17 Nov, done. Benchmark: Redpanda on demand for one day around 3 December, outside the Phase 1 gate, Spark Streaming on the same feeds, and comparing the two paths, all to do. Bronze: bronze.snapshot with one row per raw file, built; compaction and expiry by closed hour, built. Silver: vehicle_position change-only against the previous snapshot; stop_prediction stored relative to the trip delay at 55% of rows at peak; alert as a type 2 history; timetable versions sharing stop patterns; all built. Gate passed 29 November: a replay of 28 November matched the live tables on 672 of 672 table-hours, peaking at 562 MB of a 650 MB cap."
+      },
+      "notes": {
+        "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
+        "script": [
+          "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
+          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020.",
+          "Phase 1 follows D-023 (18 Nov): a light worker is the always-on path; Redpanda and Spark Structured Streaming run on demand as a measured benchmark.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      }
+    },
+    {
+      "id": "phase2-plan",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Phase 2 plan: marts built ahead; nightly gold waits for a memory fix",
+      "subtitle": "Reliability marts with tests anyone can see; built and merged to main from the plan, D-035 and report R2-01",
+      "question": "What does this phase involve, task by task?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/phase2-plan.png",
+        "alt": "Phase 2 plan, merged to main and tested on two real bus hours (R2-01); the worker is live; the nightly gold build waits for the per-day build (D-060). Built and tested, ticked in teal: fct_stop_arrival, the last prediction before the stop dropped, with the bus a median 48 m away; fct_headway with a bunching flag; fct_trip_outcome, which counts a trip as a ghost only where its operator has realtime that day; mart_route_reliability, with excess wait still to come; referential integrity, 99.7% of bus trips match against a 95% bar; plausibility and delay sanity, 99.9% of delays within minus 30 to plus 180 minutes; the dq_results table. Still to do: the volume test over 4 weeks, the public quality page, and the nightly build by 04:00. Gate: the data-quality page green for 7 straight days."
+      },
+      "notes": {
+        "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
+        "script": [
+          "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
+          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020.",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "gold-dryrun",
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "ochre",
+      "header_style": "appendix",
+      "source_in_notes": true,
+      "title": "Phase 2 groundwork: the first gold marts pass on real bus data",
+      "subtitle": "dbt on DuckDB over silver, built from two real bus hours on 17 November (3 am and 8 am Sydney)",
+      "question": "Does the gold layer work on real data?",
+      "figures": [
+        {
+          "id": "g",
+          "path": "assets/project/gold-dryrun.png",
+          "title": "",
+          "alt": "Four measured checks from the gold dry run and one comparison. dbt models and tests: 33 of 33 pass, 1 seed, 13 models and 19 tests. Realtime trips that match the timetable: 99.7% of 9,639 bus trips on 18 November, against a 95% bar. Bus to stop at the observed arrival: median 48 m over 132,153 arrivals, against 568 m at the timetabled time. Trips that left the feed: 5,380 rows gave 4,716 last-stop arrivals and 664 added none. On time at the stop, 1 minute early to 5 minutes late: last stop 49.4%, other stops 66.4%; the likely cause, per the report, is recovery time held at the end of the line."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "g",
+          "x": 0.42,
+          "y": 0.43,
+          "title": "Why trust the arrival times?",
+          "text": "Positions are an **independent check**: the bus was within 150 m at **95.9%** of arrivals."
+        },
+        {
+          "figure": "g",
+          "x": 0.94,
+          "y": 0.21,
+          "title": "Not every operator is in the feed",
+          "text": "Light rail is Inner West only and ferries are Sydney Ferries only, so other operators are **not judged**, never ghosts."
+        },
+        {
+          "figure": "g",
+          "x": 0.92,
+          "y": 0.43,
+          "title": "Why record a trip leaving?",
+          "text": "Without it the **last stop** of every trip had no arrival."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Gold works on **two bus hours**; a review then caught **4 bugs** before the first full day, all now fixed.",
+      "notes": {
+        "purpose": "Show that Phase 2's gold layer already works on real data, and what it cannot claim yet.",
+        "script": [
+          "Source: report R2-01, docs/reports/marts-dryrun-20261121.md, merged to main in PR 22 (main 6451a62, report unchanged from 4e6c668); D-035, D-036. Limits: buses only, two hours, run off the server in a cloud container.",
+          "Review, 23 Nov: four correctness bugs found in the merged gold models and fixed in PR 30 (commit 5e52b98, merged 23 Nov, main 15b8bfa): ghost candidates only for operators with realtime that day (D-038), unreadable snapshots no longer count as capture, loop-route headways paired per visit, route mart keeps regions apart. Without D-038, every light rail trip outside the Inner West line and every private-ferry trip would have been a ghost on day one."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "phase3-plan",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Phase 3 plan: ghost trips and bunching work on two real days",
+      "subtitle": "Headline product on replayed S3 hours: tasks by part, gate about 13 December",
+      "question": "What does this phase involve, task by task?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/phase3-plan.png",
+        "alt": "Phase 3 plan, building on replayed S3 hours, gate about 13 December; built tasks ticked in teal. Ghost trips: tracker built, 0.45% of judged trips missing on Monday 23 November (report R3-01); hand-check of 40 trips done, none lost by the pipeline. Bunching radar: headway view built; bunching hot spots built, 2,274 bus bunches on Monday with a 3 to 7 pm peak. Map replay: a service day replayed, 48 Sydney hours with positions every 30 seconds, built. Serving: Evidence dashboard pages built, hosting still to do; a flagship portfolio card, still to do. Gate: ghost flags hand-checked on 20 trips."
+      },
+      "notes": {
+        "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
+        "script": [
+          "Built-task ticks and figures from report R3-01 (interim), main 5a1b918 (PR 33), gold 9928028.",
+          "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
+          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "id": "phase4-plan",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Later phases",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Phase 4 plan: an AI analyst held to an eval, then launch",
+      "subtitle": "Analyst and launch, from about 7 December to launch about 20 December: tasks by part",
+      "question": "What does this phase involve, task by task?",
+      "caption": "",
+      "source_in_notes": true,
+      "image": {
+        "path": "assets/project/phase4-plan.png",
+        "alt": "Phase 4 plan, planned, from about 7 December to launch about 20 December. AI analyst: text-to-SQL agent over the gold marts; semantic layer and guardrails; a 30-question eval set scored at each change, with an 80% gate. Launch: README with architecture and cost table; technical write-up; 2-minute demo video of the bunching radar and the analyst; portfolio card and LinkedIn post. Gate: at least 80% of the 30-question eval set."
+      },
+      "notes": {
+        "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
+        "script": [
+          "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
+          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "caption": "",
+      "source_in_notes": true,
+      "id": "arch-full",
+      "topic": "Target design",
+      "title": "The full lakehouse: from TfNSW feeds to public products",
+      "question": "What does the finished system look like end to end?",
+      "image": {
+        "path": "assets/project/architecture-full.png",
+        "alt": "Full target architecture. Colour marks role: grey source and storage, plum compute, bronze, silver and gold for lakehouse layers, blue products, ochre control; dashed plum for the on-demand benchmark. Left column flows down: TfNSW feeds (vehicle positions 15 s, trip updates 30 s, service alerts 60 s, static timetable 6 h; bus, trains, metro), then the collector in Python on AWS (scheduler, rate limiter, GET with backoff, sha256 skip of repeats, write plus manifest; Docker Compose on one VM, about 41,800 of 60,000 calls a day), then the raw zone (pb.gz files, manifest jsonl, timetable zip by feed, date and hour; disk keeps the last 3 days and object storage keeps every file). Centre: one lakehouse box, Apache Iceberg tables on object storage, with three stacked horizontal bands. A light worker (Python, DuckDB, PyIceberg: decode with a tolerant proto, explode lists, keep changes only, write Iceberg) spans bronze and silver, with a dashed benchmark of Redpanda into Spark on the same feeds. Bronze, raw as landed: raw_feed_snapshot, poll_manifest, static_gtfs_zip, append only, partitioned by feed and hour. Silver, clean facts, one row per change: vehicle_position, stop_prediction, trip_status, alert, alert_scope, timetable tables. Gold, answers: dbt models and tests on DuckDB read silver and build a star schema of three facts (fct_trip_outcome, fct_headway, fct_prediction_error), four dimensions (route, trip, stop, date) and two marts (route_honesty, route_reliability). A storage and upkeep column: zstd Parquet partitioned by service date and mode, compaction and snapshot expiry on a schedule, snapshots for time travel and rollback, raw files moving to a cheaper class after 30 days, DuckDB reading tables in place. Right: products served through DuckDB: public dashboard, ghost-trip tracker, bunching radar, map replay, prediction accuracy, AI analyst with text-to-SQL, data-quality page. Bottom strip with dashed control arrows: orchestration (Dagster or GitHub Actions cron: raw upload, dbt builds, compaction), quality checks (capture SLA 99%, freshness, stuck feeds, schema drift, dbt tests), platform and recovery (one VM, CI on GitHub Actions, raw replays to rebuild silver and gold)."
+      },
+      "notes": {
+        "purpose": "Show the whole target system in one picture, without phase labels.",
+        "script": [
+          "Subtitle moved off the face so the figure fills the slide: Target design with every block, tool and connection; bronze, silver and gold in the middle",
+          "This is the finished design; slide 10 shows what is live today.",
+          "Phase 1 runs the light worker always on and Redpanda plus Spark as a measured benchmark (D-023).",
+          "Gold fact and dimension names are a proposed star schema; the repo data model lists the same facts as answer tables.",
+          "Colour shows role, not phase: grey source and storage, plum compute, metals the layers, blue products, ochre control.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC."
+        ],
+        "references": [
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/2_architecture.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
+        ]
+      }
+    },
+    {
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "caption": "",
+      "source_in_notes": true,
+      "id": "medallion",
+      "topic": "Target design",
+      "title": "Medallion architecture: how raw snapshots become answers",
+      "question": "How does the data change form from raw snapshot to gold?",
+      "image": {
+        "path": "assets/project/medallion-etl.png",
+        "alt": "One medallion box, Apache Iceberg tables on object storage, with bronze, silver and gold stacked as horizontal bands; colour marks role: grey source data, plum compute step, metals for layers, blue products. Left of the box, raw snapshots: VehiclePosition (one per vehicle), TripUpdate (one per trip, with a list of stop time updates; bus p50 4.7 MB), Alert (one per alert, with informed entities; 467 kB), static GTFS zip (one per version: routes, trips, stops, stop_times, calendar, shapes; 286 MB). Bronze band, as landed: a collector step (writes the exact bytes, skips repeats by sha256, one manifest row per poll, partitioned by feed and hour) and tables raw_feed_snapshot, poll_manifest, static_gtfs_zip. Silver band, one row per fact: a light-worker parse step (decode with a TfNSW-tolerant proto, explode lists and keep changes, key on trip_id and start_date, alerts as versions) and tables vehicle_position, stop_prediction, trip_status, alert and alert_scope, timetable tables. Gold band, star schema: a dbt on DuckDB model step grouped under headers: conform (match live trips to the timetable, build route and stop dimensions as SCD2), facts (infer arrivals, gaps between consecutive buses, classify trips as ran, cancelled or never seen, bucket predictions by lead time), marts (roll up by route, hour and day) and tests (unique, not null, fresh) and a star: facts fct_headway, fct_trip_outcome and fct_prediction_error in a row; dim_route (SCD2, with valid_from and valid_to) and dim_trip above, dim_stop (SCD2) and dim_date below, joined by right-angle connectors. Right of the box: marts route_honesty and route_reliability feed products: public dashboard, ghost-trip tracker, bunching radar, map replay, prediction accuracy, AI analyst."
+      },
+      "notes": {
+        "purpose": "Explain the medallion ETL and the gold model.",
+        "script": [
+          "Subtitle moved off the face so the figure fills the slide: What lands, how each step reshapes it, and the gold star schema the products read",
+          "Bronze keeps the bytes as landed, so any later fix replays from it.",
+          "Silver stores one row per fact and only when something changes; stop_prediction is the big saving.",
+          "Gold is a star schema: three facts share four dimensions built from the versioned timetable. The dimensions are a proposal on top of the repo data model, which names the facts as answer tables.",
+          "route_reliability comes from the project plan; route_honesty from the repo data model.",
+          "SCD: the plan names SCD2 only for service alerts. Building dim_route and dim_stop as SCD2 from the versioned timetable (valid_from, valid_to per timetable version) is a proposal, so a renamed stop or rerouted line stays correct in history.",
+          "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC."
+        ],
+        "references": [
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/2_architecture.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
+        ]
+      }
+    },
+    {
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "source_in_notes": true,
+      "id": "layer-bronze",
+      "topic": "Target design",
+      "title": "Bronze: keep every byte exactly as it arrived",
+      "question": "What happens in this layer, table by table?",
+      "notes": {
+        "purpose": "Bronze in detail: what the collector writes today and what the light worker registers.",
+        "script": [
+          "Source: repo 83592ba collector/landing.py (PollRecord fields, raw layout), docs/2_architecture.md, docs/7_data_model.md (storage plan), D-006; volumes from docs/reports/quota-24h.md (D-024). raw_feed_snapshot and static_gtfs_zip columns are the deck's proposed Iceberg shape."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/src/transit_lakehouse/collector/landing.py",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md"
+        ]
+      },
+      "subtitle": "What lands from TfNSW, how it is written, and the tables it becomes",
+      "figures": [
+        {
+          "id": "L",
+          "path": "assets/project/layer-bronze.png",
+          "title": "",
+          "alt": "Bronze layer. Left, what comes in: the TfNSW logo, bus, train and metro badges, 12 feeds polled every 15 s (positions), 30 s (trip updates), 60 s (alerts) and 6 h (timetable); per day for the original 8 feeds 15.8 GB received, gzip to 4.9 GB on disk; each poll returns the whole network. Bronze tables (Iceberg): raw_feed_snapshot (PK feed and sha256; fetched_at, header_timestamp, entity_count, payload, path), static_gtfs_zip (PK sha256; fetched_at, etag and last_modified, zip), poll_manifest (PK feed and fetched_at; status, outcome new, unchanged or error, latency_ms, size and stored bytes, FK sha256, header_timestamp, entity_count, path, error, limit-related headers). A bar chart shows what lands on disk each day by feed in MB after gzip, from the 24-hour report: bus trip updates 3,376; timetable zips 860; bus positions 401; train trip updates 85; train positions 85; service alerts 75; metro trip updates 52; metro positions 9. Bottom, the collector then light worker (Python, AWS) as a chevron pipeline: stamp fetched_at in UTC; hash and skip a repeat; gzip and write by feed, date and hour; log every poll; register as Iceberg."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "L",
+          "x": 0.44,
+          "y": 0.4,
+          "title": "Why keep raw bytes?",
+          "text": "Nothing is parsed at ingest, so a parser bug is fixed by **replaying raw**, not by losing data."
+        },
+        {
+          "figure": "L",
+          "x": 0.95,
+          "y": 0.7,
+          "title": "Why log every poll?",
+          "text": "Failures and repeats get a manifest line too, so **capture rate and quota** are measured, not guessed."
+        },
+        {
+          "figure": "L",
+          "x": 0.7,
+          "y": 0.38,
+          "title": "Why hash each snapshot?",
+          "text": "A repeat is **not stored twice**; bus trip updates still land **3.4 GB a day**, two thirds of the disk."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Bronze is **append only**: partitioned by feed, date and hour in UTC, every file kept in S3."
+    },
+    {
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "source_in_notes": true,
+      "id": "layer-silver",
+      "topic": "Target design",
+      "title": "Silver: one row per fact, written only when it changes",
+      "question": "What happens in this layer, table by table?",
+      "notes": {
+        "purpose": "Silver in detail: how the light worker turns snapshots into change-only facts.",
+        "script": [
+          "Source: repo 83592ba docs/7_data_model.md (silver tables, grain, keys, partitioning), D-020 (tolerant proto). Column lists are the deck's reading of the data model's notes, not a committed schema.",
+          "Change-only saving measured on the collector, 18 Nov: repo 34ec863 docs/reports/profile-20261118.md."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/34ec863/docs/reports/profile-20261118.md"
+        ]
+      },
+      "subtitle": "How snapshots become change-only facts, table by table",
+      "figures": [
+        {
+          "id": "L",
+          "path": "assets/project/layer-silver.png",
+          "title": "",
+          "alt": "Silver layer: a silver tables panel above a landscape compute strip. Tables with primary keys marked: vehicle_position (PK vehicle_id and vehicle timestamp; trip_id and start_date, route_id, lat and lon, occupancy); trip_status (PK trip_id with start_date and observed_at; status scheduled, added or cancelled); stop_prediction (PK trip_id with start_date, stop_id and observed_at; predicted arrival and departure); alert and alert_scope (PK alert_id and version; cause, effect, text, active period, scope type route, stop or trip); timetable tables (PK version, the zip sha256; routes, trips, stops, stop_times, calendar, shapes). Light worker parse strip: decode raw with a TfNSW-tolerant proto; explode entities and stop-time updates; drop positions that did not move on; keep a prediction only if it changed; version alerts and unpack timetables. A measured panel shows the change-only saving (rows per snapshot divided by rows that changed) on 18 November at 8 am, 2 pm and 3 am, on a log scale: train trip updates 6.2, 10.2 and 27.4 times; bus trip updates 2.0, 3.4 and 5.8 times; bus positions 1.2, 1.2 and 1.1 times, so every position is kept. The compute strip is a chevron pipeline with Python and DuckDB logos."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "L",
+          "x": 0.2,
+          "y": 0.955,
+          "title": "Why a custom parser?",
+          "text": "TfNSW puts a **string in TripDescriptor field 7**, which breaks the standard bindings."
+        },
+        {
+          "figure": "L",
+          "x": 0.95,
+          "y": 0.385,
+          "title": "Why store changes only?",
+          "text": "Measured 18 Nov: train predictions shrink **6–27×**, bus predictions only **2–3.4×** by day, likely because a delay updates every later stop."
+        },
+        {
+          "figure": "L",
+          "x": 0.97,
+          "y": 0.27,
+          "title": "Why keep every timetable?",
+          "text": "Trips join on **(trip_id, start_date)** to the timetable live that day; trip_id alone repeats daily."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Silver is **trusted and rebuildable**; bus predictions are the next thing to slim."
+    },
+    {
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "source_in_notes": true,
+      "id": "layer-gold",
+      "topic": "Target design",
+      "title": "Gold: small answer tables the products read",
+      "question": "What happens in this layer, table by table?",
+      "notes": {
+        "purpose": "Gold in detail: the answer tables and the rules that keep them honest.",
+        "script": [
+          "Source: repo 83592ba docs/7_data_model.md (gold tables and the never-seen rule); route_reliability from the project plan; fct_/dim_ naming and the dimensions are the deck's proposed star schema."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md"
+        ]
+      },
+      "subtitle": "The answer tables the products read, and the rules that keep them honest",
+      "figures": [
+        {
+          "id": "L",
+          "path": "assets/project/layer-gold.png",
+          "title": "",
+          "alt": "Gold layer: a gold tables panel above a landscape dbt on DuckDB strip. Top row, three facts with foreign keys: fct_trip_outcome (scheduled trip by day; trip_sk, date_sk; outcome ran, cancelled or never seen; confidence; first and last seen), fct_prediction_error (trip by stop by lead time; trip_sk, stop_sk; predicted and actual; lead buckets 0-2, 2-5, 5-10 and 10-20 min), fct_headway (consecutive buses by stop; route_sk, stop_sk; observed and timetabled gap; bunched under a third of timetabled). Second row, four dimensions drawn dashed as proposed, each with a primary key: dim_date (service_date, weekday), dim_trip (trip_id and start_date, direction), dim_stop (SCD2; stop_id, lat, lon, valid_from, valid_to), dim_route (SCD2; route_id, mode, valid_from, valid_to). Lines join each fact to the dimensions it references without crossing. An arrow from the facts leads to two marts on the right: route_honesty (share ran, cancelled, never seen) and route_reliability (on-time %, excess wait, ghost rate), both by route, hour and day. dbt strip: match live trips to the timetable; classify each trip with a confidence; measure gaps between buses; score predictions by lead time; roll up to marts and test every model. A Read by strip shows DuckDB serving the public dashboard, ghost-trip tracker, bunching radar, prediction accuracy and AI analyst. The compute strip is a chevron pipeline with dbt and DuckDB logos."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "L",
+          "x": 0.47,
+          "y": 0.28,
+          "title": "Why three facts, three grains?",
+          "text": "Each answers one question at its own grain: **trip × day** (did it run?), **trip × stop × lead time** (was the prediction right?), **bus pair × stop** (bunched?)."
+        },
+        {
+          "figure": "L",
+          "x": 0.22,
+          "y": 0.37,
+          "title": "Why not say the bus did not run?",
+          "text": "A tracker can fail, so **never seen** carries a confidence level built from the evidence."
+        },
+        {
+          "figure": "L",
+          "x": 0.36,
+          "y": 0.66,
+          "title": "Why separate dimensions?",
+          "text": "Routes and stops change; as **SCD2** each fact joins the version true that day (slide 41)."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Facts keep events at their **natural grain**; marts roll them up by route, hour and day for the products."
+    },
+    {
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "accent": "slate",
+      "header_style": "appendix",
+      "caption": "",
+      "source_in_notes": true,
+      "id": "scd2",
+      "topic": "Target design",
+      "title": "SCD Type 2: keep every version so past days stay true",
+      "question": "What is SCD2, and where does the project use it?",
+      "image": {
+        "path": "assets/project/scd2-explainer.png",
+        "alt": "Left, an illustrative worked example of SCD Type 2: before, dim_route has one row for route R1 (route_sk 101, terminus Central, valid from 2026-12-01 to 9999-12-31, current). A new timetable from 15 December ends route R1 at Town Hall. After, row 101 is closed (valid_to 2026-12-15, is_current false) and row 102 opens (terminus Town Hall, valid from 2026-12-15, current); changed values are highlighted. Four load steps: compare the incoming route with the current row; if a tracked value changed, close the current row; insert the new version with a new route_sk; never update or delete a closed row. Facts join the version true on their service date: a trip on 10 Dec joins route_sk 101, a trip on 20 Dec joins 102, using service_date at or after valid_from and before valid_to. Right, three ways to handle change: Type 0 keeps the original, used live for raw snapshot files; Type 1 overwrites and loses history, avoided because past results must not move; Type 2 adds a row per version, built for service alerts and timetable versions, and proposed for dim_route and dim_stop in gold. Why it matters: a ghost-trip or on-time rate for a past day must use the route and stops in force that day."
+      },
+      "notes": {
+        "purpose": "Explain SCD Type 2 with one example and show where the project uses it.",
+        "script": [
+          "The rows are illustrative; no route change has been captured yet. Swap in a real change once the timetable versions show one.",
+          "Source: plan has service_alert as SCD2 (D-020); timetable versions keyed by zip sha256 and raw files kept as landed per repo docs/7_data_model.md at 83592ba. dim_route and dim_stop as SCD2 is this deck's proposal."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md"
+        ]
+      }
+    },
+    {
+      "id": "cost",
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "topic": "Stack and cost",
+      "accent": "plum",
+      "title": "Phase 0 runs on AWS credits at about USD 28 a month, plus S3",
+      "subtitle": "Actual Phase 0 hosting (EC2 since 17 November) and the S3 raw archive (since 18 November); the plan's single-VM target was under AUD 30",
+      "question": "What does it cost to run?",
+      "figures": [
+        {
+          "id": "co",
+          "path": "assets/project/cost-runway.png",
+          "title": "Monthly cost, credit runway and the Phase 1 host¹",
+          "alt": "Three panels. Where the money goes: EC2 t3.small USD 23 a month including IPv4, the 80 GB disk USD 5, the TfNSW API USD 0, and a hatched S3 raw archive segment estimated at about USD 5 a month by February, after 3 months of growth. The disk now keeps 3 days of raw, so 80 GB is enough. The USD 100 credit lasts about 3.5 months from 17 Nov at USD 28 a month, running out in early March 2027. Spark benchmark host with 8 to 16 GB: AWS EC2 USD 50+ a month, over the AUD 30 budget; Hetzner VM about AUD 21 a month, inside it; choose before the credits end, with Hetzner as the fallback. Logos of Transport for NSW, AWS and Hetzner mark each provider."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "co",
+          "x": 0.15,
+          "y": 0.11,
+          "title": "Compute is 82% of today's bill",
+          "text": "S3 starts near zero and grows to about **USD 5 a month** by February as raw piles up (D-026 estimate)."
+        },
+        {
+          "figure": "co",
+          "x": 0.55,
+          "y": 0.5,
+          "title": "A deadline, not a budget",
+          "text": "Credits pay for hosting now; from **early March 2027** it is paid out of pocket."
+        },
+        {
+          "figure": "co",
+          "x": 0.93,
+          "y": 0.31,
+          "title": "The host decision is due",
+          "text": "Spark needs **8 to 16 GB**, so it runs **on demand** as a benchmark; the always-on light worker fits the 2 GB host."
+        }
+      ],
+      "caption": "",
+      "note": "¹ Paid from AWS new-account Free plan credits. S3 is the D-026 estimate; Phase 1 prices are estimates from the direction notes.",
+      "takeaway": "Choose the **host for after the credits** before they run out; Spark needs a big host only **on demand**.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "State the cost model and the scale story.",
+        "script": [
+          "Write down the break-even point where managed services become cheaper than my own time."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
+        ]
+      },
+      "header_style": "appendix"
+    },
+    {
+      "id": "platforms-cost",
+      "layout": "figure_evidence",
+      "section": "Appendix",
+      "topic": "Stack and cost",
+      "accent": "plum",
+      "title": "Paid platforms would cost about 4 to 8 times our stack today",
+      "subtitle": "Estimated monthly cost for the same workload, from list prices read 24 November 2026",
+      "question": "What would Databricks or Snowflake cost?",
+      "figures": [
+        {
+          "id": "pc",
+          "path": "assets/project/platform-cost.png",
+          "title": "Estimated monthly cost, same workload, USD¹",
+          "alt": "Range chart with each platform's logo beside its name of estimated monthly cost for the same workload. Our budget stack, a VM with Iceberg on S3, DuckDB and dbt, about USD 33. AWS-native with Athena and Glue on the same Iceberg on S3, USD 35 to 60. BigQuery, with raw crossing from AWS, USD 35 to 55. Snowflake Standard in AWS Sydney, USD 120 to 200. Databricks serverless jobs and SQL on Premium, USD 120 to 250. Every total keeps the USD 28 collector VM. Workload: 12 feeds, about 150 GB of raw a month, about 730 hourly loads and one nightly gold build."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "pc",
+          "x": 0.66,
+          "y": 0.42,
+          "title": "Cheap upgrades exist",
+          "text": "Athena or BigQuery add only **a few dollars** because their free tiers cover our size."
+        },
+        {
+          "figure": "pc",
+          "x": 0.52,
+          "y": 0.62,
+          "title": "Minimums drive the bill",
+          "text": "Snowflake bills **60 s per resume**; hourly small loads pay for idle time."
+        }
+      ],
+      "caption": "",
+      "note": "¹ Estimates from list prices read 24 Nov 2026; Databricks rates from secondary sources.",
+      "takeaway": "At **5 GB a day**, budget wins; paid pays off with **more data, users or streaming**.",
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Answer 'why not Databricks or Snowflake?' with numbers, marked as estimates.",
+        "script": [
+          "All figures are estimates from list prices read on 24 Nov 2026, in USD, before tax and discounts; they will drift, so recheck before quoting.",
+          "Workload: about 150 GB raw a month, about 730 hourly loads, one nightly gold build; every option keeps the USD 28 collector VM and about USD 5 of S3.",
+          "Snowflake: AWS Sydney Standard USD 2.75 a credit, X-Small 1 credit an hour, 60 s minimum per resume; about 42 credits a month is about USD 115, plus storage at USD 25 a TB-month; Snowpipe fees not included.",
+          "Databricks: official page is script-rendered, so rates come from secondary sources (Oct 2026, AWS US East Premium): Jobs serverless USD 0.35 a DBU, SQL serverless USD 0.70 a DBU, 2X-Small 4 DBU an hour; about USD 115 a month in DBUs.",
+          "BigQuery: USD 6.25 a TiB on demand with the first 1 TiB a month free, batch loads free, storage about USD 0.023 a GiB-month; cross-cloud transfer out of AWS not priced here.",
+          "AWS-native: Athena USD 5 a TB scanned; Glue USD 0.44 a DPU-hour, Spark minimum 2 DPU, 1-minute minimum; Glue catalog free to 1M objects.",
+          "Idea, not a decision: the Databricks 14-day AWS trial (up to USD 400 credit) could host the one-day Spark benchmark."
+        ],
+        "references": [
+          "https://www.snowflake.com/pricing/pricing-guide/",
+          "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+          "https://cloud.google.com/bigquery/pricing",
+          "https://aws.amazon.com/athena/pricing/",
+          "https://aws.amazon.com/glue/pricing/",
+          "https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6",
+          "https://www.databricks.com/product/pricing"
+        ]
+      },
+      "header_style": "appendix"
+    },
+    {
+      "id": "platforms-fit",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Stack and cost",
+      "accent": "plum",
+      "title": "Each paid platform fits a different next step, not today's size",
+      "subtitle": "Strengths, weaknesses at about 5 GB a day, and when each would be worth it",
+      "question": "When would a paid platform make sense?",
+      "notes": {
+        "purpose": "Show tool judgement: the budget stack now, and the trigger for each paid option.",
+        "script": [
+          "Same estimates and as-of date (24 Nov 2026) as the previous slide; see its notes for rates.",
+          "AWS-native is the cheapest step up because it keeps the same S3 and Iceberg tables.",
+          "Snowflake and Databricks fit when there are many users, streaming at scale or an employer stack that already runs them."
+        ],
+        "references": [
+          "https://www.snowflake.com/pricing/pricing-guide/",
+          "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+          "https://cloud.google.com/bigquery/pricing",
+          "https://aws.amazon.com/athena/pricing/",
+          "https://aws.amazon.com/glue/pricing/",
+          "https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6",
+          "https://www.databricks.com/product/pricing"
+        ]
+      },
+      "source_in_notes": true,
+      "header_style": "appendix",
+      "image": {
+        "path": "assets/project/platform-fit.png",
+        "alt": "Each row shows the platform's logo. Table of five platforms; strengths are bullets with green ticks, weaknesses bullets with red crosses. Budget stack, about USD 33: open formats, no lock-in, cheapest, shows the engineering; but one 2 GB host, we run upgrades and recovery, single-node limit; fits now, one person, about 5 GB a day. AWS-native, USD 35 to 60: same S3 and Iceberg, pay per TB scanned, Glue catalog free to 1M objects; but Glue Spark bills 2 DPU minimum and 1 minute each run, AWS lock-in for jobs; fits as the first upgrade if the host gets tight. BigQuery, USD 35 to 55: first 1 TiB of queries free each month, batch loads free, no servers; but raw has to leave AWS, a second cloud to secure and bill; fits a Google Cloud employer or team. Snowflake, USD 120 to 200: easiest SQL warehouse, per-second billing, reads Iceberg on S3; but a 60 s minimum per resume makes hourly small loads costly; fits many analysts, concurrency, data sharing. Databricks, USD 120 to 250: Spark, streaming and notebooks in one, matches the Spark benchmark; but complex DBU pricing, overkill at about 5 GB a day; fits streaming at scale, ML, a Spark team."
+      },
+      "caption": ""
+    },
+    {
+      "id": "free-offers",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Stack and cost",
+      "accent": "plum",
+      "title": "Free credits can pay for every comparison; only the host costs money",
+      "subtitle": "Free tiers, trials and credits per tool, read from official pages on 25 November 2026, and how we would use each",
+      "question": "Which free offers can we use?",
+      "notes": {
+        "purpose": "Show how to try the paid platforms without paying, and the one free offer that extends our own runway.",
+        "script": [
+          "Offers change often; read from the official pages on 25 Nov 2026. Recheck before signing up.",
+          "AWS: the free plan gives USD 100 at sign-up and up to USD 100 more for using services such as EC2 and Bedrock; it ends 6 months after sign-up or when credits run out. If the extra USD 100 is not claimed yet, USD 200 at USD 28 a month would last past the plan end, so hosting is covered to about mid-May 2027 (6 months from 17 Nov) instead of early March. Free-tier instance types only (D-016).",
+          "Databricks: Free Edition is free for qualified users but not for commercial use, serverless only with a daily quota; the AWS Marketplace trial is 14 days with up to USD 400 credit. The one-day Spark benchmark fits the trial. Idea, not a decision.",
+          "Snowflake: 30-day trial or until the free balance is used, no card needed. Every trial clock starts at sign-up, so sign up only when the test is ready.",
+          "BigQuery: sandbox needs no card; 10 GiB storage, 1 TiB of queries a month, tables expire after 60 days. The USD 300, 90-day Google Cloud trial needs a card.",
+          "Student offers: the GitHub Student Developer Pack has Azure credit (USD 100) but no AWS or Google Cloud credit; Snowflake for Academia offers free access through courses, no amount stated."
+        ],
+        "references": [
+          "https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan",
+          "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations",
+          "https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6",
+          "https://docs.snowflake.com/en/user-guide/admin-trial-account",
+          "https://docs.cloud.google.com/bigquery/docs/sandbox",
+          "https://docs.cloud.google.com/free",
+          "https://education.github.com/pack"
+        ]
+      },
+      "source_in_notes": true,
+      "header_style": "appendix",
+      "image": {
+        "path": "assets/project/free-offers.png",
+        "alt": "Table of free offers per tool with logos. AWS, our host now: USD 100 credit at sign-up and up to USD 100 more for trying services; catch: the plan ends 6 months after sign-up and allows only free-tier instance types; use: claim the extra USD 100 so hosting is paid to about mid-May, not early March. Databricks: Free Edition at no cost and a 14-day trial with up to USD 400 credit; catch: Free Edition is not for commercial use and has a daily compute quota; use: run the one-day Spark benchmark on the trial. Snowflake: 30 days of trial credit, no card needed; catch: the clock starts at sign-up and AI features need a card; use: one week reading our Iceberg tables once they are backfilled. BigQuery: 1 TiB of queries a month and 10 GiB storage with no card; catch: sandbox tables expire after 60 days and the USD 300 trial needs a card; use: load a gold mart sample and compare SQL for free. Open source, the rest of our stack: DuckDB, dbt Core, Iceberg, Spark, Redpanda and Evidence are free; catch: we run and upgrade them and only the host costs money; use: keep using them with zero licence cost. Free items have green ticks, catches red crosses."
+      },
+      "caption": ""
+    },
+    {
+      "id": "deploy",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Deploy",
+      "accent": "ochre",
+      "title": "Deploying new feeds safely: gated rollout on the EC2 collector",
+      "subtitle": "Runbook for commit 1b25b97, deployed 17 November 2026; capture never pauses during a deploy",
+      "caption": "",
+      "question": "How do we ship collector changes without losing capture?",
+      "notes": {
+        "purpose": "Show the gated rollout.",
+        "script": [
+          "Probe only the two new feeds, because the running collector already holds the quota. Restart only on two 200s; otherwise the old process keeps capturing, so the 7-day run never pauses.",
+          "Source: repo docs/6_deployment.md, decisions D-019 and D-020; commits 1b25b97 and 6bf0af2, 17 Nov 2026."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/commit/1b25b97"
+        ]
+      },
+      "image": {
+        "path": "assets/project/deploy-gate.png",
+        "alt": "Five-step deploy: sync to 1b25b97 with a fast-forward pull; build images while the old process keeps running; probe only the two new feeds because the running collector holds the quota; a gate that restarts only if both return 200, otherwise hold and report; then restart and verify after about 3 minutes. Hold and report keeps the old collector running and records the status code and first 300 characters of the body. Guardrails: the key is never printed, AWS settings do not change, capture never pauses. On 17 Nov both new feeds returned 200, the collector restarted, and the first live hour exposed the alerts decode issue, fixed in 6bf0af2 (D-020)."
+      },
+      "source_in_notes": true,
+      "header_style": "appendix"
+    },
+    {
+      "id": "deploy-adds",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Deploy",
+      "accent": "ochre",
+      "title": "What the deploy adds: the timetable, alerts and a stuck-feed warning",
+      "subtitle": "Deployed 17 November 2026; the two new feeds reach a full 7-day window one day after the original six",
+      "question": "What does commit 1b25b97 change?",
+      "notes": {
+        "purpose": "Explain D-019.",
+        "script": [
+          "Enabling the plan's other feeds waits for the 24-hour quota report (D-004).",
+          "Source: Repo decisions D-019 and D-020, 17 Nov 2026."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
+        ]
+      },
+      "source_in_notes": true,
+      "header_style": "appendix",
+      "image": {
+        "path": "assets/project/appx-deploy-adds.png",
+        "alt": "Four changes from the 17 Nov deploy: the static GTFS timetable polled every 6 hours and kept only when it changes; Service Alerts every 60 s with a 300 s freshness SLA; a stuck-feed warning after 5 minutes of identical snapshots; and the quota at 8 feeds, about 27,364 calls a day, 46% of 60,000."
+      },
+      "caption": ""
+    },
+    {
+      "id": "decisions",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Decisions, risks",
+      "accent": "ochre",
+      "title": "72 decisions logged; the long-term host is the one still open",
+      "subtitle": "Logged in the repo's docs/3_decisions.md, to 2 December 2026",
+      "question": "What still needs deciding?",
+      "notes": {
+        "purpose": "Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.",
+        "script": [
+          "When a decision is made, mark it Decided with the date and its D-number.",
+          "Source: Repo docs/3_decisions.md, D-001 to D-020, 17 Nov 2026.",
+          "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
+          "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/STATUS.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
+        ]
+      },
+      "source_in_notes": true,
+      "header_style": "appendix",
+      "image": {
+        "path": "assets/project/appx-decisions.png",
+        "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, decided 17 Nov. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days and 3 days on disk, decided 18 Nov. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Capture gate: a lone 401 retries, day 2 counts, day 3's TfNSW outage restarted the 7-day clock, and short TfNSW outages are now allowed up to 30 minutes a day and 2 a week; the gate passed on 28 Nov; decided 20 to 28 Nov. Revised plan: gates overlap, S3 backfill on deploy, a one-day benchmark, Phase 3 now and an Evidence dashboard, decided 24 Nov. Long-term host: stay on AWS or move to Hetzner at about AUD 21 a month, open until the credits end."
+      },
+      "caption": ""
+    },
+    {
+      "id": "borrowed",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Past lessons",
+      "accent": "teal",
+      "title": "Practices worth carrying over from earlier projects",
+      "subtitle": "Treat each gate like a frozen experiment: evidence first, then the claim",
+      "question": "What should this project borrow from earlier work?",
+      "notes": {
+        "purpose": "Brainstorm: reuse proven working methods.",
+        "script": [
+          "These are suggestions for discussion, not decisions.",
+          "Source: Practices from Project 15, Active Fire and the BDE assignment 3 deck (private repos); applied in the repo's AGENTS.md."
+        ],
+        "references": [
+          "sources.md",
+          "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/AGENTS.md"
+        ]
+      },
+      "header_style": "appendix",
+      "image": {
+        "path": "assets/project/appx-borrowed.png",
+        "alt": "Three practices: from Project 15, freeze comparisons and trace every claim to a register row; from Active Fire, one STATUS file and a decision log, already in the repo; from the Airbnb warehouse, medallion layers, SCD Type 2 and visible retries, applied to silver alerts, the replay gate and the deploy runbook."
+      },
+      "caption": "",
+      "source_in_notes": true
+    },
+    {
+      "id": "references",
+      "layout": "references",
+      "title": "Sources",
+      "subtitle": "Public sources and the project repository; provenance in sources.md",
+      "accent": "slate",
+      "items": [
+        {
+          "label": "sydney-transit-lakehouse repository: brief, architecture, decisions and status (commit c37969f)",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/tree/c37969f"
+        },
+        {
+          "label": "TfNSW Open Data Hub FAQ",
+          "url": "https://opendata.transport.nsw.gov.au/faqs"
+        },
+        {
+          "label": "TfNSW GTFS and GTFS-R Implementation Specification v2, June 2025",
+          "url": "https://opendata.transport.nsw.gov.au/sites/default/files/2025-09/TfNSW%20GTFS%20%20GTFS%20R%20Implementation%20Specification%20v2%20June%202025.pdf"
+        },
+        {
+          "label": "Open Data Forum: API quota and 503 errors (thread 1006)",
+          "url": "https://opendataforum.transport.nsw.gov.au/t/intermittent-http-503-response-your-api-quota-or-rate-limit-has-been-exceeded/1006"
+        },
+        {
+          "label": "Boudabbous et al., Scalable Transit Delay Prediction at City Scale (2026)",
+          "url": "https://arxiv.org/html/2601.18521v1"
+        },
+        {
+          "label": "Sun et al., Real-time and Predictive Analytics for Smart Public Transportation (2016)",
+          "url": "https://archive.isis.vanderbilt.edu/sites/default/files/smartcomp2016.pdf"
+        },
+        {
+          "label": "Moreira-Matias et al., Operational Planning and Control using Streaming Data",
+          "url": "https://core.ac.uk/download/143392743.pdf"
+        },
+        {
+          "label": "Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture",
+          "url": "https://developers.googleblog.com/en/introducing-gtfs-realtime-to-exchange-realtime-transit-updates"
+        }
+      ],
+      "question": "Where are the sources?",
+      "notes": {
+        "purpose": "Source list.",
+        "script": [],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "section": "Appendix",
+      "topic": "Sources",
+      "header_style": "appendix"
+    },
+    {
+      "id": "credits",
+      "layout": "references",
+      "title": "Image credits",
+      "subtitle": "Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo © State of New South Wales (Transport for NSW).",
+      "accent": "slate",
+      "section": "Appendix",
+      "topic": "Image credits",
+      "header_style": "appendix",
+      "question": "Who took the photos?",
+      "items": [
+        {
+          "label": "Cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped",
+          "url": "https://commons.wikimedia.org/wiki/File:Bus_stops_in_front_of_the_QVB_December_2021.jpg"
+        },
+        {
+          "label": "Bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped",
+          "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_York_Street_002.jpg"
+        },
+        {
+          "label": "Waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped",
+          "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_York_Street_008.jpg"
+        },
+        {
+          "label": "Only now: MDRX, Central Station Departures Board Sydney, CC BY-SA 4.0, cropped",
+          "url": "https://commons.wikimedia.org/wiki/File:Central_Station_Departures_Board_Sydney.jpg"
+        },
+        {
+          "label": "Journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted",
+          "url": "https://commons.wikimedia.org/wiki/File:BBC_Broadcasting_House_newsroom_2013.jpg"
+        },
+        {
+          "label": "Commuters: Purplecubeinc, 130 and 140 bus line overcrowding Image 2, CC BY-SA 4.0, cropped and tinted",
+          "url": "https://commons.wikimedia.org/wiki/File:130_and_140_bus_line_overcrowding_Image_2.jpg"
+        },
+        {
+          "label": "Planners: AccuCities, 2019 City of London 3D model, CC BY-SA 4.0, cropped and tinted",
+          "url": "https://commons.wikimedia.org/wiki/File:2019_City_of_London_3D_model.jpg"
+        },
+        {
+          "label": "Closing photo: -wuppertaler, AUS Sydney, Central Business District, Druitt Street 004, CC BY 4.0, cropped",
+          "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+stop_id,stop_name,stop_sequence,gaps,bunched,bunched_overtakes
+2036108,"Port Botany Terminus, Bumborah Point Rd",1,129,20,9
+2036104,Bumborah Point Rd Opp Friendship Rd,2,129,22,8
+2036105,Military Rd Opp Botany Cemetery,3,122,19,7
+2036106,Military Rd Opp Millennium Ct,4,122,19,7
+2036107,Military Rd Before Bunnerong Rd,5,122,19,7
+203631,Bunnerong Rd At Moorina Av,6,123,19,7
+203632,Bunnerong Rd At Partanna Av,7,123,20,6
+203633,Bunnerong Rd At Australia Av,8,124,20,7
+203634,Bunnerong Rd After Perry St,9,124,21,8
+203635,Bunnerong Rd Opp Daunt Av,10,124,23,7
+203636,Bunnerong Rd Before Beauchamp Rd,11,125,23,7
+203695,Beauchamp Rd Opp Rhodes St,12,125,27,9
+203696,Beauchamp Rd Opp Denison St,13,125,26,6
+203697,Beauchamp Rd At Perry St,14,125,25,7
+203698,Beauchamp Rd Opp McPherson St,15,125,26,8
+201912,Botany Rd After Foreshore Dr,16,127,23,6
+201913,"Botany Golf Club, Botany Rd",17,127,23,9
+201914,Botany Rd Before Dent St,18,127,22,9
+201915,Botany Rd At Fremlin St,19,126,22,10
+201916,Botany Rd At Tupia St,20,124,23,9
+201917,Botany Rd Opp Tenterden Rd,21,126,26,7
+201918,Botany Rd At Chelmsford Av,22,125,27,9
+201919,Botany Rd At Hale St,23,126,27,9
+201920,Botany Rd Opp Hickson St,24,126,28,8
+201921,"Botany Public School, Botany Rd",25,126,23,7
+202017,"Mascot Shops, Botany Rd",26,125,25,5
+202018,"Mascot Public School, Botany Rd",27,125,24,8
+202019,"Mascot Memorial Park, Botany Rd",28,124,26,10
+202080,Botany Rd At Carinya Av,29,123,25,7
+202013,Botany Rd Before Gardeners Rd,30,123,27,8
+201519,Botany Rd Opp Harcourt Pde,31,123,30,11
+201580,Botany Rd At Shirley St,32,122,32,11
+201521,Botany Rd At Beaconsfield St,33,123,33,12
+201522,Botany Rd Before Collins St,34,123,35,14
+201523,Botany Rd Opp Epsom Rd,35,123,34,12
+201512,Botany Rd After Johnson St,36,123,33,12
+201511,"Green Square Station, Botany Rd, Stand A",37,123,35,11
+201526,Botany Rd At Mandible St,38,122,33,10
+201527,Botany Rd Before McEvoy St,39,122,35,8
+201528,Botany Rd At Buckland St,40,121,29,6
+201529,"Waterloo Station, Botany Rd, Stand A",41,121,28,7
+201530,Wyndham St At Boundary St,42,116,26,7
+201646,"Redfern Station, Gibbons St, Stand B",43,111,25,8

@@ -1,0 +1,128 @@
+{
+  "appx-deploy-adds.png": {
+    "columns": [
+      "Change",
+      "What it does",
+      "Why now"
+    ],
+    "rows": [
+      {
+        "icon": "calendar_month",
+        "title": "Static GTFS timetable",
+        "what": "Polled every 6 h; the unmodified zip lands only when its sha256 changes",
+        "note": "Past timetables can't be re-downloaded; ghost buses need that day's",
+        "kind": "info"
+      },
+      {
+        "icon": "warning",
+        "title": "Service Alerts",
+        "what": "Polled every 60 s, p95 freshness SLA 300 s",
+        "note": "Disruption labels for delay causes",
+        "kind": "info"
+      },
+      {
+        "icon": "sync",
+        "title": "Stuck-feed warning",
+        "what": "Warns when a realtime feed repeats the same sha256 for over 5 minutes",
+        "note": "Upstream freezes are TfNSW's to fix: warn, don't fail the gate",
+        "kind": "info"
+      },
+      {
+        "icon": "query_stats",
+        "title": "Quota",
+        "what": "8 feeds, about 27,364 calls a day",
+        "note": "46% of the 60,000 daily quota",
+        "kind": "done"
+      }
+    ]
+  },
+  "appx-decisions.png": {
+    "columns": [
+      "Decision",
+      "Recommendation",
+      "Status"
+    ],
+    "rows": [
+      {
+        "icon": "cloud",
+        "title": "Hosting",
+        "what": "AWS EC2 t3.small in Sydney on credits, Docker Compose; Hetzner stays the fallback",
+        "chip": "Decided 17 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "public",
+        "title": "Scope and data",
+        "what": "Public read-only dashboard and repo; 12 feeds, adding light rail (L1) and ferries at 70% of the quota",
+        "chip": "Decided 16–18 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "storage",
+        "title": "Storage",
+        "what": "Gzip on landing; raw to S3 every hour, Glacier IR after 30 days; 3 days kept on disk",
+        "chip": "Decided 18 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "layers",
+        "title": "Light worker",
+        "what": "Iceberg tables of change-only rows; bus predictions kept relative to the trip delay",
+        "chip": "Decided 18–21 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "sync",
+        "title": "Capture gate",
+        "what": "Day 3's outage restarted the clock; short TfNSW outages allowed, capped; passed 28 Nov",
+        "chip": "Decided 20–28 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "schedule",
+        "title": "Revised plan",
+        "what": "Gates overlap; S3 backfill on deploy; benchmark one day; Phase 3 now; Evidence dashboard",
+        "chip": "Decided 24 Nov",
+        "kind": "done"
+      },
+      {
+        "icon": "dns",
+        "title": "Long-term host",
+        "what": "Stay on AWS after the credits, or move to Hetzner at about AUD 21 a month",
+        "chip": "Open",
+        "note": "Before the credits end",
+        "kind": "open"
+      }
+    ]
+  },
+  "appx-borrowed.png": {
+    "columns": [
+      "From",
+      "Practice",
+      "Apply here"
+    ],
+    "rows": [
+      {
+        "icon": "science",
+        "title": "Project 15 (Terminal-Bench harness)",
+        "what": "Freeze the comparison before reading results, and trace every claim to a register row",
+        "note": "The analyst's 30-question eval and each gate review",
+        "kind": "info"
+      },
+      {
+        "icon": "menu_book",
+        "title": "Active Fire (36126)",
+        "what": "One STATUS file holds now, a decision log holds history, and numbers are anchored to receipts",
+        "note": "Already in the repo: STATUS.md and D-001 to D-060",
+        "kind": "done"
+      },
+      {
+        "icon": "layers",
+        "title": "Airbnb warehouse (94693)",
+        "what": "Medallion layers, SCD Type 2 and following one record, plus showing how retries recover",
+        "note": "The silver alerts table, the replay gate and the deploy runbook",
+        "kind": "info"
+      }
+    ]
+  }
+}
