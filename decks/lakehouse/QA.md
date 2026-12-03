@@ -430,3 +430,9 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Slides 3, 9, 15, 26, 30, 31, 48 updated: Phase 1 passed (teal), Phase 2 now current, pins 30 Nov, next steps = nightly gold, Phase 2 gate, ghosts and bunching, benchmark.
 - Held off the face: 697 M stop predictions, Monday-peak latency, deploy commit 666a2f0 (relay only; STATUS still lists the weekday-peak check as open).
 - Build 0/0/0; slides 3, 9, 15, 26, 30, 31 rendered.
+
+## v103, 3 Dec 2026: main 0c45b2c; deck moves into the repo (PR 65)
+- D-069 to D-073: nightly gold build with the Phase 2 gate check after it; 72 decisions logged; pins at 3 Dec; next-step 1 ticks the nightly build.
+- Figure scripts now resolve paths from their own folder (ROOT), so the deck builds from decks/lakehouse/ in the repo; fig_street reads raw photos from DECK_PHOTOS.
+- Repo copy: decks/lakehouse/ (source, assets with OFL fonts, compressed PDF 8.6 MB). From now on each result PR updates the repo copy (AGENTS.md rule).
+- Build 0/0/0; slides 9, 15, 26 rendered.
