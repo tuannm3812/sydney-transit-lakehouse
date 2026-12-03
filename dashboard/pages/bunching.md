@@ -19,7 +19,7 @@ sidebar_position: 3
     xAxis: { min: 0, max: 23, interval: 3,
       axisLabel: { formatter: (h) => String(h).padStart(2, '0') + ':00' } }
   };
-  // Stadia Maps (D-072): authorised by the site's domain, no key.
+  // Stadia Maps (D-074): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
   // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
   const tileCredit =

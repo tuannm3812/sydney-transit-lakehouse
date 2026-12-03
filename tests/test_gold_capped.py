@@ -9,6 +9,11 @@ C1 (08:00) carries a 30-minute-late prediction for S1 to S5 and drops
 them all at 08:09; D1 (08:06) runs on time. C1's five capped stops keep
 their arrival rows but are not times: no headway uses them. A trip that
 drops one stop at a time keeps every arrival.
+
+W1 (08:24) lists its last three stops on time from 08:04, then drops
+them all at 08:10, before any was due, and stays in the feed with no
+stops, as the F10 ferries did on 2 Dec 2026 (D-073): those stops were
+not passed, so they have no delay.
 """
 
 from __future__ import annotations
@@ -32,8 +37,9 @@ TU_FEED = Feed("buses_tripupdates", "trip_updates", "https://x/tu", 30)
 # Wednesday 18 Nov 2026 starts at 13:00 UTC on 17 Nov (AEDT).
 ORIGIN = datetime(2026, 11, 17, 13, 0, tzinfo=UTC)
 STOPS = 6
-FIRST = {"C1": "08:00", "D1": "08:06"}
+FIRST = {"C1": "08:00", "D1": "08:06", "W1": "08:24"}
 CAPPED_AT = "08:09"  # C1 drops S1 to S5 here
+WITHDRAWN_AT = "08:10"  # W1 drops its stops, none of them due yet
 STALE_S = 1800
 
 
@@ -87,6 +93,8 @@ def listed(trip: str, t: datetime) -> list[int]:
     """Stops still listed at poll time t."""
     if trip == "C1":
         return list(range(1, STOPS + 1)) if t < at(CAPPED_AT) else [STOPS]
+    if trip == "W1":
+        return [4, 5, 6] if t < at(WITHDRAWN_AT) else []
     # D1 drops each stop 30 s after its scheduled time
     return [
         i
@@ -103,7 +111,9 @@ def snapshot(t: datetime) -> bytes:
         if t < at(FIRST[trip], -20):
             continue
         stops = listed(trip, t)
-        if not stops or t >= at(FIRST[trip], 2 * STOPS + 2):
+        if t >= at(FIRST[trip], 2 * STOPS + 2):
+            continue
+        if not stops and trip != "W1":  # W1 stays listed, with no stops
             continue
         ent = msg.entity.add()
         ent.id = trip
@@ -164,6 +174,20 @@ def test_a_capped_run_of_stops_has_no_arrival_time(db) -> None:
     capped = [r for r in rows if r[0] == "C1" and r[1] < STOPS]
     assert [r[2:] for r in capped] == [("capped_at_exit", False)] * 5
     assert all(r[3] for r in rows if r[0] == "D1")
+
+
+def test_stops_dropped_before_they_were_due_were_not_passed(db) -> None:
+    rows = query(
+        db,
+        "select method, time_known, delay_s from gold.fct_stop_arrival"
+        " where trip_id = 'W1' order by stop_sequence",
+    )
+    assert rows == [("left_early", False, None)] * 3
+    sane = query(
+        db,
+        "select delay_sane_share from gold.dq_stop_arrival",
+    )
+    assert sane == [(1.0,)]
 
 
 def test_headways_skip_the_capped_stops(db) -> None:

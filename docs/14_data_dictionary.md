@@ -492,15 +492,15 @@ Replaced per service day (D-060).
 | `stop_sequence` | INTEGER |  | Position of the stop in the trip's timetable pattern. |
 | `stop_id` | VARCHAR |  | Stop or platform id. |
 | `sched_arrival_utc` | TIMESTAMP WITH TIME ZONE | UTC instant | Timetabled arrival (departure where no arrival is published). |
-| `observed_arrival_utc` | TIMESTAMP WITH TIME ZONE | UTC instant | The observed arrival: the last prediction while the stop was listed, or left_feed_at when that prediction is later (method = capped_at_exit). |
-| `delay_s` | INTEGER | seconds, + late | observed_arrival_utc minus sched_arrival_utc. |
+| `observed_arrival_utc` | TIMESTAMP WITH TIME ZONE | UTC instant | The observed arrival: the last prediction while the stop was listed, or left_feed_at when that prediction is later (method = capped_at_exit). For method = left_early it is only when the stop left the feed, not an arrival (time_known false). |
+| `delay_s` | INTEGER | seconds, + late | observed_arrival_utc minus sched_arrival_utc; null for method = left_early (D-073). |
 | `predicted_arrival_utc` | TIMESTAMP WITH TIME ZONE | UTC instant | The last prediction before the stop dropped out, rebuilt from the D-028 encoding (row shifted by the trip-delay change). |
 | `skipped` | BOOLEAN |  | The feed marked the stop SKIPPED. |
 | `dropped_with` | INTEGER | count | Stops that dropped out of the list in the same poll, this one included. |
 | `last_listed_at` | TIMESTAMP WITH TIME ZONE | UTC instant | Poll time of the last trip state that still listed the stop. |
 | `left_feed_at` | TIMESTAMP WITH TIME ZONE | UTC instant | Poll time of the first trip state without the stop; an upper bound on the arrival. |
 | `schedule_disagreement_s` | DOUBLE | seconds | The realtime feed's implied scheduled time (time minus delay) minus the timetable's. Non-zero means the trip_id join picked the wrong trip. Null when the feed sent a delay but no time. |
-| `method` | VARCHAR |  | last_prediction, or capped_at_exit when the prediction was later than left_feed_at. |
+| `method` | VARCHAR |  | last_prediction; capped_at_exit when the prediction was later than left_feed_at; left_early when the stop left the feed more than left_early_minutes (15) before both its timetabled time and its prediction, so it was not passed (D-073). |
 | `early_hidden` | BOOLEAN |  | Sydney Trains stop with a zero delay: the feed never reports a train early, so this is on time or early by an unknown amount and delay_s is a ceiling (D-059). |
 | `time_known` | BOOLEAN |  | False when the row has no real arrival time: a run of more than capped_group_max_stops stops capped together (D-054), a hidden-early train stop, or a train's origin (D-059). Headways and on-time figures skip these rows. |
 

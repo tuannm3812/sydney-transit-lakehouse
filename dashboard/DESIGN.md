@@ -53,4 +53,4 @@ Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter a
 
 - Status shows in form and words, not colour alone: the Quality page opens with one notice, ochre when checks need review (linking to them) and teal `.notice.ok` when all passed.
 - A skip link to the main article, a visible focus outline on everything you can press, and underlined links in running text.
-- The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-072), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.
+- The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-074), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.

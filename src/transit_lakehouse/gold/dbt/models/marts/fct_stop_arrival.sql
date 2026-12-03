@@ -19,6 +19,12 @@
 -- instant, which is no stop's real arrival: on 23 Nov 2026 such stops
 -- were in 13% of bunched bus gaps (D-054). They keep their row, with
 -- time_known false, and fct_headway and mart_route_reliability skip it.
+-- A stop that left the feed well before both the timetable and the
+-- feed's own prediction was not passed: the trip was withdrawn or its
+-- stop list cut short (on 2 Dec 2026 four F10 ferries, three of them
+-- cancelled, dropped their stops at 18:00 for runs due up to 19:17).
+-- Its method is left_early, with no delay and time_known false
+-- (D-073).
 -- A trip's last stops drop out when the trip leaves the feed (the
 -- REMOVED row, D-036). That counts as passing them only when at most
 -- ran_max_stops_left stops were still listed; a trip that vanishes
@@ -84,8 +90,10 @@ select
     stop_id,
     sched_arrival_utc,
     least(predicted_arrival_utc, left_feed_at) as observed_arrival_utc,
-    epoch(least(predicted_arrival_utc, left_feed_at) - sched_arrival_utc)::integer
-        as delay_s,
+    case when not {{ left_early() }} then
+        epoch(least(predicted_arrival_utc, left_feed_at)
+            - sched_arrival_utc)::integer
+    end as delay_s,
     predicted_arrival_utc,
     coalesce(stop_status = 'SKIPPED', false) as skipped,
     dropped_with,
@@ -95,10 +103,14 @@ select
     -- in seconds; non-zero means the trip_id join picked the wrong trip
     epoch(pred_arrival_time - to_seconds(pred_arrival_delay_s::bigint))
         - epoch(sched_arrival_utc) as schedule_disagreement_s,
-    case when predicted_arrival_utc > left_feed_at
-        then 'capped_at_exit' else 'last_prediction' end as method,
+    case
+        when {{ left_early() }} then 'left_early'
+        when predicted_arrival_utc > left_feed_at then 'capped_at_exit'
+        else 'last_prediction'
+    end as method,
     {{ early_hidden() }} as early_hidden,
-    not (
+    not {{ left_early() }}
+    and not (
         predicted_arrival_utc > left_feed_at
         and dropped_with > {{ var('capped_group_max_stops') }}
     )

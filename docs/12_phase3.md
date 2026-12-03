@@ -59,5 +59,5 @@ The automatic reading is one of `pipeline_miss`, `raw_incomplete`, `start_date_m
 
 - **Two days are not a pattern.** Ghost shares and hot spots need weeks to rank routes fairly; the dashboard shows how many trips and gaps each figure rests on.
 - **Realtime route ids differ from the timetable's for buses** (Phase 2 finding), so every product joins on `trip_id` and `start_date` and takes route names from the timetable.
-- **Basemap tiles** come from Stadia Maps' free tier (D-072), authorised by the site's domain. The domain must be added to Mike's Stadia account before the site goes live, or the maps load without a basemap.
+- **Basemap tiles** come from Stadia Maps' free tier (D-074), authorised by the site's domain. The domain must be added to Mike's Stadia account before the site goes live, or the maps load without a basemap.
 - **The replay files are large.** A full day of every mode at 30 s is tens of MB; the viewer loads one hour at a time, and the step can be raised.

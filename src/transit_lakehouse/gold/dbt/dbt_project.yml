@@ -46,6 +46,9 @@ vars:
   # Stops capped at a trip's exit together: more than this many have no
   # real arrival time (D-054).
   capped_group_max_stops: 3
+  # A stop that left the feed this long before its timetabled time and
+  # its last prediction was not passed (D-073).
+  left_early_minutes: 15
   # dq_trip_match leaves out unplanned runs (Sydney Trains route ids
   # starting with this) and trip ids seen for less than this (D-059).
   unplanned_route_prefix: "RTTA"

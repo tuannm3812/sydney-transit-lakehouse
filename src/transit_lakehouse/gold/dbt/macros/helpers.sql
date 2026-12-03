@@ -99,3 +99,11 @@
         and not (at_origin
             and mode in {{ mode_list('untimed_origin_modes') }}))
 {%- endmacro %}
+
+{# A capped stop that left the feed more than left_early_minutes before
+   both its timetabled time and the feed's last prediction: not passed,
+   so no arrival time (D-073). #}
+{% macro left_early() -%}
+    (left_feed_at < least(predicted_arrival_utc, sched_arrival_utc)
+        - to_minutes({{ var('left_early_minutes') }}))
+{%- endmacro %}

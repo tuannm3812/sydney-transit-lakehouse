@@ -92,7 +92,7 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] Review of the merged gold models (23 Nov): ghost candidates only for operators with realtime that day (D-038); unreadable snapshots no longer count as capture; loop routes paired per call; route mart keeps regions apart
 - [x] Gate check `gold gate` (D-057): each service day judged on its build, quality bars per mode, every mode present, capture, operator coverage (D-038) and trip-left rows (D-036); `gold gate-report` drafts R2-02
 - [x] Data dictionary for every layer, generated from the code and the dbt YAML; a test fails on an undocumented column or a stale page (docs/14_data_dictionary.md)
-- [x] Incremental builds by service day (D-060) and the nightly build with the gate check after it, `scripts/gold_nightly.sh` at 19:15 UTC (D-069)
+- [x] Incremental builds by service day (D-060) and the nightly build with the gate check after it, `scripts/gold_nightly.sh` at 23:30 UTC (D-069, D-072)
 - [ ] Excess wait time
 - [ ] **After the worker is live:** a full day of every mode, then the 7-day quality clock (D-039, gate about 9 Dec), the volume test and the public quality page
 
