@@ -1,0 +1,4 @@
+# The HTML build is published as an artifact, not committed.
+output/*
+!output/progress-deck.pdf
+_print.html
