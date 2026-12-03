@@ -1,9 +1,15 @@
 ---
 title: Map replay
+hide_title: true
+sidebar_position: 4
 ---
 
-Every vehicle position of a day, played back. Pick a day and an hour, then press play. Bunched pairs are drawn larger.
+<div class="lede">
+  <span class="eyebrow">Map replay</span>
+  <h1 class="question">Watch an hour on the network</h1>
+  <p class="context">Replay recorded vehicle positions, sampled every 30 seconds. Motion between samples is interpolated. Larger dots mark vehicles in a detected bunch.</p>
+</div>
 
-<iframe src="/replay/index.html" title="Map replay" style="width: 100%; height: 640px; border: 0;" loading="lazy"></iframe>
+<iframe class="replay-frame" src="/replay-map/index.html" title="Map replay: recorded vehicle positions for a chosen hour" loading="lazy"></iframe>
 
-[Open the replay on its own page](/replay/index.html)
+<p class="caption">Pick a day and an hour, then press Play. Hover or tap a vehicle for its route and destination. <a href="/replay-map/index.html">Open the replay on its own page</a>.</p>

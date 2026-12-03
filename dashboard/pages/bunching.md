@@ -1,95 +1,195 @@
 ---
 title: Bunching radar
+hide_title: true
+sidebar_position: 3
 ---
 
 <script>
+  // TfNSW mode colours (lakehouse-deck scripts/colours.py); the map's
+  // colour scale is Viridis, from the site theme.
   const modeColours = {
-    bus: '#00B5EF', train: '#F6891F', metro: '#168388',
-    lightrail: '#EE343F', ferry: '#5AB031', coach: '#742283'
+    'Bus': ['#00B5EF', '#00B5EF'], 'Trains': ['#F6891F', '#F6891F'],
+    'Metro': ['#00959A', '#00959A'], 'Light rail': ['#EE343F', '#EE343F'],
+    'Ferries': ['#5AB031', '#5AB031'], 'NSW TrainLink': ['#B9C0C7', '#B9C0C7'],
+    'Coaches': ['#B9C0C7', '#B9C0C7']
   };
+  // Integer hours on a 0 to 23 axis (LineChart has no xMin or xMax).
+  const hourAxis = {
+    textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
+    xAxis: { min: 0, max: 23, interval: 3,
+      axisLabel: { formatter: (h) => String(h).padStart(2, '0') + ':00' } }
+  };
+  // Stadia Maps (D-074): authorised by the site's domain, no key.
+  const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
+  // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
+  const tileCredit =
+    '<a href="https://stadiamaps.com/" target="_blank" rel="noopener">© Stadia Maps</a> ' +
+    '<a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
 </script>
 
-Vehicles on the same route and direction that arrive in clumps instead of evenly spaced. A gap between two consecutive vehicles at a stop is **bunched** when it is under a third of the timetabled gap between the same two trips. A **bunch** is a pair that stays bunched for three or more stops.
+<div class="lede">
+  <span class="eyebrow">Bunching radar</span>
+  <h1 class="question">Where do vehicles arrive in clumps?</h1>
+  <p class="context">When two vehicles on a route run much closer together than the timetable planned, riders further down the route wait longer, then see two at once. Buses, Metro and ferries are measured; light rail is not yet.</p>
+</div>
+
+```sql edition
+select
+    count(*) as service_days,
+    strftime(min(service_date), '%a %-d %b') as first_label,
+    strftime(max(service_date), '%a %-d %b %Y') as last_label
+from transit.service_days
+```
+
+{#if edition.length > 0 && edition[0].service_days > 0}
+<p class="edition"><span>Edition: <b>{edition[0].first_label} to {edition[0].last_label}</b></span><a href="/about#how-a-trip-is-judged">How bunching is measured</a></p>
+{/if}
+
+<details>
+  <summary>The exact rule</summary>
+
+A gap between two consecutive vehicles on a route and direction at a stop is **bunched** when it is under a third of the gap the timetable planned between the same two trips. A **bunch** is a pair that stays bunched at three or more stops. A vehicle that overtakes the one ahead counts as bunched.
+
+</details>
 
 ```sql day_types
 select distinct day_type from transit.bunching_hotspots order by day_type desc
 ```
 
+```sql bunch_modes
+select distinct mode_name from transit.bunching_hotspots order by mode_name
+```
+
 <Dropdown name=day_type data={day_types} value=day_type title="Days">
-  <DropdownOption value="%" valueLabel="All days" />
+  <DropdownOption value="%" valueLabel="Weekdays and weekends" />
 </Dropdown>
+
+<Dropdown name=mode data={bunch_modes} value=mode_name title="Mode">
+  <DropdownOption value="%" valueLabel="All modes" />
+</Dropdown>
+
+<p class="caption">Both filters apply to everything on this page.</p>
+
+<p class="caption">Circle size shows the number of bunched gaps; colour shows their share of the stop's gaps. Each circle is one route at one stop, both directions and all hours together, with at least ten gaps and three bunched. Stop-hours with fewer than three gaps are left out here; the by-hour chart counts every gap. Tap a circle for its numbers.</p>
 
 ```sql spots
 select
     stop_name,
     stop_lat,
     stop_lon,
-    mode,
+    mode_name as mode,
+    upper(region[1]) || region[2:] as region,
+    route_id,
     route_short_name as route,
     sum(headways) as gaps,
     sum(bunched) as bunched_gaps,
-    sum(bunched) / sum(headways) as bunched_share
+    sum(bunched) / sum(headways) as "Bunched share"
 from transit.bunching_hotspots
 where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
 group by all
-having sum(headways) >= 5
+having sum(headways) >= 10 and sum(bunched) >= 3
+order by bunched_gaps desc
 ```
 
 <BubbleMap
+  colorPalette=hotspots
   emptySet=pass
-  emptyMessage="No data for this selection yet"
+  emptyMessage="No data for this selection"
   data={spots}
   lat=stop_lat
   long=stop_lon
   size=bunched_gaps
-  value=bunched_share
+  value="Bunched share"
   valueFmt=pct0
   pointName=stop_name
   startingLat={-33.87}
   startingLong={151.1}
   startingZoom={10}
+  basemap={baseTiles}
+  attribution={tileCredit}
   height={520}
   title="Where gaps are bunched"
-  tooltipType=hover
+  tooltipType=click
   tooltip={[
     {id: 'stop_name', showColumnName: false, valueClass: 'font-semibold'},
     {id: 'route'},
-    {id: 'bunched_gaps', fmt: 'num0'},
-    {id: 'gaps', fmt: 'num0'},
-    {id: 'bunched_share', fmt: 'pct0'}
+    {id: 'mode', title: 'Mode'},
+    {id: 'region', title: 'Region'},
+    {id: 'bunched_gaps', title: 'Bunched gaps', fmt: 'num0'},
+    {id: 'gaps', title: 'Gaps', fmt: 'num0'},
+    {id: 'Bunched share', fmt: 'pct0'}
   ]}
 />
+
+<details>
+  <summary>The map as a table</summary>
+
+<DataTable data={spots} rows=15 search=true sortable=false emptySet=pass emptyMessage="No stop has ten gaps and three bunched in this selection">
+  <Column id=stop_name title="Stop" wrap=true />
+  <Column id=route title="Route" />
+  <Column id="Bunched share" fmt=pct1 />
+  <Column id=bunched_gaps title="Bunched gaps" fmt=num0 />
+  <Column id=gaps title="Gaps" fmt=num0 />
+  <Column id=mode title="Mode" />
+  <Column id=region title="Region" />
+</DataTable>
+
+</details>
 
 ## When it happens
 
 ```sql by_hour
+-- Every hour, for each mode that bunched at all in the selection: a
+-- well-observed hour with no bunching stays on the chart at zero.
+with hours as (
+    select
+        local_hour as hour,
+        mode_name,
+        sum(headways) as gaps,
+        sum(bunched) as bunched,
+        sum(bunched) / sum(headways) as bunched_share
+    from transit.bunching_by_hour
+    where day_type like '${inputs.day_type.value}'
+        and mode_name like '${inputs.mode.value}'
+    group by all
+)
+-- An hour with fewer than 50 gaps keeps its row with no share, so the
+-- line breaks there instead of joining across it.
 select
-    local_hour,
-    mode,
-    sum(bunched) / sum(headways) as bunched_share
-from transit.bunching_by_hour
-where day_type like '${inputs.day_type.value}'
-group by all
-order by local_hour
+    hour, mode_name, gaps,
+    case when gaps >= 50 then bunched_share end as bunched_share
+from hours
+qualify sum(bunched) over (partition by mode_name) > 0
+order by hour
 ```
 
 <LineChart
   emptySet=pass
-  emptyMessage="No data for this selection yet"
+  emptyMessage="No data for this selection"
   data={by_hour}
-  x=local_hour
+  x=hour
   y=bunched_share
-  series=mode
+  series=mode_name
   seriesColors={modeColours}
-  yFmt=pct0
-  title="Bunched share of gaps by hour (Sydney time)"
+  xType=value
+  sort=false
+  markers=true
+  handleMissing=gap
+  echartsOptions={hourAxis}
+  yFmt=pct1
+  title="Share of gaps that were bunched, by hour (Sydney time)"
+  subtitle="Hours with fewer than 50 gaps are left blank; modes with no bunched gap are left out"
 />
 
 ## Routes that bunch most
 
 ```sql routes
 select
-    mode,
+    mode_name,
+    upper(region[1]) || region[2:] as region,
+    route_id,
     route_short_name as route,
     count(*) as bunches,
     median(stops_bunched) as median_stops_together,
@@ -97,18 +197,21 @@ select
     median(scheduled_gap_s) / 60 as median_timetabled_gap_min
 from transit.bunching_events
 where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
 group by all
 order by bunches desc
-limit 50
 ```
 
-<DataTable data={routes} emptySet=pass emptyMessage="No rows for this selection yet" rows=15 search=true>
-  <Column id=mode />
-  <Column id=route />
-  <Column id=bunches fmt=num0 />
-  <Column id=median_stops_together title="Stops together (median)" fmt=num0 />
-  <Column id=median_closest_gap_min title="Closest gap, min" fmt=num1 />
-  <Column id=median_timetabled_gap_min title="Timetabled gap, min" fmt=num1 />
+Ranked by how many bunches were detected, so busy routes rank higher: a count of events, not a reliability league table. Search finds any route.
+
+<DataTable data={routes} emptySet=pass emptyMessage="No bunches for this selection" rows=15 search=true sortable=false>
+  <Column id=route title="Route" />
+  <Column id=bunches title="Bunches" fmt=num0 />
+  <Column id=median_stops_together title="Median stops bunched" fmt=num0 />
+  <Column id=median_closest_gap_min title="Median closest gap, min" fmt=num1 />
+  <Column id=median_timetabled_gap_min title="Median planned gap, min" fmt=num1 />
+  <Column id=mode_name title="Mode" />
+  <Column id=region title="Region" />
 </DataTable>
 
 ## Every bunch
@@ -117,7 +220,7 @@ limit 50
 select
     service_date,
     first_bunched as from_time,
-    mode,
+    mode_name as mode,
     route_short_name as route,
     stops_bunched,
     stops_paired,
@@ -127,7 +230,19 @@ select
     follow_trip_id
 from transit.bunching_events
 where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
 order by service_date desc, from_time
 ```
 
-<DataTable data={events} emptySet=pass emptyMessage="No rows for this selection yet" rows=25 search=true />
+<DataTable data={events} emptySet=pass emptyMessage="No bunches for this selection" rows=25 search=true sortable=false>
+  <Column id=route title="Route" />
+  <Column id=from_time title="From" />
+  <Column id=stops_bunched title="Stops bunched" fmt=num0 />
+  <Column id=stops_paired title="Stops compared" fmt=num0 />
+  <Column id=min_gap_s title="Closest, s" fmt=num0 />
+  <Column id=scheduled_gap_s title="Planned, s" fmt=num0 />
+  <Column id=service_date title="Day" />
+  <Column id=mode title="Mode" />
+  <Column id=lead_trip_id title="Leading trip" />
+  <Column id=follow_trip_id title="Following trip" />
+</DataTable>

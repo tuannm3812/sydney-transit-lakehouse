@@ -1,0 +1,56 @@
+# Dashboard design
+
+The public site's look, so new pages match. It follows the project decks and poster (`lakehouse-deck/DESIGN.project.md` in the project files) and adapts them for a web page that people scan and operate.
+
+## Concept
+
+A transit departure board read in daylight: a slate ink on a white page with a faint blue-grey ground for figures, one blue for anything you can press, and colour on data only where it carries meaning.
+
+## Tokens (`pages/+layout.svelte`, `evidence.config.yaml`)
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ink` | `#14222D` | `#EEF3F6` | headings, figures |
+| `--ink-2` | `#2A3843` | `#D3DDE4` | body text |
+| `--muted` | `#5B6A76` | `#94A4B0` | labels, notes |
+| `--line` | `#DCE3E8` | `#283642` | rules, card borders |
+| `--ground` | `#F3F6F8` | `#16212A` | figure cards |
+| `--press` | `#32658A` | `#86B4D8` | links, eyebrows (deck blue) |
+| `--done` | `#2E6B66` on `#E8F2F0` | `#7CC3BB` | the "ran" figure, passing checks (deck teal) |
+| `--watch` | `#896521` on `#F6EFE0` | `#D9B464` | the early-results notice (deck ochre) |
+
+The Evidence theme (`evidence.config.yaml`) sets the same values for its own components.
+
+## Type
+
+Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter and the system UI as fallbacks. Page questions are 1.6 to 2.4 rem bold; section heads 1.35 rem with a rule above; running text at most 68 characters wide; digits tabular in figures and tables.
+
+## Data colour
+
+- Transport modes always use the TfNSW mode colours: Bus `#00B5EF`, Trains `#F6891F`, Metro `#00959A`, Light rail `#EE343F`, Ferries `#5AB031`. Modes not collected yet are grey `#B9C0C7`.
+- Every other data encoding uses Viridis (the theme's default palette and colour scale).
+- Status colours (teal done, ochre watch, red risk) are never used for data series.
+
+## Page pattern
+
+1. `hide_title: true` and a `.lede`: an eyebrow with the product name, the page's question as the heading, one paragraph of context.
+2. Headline figures as one `.figures` row; the lead figure takes the teal ground.
+3. One `.notice` at most, for scope or caveats.
+4. Sections with a short sentence saying how to read the chart, then the chart or table.
+5. Definitions as a `.terms` grid, page links as `.next` cards.
+6. Every page with data carries an `.edition` line under the lede: the days covered and a link to how trips are classified (on Quality, the build time in Sydney time).
+7. Filters sit together under the lede with a `.caption` saying what they apply to. Supporting tables, exact rules and full audit lists go in `<details>`, so the page reads top-down without them.
+
+## Tables and charts
+
+- Tables lead with the outcome: the thing being judged, then the share flagged, then counts, then context columns (mode, operator, ids). Plain-English column titles, no `colorScale` on shares.
+- Rankings are counts of events, not league tables: say so in a caption. Tables are `sortable=false` when the order is the point.
+- Mode colours go to charts as `[light, dark]` tuples so dark mode keeps the exact TfNSW hues; other categorical charts use a named palette from `evidence.config.yaml` (`hotspots` is four Viridis steps for the bunching map).
+- Charts take `echartsOptions` for the chart font, and hour axes are numeric 0 to 23 labelled `HH:00` every three hours. Shares from fewer than 50 observations are left as gaps, not plotted.
+- Times and dates for display are formatted in `sources/*.sql` (node DuckDB has time zones; the browser's does not).
+
+## Status and accessibility
+
+- Status shows in form and words, not colour alone: the Quality page opens with one notice, ochre when checks need review (linking to them) and teal `.notice.ok` when all passed.
+- A skip link to the main article, a visible focus outline on everything you can press, and underlined links in running text.
+- The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-074), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.

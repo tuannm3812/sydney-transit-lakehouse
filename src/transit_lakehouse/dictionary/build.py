@@ -239,7 +239,7 @@ def public_tables(gold: list[TableDoc]) -> list[TableDoc]:
     """The public extract, typed by running its queries on empty gold."""
     import duckdb
 
-    from transit_lakehouse.gold.publish import TABLES
+    from transit_lakehouse.gold.publish import TABLES, prepare
 
     by_name = {t.name.removeprefix("gold."): t for t in gold}
     spec = _load(COLUMNS_YML)["public"]
@@ -248,6 +248,15 @@ def public_tables(gold: list[TableDoc]) -> list[TableDoc]:
     for name, table in by_name.items():
         cols = ", ".join(f'"{c.name}" {c.type}' for c in table.columns)
         con.execute(f"create table gold.{name} ({cols})")
+    # The bunching tables place stops from the timetable (publish.py);
+    # only the columns that query reads are needed to type them.
+    con.execute("create schema silver")
+    con.execute(
+        "create table silver.timetable_stop (version varchar,"
+        " stop_id varchar, stop_name varchar, stop_lat double,"
+        " stop_lon double)"
+    )
+    prepare(con)
     out = []
     for name, sql in TABLES.items():
         s = spec.get(name, {})

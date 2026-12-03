@@ -18,6 +18,7 @@ pages only filter and aggregate them.
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -66,7 +67,7 @@ TABLES: dict[str, str] = {
     """,
     # Hot spots with enough gaps to judge (the map only).
     "bunching_hotspots": """
-        select * from gold.mart_bunching_hotspot
+        select * from public_hotspot
         where headways >= 3 and stop_lat is not null
     """,
     # Every gap, for the by-hour chart: the map's filter would drop
@@ -77,7 +78,7 @@ TABLES: dict[str, str] = {
             sum(headways) as headways,
             sum(bunched) as bunched,
             sum(overtaken) as overtaken
-        from gold.mart_bunching_hotspot
+        from public_hotspot
         group by all
     """,
     "bunching_events": """
@@ -101,11 +102,97 @@ TABLES: dict[str, str] = {
 }
 
 
-def publish(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, int]:
-    """Write every public table; returns rows per table."""
+# The two bunching tables read ``public_hotspot``: the hot-spot mart
+# as built, or, for a windowed publish, the same aggregate over the
+# window's days only (the mart sums every day built, and I-21 makes a
+# build start a day early). Keep it in step with
+# models/products/mart_bunching_hotspot.sql.
+WINDOWED_HOTSPOT = """
+    with h as (
+        select
+            h.*,
+            case when isodow(h.service_date) >= 6 then 'weekend'
+                else 'weekday' end as day_type,
+            hour(timezone('Australia/Sydney', h.observed_arrival_utc))
+                as local_hour,
+            d.version
+        from gold.fct_headway h
+        join (
+            select service_date, any_value(timetable_version) as version
+            from gold.fct_trip_outcome
+            group by 1
+        ) d on d.service_date = h.service_date
+        where h.scheduled_headway_s <> 0{window}
+    ),
+    agg as (
+        select
+            mode,
+            region,
+            route_id,
+            any_value(route_short_name) as route_short_name,
+            direction_id,
+            stop_id,
+            day_type,
+            local_hour,
+            -- the stop as the newest timetable in the window had it, as
+            -- mart_bunching_hotspot does for every day built
+            arg_max(version, service_date) as version,
+            count(distinct service_date) as service_days,
+            max(service_date) as last_day,
+            count(*) as headways,
+            count(*) filter (bunched) as bunched,
+            count(*) filter (overtaken) as overtaken,
+            round(avg(bunched::int), 4) as bunched_share,
+            round(median(observed_headway_s / abs(scheduled_headway_s)), 3)
+                as median_gap_ratio,
+            round(median(abs(scheduled_headway_s))) as median_scheduled_s,
+            round(median(observed_headway_s)) as median_observed_s
+        from h
+        group by mode, region, route_id, direction_id, stop_id, day_type,
+            local_hour
+    )
+    select
+        a.* exclude (version),
+        s.stop_name,
+        s.stop_lat,
+        s.stop_lon
+    from agg a
+    left join silver.timetable_stop s
+        on s.version = a.version and s.stop_id = a.stop_id
+"""
+
+# Tables with one row per service day or finer; ``date_from`` and
+# ``date_to`` keep only those days. ``quality`` is the build's own test
+# run and is published whole.
+DATED = {
+    "service_days",
+    "route_honesty",
+    "ghost_trips",
+    "route_hour",
+    "bunching_events",
+    "trip_match",
+}
+
+
+def publish(
+    con: duckdb.DuckDBPyConnection,
+    out: Path,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> dict[str, int]:
+    """Write every public table; returns rows per table.
+
+    ``date_from`` and ``date_to`` (inclusive Sydney service days) drop
+    the partly captured days at the edges of a build from the dated
+    tables, so the site never reports a half-collected day.
+    """
     out.mkdir(parents=True, exist_ok=True)
+    window = _window(date_from, date_to)
+    prepare(con, date_from, date_to)
     rows = {}
     for name, sql in TABLES.items():
+        if name in DATED and window:
+            sql = f"select * from ({sql}) where true{window}"
         path = out / f"{name}.parquet"
         tmp = path.with_suffix(".parquet.tmp")
         con.execute(f"copy ({sql}) to {_lit(tmp)} (format parquet)")
@@ -115,6 +202,32 @@ def publish(con: duckdb.DuckDBPyConnection, out: Path) -> dict[str, int]:
         ).fetchall()
         rows[name] = n
     return rows
+
+
+def prepare(
+    con: duckdb.DuckDBPyConnection,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> None:
+    """Create ``public_hotspot``, which the bunching tables read."""
+    window = _window(date_from, date_to)
+    hotspot = (
+        # Unwindowed too, so every publish carries last_day (the map
+        # takes each stop's newest name and position by it).
+        WINDOWED_HOTSPOT.format(
+            window=window.replace("service_date", "h.service_date")
+        )
+    )
+    con.execute(f"create or replace temp view public_hotspot as {hotspot}")
+
+
+def _window(date_from: date | None, date_to: date | None) -> str:
+    out = ""
+    if date_from:
+        out += f" and service_date >= date '{date_from.isoformat()}'"
+    if date_to:
+        out += f" and service_date <= date '{date_to.isoformat()}'"
+    return out
 
 
 def _lit(path: Path) -> str:

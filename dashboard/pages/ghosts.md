@@ -1,26 +1,53 @@
 ---
 title: Ghost trips
+hide_title: true
+sidebar_position: 2
 ---
 
 <script>
+  // TfNSW mode colours (lakehouse-deck scripts/colours.py), as
+  // [light, dark] pairs so dark mode keeps the exact values.
   const modeColours = {
-    bus: '#00B5EF', train: '#F6891F', metro: '#168388',
-    lightrail: '#EE343F', ferry: '#5AB031', coach: '#742283'
+    'Bus': ['#00B5EF', '#00B5EF'], 'Trains': ['#F6891F', '#F6891F'],
+    'Metro': ['#00959A', '#00959A'], 'Light rail': ['#EE343F', '#EE343F'],
+    'Ferries': ['#5AB031', '#5AB031'], 'NSW TrainLink': ['#B9C0C7', '#B9C0C7'],
+    'Coaches': ['#B9C0C7', '#B9C0C7']
   };
+  const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
 </script>
 
-Trips that were timetabled but never showed up in the live feed (**never seen**), or showed up and then left it well before the end of the route (**vanished**). Only operators that published realtime data that day are judged.
+```sql edition
+select
+    count(*) as service_days,
+    strftime(min(service_date), '%a %-d %b') as first_label,
+    strftime(max(service_date), '%a %-d %b %Y') as last_label
+from transit.service_days
+```
+
+<div class="lede">
+  <span class="eyebrow">Ghost trips</span>
+  <h1 class="question">Which timetabled trips were missing from the live feed?</h1>
+  <p class="context">A trip is flagged when it was in the timetable but never appeared in the live feed (<b>never seen</b>), or appeared and left it well before the end of the route (<b>vanished</b>). A flag is a lead, not proof: a vehicle can run with a broken tracker.</p>
+</div>
+
+{#if edition.length > 0 && edition[0].service_days > 0}
+<p class="edition"><span>Edition: <b>{edition[0].first_label} to {edition[0].last_label}</b></span><a href="/about#how-a-trip-is-judged">How trips are classified</a></p>
+{/if}
 
 ```sql modes
-select distinct mode from transit.route_honesty order by mode
+select distinct mode_name from transit.route_honesty order by mode_name
 ```
 
 ```sql days
-select distinct service_date from transit.service_days order by service_date desc
+select distinct service_date::varchar as service_day from transit.service_days order by service_day desc
 ```
 
-<Dropdown name=mode data={modes} value=mode title="Mode">
+<Dropdown name=mode data={modes} value=mode_name title="Mode">
   <DropdownOption value="%" valueLabel="All modes" />
+</Dropdown>
+
+<Dropdown name=day data={days} value=service_day title="Service day">
+  <DropdownOption value="%" valueLabel="All days" />
 </Dropdown>
 
 <Dropdown name=kind title="Kind">
@@ -29,13 +56,17 @@ select distinct service_date from transit.service_days order by service_date des
   <DropdownOption value="vanished" valueLabel="Vanished" />
 </Dropdown>
 
+<p class="caption">The three filters apply to everything on this page. Shares are out of all checked trips in the mode and day selected.</p>
+
 ```sql by_hour
 select
+    lpad(local_hour::varchar, 2, '0') || ':00' as hour_label,
     local_hour,
-    mode,
+    mode_name,
     count(*) as ghost_trips
 from transit.ghost_trips
-where mode like '${inputs.mode.value}'
+where mode_name like '${inputs.mode.value}'
+    and service_date::varchar like '${inputs.day.value}'
     and ghost_kind like '${inputs.kind.value}'
 group by all
 order by local_hour
@@ -43,93 +74,145 @@ order by local_hour
 
 <BarChart
   emptySet=pass
-  emptyMessage="No data for this selection yet"
+  emptyMessage="No flagged trips for this selection"
   data={by_hour}
-  x=local_hour
+  x=hour_label
   y=ghost_trips
-  series=mode
+  series=mode_name
   seriesColors={modeColours}
+  outlineColor=base-heading
+  outlineWidth={0.5}
   type=stacked
-  title="Ghost trips by scheduled start hour (Sydney time)"
+  xType=category
+  sort=false
+  title="Flagged trips by scheduled start hour (Sydney time)"
+  subtitle="A count, not a rate: busy hours schedule more trips"
+  echartsOptions={chartFont}
 />
 
-## Routes with the most ghost trips
+## Routes with the most flagged trips
+
+Every route with at least ten checked trips and one flag in the selection. Search finds any of them.
 
 ```sql routes
-select
-    mode,
-    route_short_name as route,
-    agency_name as operator,
-    sum(trips_judged) as trips_checked,
-    sum(trips_missing) as never_seen,
-    sum(trips_missing_high) as never_seen_high_confidence,
-    sum(trips_vanished) as vanished,
-    sum(trips_missing + trips_vanished) / sum(trips_judged) as ghost_share
-from transit.route_honesty
-where mode like '${inputs.mode.value}'
-group by all
-having sum(trips_judged) >= 10
-order by sum(trips_missing + trips_vanished) desc
-limit 50
+with grouped as (
+    select
+        mode_name,
+        upper(region[1]) || region[2:] as region,
+        any_value(route_short_name) as route,
+        any_value(agency_name) as operator,
+        sum(trips_judged) as trips_checked,
+        sum(case '${inputs.kind.value}'
+            when 'missing' then trips_missing
+            when 'vanished' then trips_vanished
+            else trips_missing + trips_vanished
+        end) as flagged,
+        sum(trips_missing_high) as never_seen_high_confidence
+    from transit.route_honesty
+    where mode_name like '${inputs.mode.value}'
+        and service_date::varchar like '${inputs.day.value}'
+    -- One route is mode, region and route id (D-035).
+    group by mode_name, region, route_id
+)
+select *, flagged / nullif(trips_checked, 0) as flagged_share
+from grouped
+where trips_checked >= 10 and flagged > 0
+order by flagged desc, flagged_share desc
 ```
 
-<DataTable data={routes} emptySet=pass emptyMessage="No rows for this selection yet" rows=15 search=true>
-  <Column id=mode />
-  <Column id=route />
-  <Column id=operator />
-  <Column id=trips_checked fmt=num0 />
-  <Column id=never_seen fmt=num0 />
-  <Column id=never_seen_high_confidence title="Never seen, high confidence" fmt=num0 />
-  <Column id=vanished fmt=num0 />
-  <Column id=ghost_share title="Ghost share" fmt=pct1 contentType=colorscale />
+<DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=10 search=true sortable=false>
+  <Column id=route title="Route" />
+  <Column id=flagged_share title="Share flagged" fmt=pct1 />
+  <Column id=flagged title="Flagged" fmt=num0 />
+  <Column id=trips_checked title="Checked" fmt=num0 />
+  <Column id=mode_name title="Mode" />
+  <Column id=operator title="Operator" wrap=true />
 </DataTable>
+
+<details>
+  <summary>Full route details</summary>
+
+<DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=25 search=true>
+  <Column id=route title="Route" />
+  <Column id=mode_name title="Mode" />
+  <Column id=region title="Region" />
+  <Column id=operator title="Operator" wrap=true />
+  <Column id=trips_checked title="Checked" fmt=num0 />
+  <Column id=flagged title="Flagged" fmt=num0 />
+  <Column id=never_seen_high_confidence title="Never seen, high confidence" fmt=num0 />
+  <Column id=flagged_share title="Share flagged" fmt=pct2 />
+</DataTable>
+
+</details>
 
 ## By operator
 
 ```sql operators
 select
-    mode,
+    mode_name,
     agency_name as operator,
     sum(trips_judged) as trips_checked,
-    sum(trips_ran) / sum(trips_judged) as ran_share,
-    sum(trips_missing) / sum(trips_judged) as never_seen_share,
-    sum(trips_vanished) / sum(trips_judged) as vanished_share
+    sum(case '${inputs.kind.value}'
+        when 'missing' then trips_missing
+        when 'vanished' then trips_vanished
+        else trips_missing + trips_vanished
+    end) as flagged,
+    sum(case '${inputs.kind.value}'
+        when 'missing' then trips_missing
+        when 'vanished' then trips_vanished
+        else trips_missing + trips_vanished
+    end) / nullif(sum(trips_judged), 0) as flagged_share,
+    sum(trips_ran) / nullif(sum(trips_judged), 0) as ran_share
 from transit.route_honesty
-where mode like '${inputs.mode.value}'
+where mode_name like '${inputs.mode.value}'
+    and service_date::varchar like '${inputs.day.value}'
 group by all
 order by trips_checked desc
 ```
 
-<DataTable data={operators} emptySet=pass emptyMessage="No rows for this selection yet" rows=20>
-  <Column id=mode />
-  <Column id=operator />
-  <Column id=trips_checked fmt=num0 />
+<DataTable data={operators} emptySet=pass emptyMessage="No operator has checked trips in this selection" rows=20 sortable=false>
+  <Column id=operator title="Operator" wrap=true />
+  <Column id=flagged_share title="Share flagged" fmt=pct2 />
+  <Column id=flagged title="Flagged" fmt=num0 />
   <Column id=ran_share title="Ran" fmt=pct1 />
-  <Column id=never_seen_share title="Never seen" fmt=pct1 />
-  <Column id=vanished_share title="Vanished" fmt=pct1 />
+  <Column id=trips_checked title="Checked" fmt=num0 />
+  <Column id=mode_name title="Mode" />
 </DataTable>
 
-## Every ghost trip
+## Every flagged trip
 
-Confidence is **high** when other trips of the same route were seen that day and vehicle positions were captured for the whole run, **medium** when other trips of the route were seen, and **low** otherwise.
+**Confidence**: for never-seen trips, **high** when other trips of the same route were seen that day and vehicle positions were captured for the whole run, **medium** when other trips of the route were seen, **low** otherwise. Vanished trips are always **medium**. A sample of flagged trips is checked by hand against the raw snapshots for every report ([22 Nov](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/handcheck-20261122.md), [23 Nov](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/handcheck-20261123.md)).
 
 ```sql trips
 select
     service_date,
     sched_start as due,
-    mode,
+    mode_name as mode,
     route_short_name as route,
     trip_headsign as towards,
     agency_name as operator,
-    ghost_kind as kind,
+    case ghost_kind when 'missing' then 'never seen' else ghost_kind end as kind,
     confidence,
-    stops_done,
-    stop_count,
+    case when ghost_kind = 'vanished'
+        then stops_done::int || ' of ' || stop_count::int
+        else '0 of ' || stop_count::int end as stops_passed,
     trip_id
 from transit.ghost_trips
-where mode like '${inputs.mode.value}'
+where mode_name like '${inputs.mode.value}'
+    and service_date::varchar like '${inputs.day.value}'
     and ghost_kind like '${inputs.kind.value}'
 order by service_date desc, due
 ```
 
-<DataTable data={trips} emptySet=pass emptyMessage="No rows for this selection yet" rows=25 search=true />
+<DataTable data={trips} emptySet=pass emptyMessage="No flagged trips for this selection" rows=25 search=true sortable=false>
+  <Column id=route title="Route" />
+  <Column id=due title="Due" />
+  <Column id=kind title="Kind" />
+  <Column id=confidence title="Confidence" />
+  <Column id=towards title="Towards" wrap=true />
+  <Column id=stops_passed title="Stops passed" align=right />
+  <Column id=service_date title="Day" />
+  <Column id=mode title="Mode" />
+  <Column id=operator title="Operator" wrap=true />
+  <Column id=trip_id title="Trip id" />
+</DataTable>
