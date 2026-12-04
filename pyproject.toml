@@ -66,6 +66,8 @@ packages = ["src/transit_lakehouse"]
 line-length = 79
 target-version = "py312"
 src = ["src", "tests"]
+# Deck figure scripts are drawing code, not the package (decks/README.md)
+extend-exclude = ["decks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "N"]

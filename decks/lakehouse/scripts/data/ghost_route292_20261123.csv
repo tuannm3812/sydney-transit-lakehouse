@@ -1,0 +1,125 @@
+trip_id,direction_id,trip_headsign,start_local,end_local,outcome,confidence
+2744792,0,Marsfield,05:55,06:30,never_seen,high
+2744593,0,Marsfield,06:20,07:15,never_seen,high
+2744534,0,Marsfield,07:03,08:05,never_seen,high
+2744619,0,Marsfield,07:20,08:26,never_seen,high
+2744506,0,Marsfield,08:03,09:12,never_seen,high
+2744780,0,Marsfield,08:25,09:34,never_seen,high
+2744621,0,Marsfield,08:45,09:54,never_seen,high
+2744645,0,Marsfield,09:00,10:05,never_seen,high
+2744527,0,Marsfield,09:15,10:16,never_seen,high
+2744574,0,Marsfield,09:40,10:36,never_seen,high
+2744797,0,Marsfield,10:00,10:56,not_judged,
+2744801,0,Marsfield,10:20,11:16,not_judged,
+2744651,0,Marsfield,10:40,11:36,not_judged,
+2744516,0,Marsfield,11:00,11:56,not_judged,
+2744669,0,Marsfield,11:20,12:16,not_judged,
+2744541,0,Marsfield,11:40,12:36,not_judged,
+2744540,0,Marsfield,12:00,12:56,not_judged,
+2744585,0,Marsfield,12:20,13:16,not_judged,
+2744620,0,Marsfield,12:40,13:36,not_judged,
+2744616,0,Marsfield,13:00,13:56,not_judged,
+2744523,0,Marsfield,13:20,14:16,not_judged,
+2744502,0,Marsfield,13:40,14:40,not_judged,
+2744685,0,Marsfield,14:00,15:00,not_judged,
+2744637,0,Marsfield,14:20,15:26,never_seen,high
+2721115,0,Terrey Hills,14:35,15:26,ran,high
+2744597,0,Marsfield,14:40,15:46,never_seen,high
+2744570,0,Marsfield,15:00,16:10,never_seen,high
+2744802,0,Marsfield,15:20,16:30,never_seen,high
+2744536,0,Marsfield,15:40,16:50,never_seen,high
+2744579,0,Marsfield,16:00,17:10,never_seen,high
+2360193,0,Lane Cove North,16:10,16:40,ran,high
+2744670,0,Marsfield,16:20,17:37,never_seen,high
+2360111,0,Lane Cove North,16:30,17:01,ran,high
+2230630,0,Macquarie Centre,16:40,17:36,ran,high
+2744649,0,Marsfield,16:50,18:07,never_seen,high
+2226282,0,Macquarie Centre,17:00,17:57,ran,high
+2359932,0,Lane Cove North,17:10,17:42,ran,high
+2226095,0,Macquarie Centre,17:15,18:11,ran,high
+2360376,0,Lane Cove North,17:22,17:54,ran,high
+2744575,0,Marsfield,17:27,18:37,never_seen,high
+2228504,0,Macquarie Centre,17:36,18:29,ran,high
+2744769,0,Marsfield,17:46,18:56,never_seen,high
+2360356,0,Lane Cove North,17:56,18:28,ran,high
+2231262,0,Macquarie Centre,18:06,18:54,ran,high
+2744785,0,Marsfield,18:17,19:21,never_seen,high
+2226828,0,Macquarie Centre,18:27,19:15,ran,high
+2231170,0,Macquarie Centre,18:37,19:25,ran,high
+2744720,0,Marsfield,18:52,19:50,never_seen,high
+2227048,0,Macquarie Centre,19:07,19:49,ran,high
+2744702,0,Marsfield,19:22,20:20,never_seen,high
+2227993,0,Macquarie Centre,19:37,20:19,ran,high
+2744549,0,Marsfield,19:52,20:50,never_seen,high
+2228875,0,Macquarie Centre,20:08,20:50,ran,high
+2744658,0,Marsfield,20:23,21:17,never_seen,high
+2360035,0,Lane Cove North,20:38,21:01,ran,high
+2744699,0,Marsfield,21:00,21:54,never_seen,high
+2744563,0,Marsfield,21:30,22:24,never_seen,high
+2744589,0,Marsfield,22:00,22:54,never_seen,high
+2744568,0,Marsfield,22:25,23:12,never_seen,high
+2744668,0,Marsfield,22:55,23:42,never_seen,high
+2744703,0,Marsfield,23:25,00:12,never_seen,high
+2744615,0,Marsfield,23:55,00:42,never_seen,high
+2744696,1,City Sussex St,04:54,05:42,never_seen,high
+2744578,1,City Sussex St,05:12,06:02,never_seen,high
+2227067,1,City Sussex St,05:55,06:22,ran,high
+2744592,1,City Sussex St,05:59,06:52,never_seen,high
+2225579,1,City Sussex St,06:35,07:02,ran,high
+2744564,1,City Sussex St,06:37,07:35,never_seen,high
+2229407,1,City Sussex St,06:52,07:19,ran,high
+2744722,1,City Sussex St,06:58,08:07,never_seen,high
+2225936,1,City Sussex St,07:04,07:55,ran,high
+2231137,1,City Sussex St,07:17,07:47,ran,high
+2744692,1,City Sussex St,07:24,08:37,never_seen,high
+2229644,1,City Sussex St,07:30,08:27,ran,high
+2227075,1,City Sussex St,07:39,08:17,ran,high
+2744748,1,City Sussex St,07:51,09:10,never_seen,high
+2226901,1,City Sussex St,07:58,08:59,ran,high
+2225849,1,City Sussex St,08:04,08:44,ran,high
+2231179,1,City Sussex St,08:11,08:52,ran,high
+2744744,1,City Sussex St,08:15,09:23,never_seen,high
+2228076,1,City Sussex St,08:16,08:57,ran,high
+2230520,1,City Sussex St,08:23,09:02,ran,high
+2227999,1,City Sussex St,08:28,09:07,ran,high
+2744664,1,City Sussex St,08:35,09:43,never_seen,high
+2229368,1,City Sussex St,08:44,09:19,ran,high
+2227284,1,City Sussex St,08:58,09:31,ran,high
+2744542,1,City Sussex St,09:00,10:02,never_seen,high
+2744508,1,City Sussex St,09:20,10:22,never_seen,high
+2744701,1,City Sussex St,09:44,10:42,not_judged,
+2744747,1,City Sussex St,10:04,11:02,not_judged,
+2744557,1,City Sussex St,10:24,11:22,not_judged,
+2744726,1,City Sussex St,10:44,11:42,not_judged,
+2744623,1,City Sussex St,11:04,12:02,not_judged,
+2744558,1,City Sussex St,11:24,12:22,not_judged,
+2744796,1,City Sussex St,11:44,12:42,not_judged,
+2744505,1,City Sussex St,12:04,13:02,not_judged,
+2744762,1,City Sussex St,12:24,13:22,not_judged,
+2744655,1,City Sussex St,12:44,13:42,not_judged,
+2744716,1,City Sussex St,13:04,14:02,not_judged,
+2744791,1,City Sussex St,13:24,14:22,not_judged,
+2744736,1,City Sussex St,13:44,14:42,not_judged,
+2744566,1,City Sussex St,14:04,15:02,never_seen,high
+2744543,1,City Sussex St,14:24,15:22,never_seen,high
+2744636,1,City Sussex St,14:48,15:46,never_seen,high
+2744599,1,City Sussex St,15:14,16:18,never_seen,high
+2744626,1,City Sussex St,15:34,16:38,never_seen,high
+2744633,1,City Sussex St,15:54,16:58,never_seen,high
+2744803,1,City Sussex St,16:10,17:14,never_seen,high
+2744497,1,City Sussex St,16:24,17:34,never_seen,high
+2744586,1,City Sussex St,16:38,17:54,never_seen,high
+2744495,1,City Sussex St,16:56,18:12,never_seen,high
+2744551,1,City Sussex St,17:14,18:30,never_seen,high
+2744781,1,City Sussex St,17:32,18:39,never_seen,high
+2744786,1,City Sussex St,18:02,18:58,never_seen,high
+2744798,1,City Sussex St,18:22,19:18,never_seen,high
+2744761,1,City Sussex St,18:53,19:49,never_seen,high
+2744604,1,City Sussex St,19:28,20:16,never_seen,high
+2744544,1,City Sussex St,20:01,20:49,never_seen,high
+2744647,1,City Sussex St,20:31,21:19,never_seen,high
+2744524,1,City Sussex St,21:01,21:49,never_seen,high
+2744767,1,City Sussex St,21:33,22:17,never_seen,high
+2744587,1,City Sussex St,22:03,22:47,never_seen,high
+2744622,1,City Sussex St,22:33,23:17,never_seen,high
+2744793,1,City Sussex St,23:03,23:47,never_seen,high

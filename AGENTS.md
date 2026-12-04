@@ -18,6 +18,10 @@ Follow the master standard at `~/Documents/GitHub/coding-standards/` (package-fi
 8. [docs/13_spark_benchmark.md](docs/13_spark_benchmark.md): the Redpanda + Spark benchmark (D-041, D-062) and its benchmark-day runbook.
 9. [docs/10_incidents.md](docs/10_incidents.md): every incident so far, its impact and its fix. Add a row when something breaks.
 
+## Decks
+
+The presentation and progress decks live in [decks/](decks/README.md), source and built PDF. **A pull request that changes a result, status, gate or decision also updates the decks in the same pull request** (Mike, 2026-12-03); if a deck cannot be rebuilt in that session, say so in the pull request description. A number goes on a slide only once it is committed here.
+
 ## Evidence locations
 
 - `docs/reports/`: generated capture and quota reports, and phase reports (`R<phase>-<nn>`). Any claim about capture rate, quota or volume traces to one of these. Phase reports follow [docs/reports/README.md](docs/reports/README.md) and render to PDF with `python -m transit_lakehouse.reports`.

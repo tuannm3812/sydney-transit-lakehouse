@@ -1,0 +1,70 @@
+"""Detailed plan per later phase: parts as columns, each task with what it involves, and the gate. Drafted from the
+project plan (§Architecture and stack, §Data model and DQ, §Phased plan, §Portfolio deliverables) and repo D-015, D-018, D-020."""
+import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys; sys.path.insert(0,ROOT+'/scripts')
+from icons import paste
+from PIL import Image, ImageDraw, ImageFont
+A=ROOT+'/assets/'
+FR=A+'fonts/GoogleSans-Regular.ttf'; FB=A+'fonts/GoogleSans-Bold.ttf'
+LAYER={'Bronze':'#9C6430','Silver':'#7A858F','Gold models':'#A27C10'}   # medallion layers keep their metal colours
+INK='#1B2430'; BODY='#5A6370'; HAIR='#D8DEE3'; SOFT='#F4F5F6'; BLUE='#32658A'; GREY='#6B7681'; OCHRE='#896521'; TEAL='#2E6B66'
+f=lambda s,b=False: ImageFont.truetype(FB if b else FR,s)
+def wrap(d,text,font,width):
+    out=[]; line=''
+    for w in text.split():
+        t=(line+' '+w).strip()
+        if d.textlength(t,font=font)<=width: line=t
+        else: out.append(line); line=w
+    return out+[line]
+PLANS={
+'phase1-plan.png':('Live since 29 Nov with S3 history from 17 Nov; gate passed 29 Nov',BLUE,[
+  ('Host','dns',[('Worker fits the small host','Docker with a 900 MB cap: realtime about 530 MB, timetable about 737 MB',1),('Rehearsed on the server','One real S3 hour on 23 Nov: peak 411 MB of a 700 MB cap',1),('Live after the gate','29 Nov, after replaying S3 history from 17 Nov',1)]),
+  ('Benchmark','stream',[('Redpanda, on demand','One day, about 3 Dec, outside the Phase 1 gate'),('Spark Streaming, same feeds','Needs 8 to 16 GB while it runs, so it is not always on'),('Compare the two paths','Latency, cost and ops load against the light worker (D-023)')]),
+  ('Bronze','database',[('bronze.snapshot','One row per raw file, for lineage and latency (D-027)',1),('Compaction, expiry','Small files merged per closed hour, rows unchanged (D-032)',1)]),
+  ('Silver','layers',[('vehicle_position','Change-only against the previous snapshot (D-027)',1),('stop_prediction','Stored relative to the trip delay: 55% of rows at peak (D-028)',1),('alert','Type 2 history, TfNSW field repaired (D-030)',1),('timetable','Versions share stop patterns (D-029)',1)])],
+  'Passed 29 Nov: 672 of 672 table-hours identical; replay peak 562 MB of a 650 MB cap'),
+'phase2-plan.png':('Groundwork merged to main: tested on two real bus hours (R2-01); the worker is live; nightly gold waits for the per-day build (D-060)',GREY,[
+  ('Gold models','hub',[('fct_stop_arrival','Last prediction before the stop dropped; the bus a median 48 m away',1),('fct_headway','Gap between consecutive vehicles, with a bunching flag',1),('fct_trip_outcome','Ran, partial, cancelled or never seen; ghosts only where the operator has realtime',1),('mart_route_reliability','On-time share and delay by route, day and hour; excess wait to come',1)]),
+  ('Quality tests','check_circle',[('Referential integrity','99.7% of bus trips match the day\'s timetable, bar 95%',1),('Plausibility, delay sanity','Positions inside NSW; 99.9% of delays within -30 to +180 min',1),('Volume','Rows within 3 standard deviations of the same hour over 4 weeks',0)]),
+  ('Publish','public',[('dq_results table','Every model and test result from each build',1),('Public quality page','Capture rate, freshness and test results',0),('Nightly build by 04:00','Gold for the previous day; waits for the per-day build (D-060)',0)])],
+  'Data-quality page green for 7 straight days'),
+'phase3-plan.png':('First real days built on replayed S3 hours (R3-01); gate about 13 Dec',GREY,[
+  ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Hand-check','40 trips checked, 0 lost by the pipeline',1)]),
+  ('Bunching radar','analytics',[('Headway view','Actual against scheduled headways from fct_headway',1),('Bunching hot spots','2,274 bus bunches on Mon 23 Nov, peak 3 to 7 pm',1)]),
+  ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
+  ('Serving','dashboard',[('Public dashboard','Evidence pages built from SQL; hosting still to do',1),('Portfolio link','Flagship card on the portfolio site')])],
+  'Ghost flags hand-checked on 20 trips'),
+'phase4-plan.png':('From about 7 Dec; launch about 20 Dec',GREY,[
+  ('AI analyst','psychology',[('Text-to-SQL agent','Over the gold marts; reuses earlier agent work'),('Semantic layer, guardrails','Grounded in the marts; refuses what they cannot answer'),('30-question eval set','Scored at each change; the gate is 80%')]),
+  ('Launch','newspaper',[('README and cost table','Architecture diagram and one-command local stack'),('Technical write-up','"Building the archive Sydney\'s transit data doesn\'t have"'),('2-minute demo video','Bunching radar and the AI analyst'),('Portfolio card, post','Linked card and a LinkedIn post at launch')])],
+  'At least 80% of the 30-question eval set')}
+for name,(weeks,cc,parts,gate) in PLANS.items():
+    c=cc
+    W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name=='phase1-plan.png' else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
+    if p1:
+        lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30
+        paste(im,'check_box',TEAL,30,lx-4,8); d.text((lx+32,8),'Built and tested',font=f(29),fill=BODY); lx+=32+d.textlength('Built and tested',font=f(29))+30
+        d.rounded_rectangle([lx,12,lx+22,34],radius=5,outline=BLUE,width=3); d.text((lx+32,8),'Still to do',font=f(29),fill=BODY)
+    else: d.text((bw+22,8),weeks+'; drafted from the plan.  Blue: next phase.  Grey: later phase.  Bronze, silver, gold: lakehouse layers',font=f(29),fill=BODY)
+    mt=max(len(p[2]) for p in parts); TS,DS,LH={2:(40,34,44),3:(36,30,40)}.get(mt if len(parts)>2 else min(mt,3),(31,27,36))
+    n=len(parts); gap=24; cw=(W-4-gap*(n-1))/n; top=66; GB=H-4-104
+    for i,(pt,ic,tasks) in enumerate(parts):
+        x0=i*(cw+gap); c=LAYER.get(pt,cc)
+        d.rounded_rectangle([x0,top,x0+cw,GB-20],radius=14,fill='white',outline=HAIR,width=3)
+        d.rounded_rectangle([x0,top,x0+cw,top+70],radius=14,fill=c); d.rectangle([x0,top+44,x0+cw,top+70],fill=c)
+        paste(im,ic,'white',40,x0+18,top+15); d.text((x0+70,top+15),pt,font=f(33,True),fill='white')
+        y=top+90; th=(GB-20-y-14)/max(mt,2)
+        for tk in tasks:
+            t,det=tk[0],tk[1]; dn=len(tk)>2 and tk[2]
+            if dn: paste(im,'check_box',TEAL,32,x0+12,y+2+(TS-31)//2)
+            else: d.rounded_rectangle([x0+18,y+8+(TS-31)//2,x0+38,y+28+(TS-31)//2],radius=5,outline=BLUE if p1 else c,width=3)
+            d.text((x0+52,y),t,font=f(TS,True),fill=INK)
+            for j,l in enumerate(wrap(d,det,f(DS),cw-72)[:3]): d.text((x0+52,y+TS+14+j*LH),l,font=f(DS),fill=BODY)
+            y+=th
+    d.rounded_rectangle([0,GB,W-4,H-4],radius=14,fill=SOFT)
+    c=cc
+    d.polygon([(40,GB+52-20),(60,GB+52),(40,GB+52+20),(20,GB+52)],fill=c)
+    d.text((80,GB+32),'Gate',font=f(33,True),fill=INK); d.text((80+d.textlength('Gate',font=f(33,True))+24,GB+33),gate,font=f(33),fill=INK)
+    im.save(A+'project/'+name); print(name)

@@ -6,6 +6,8 @@
 # Landed data and generated reports stay out of git
 data/
 data-bench/
+# Small figure inputs for the decks are tracked
+!decks/*/scripts/data/
 *.pb
 docs/reports/*
 !docs/reports/.gitkeep
