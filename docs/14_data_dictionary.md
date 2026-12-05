@@ -756,9 +756,9 @@ Replaced per service day (D-060).
 | `mode` | VARCHAR |  | Mode. |
 | `arrivals` | BIGINT | count | fct_stop_arrival rows. |
 | `delay_sane_share` | DOUBLE | share 0-1 | Share with a delay from -30 to +180 minutes. |
-| `schedule_agree_share` | DOUBLE | share 0-1 | Share whose feed scheduled time agrees with the timetable within 60 s. |
-| `schedule_checked` | BIGINT | count | Arrivals that carry the feed's own scheduled time; the gate judges the share only from 100 (D-059). |
-| `before_exit_share` | DOUBLE | share 0-1 | Share whose last prediction is no later than 2 minutes after the poll that dropped the stop. |
+| `schedule_agree_share` | DOUBLE | share 0-1 | Share whose feed scheduled time agrees with the timetable within 60 s; stops that left the feed early (method left_early) are not counted (D-075). |
+| `schedule_checked` | BIGINT | count | Arrivals that carry the feed's own scheduled time, left_early stops aside (D-075); the gate judges the share only from 100 (D-059). |
+| `before_exit_share` | DOUBLE | share 0-1 | Share whose last prediction is no later than 2 minutes after the poll that dropped the stop; left_early stops are not counted (D-075). |
 | `capped_share` | DOUBLE | share 0-1 | Share capped at the exit poll (method capped_at_exit). |
 
 ### `gold.dq_position_plausibility`
