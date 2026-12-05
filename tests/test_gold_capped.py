@@ -190,6 +190,17 @@ def test_stops_dropped_before_they_were_due_were_not_passed(db) -> None:
     assert sane == [(1.0,)]
 
 
+def test_stops_dropped_before_they_were_due_are_not_judged(db) -> None:
+    # Nor are their stale predictions held against the timetable or the
+    # exit (D-075): C1's and D1's 12 arrivals are checked, W1's 3 are not.
+    checked = query(
+        db,
+        "select schedule_checked, schedule_agree_share"
+        " from gold.dq_stop_arrival",
+    )
+    assert checked == [(12, 1.0)]
+
+
 def test_headways_skip_the_capped_stops(db) -> None:
     rows = query(
         db,
