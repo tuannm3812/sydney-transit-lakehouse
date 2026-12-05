@@ -14,6 +14,11 @@ W1 (08:24) lists its last three stops on time from 08:04, then drops
 them all at 08:10, before any was due, and stays in the feed with no
 stops, as the F10 ferries did on 2 Dec 2026 (D-073): those stops were
 not passed, so they have no delay.
+
+X1 (08:36 in the timetable) runs 30 minutes earlier in the feed's own
+schedule: the trip_id join picked the wrong trip. It drops each stop on
+time by the feed, so by the timetable it left 30 minutes early. Those
+stops were passed, and their disagreement must count (D-076).
 """
 
 from __future__ import annotations
@@ -37,7 +42,9 @@ TU_FEED = Feed("buses_tripupdates", "trip_updates", "https://x/tu", 30)
 # Wednesday 18 Nov 2026 starts at 13:00 UTC on 17 Nov (AEDT).
 ORIGIN = datetime(2026, 11, 17, 13, 0, tzinfo=UTC)
 STOPS = 6
-FIRST = {"C1": "08:00", "D1": "08:06", "W1": "08:24"}
+FIRST = {"C1": "08:00", "D1": "08:06", "W1": "08:24", "X1": "08:36"}
+# The feed's own schedule against the timetable, in minutes
+SHIFT = {"X1": -30}
 CAPPED_AT = "08:09"  # C1 drops S1 to S5 here
 WITHDRAWN_AT = "08:10"  # W1 drops its stops, none of them due yet
 STALE_S = 1800
@@ -95,12 +102,16 @@ def listed(trip: str, t: datetime) -> list[int]:
         return list(range(1, STOPS + 1)) if t < at(CAPPED_AT) else [STOPS]
     if trip == "W1":
         return [4, 5, 6] if t < at(WITHDRAWN_AT) else []
-    # D1 drops each stop 30 s after its scheduled time
+    # D1 and X1 drop each stop 30 s after the feed's scheduled time
     return [
         i
         for i in range(1, STOPS + 1)
-        if t < sched("D1", i) + timedelta(seconds=30)
+        if t < feed_sched(trip, i) + timedelta(seconds=30)
     ]
+
+
+def feed_sched(trip: str, seq: int) -> datetime:
+    return sched(trip, seq) + timedelta(minutes=SHIFT.get(trip, 0))
 
 
 def snapshot(t: datetime) -> bytes:
@@ -108,10 +119,11 @@ def snapshot(t: datetime) -> bytes:
     msg.header.gtfs_realtime_version = "2.0"
     msg.header.timestamp = int(t.timestamp())
     for trip in FIRST:
-        if t < at(FIRST[trip], -20):
+        shift = SHIFT.get(trip, 0)
+        if t < at(FIRST[trip], shift - 20):
             continue
         stops = listed(trip, t)
-        if t >= at(FIRST[trip], 2 * STOPS + 2):
+        if t >= at(FIRST[trip], shift + 2 * STOPS + 2):
             continue
         if not stops and trip != "W1":  # W1 stays listed, with no stops
             continue
@@ -126,7 +138,7 @@ def snapshot(t: datetime) -> bytes:
             stu.stop_sequence = i
             stu.stop_id = f"S{i}"
             stu.arrival.delay = late
-            stu.arrival.time = int(sched(trip, i).timestamp()) + late
+            stu.arrival.time = int(feed_sched(trip, i).timestamp()) + late
     return msg.SerializeToString()
 
 
@@ -150,13 +162,16 @@ def db(tmp_path_factory):
     build(data_dir, None, {"outcome_grace_minutes": 20}, None)
     db = gold_paths(data_dir)["db"]
     # 5 of C1's 12 arrivals are capped, which the before-exit quality
-    # test rightly flags; nothing else may fail.
+    # test rightly flags, and X1's wrong join fails timetable agreement
+    # (D-076); nothing else may fail.
     failed = query(
         db,
         "select node from gold.dq_results"
         " where status not in ('pass', 'success')",
     )
-    assert [n for (n,) in failed if "before_exit" not in n] == []
+    expected = ("before_exit", "schedule_agree")
+    assert [n for (n,) in failed if not any(e in n for e in expected)] == []
+    assert any("schedule_agree" in n for (n,) in failed)
     return db
 
 
@@ -192,13 +207,28 @@ def test_stops_dropped_before_they_were_due_were_not_passed(db) -> None:
 
 def test_stops_dropped_before_they_were_due_are_not_judged(db) -> None:
     # Nor are their stale predictions held against the timetable or the
-    # exit (D-075): C1's and D1's 12 arrivals are checked, W1's 3 are not.
+    # exit (D-075): C1's, D1's and X1's 18 arrivals are checked, W1's 3
+    # are not.
     checked = query(
         db,
         "select schedule_checked, schedule_agree_share"
         " from gold.dq_stop_arrival",
     )
-    assert checked == [(12, 1.0)]
+    assert checked == [(18, pytest.approx(12 / 18))]
+
+
+def test_a_wrong_timetable_join_is_not_left_early(db) -> None:
+    # X1 left each stop 30 minutes before the timetable says, but on time
+    # by the feed's own schedule: the join is wrong, the stops were
+    # passed, and the disagreement shows (D-076).
+    rows = query(
+        db,
+        "select method, schedule_disagreement_s from gold.fct_stop_arrival"
+        " where trip_id = 'X1' order by stop_sequence",
+    )
+    assert len(rows) == STOPS
+    assert all(m != "left_early" for m, _ in rows)
+    assert all(d == -1800 for _, d in rows)
 
 
 def test_headways_skip_the_capped_stops(db) -> None:

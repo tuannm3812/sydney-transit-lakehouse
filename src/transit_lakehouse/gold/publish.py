@@ -106,34 +106,59 @@ TABLES: dict[str, str] = {
 # as built, or, for a windowed publish, the same aggregate over the
 # window's days only (the mart sums every day built, and I-21 makes a
 # build start a day early). Keep it in step with
-# models/products/mart_bunching_hotspot.sql.
+# models/staging/stg_headway_cell.sql, stg_headway_cell_median.sql and
+# models/products/mart_bunching_hotspot.sql. The medians are the middle
+# rows of a sort, not median(), which cannot spill to disk and ran out
+# of the build's 300 MB on two live days (I-28, D-071, D-076).
 WINDOWED_HOTSPOT = """
     with h as (
         select
-            h.*,
-            case when isodow(h.service_date) >= 6 then 'weekend'
-                else 'weekday' end as day_type,
-            hour(timezone('Australia/Sydney', h.observed_arrival_utc))
-                as local_hour,
-            d.version
-        from gold.fct_headway h
-        join (
-            select service_date, any_value(timetable_version) as version
-            from gold.fct_trip_outcome
-            group by 1
-        ) d on d.service_date = h.service_date
-        where h.scheduled_headway_s <> 0{window}
+            dense_rank() over (
+                order by mode, region, route_id, direction_id, stop_id,
+                    day_type, local_hour
+            )::integer as cell,
+            *
+        from (
+            select
+                h.mode,
+                h.region,
+                h.route_id,
+                h.route_short_name,
+                h.direction_id,
+                h.stop_id,
+                h.service_date,
+                h.bunched,
+                h.overtaken,
+                case when isodow(h.service_date) >= 6 then 'weekend'
+                    else 'weekday' end as day_type,
+                hour(timezone('Australia/Sydney', h.observed_arrival_utc))
+                    as local_hour,
+                d.version,
+                (h.observed_headway_s / abs(h.scheduled_headway_s))::float
+                    as gap_ratio,
+                abs(h.scheduled_headway_s)::integer as scheduled_s,
+                h.observed_headway_s::integer as observed_s
+            from gold.fct_headway h
+            join (
+                select service_date, any_value(timetable_version) as version
+                from gold.fct_trip_outcome
+                group by 1
+            ) d on d.service_date = h.service_date
+            where h.scheduled_headway_s <> 0{window}
+        )
     ),
+    {medians},
     agg as (
         select
-            mode,
-            region,
-            route_id,
+            cell,
+            any_value(mode) as mode,
+            any_value(region) as region,
+            any_value(route_id) as route_id,
             any_value(route_short_name) as route_short_name,
-            direction_id,
-            stop_id,
-            day_type,
-            local_hour,
+            any_value(direction_id) as direction_id,
+            any_value(stop_id) as stop_id,
+            any_value(day_type) as day_type,
+            any_value(local_hour) as local_hour,
             -- the stop as the newest timetable in the window had it, as
             -- mart_bunching_hotspot does for every day built
             arg_max(version, service_date) as version,
@@ -142,24 +167,43 @@ WINDOWED_HOTSPOT = """
             count(*) as headways,
             count(*) filter (bunched) as bunched,
             count(*) filter (overtaken) as overtaken,
-            round(avg(bunched::int), 4) as bunched_share,
-            round(median(observed_headway_s / abs(scheduled_headway_s)), 3)
-                as median_gap_ratio,
-            round(median(abs(scheduled_headway_s))) as median_scheduled_s,
-            round(median(observed_headway_s)) as median_observed_s
+            round(avg(bunched::int), 4) as bunched_share
         from h
-        group by mode, region, route_id, direction_id, stop_id, day_type,
-            local_hour
+        group by cell
     )
     select
-        a.* exclude (version),
-        s.stop_name,
-        s.stop_lat,
-        s.stop_lon
+        a.* exclude (cell, version),
+        round(g.m, 3)::float as median_gap_ratio,
+        round(s.m) as median_scheduled_s,
+        round(o.m) as median_observed_s,
+        t.stop_name,
+        t.stop_lat,
+        t.stop_lon
     from agg a
-    left join silver.timetable_stop s
-        on s.version = a.version and s.stop_id = a.stop_id
+    left join gap_ratio_median g using (cell)
+    left join scheduled_s_median s using (cell)
+    left join observed_s_median o using (cell)
+    left join silver.timetable_stop t
+        on t.version = a.version and t.stop_id = a.stop_id
 """
+
+# One median per cell, as stg_headway_cell_median takes it: the mean of
+# the middle one or two values of a sort, which spills to disk.
+MEDIAN = """
+    {col}_median as (
+        select cell, avg(v) as m
+        from (
+            select
+                cell,
+                {col} as v,
+                row_number() over (partition by cell order by {col}) as rn,
+                count(*) over (partition by cell) as n
+            from h
+            where {col} is not null
+        )
+        where rn in ((n + 1) // 2, (n + 2) // 2)
+        group by cell
+    )"""
 
 # Tables with one row per service day or finer; ``date_from`` and
 # ``date_to`` keep only those days. ``quality`` is the build's own test
@@ -211,13 +255,17 @@ def prepare(
 ) -> None:
     """Create ``public_hotspot``, which the bunching tables read."""
     window = _window(date_from, date_to)
-    hotspot = (
-        # Unwindowed too, so every publish carries last_day (the map
-        # takes each stop's newest name and position by it).
-        WINDOWED_HOTSPOT.format(
-            window=window.replace("service_date", "h.service_date")
+    if not window:
+        # every day built: the mart itself, whose medians spill (D-076)
+        hotspot = "select * from gold.mart_bunching_hotspot"
+    else:
+        hotspot = WINDOWED_HOTSPOT.format(
+            window=window.replace("service_date", "h.service_date"),
+            medians=",".join(
+                MEDIAN.format(col=c)
+                for c in ("gap_ratio", "scheduled_s", "observed_s")
+            ),
         )
-    )
     con.execute(f"create or replace temp view public_hotspot as {hotspot}")
 
 

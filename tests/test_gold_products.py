@@ -441,19 +441,29 @@ def test_publish_window_drops_edge_days(db: Path, tmp_path: Path) -> None:
             f" union all (from {b} except all from {a}))"
         ).fetchall()
         assert diff == 0, name
-    # Every publish reads the same query; it matches the dbt mart.
+    # A whole publish is the dbt mart, whose medians spill to disk
+    # (D-076); the windowed query above matches it, columns and types
+    # included.
     with duckdb.connect(str(db)) as con:
         [(diff,)] = con.execute(
             "select count(*) from ("
-            "(select * exclude (last_day) from read_parquet(?)"
+            "(select * from read_parquet(?)"
             " except all select * from gold.mart_bunching_hotspot"
             " where headways >= 3 and stop_lat is not null)"
             " union all (select * from gold.mart_bunching_hotspot"
             " where headways >= 3 and stop_lat is not null"
-            " except all select * exclude (last_day) from read_parquet(?)))",
-            [str(whole / "bunching_hotspots.parquet")] * 2,
+            " except all select * from read_parquet(?)))",
+            [str(out / "bunching_hotspots.parquet")] * 2,
         ).fetchall()
     assert diff == 0
+    schema = [
+        duckdb.sql(
+            "select name, type from parquet_schema("
+            f"'{d / 'bunching_hotspots.parquet'}')"
+        ).fetchall()
+        for d in (whole, out)
+    ]
+    assert schema[0] == schema[1]
 
 
 def test_windowed_hotspots_place_stops_by_the_window_timetable(

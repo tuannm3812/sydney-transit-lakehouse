@@ -24,7 +24,10 @@
 -- stop list cut short (on 2 Dec 2026 four F10 ferries, three of them
 -- cancelled, dropped their stops at 18:00 for runs due up to 19:17).
 -- Its method is left_early, with no delay and time_known false
--- (D-073).
+-- (D-073). The feed's own scheduled time must be well after the exit
+-- too: predicted_arrival_utc is rebuilt on the timetable's time, so a
+-- wrong trip join alone could make a passed stop look early, and D-075
+-- would then hide the very row that shows the wrong join (D-076).
 -- A trip's last stops drop out when the trip leaves the feed (the
 -- REMOVED row, D-036). That counts as passing them only when at most
 -- ran_max_stops_left stops were still listed; a trip that vanishes
@@ -69,7 +72,11 @@ final as (
             else row_delay_s - row_trip_delay_s + trip_delay_at_exit
         end as delay_s,
         {{ gtfs_to_utc('day_origin_utc', 'coalesce(arrival_s, departure_s)') }}
-            as sched_arrival_utc
+            as sched_arrival_utc,
+        -- the realtime feed's own scheduled time, independent of the
+        -- timetable join (null when the feed gave no arrival)
+        pred_arrival_time - to_seconds(pred_arrival_delay_s::bigint)
+            as feed_sched_arrival_utc
     from joined
 ),
 
@@ -101,8 +108,8 @@ select
     left_feed_at,
     -- the realtime feed's own scheduled time against the timetable's,
     -- in seconds; non-zero means the trip_id join picked the wrong trip
-    epoch(pred_arrival_time - to_seconds(pred_arrival_delay_s::bigint))
-        - epoch(sched_arrival_utc) as schedule_disagreement_s,
+    epoch(feed_sched_arrival_utc) - epoch(sched_arrival_utc)
+        as schedule_disagreement_s,
     case
         when {{ left_early() }} then 'left_early'
         when predicted_arrival_utc > left_feed_at then 'capped_at_exit'
