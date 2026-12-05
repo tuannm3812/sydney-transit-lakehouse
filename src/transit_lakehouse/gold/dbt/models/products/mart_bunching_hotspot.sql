@@ -4,7 +4,9 @@
 -- timetabled one (fct_headway), overtakes included (D-051). The stop's name and
 -- position come from the timetable version in effect that day.
 -- Cells are numbered in stg_headway_cell, and their medians taken in
--- stg_headway_cell_median, to fit the build's 300 MB (I-23).
+-- stg_headway_cell_median, to fit the build's 300 MB (I-23). The site
+-- publishes this table as built (gold/publish.py), so a windowed
+-- publish there must keep the same columns and medians.
 with agg as (
     select
         cell,
@@ -18,6 +20,7 @@ with agg as (
         any_value(local_hour) as local_hour,
         arg_max(version, service_date) as version,
         count(distinct service_date) as service_days,
+        max(service_date) as last_day,
         count(*) as headways,
         count(*) filter (bunched) as bunched,
         count(*) filter (overtaken) as overtaken,

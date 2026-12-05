@@ -249,6 +249,9 @@ models:
         data_type: BIGINT
         config:
           meta: {unit: "count"}
+      - name: last_day
+        description: The newest service day that contributed gaps.
+        data_type: DATE
       - name: headways
         description: Gaps with a non-zero timetabled gap.
         data_type: BIGINT

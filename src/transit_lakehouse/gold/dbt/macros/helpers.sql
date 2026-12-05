@@ -101,9 +101,12 @@
 {%- endmacro %}
 
 {# A capped stop that left the feed more than left_early_minutes before
-   both its timetabled time and the feed's last prediction: not passed,
-   so no arrival time (D-073). #}
+   its timetabled time, the feed's last prediction and the feed's own
+   scheduled time: not passed, so no arrival time (D-073). The feed's
+   own time keeps a wrong timetable join from passing as early (D-076);
+   least() skips it when the feed gave none. #}
 {% macro left_early() -%}
-    (left_feed_at < least(predicted_arrival_utc, sched_arrival_utc)
+    (left_feed_at < least(predicted_arrival_utc, sched_arrival_utc,
+            feed_sched_arrival_utc)
         - to_minutes({{ var('left_early_minutes') }}))
 {%- endmacro %}
