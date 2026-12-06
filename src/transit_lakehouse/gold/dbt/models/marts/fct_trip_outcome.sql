@@ -100,7 +100,11 @@ stop_eta as (
     left join sched s
         on s.mode = p.mode
         and s.trip_id = p.trip_id
-        and s.start_date = p.start_date
+        -- by time, not start date: feeds date night runs differently
+        and {{ near_schedule(
+            'p.changed_at', 'p.changed_at',
+            's.sched_start_utc', 's.sched_end_utc'
+        ) }}
     left join {{ ref('stg_pattern_stop') }} ps
         on ps.pattern_id = s.pattern_id
         and ps.stop_sequence = p.stop_sequence
@@ -184,6 +188,44 @@ judged as (
     )
 ),
 
+-- The realtime run of each scheduled trip: the one seen nearest its
+-- timetabled time, from 6 hours before its start to 3 hours after its
+-- end. Joining on start_date instead read every Sydney Metro trip after
+-- midnight as never seen, as that feed dates them by the operating day
+-- (D-078).
+rt_match as (
+    select j.service_date, j.mode, j.trip_id, r.start_date as rt_start_date
+    from judged j
+    join rt r
+        on r.mode = j.mode
+        and r.trip_id = j.trip_id
+        and {{ near_schedule(
+            'r.first_seen_at',
+            'coalesce(r.left_feed_at, r.last_state_at, r.first_seen_at)',
+            'j.sched_start_utc', 'j.sched_end_utc'
+        ) }}
+    qualify row_number() over (
+        partition by j.service_date, j.mode, j.trip_id
+        order by abs(epoch(r.first_seen_at - j.sched_start_utc))
+    ) = 1
+),
+
+vp_match as (
+    select j.service_date, j.mode, j.trip_id, v.start_date as vp_start_date
+    from judged j
+    join vp v
+        on v.mode = j.mode
+        and v.trip_id = j.trip_id
+        and {{ near_schedule(
+            'v.first_position_at', 'v.last_position_at',
+            'j.sched_start_utc', 'j.sched_end_utc'
+        ) }}
+    qualify row_number() over (
+        partition by j.service_date, j.mode, j.trip_id
+        order by abs(epoch(v.first_position_at - j.sched_start_utc))
+    ) = 1
+),
+
 base as (
     select
         j.*,
@@ -198,18 +240,26 @@ base as (
         rt.trip_id is not null as seen_tu,
         vp.trip_id is not null as seen_vp
     from judged j
+    left join rt_match rm
+        on rm.service_date = j.service_date
+        and rm.mode = j.mode
+        and rm.trip_id = j.trip_id
     left join rt
         on rt.mode = j.mode
         and rt.trip_id = j.trip_id
-        and rt.start_date = j.start_date
+        and rt.start_date = rm.rt_start_date
     left join stops_ahead sa
         on sa.mode = j.mode
         and sa.trip_id = j.trip_id
-        and sa.start_date = j.start_date
+        and sa.start_date = rm.rt_start_date
+    left join vp_match vm
+        on vm.service_date = j.service_date
+        and vm.mode = j.mode
+        and vm.trip_id = j.trip_id
     left join vp
         on vp.mode = j.mode
         and vp.trip_id = j.trip_id
-        and vp.start_date = j.start_date
+        and vp.start_date = vm.vp_start_date
 ),
 
 operator_seen as (

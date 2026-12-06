@@ -6,12 +6,12 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-06",
-    "as_of_label": "6 December 2026, 02:30 UTC (1:30 pm Sydney)",
-    "version": "v27",
-    "repo_commit": "48a07f0",
+    "as_of_label": "6 December 2026, 03:00 UTC (2:00 pm Sydney)",
+    "version": "v28",
+    "repo_commit": "b5ac8ac",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 and 1 passed their gates. The Phase 2 clock ran five green days, then two night-run dating bugs reset it (D-077, D-078)",
+  "headline": "Phases 0 and 1 passed their gates. Phase 2 has 6 green days in a row; the gate can pass on the 6 Dec build",
   "phases": [
     {
       "id": "0",
@@ -33,9 +33,9 @@
       "id": "2",
       "name": "Reliability marts",
       "state": "running",
-      "note": "Nightly gold with the gate check after it. 30 Nov to 4 Dec green; 5 Dec red on night-run dating (I-31, I-32; fixed by D-077, D-078), so the clock restarts.",
+      "note": "Nightly gold with the gate check after it. 30 Nov to 5 Dec green after the night-run fixes (D-077, D-078): 6 days in a row. Passes on 7 Dec if 6 Dec is green.",
       "gate": "DQ page green 7 days",
-      "target": "~13 Dec"
+      "target": "~7 Dec"
     },
     {
       "id": "3",
@@ -71,33 +71,33 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "77",
+      "value": "78",
       "label": "decisions logged",
-      "detail": "D-001 to D-078 (no D-050)"
+      "detail": "D-001 to D-079 (no D-050)"
     },
     {
-      "value": "68",
+      "value": "69",
       "label": "pull requests merged",
-      "detail": "main 48a07f0, 6 Dec"
+      "detail": "main b5ac8ac, 6 Dec"
     },
     {
-      "value": "273",
+      "value": "274",
       "label": "tests passing",
       "detail": "pytest, 6 Dec"
     }
   ],
   "next_steps": [
     {
-      "when": "Daily 10:30 am Sydney",
-      "what": "Nightly gold build and gate check (D-069)"
+      "when": "7 Dec 10:30 am Sydney",
+      "what": "Build 6 Dec; Phase 2 gate passes if green (D-057)"
     },
     {
-      "when": "After PR #70",
-      "what": "Rebuild 5 Dec with the fix (D-078)"
+      "when": "After the gate",
+      "what": "Deploy D-079 and rebuild trip outcomes"
     },
     {
       "when": "~13 Dec",
-      "what": "Phase 2 gate: 7 green days (D-057)"
+      "what": "Phase 3 gate: hand-check on history (D-046)"
     },
     {
       "when": "Open",
@@ -517,19 +517,19 @@
       "items": [
         {
           "kind": "problem",
-          "text": "5 Dec red: route 52 night runs dated the wrong day duplicated headways (I-31); fixed by D-077"
-        },
-        {
-          "kind": "problem",
-          "text": "Rebuilt 5 Dec still red: D-077 dropped 12 metro runs the feed dates by operating day (I-32)"
+          "text": "5 Dec red: night runs dated the wrong day duplicated route 52 headways (I-31), then the fix dropped 12 metro runs (I-32)"
         },
         {
           "kind": "decision",
-          "text": "Runs match the timetable's trip by time, not start date (D-078)"
+          "text": "Runs match the timetable's trip by time, not start date (D-077, D-078)"
         },
         {
           "kind": "done",
-          "text": "Train timetable agreement explained; Antigravity reviewed PR #69 and the train question"
+          "text": "5 Dec rebuilt green: 6 green days in a row, gate can pass on the 6 Dec build"
+        },
+        {
+          "kind": "problem",
+          "text": "Metro trips after midnight read as never seen in trip outcomes (I-33); fix D-079"
         }
       ]
     }
@@ -1322,6 +1322,12 @@
       "id": "D-078",
       "date": "6 Dec",
       "text": "A run matches the timetable by time, not start date (I-32)",
+      "state": "active"
+    },
+    {
+      "id": "D-079",
+      "date": "6 Dec",
+      "text": "Trip outcomes find the realtime run by time (I-33)",
       "state": "proposed"
     }
   ],
@@ -1733,6 +1739,12 @@
       "date": "6 Dec",
       "title": "Runs join the timetable on start date (D-077, I-31)",
       "area": "gold"
+    },
+    {
+      "n": 70,
+      "date": "6 Dec",
+      "title": "Runs match the timetable by time, not start date (D-078)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -2037,6 +2049,11 @@
       "version": "v27",
       "date": "6 Dec 2026",
       "text": "I-32 and D-078 (metro night runs); PR #69 merged; train report corrected after the Antigravity review."
+    },
+    {
+      "version": "v28",
+      "date": "6 Dec 2026",
+      "text": "5 Dec green after D-078 (PR #70): 6 green days; I-33 and D-079 (metro false ghosts)."
     }
   ],
   "incident_source": {
@@ -2120,7 +2137,7 @@
       },
       {
         "item": "Phase 2 gate check: 7 green service days in a row",
-        "result": "Live nightly; 5 green days, reset 5 Dec (I-31)",
+        "result": "Live nightly; 6 green days (30 Nov to 5 Dec)",
         "ref": "D-057"
       },
       {
@@ -2136,7 +2153,7 @@
         "open": true
       }
     ],
-    "status": "Gold live and nightly since 1 Dec. 30 Nov to 4 Dec green after D-073, D-075, D-076; 5 Dec red on duplicate night-run headways (I-31), fixed in D-077. Train timetable agreement explained (docs/reports/train-schedule-agree-20261206.md)."
+    "status": "Gold live and nightly since 1 Dec. 30 Nov to 5 Dec green after D-073, D-075 to D-078: 6 days in a row. Train timetable agreement explained (docs/reports/train-schedule-agree-20261206.md)."
   },
   "roadmap": {
     "start": "2026-11-16",
