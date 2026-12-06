@@ -7,10 +7,16 @@ Thursday's timetable, so that run was not moved back a day: it stayed
 on 5 Dec beside the real Friday-night run (dated 6 Dec, moved back to
 5 Dec), and the two gave fct_headway duplicate keys (I-31, D-077).
 
-Here the timetable runs N0 (26:50) and N1 (27:00) on weekdays only.
+Here the timetable runs E1 (24:30), N0 (26:50) and N1 (27:00) on
+weekdays only.
 Both run in the feed on Sunday night, dated Monday 23 Nov, which no
 timetable day schedules, and on Monday night, dated 24 Nov, which is
 Monday's service day. Only the Monday-night runs are Monday's trips.
+
+The first fix (D-077) matched a run on the start date the timetable
+implies, which dropped 12 metro runs after midnight on 5 Dec: the metro
+feed dates them by the operating day. E1 is such a run, so the match
+goes by time instead (D-078).
 """
 
 from __future__ import annotations
@@ -34,7 +40,11 @@ TU_FEED = Feed("buses_tripupdates", "trip_updates", "https://x/tu", 30)
 MONDAY = date(2026, 11, 23)
 # Monday 23 Nov 2026 starts at 13:00 UTC on 22 Nov (AEDT).
 ORIGIN = datetime(2026, 11, 22, 13, 0, tzinfo=UTC)
-FIRST = {"N0": 26 * 60 + 50, "N1": 27 * 60}  # minutes after the origin
+# minutes after the origin
+FIRST = {"E1": 24 * 60 + 30, "N0": 26 * 60 + 50, "N1": 27 * 60}
+# E1 runs on Monday night only, and the feed dates it by the operating
+# day, as the Sydney Metro feed does (D-078)
+BY_SERVICE_DAY = {"E1": "20261123"}
 STOPS = 3
 # Each night's runs: the day origin they run from and their start_date
 NIGHTS = {"20261123": ORIGIN - timedelta(days=1), "20261124": ORIGIN}
@@ -87,6 +97,8 @@ def snapshot(t: datetime, start_date: str, origin: datetime) -> bytes:
     msg.header.gtfs_realtime_version = "2.0"
     msg.header.timestamp = int(t.timestamp())
     for trip in FIRST:
+        if trip in BY_SERVICE_DAY and origin != ORIGIN:
+            continue
         if t < sched(origin, trip, 1) - timedelta(minutes=20):
             continue
         stops = [
@@ -100,7 +112,7 @@ def snapshot(t: datetime, start_date: str, origin: datetime) -> bytes:
         ent.id = trip
         tu = ent.trip_update
         tu.trip.trip_id = trip
-        tu.trip.start_date = start_date
+        tu.trip.start_date = BY_SERVICE_DAY.get(trip, start_date)
         for i in stops:
             stu = tu.stop_time_update.add()
             stu.stop_sequence = i
@@ -121,7 +133,7 @@ def data_dir(tmp_path_factory):
         compress=False,
     )
     for start_date, origin in NIGHTS.items():
-        t = origin + timedelta(hours=26, minutes=20)
+        t = origin + timedelta(hours=24)
         while t <= origin + timedelta(hours=27, minutes=20):
             lander.land(TU_FEED.name, t, snapshot(t, start_date, origin))
             t += timedelta(seconds=30)
@@ -164,25 +176,30 @@ def test_only_the_timetabled_night_run_is_mondays(data_dir, windowed) -> None:
         build_days(data_dir, [MONDAY], GRACE, None)
     else:
         build(data_dir, None, GRACE, None)
-    assert monday_runs(data_dir) == [("N0", "20261124"), ("N1", "20261124")]
+    assert monday_runs(data_dir) == [
+        ("E1", "20261123"),
+        ("N0", "20261124"),
+        ("N1", "20261124"),
+    ]
     # Half of Monday's realtime runs are Sunday night's, which rightly
     # fails the match share; nothing else may fail (the headway keys
     # and the stop arrival bars did before D-077).
     assert [n for n in failed(data_dir) if "trip_match" not in n] == []
-    # Monday's headway: N1 after N0, once
+    # Monday's headways: N0 after E1, N1 after N0, once each
     assert query(
         data_dir,
         "select prev_trip_id, trip_id, count(*) from gold.fct_headway"
-        f" where service_date = date '{MONDAY}' group by all",
-    ) == [("N0", "N1", STOPS)]
+        f" where service_date = date '{MONDAY}' group by all order by 1",
+    ) == [("E1", "N0", STOPS), ("N0", "N1", STOPS)]
 
 
 def test_the_unscheduled_run_counts_as_unmatched(data_dir) -> None:
     build(data_dir, None, GRACE, None)
     # Sunday night's runs, dated Monday, are no trip of Monday's
-    # timetable, so the match share shows them (D-077)
+    # timetable, so the match share shows them (D-077); E1, dated by
+    # its operating day, is Monday's trip (D-078)
     assert query(
         data_dir,
         "select realtime_trips, matched_trips from gold.dq_trip_match"
         f" where service_date = date '{MONDAY}' and mode = 'bus'",
-    ) == [(4, 2)]
+    ) == [(5, 3)]

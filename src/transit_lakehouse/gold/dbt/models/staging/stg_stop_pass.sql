@@ -5,7 +5,13 @@
 -- keeps a stop's last pass and the prediction lookup at once: together
 -- they did not fit the build's 300 MB on a real day (I-23).
 with sched as (
-    select service_date, trip_id, start_date, pattern_id, day_origin_utc
+    select
+        service_date,
+        trip_id,
+        pattern_id,
+        day_origin_utc,
+        sched_start_utc,
+        sched_end_utc
     from {{ ref('stg_scheduled_trip') }}
 ),
 
@@ -31,8 +37,11 @@ passes as (
         and t.service_date = s.service_date
         -- the run the timetable gives this day: a trip id that runs
         -- after midnight can also appear dated the day its night run
-        -- ends, on a night the timetable does not run it (D-077)
-        and t.start_date = s.start_date
+        -- ends, on a night the timetable does not run it (D-077, D-078)
+        and {{ near_schedule(
+            's.fetched_at', 's.next_fetched_at',
+            't.sched_start_utc', 't.sched_end_utc'
+        ) }}
     join {{ ref('stg_pattern_stop') }} p
         on p.pattern_id = t.pattern_id
         and p.pos_from_end <= s.stop_count

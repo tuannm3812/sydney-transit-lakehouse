@@ -1,8 +1,8 @@
 -- Referential integrity, the join the ghost-trip product rests on:
 -- the share of realtime trips (scheduled ones, not ADDED) whose
--- trip_id, service day and start date match a trip the timetable in
--- effect schedules that day (a night run dated a day the timetable
--- does not run it is no match, D-077). The Phase 2 plan's bar is 95%.
+-- trip_id and service day match a trip the timetable in effect
+-- schedules that day, at about that time (a night run dated a day the
+-- timetable does not run it is no match, D-077, D-078). The Phase 2 plan's bar is 95%.
 -- Two kinds of realtime trip are not trips the timetable could hold,
 -- so they are counted apart and left out of the share (D-059):
 -- Sydney Trains' unplanned runs, which the feed marks SCHEDULED but
@@ -35,7 +35,9 @@ rt_trips as (
         -- silver is change-only, so a trip whose state never changed
         -- has one row: it was seen until the next row (its REMOVED row)
         max(coalesce(next_fetched_at, fetched_at)) - min(fetched_at)
-            < interval {{ var('min_trip_seen_minutes') }} minute as blip
+            < interval {{ var('min_trip_seen_minutes') }} minute as blip,
+        min(fetched_at) as first_seen_at,
+        max(coalesce(next_fetched_at, fetched_at)) as last_seen_at
     from {{ ref('stg_rt_trip_state') }}
     where trip_status in ('SCHEDULED', 'CANCELED')
         and service_date is not null {{ in_service_window('service_date') }}
@@ -69,7 +71,10 @@ from (
 left join {{ ref('stg_scheduled_trip') }} s
     on s.trip_id = rt.trip_id
     and s.service_date = rt.service_date
-    and s.start_date = rt.start_date
+    and {{ near_schedule(
+        'rt.first_seen_at', 'rt.last_seen_at',
+        's.sched_start_utc', 's.sched_end_utc'
+    ) }}
 group by all
 ) as day_rows
 {{ window_rows() }}
