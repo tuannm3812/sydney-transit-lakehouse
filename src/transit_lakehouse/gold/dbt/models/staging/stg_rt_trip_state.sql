@@ -39,7 +39,11 @@ select
     s.fetched_at,
     lead(s.fetched_at) over w as next_fetched_at,
     lead(s.stop_count) over w as next_stop_count,
-    lead(s.trip_status) over w as next_trip_status
+    lead(s.trip_status) over w as next_trip_status,
+    -- every state of this run so far was SCHEDULED (D-080)
+    bool_and(s.trip_status = 'SCHEDULED') over (
+        w rows between unbounded preceding and current row
+    ) as scheduled_so_far
 from states s
 left join after_midnight a
     on a.trip_id = s.trip_id

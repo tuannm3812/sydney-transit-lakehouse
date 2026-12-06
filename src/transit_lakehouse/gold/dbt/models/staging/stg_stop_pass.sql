@@ -29,6 +29,7 @@ passes as (
         p.arrival_s,
         p.departure_s,
         p.pos_from_start = 1 as at_origin,
+        s.scheduled_so_far as scheduled_run,
         t.day_origin_utc,
         s.stop_count - greatest(s.next_stop_count, 0) as dropped_with
     from {{ ref('stg_rt_trip_state') }} s

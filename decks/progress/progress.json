@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-06",
-    "as_of_label": "6 December 2026, 03:00 UTC (2:00 pm Sydney)",
-    "version": "v28",
-    "repo_commit": "b5ac8ac",
+    "as_of_label": "6 December 2026, 05:00 UTC (4:00 pm Sydney)",
+    "version": "v29",
+    "repo_commit": "bdead29",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
   "headline": "Phases 0 and 1 passed their gates. Phase 2 has 6 green days in a row; the gate can pass on the 6 Dec build",
@@ -71,17 +71,17 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "78",
+      "value": "79",
       "label": "decisions logged",
-      "detail": "D-001 to D-079 (no D-050)"
+      "detail": "D-001 to D-080 (no D-050)"
     },
     {
-      "value": "69",
+      "value": "70",
       "label": "pull requests merged",
-      "detail": "main b5ac8ac, 6 Dec"
+      "detail": "main bdead29, 6 Dec"
     },
     {
-      "value": "274",
+      "value": "276",
       "label": "tests passing",
       "detail": "pytest, 6 Dec"
     }
@@ -93,15 +93,11 @@
     },
     {
       "when": "After the gate",
-      "what": "Deploy D-079 and rebuild trip outcomes"
+      "what": "Deploy D-079 and D-080, rebuild history"
     },
     {
       "when": "~13 Dec",
       "what": "Phase 3 gate: hand-check on history (D-046)"
-    },
-    {
-      "when": "Open",
-      "what": "Which trains timetable agreement judges"
     }
   ],
   "timeline": [
@@ -528,8 +524,8 @@
           "text": "5 Dec rebuilt green: 6 green days in a row, gate can pass on the 6 Dec build"
         },
         {
-          "kind": "problem",
-          "text": "Metro trips after midnight read as never seen in trip outcomes (I-33); fix D-079"
+          "kind": "done",
+          "text": "Train timetable audit: version and stop mapping ruled out; only unaltered runs judged (D-080)"
         }
       ]
     }
@@ -1328,6 +1324,12 @@
       "id": "D-079",
       "date": "6 Dec",
       "text": "Trip outcomes find the realtime run by time (I-33)",
+      "state": "active"
+    },
+    {
+      "id": "D-080",
+      "date": "6 Dec",
+      "text": "Train timetable agreement judges only unaltered runs",
       "state": "proposed"
     }
   ],
@@ -1745,6 +1747,12 @@
       "date": "6 Dec",
       "title": "Runs match the timetable by time, not start date (D-078)",
       "area": "gold"
+    },
+    {
+      "n": 71,
+      "date": "6 Dec",
+      "title": "Trip outcomes find the realtime run by time (D-079)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -1883,11 +1891,6 @@
     }
   ],
   "open_items": [
-    {
-      "what": "Choose which train runs timetable agreement judges: scheduled runs only, or another wrong-join check",
-      "owner": "Mike",
-      "when": "Before the Phase 2 gate"
-    },
     {
       "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
       "owner": "Mike",
@@ -2054,6 +2057,11 @@
       "version": "v28",
       "date": "6 Dec 2026",
       "text": "5 Dec green after D-078 (PR #70): 6 green days; I-33 and D-079 (metro false ghosts)."
+    },
+    {
+      "version": "v29",
+      "date": "6 Dec 2026",
+      "text": "Train timetable audit and rule (D-080); PR #71 merged (D-079)."
     }
   ],
   "incident_source": {
@@ -2141,10 +2149,9 @@
         "ref": "D-057"
       },
       {
-        "item": "Train timetable agreement: feed sends its own time on 24 to 161 train arrivals a day, 90% of checked rows from altered runs",
-        "result": "Explained; rule open",
-        "ref": "6 Dec report",
-        "open": true
+        "item": "Train timetable agreement: disagreements are the feed’s re-plans of altered runs; version and stop mapping ruled out",
+        "result": "Only unaltered runs judged",
+        "ref": "D-080"
       },
       {
         "item": "A full day of every mode, volume test, public quality page",

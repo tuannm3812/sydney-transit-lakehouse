@@ -107,6 +107,15 @@ models:
           hidden-early train stop, or a train's origin (D-059).
           Headways and on-time figures skip these rows.
         data_type: BOOLEAN
+      - name: at_origin
+        description: The stop is the first of the trip's pattern.
+        data_type: BOOLEAN
+      - name: scheduled_run
+        description: >
+          Every trip state of the run up to this stop's pass was
+          SCHEDULED, so its last prediction was made for the timetabled
+          run; false after a replacement or cancellation (D-080).
+        data_type: BOOLEAN
 
   - name: fct_trip_outcome
     description: >
