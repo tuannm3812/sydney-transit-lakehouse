@@ -67,6 +67,13 @@ sample() {  # one stats file per run, so runs do not mix
 }
 trap '[ -n "$sampler" ] && kill $sampler 2>/dev/null || true' EXIT
 
+# Flat out, every micro-batch is full, and 400 snapshots per batch ran the
+# pandas grouped-state step past the 6 GiB stream limit on an 8 GB box
+# (5 Dec run). The flat run takes BENCH_MAX_OFFSETS (default 100).
+offsets() {
+  if [ "$1" = flat ]; then echo "${BENCH_MAX_OFFSETS:-100}"; else echo 400; fi
+}
+
 run_stream() {  # $1 = folder under data-bench, $2 = speed
   local dir="$1" pace="$2" name="bench-stream-$1" code produced
   log "run $dir: speed $pace, $start to $end"
@@ -79,7 +86,8 @@ run_stream() {  # $1 = folder under data-bench, $2 = speed
   # logs can be read.
   compose run -d --name "$name" \
     -e BENCH_DATA_DIR="/bench/$dir" bench-stream \
-    stream --trigger "${BENCH_TRIGGER_S:-15}" --idle-stop 300
+    stream --trigger "${BENCH_TRIGGER_S:-15}" --idle-stop 300 \
+    --max-offsets "$(offsets "$dir")"
   # Stop the producer at once if the stream dies part-way.
   ( while [ "$(docker inspect -f '{{.State.Running}}' "$name")" = true ]
     do sleep 30; done
