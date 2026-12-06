@@ -5,13 +5,13 @@
     "subject": "36103 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-03",
-    "as_of_label": "3 December 2026, 12:10 UTC (11:10 pm Sydney)",
-    "version": "v25",
-    "repo_commit": "a6144ee",
+    "as_of": "2026-12-06",
+    "as_of_label": "6 December 2026, 01:30 UTC (12:30 pm Sydney)",
+    "version": "v26",
+    "repo_commit": "26ad7d5",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 and 1 passed their gates. Gold now builds nightly with the Phase 2 gate check after it, and the public dashboard is merged",
+  "headline": "Phases 0 and 1 passed their gates. The Phase 2 clock ran five green days, then a dating bug reset it (fixed, D-077)",
   "phases": [
     {
       "id": "0",
@@ -33,9 +33,9 @@
       "id": "2",
       "name": "Reliability marts",
       "state": "running",
-      "note": "Nightly gold build at 10:30 am Sydney with the gate check after it (D-069, D-072). Memory fixes D-070, D-071; stops dropped early not passed (D-073). Clock: 7 green days.",
+      "note": "Nightly gold with the gate check after it. 30 Nov to 4 Dec green; 5 Dec red on a night-run dating bug (I-31, fixed by D-077), so the clock restarts.",
       "gate": "DQ page green 7 days",
-      "target": "~9 Dec"
+      "target": "~13 Dec"
     },
     {
       "id": "3",
@@ -71,37 +71,37 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "73",
+      "value": "76",
       "label": "decisions logged",
-      "detail": "D-001 to D-074 on main (no D-050)"
+      "detail": "D-001 to D-077 (no D-050)"
     },
     {
-      "value": "63",
+      "value": "67",
       "label": "pull requests merged",
-      "detail": "none open; main a6144ee"
+      "detail": "main 26ad7d5, 5 Dec"
     },
     {
-      "value": "265",
+      "value": "273",
       "label": "tests passing",
-      "detail": "pytest on main 666a2f0, 30 Nov"
+      "detail": "pytest, 6 Dec"
     }
   ],
   "next_steps": [
     {
       "when": "Daily 10:30 am Sydney",
-      "what": "Nightly gold build and Phase 2 gate check (D-069, D-072)"
+      "what": "Nightly gold build and gate check (D-069)"
     },
     {
-      "when": "~3 Dec",
-      "what": "Spark benchmark, one on-demand day (D-062)"
-    },
-    {
-      "when": "~9 Dec",
-      "what": "Phase 2 gate: 7 green service days (D-057)"
+      "when": "After PR #69",
+      "what": "Rebuild 5 Dec with the fix (D-077)"
     },
     {
       "when": "~13 Dec",
-      "what": "Phase 3 gate: hand-check on backfilled history (D-046)"
+      "what": "Phase 2 gate: 7 green days (D-057)"
+    },
+    {
+      "when": "Open",
+      "what": "Which trains timetable agreement judges"
     }
   ],
   "timeline": [
@@ -492,6 +492,40 @@
         {
           "kind": "decision",
           "text": "Decks move into the repo (decks/), updated with each PR"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "Train timetable agreement failed 3 and 4 Dec on stops that left early (I-30); fixed by D-075"
+        },
+        {
+          "kind": "decision",
+          "text": "Left early also needs the feed's own time, from the Codex review (D-076)"
+        },
+        {
+          "kind": "done",
+          "text": "30 Nov to 4 Dec rebuilt: five green days in a row"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "5 Dec red: route 52 night runs dated the wrong service day duplicated headways (I-31); streak back to 0"
+        },
+        {
+          "kind": "decision",
+          "text": "A realtime run must match the timetable's start date too (D-077)"
+        },
+        {
+          "kind": "done",
+          "text": "Train timetable agreement explained: few checked rows, 90% from altered runs"
         }
       ]
     }
@@ -1261,6 +1295,24 @@
       "date": "1 Dec",
       "text": "Dashboard maps use Stadia free tier, no key (Mike)",
       "state": "active"
+    },
+    {
+      "id": "D-075",
+      "date": "5 Dec",
+      "text": "Stops that left early are not judged on timetable agreement (I-30)",
+      "state": "active"
+    },
+    {
+      "id": "D-076",
+      "date": "6 Dec",
+      "text": "Left early needs the feed's own time too (Codex review)",
+      "state": "active"
+    },
+    {
+      "id": "D-077",
+      "date": "6 Dec",
+      "text": "A run joins the timetable on its start date too (I-31)",
+      "state": "proposed"
     }
   ],
   "prs": [
@@ -1641,6 +1693,30 @@
       "date": "2 Dec",
       "title": "Nightly gold after the grace (D-072); left-early stops (D-073)",
       "area": "gold"
+    },
+    {
+      "n": 65,
+      "date": "4 Dec",
+      "title": "Presentation deck in the repo; decks updated with each PR",
+      "area": "docs"
+    },
+    {
+      "n": 66,
+      "date": "5 Dec",
+      "title": "Progress deck in the repo",
+      "area": "docs"
+    },
+    {
+      "n": 67,
+      "date": "5 Dec",
+      "title": "Left-early stops not judged on timetable agreement (D-075)",
+      "area": "gold"
+    },
+    {
+      "n": 68,
+      "date": "5 Dec",
+      "title": "Left early needs the feed's own time; hot-spot mart (D-076)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -1769,18 +1845,25 @@
       "date": "live",
       "kind": "Raw log",
       "status": "Source of capture rate"
+    },
+    {
+      "id": "train-agree",
+      "title": "Train timetable agreement, 30 Nov to 5 Dec",
+      "date": "6 Dec",
+      "kind": "Analysis",
+      "status": "Explained; rule open"
     }
   ],
   "open_items": [
     {
+      "what": "Choose which train runs timetable agreement judges: scheduled runs only, or another wrong-join check",
+      "owner": "Mike",
+      "when": "Before the Phase 2 gate"
+    },
+    {
       "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
       "owner": "Mike",
       "when": "Before launch"
-    },
-    {
-      "what": "Start and stop the instance for the one-day Spark benchmark (D-041, D-062)",
-      "owner": "Mike",
-      "when": "~3 Dec"
     },
     {
       "what": "Restart the collector for the 304 backoff fix (review #5)",
@@ -1928,6 +2011,11 @@
       "version": "v25",
       "date": "3 Dec 2026",
       "text": "Nightly gold and the Phase 2 gate check (D-069 to D-073), dashboard merged (PR #47, D-074); deck moves into the repo."
+    },
+    {
+      "version": "v26",
+      "date": "6 Dec 2026",
+      "text": "I-30, I-31 and D-075 to D-077; Phase 2 streak reset on 5 Dec; train timetable agreement explained; PRs #65 to #68."
     }
   ],
   "incident_source": {
@@ -2011,8 +2099,14 @@
       },
       {
         "item": "Phase 2 gate check: 7 green service days in a row",
-        "result": "Ready (PR #50)",
+        "result": "Live nightly; 5 green days, reset 5 Dec (I-31)",
         "ref": "D-057"
+      },
+      {
+        "item": "Train timetable agreement: feed sends its own time on 24 to 161 train arrivals a day, 90% of checked rows from altered runs",
+        "result": "Explained; rule open",
+        "ref": "6 Dec report",
+        "open": true
       },
       {
         "item": "A full day of every mode, volume test, public quality page",
@@ -2021,7 +2115,7 @@
         "open": true
       }
     ],
-    "status": "Gold marts merged 22 Nov (PR #22), reviewed (PR #30). Since then: trains judged (D-059), gold built a day at a time (D-060), gate check ready (D-057). The 7-day clock starts with the live worker."
+    "status": "Gold live and nightly since 1 Dec. 30 Nov to 4 Dec green after D-073, D-075, D-076; 5 Dec red on duplicate night-run headways (I-31), fixed in D-077. Train timetable agreement explained (docs/reports/train-schedule-agree-20261206.md)."
   },
   "roadmap": {
     "start": "2026-11-16",

@@ -1,7 +1,8 @@
 -- Referential integrity, the join the ghost-trip product rests on:
 -- the share of realtime trips (scheduled ones, not ADDED) whose
--- trip_id and service day match a trip the timetable in effect
--- schedules that day. The Phase 2 plan's bar is 95%.
+-- trip_id, service day and start date match a trip the timetable in
+-- effect schedules that day (a night run dated a day the timetable
+-- does not run it is no match, D-077). The Phase 2 plan's bar is 95%.
 -- Two kinds of realtime trip are not trips the timetable could hold,
 -- so they are counted apart and left out of the share (D-059):
 -- Sydney Trains' unplanned runs, which the feed marks SCHEDULED but
@@ -66,7 +67,9 @@ from (
     from rt
 ) as rt
 left join {{ ref('stg_scheduled_trip') }} s
-    on s.trip_id = rt.trip_id and s.service_date = rt.service_date
+    on s.trip_id = rt.trip_id
+    and s.service_date = rt.service_date
+    and s.start_date = rt.start_date
 group by all
 ) as day_rows
 {{ window_rows() }}
