@@ -6,12 +6,12 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-06",
-    "as_of_label": "6 December 2026, 01:30 UTC (12:30 pm Sydney)",
-    "version": "v26",
-    "repo_commit": "26ad7d5",
+    "as_of_label": "6 December 2026, 02:30 UTC (1:30 pm Sydney)",
+    "version": "v27",
+    "repo_commit": "48a07f0",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 and 1 passed their gates. The Phase 2 clock ran five green days, then a dating bug reset it (fixed, D-077)",
+  "headline": "Phases 0 and 1 passed their gates. The Phase 2 clock ran five green days, then two night-run dating bugs reset it (D-077, D-078)",
   "phases": [
     {
       "id": "0",
@@ -33,7 +33,7 @@
       "id": "2",
       "name": "Reliability marts",
       "state": "running",
-      "note": "Nightly gold with the gate check after it. 30 Nov to 4 Dec green; 5 Dec red on a night-run dating bug (I-31, fixed by D-077), so the clock restarts.",
+      "note": "Nightly gold with the gate check after it. 30 Nov to 4 Dec green; 5 Dec red on night-run dating (I-31, I-32; fixed by D-077, D-078), so the clock restarts.",
       "gate": "DQ page green 7 days",
       "target": "~13 Dec"
     },
@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "76",
+      "value": "77",
       "label": "decisions logged",
-      "detail": "D-001 to D-077 (no D-050)"
+      "detail": "D-001 to D-078 (no D-050)"
     },
     {
-      "value": "67",
+      "value": "68",
       "label": "pull requests merged",
-      "detail": "main 26ad7d5, 5 Dec"
+      "detail": "main 48a07f0, 6 Dec"
     },
     {
       "value": "273",
@@ -92,8 +92,8 @@
       "what": "Nightly gold build and gate check (D-069)"
     },
     {
-      "when": "After PR #69",
-      "what": "Rebuild 5 Dec with the fix (D-077)"
+      "when": "After PR #70",
+      "what": "Rebuild 5 Dec with the fix (D-078)"
     },
     {
       "when": "~13 Dec",
@@ -517,15 +517,19 @@
       "items": [
         {
           "kind": "problem",
-          "text": "5 Dec red: route 52 night runs dated the wrong service day duplicated headways (I-31); streak back to 0"
+          "text": "5 Dec red: route 52 night runs dated the wrong day duplicated headways (I-31); fixed by D-077"
+        },
+        {
+          "kind": "problem",
+          "text": "Rebuilt 5 Dec still red: D-077 dropped 12 metro runs the feed dates by operating day (I-32)"
         },
         {
           "kind": "decision",
-          "text": "A realtime run must match the timetable's start date too (D-077)"
+          "text": "Runs match the timetable's trip by time, not start date (D-078)"
         },
         {
           "kind": "done",
-          "text": "Train timetable agreement explained: few checked rows, 90% from altered runs"
+          "text": "Train timetable agreement explained; Antigravity reviewed PR #69 and the train question"
         }
       ]
     }
@@ -1312,6 +1316,12 @@
       "id": "D-077",
       "date": "6 Dec",
       "text": "A run joins the timetable on its start date too (I-31)",
+      "state": "active"
+    },
+    {
+      "id": "D-078",
+      "date": "6 Dec",
+      "text": "A run matches the timetable by time, not start date (I-32)",
       "state": "proposed"
     }
   ],
@@ -1717,6 +1727,12 @@
       "date": "5 Dec",
       "title": "Left early needs the feed's own time; hot-spot mart (D-076)",
       "area": "gold"
+    },
+    {
+      "n": 69,
+      "date": "6 Dec",
+      "title": "Runs join the timetable on start date (D-077, I-31)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -2016,6 +2032,11 @@
       "version": "v26",
       "date": "6 Dec 2026",
       "text": "I-30, I-31 and D-075 to D-077; Phase 2 streak reset on 5 Dec; train timetable agreement explained; PRs #65 to #68."
+    },
+    {
+      "version": "v27",
+      "date": "6 Dec 2026",
+      "text": "I-32 and D-078 (metro night runs); PR #69 merged; train report corrected after the Antigravity review."
     }
   ],
   "incident_source": {

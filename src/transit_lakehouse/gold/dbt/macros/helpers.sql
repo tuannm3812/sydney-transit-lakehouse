@@ -73,6 +73,18 @@
     where true {{ in_service_window(sql_col) }}
 {%- endmacro %}
 
+{# A realtime run seen from seen_from to seen_to can be the scheduled
+   trip that runs from sched_start to sched_end: seen from 6 hours
+   before its start to 3 hours after its end, as stg_rt_run matches
+   train runs. A trip id runs every day, and feeds date a night run
+   differently (buses by calendar day, metro by operating day), so the
+   time, not the start date, tells a run of one night from the next
+   night's (D-077, D-078). #}
+{% macro near_schedule(seen_from, seen_to, sched_start, sched_end) -%}
+    ({{ seen_from }} <= {{ sched_end }} + interval 3 hour
+        and {{ seen_to }} >= {{ sched_start }} - interval 6 hour)
+{%- endmacro %}
+
 {# Great-circle distance in metres. #}
 {% macro haversine_m(lat1, lon1, lat2, lon2) -%}
     (2 * 6371000 * asin(sqrt(
