@@ -69,9 +69,9 @@ trap '[ -n "$sampler" ] && kill $sampler 2>/dev/null || true' EXIT
 
 # Flat out, every micro-batch is full, and 400 snapshots per batch ran the
 # pandas grouped-state step past the 6 GiB stream limit on an 8 GB box
-# (5 Dec run). The flat run takes BENCH_MAX_OFFSETS (default 100).
+# (6 Dec run; 100 also ran out, 50 held at about 4.5 GiB). The flat run takes BENCH_MAX_OFFSETS (default 50).
 offsets() {
-  if [ "$1" = flat ]; then echo "${BENCH_MAX_OFFSETS:-100}"; else echo 400; fi
+  if [ "$1" = flat ]; then echo "${BENCH_MAX_OFFSETS:-50}"; else echo 400; fi
 }
 
 run_stream() {  # $1 = folder under data-bench, $2 = speed
