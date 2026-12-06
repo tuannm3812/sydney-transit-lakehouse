@@ -85,6 +85,17 @@
         and {{ seen_to }} >= {{ sched_start }} - interval 6 hour)
 {%- endmacro %}
 
+{# fct_stop_arrival rows whose feed scheduled time is judged against
+   the timetable (dq_stop_arrival): not left early (D-075), not an
+   origin without a real arrival time, and for scheduled_only_agree
+   modes a run the feed kept SCHEDULED to the stop (D-080). #}
+{% macro agree_judged() -%}
+    (method <> 'left_early'
+        and not (at_origin and mode in {{ mode_list('untimed_origin_modes') }})
+        and (mode not in {{ mode_list('scheduled_only_agree_modes') }}
+            or coalesce(scheduled_run, false)))
+{%- endmacro %}
+
 {# Great-circle distance in metres. #}
 {% macro haversine_m(lat1, lon1, lat2, lon2) -%}
     (2 * 6371000 * asin(sqrt(

@@ -199,3 +199,13 @@ def test_a_train_no_timetable_lists_is_counted_apart(db) -> None:
         "select mode, realtime_trips, matched_trips, unlisted_trips"
         " from gold.dq_trip_match",
     ) == [("train", 1, 1, 1)]
+
+
+def test_timetable_agreement_skips_the_untimed_origin(db) -> None:
+    # T1 stays SCHEDULED and its feed times agree; its origin has no
+    # real arrival time, so it is not judged either (D-080)
+    assert query(
+        db,
+        "select schedule_agree_share, schedule_checked, schedule_unjudged"
+        " from gold.dq_stop_arrival where mode = 'train'",
+    ) == [(1.0, 3, 1)]

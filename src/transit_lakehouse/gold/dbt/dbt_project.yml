@@ -61,6 +61,11 @@ vars:
   # estimate. Neither gives a real arrival time (D-059).
   no_early_modes: ["train"]
   untimed_origin_modes: ["train"]
+  # Modes whose timetable agreement is judged only on runs the feed
+  # kept SCHEDULED up to the stop: the Sydney Trains feed sends its own
+  # scheduled time mostly for replacement and cancelled runs, whose
+  # plan differs from the timetable (D-080).
+  scheduled_only_agree_modes: ["train"]
   # dq_trip_left: a snapshot that ends more than this share of the
   # trips the feed carried, with at least this many, is a mass ending.
   mass_removal_share: 0.5

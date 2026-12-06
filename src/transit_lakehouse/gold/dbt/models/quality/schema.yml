@@ -74,7 +74,7 @@ models:
         config:
           meta: {unit: "share 0-1"}
       - name: schedule_agree_share
-        description: Share whose feed scheduled time agrees with the timetable within 60 s; stops that left the feed early (method left_early) are not counted (D-075).
+        description: Share whose feed scheduled time agrees with the timetable within 60 s; not counted are stops that left the feed early (method left_early, D-075), untimed origins and, for scheduled_only_agree_modes (train), runs not kept SCHEDULED to the stop (D-080).
         data_type: DOUBLE
         tests:
           - share_at_least:
@@ -82,7 +82,12 @@ models:
         config:
           meta: {unit: "share 0-1"}
       - name: schedule_checked
-        description: Arrivals that carry the feed's own scheduled time, left_early stops aside (D-075); the gate judges the share only from 100 (D-059).
+        description: Arrivals judged in schedule_agree_share (D-075, D-080); the gate judges the share only from 100 (D-059).
+        data_type: BIGINT
+        config:
+          meta: {unit: "count"}
+      - name: schedule_unjudged
+        description: Arrivals that carry the feed's own scheduled time but are not judged in schedule_agree_share (D-080).
         data_type: BIGINT
         config:
           meta: {unit: "count"}
