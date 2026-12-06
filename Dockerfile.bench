@@ -24,11 +24,16 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 # bronze.snapshot stores protobuf's error text, so the benchmark must
 # decode with the worker image's protobuf or verify differs on partial
-# decodes (27 Nov rehearsal). scripts/bench/run_day.sh passes it in.
+# decodes (27 Nov rehearsal). The GTFS-realtime bindings are pinned to
+# the worker's too: bindings 3.x need protobuf 7, so pinning protobuf
+# alone broke the import (5 Dec run). scripts/bench/run_day.sh passes
+# both in.
 ARG PROTOBUF_VERSION=""
+ARG GTFS_RT_VERSION=""
 RUN pip install --no-cache-dir ".[bench]" \
     && if [ -n "$PROTOBUF_VERSION" ]; then \
-        pip install --no-cache-dir "protobuf==$PROTOBUF_VERSION"; fi
+        pip install --no-cache-dir "protobuf==$PROTOBUF_VERSION" \
+        ${GTFS_RT_VERSION:+"gtfs-realtime-bindings==$GTFS_RT_VERSION"}; fi
 
 # Fetch the Iceberg, Kafka and SQLite JDBC jars now, so a run never
 # depends on Maven Central being up.

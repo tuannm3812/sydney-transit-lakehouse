@@ -27,18 +27,21 @@ compose() { docker compose --profile bench "$@"; }
 
 mkdir -p data-bench
 # bronze.snapshot stores protobuf's error text, so the benchmark image is
-# built with the worker image's protobuf, then checked (27 Nov rehearsal).
-pb() { docker compose --profile "$1" run --rm --no-deps --entrypoint \
-  python "$2" -c "import google.protobuf as p; print(p.__version__)"; }
+# built with the worker image's protobuf and GTFS-realtime bindings, then
+# checked (27 Nov rehearsal; the bindings since the 5 Dec run).
+ver() { docker compose --profile "$1" run --rm --no-deps --entrypoint \
+  python "$2" -c "from importlib.metadata import version as v; \
+print(v('protobuf'), v('gtfs-realtime-bindings'))"; }
 docker compose --profile worker build worker
-a="$(pb worker worker)"
-compose build --build-arg PROTOBUF_VERSION="$a"
-b="$(pb bench bench-produce)"
+a="$(ver worker worker)"
+compose build --build-arg PROTOBUF_VERSION="${a%% *}" \
+  --build-arg GTFS_RT_VERSION="${a##* }"
+b="$(ver bench bench-produce)"
 if [ "$a" != "$b" ]; then
-  log "protobuf differs: worker $a, bench $b"
+  log "protobuf, bindings differ: worker $a, bench $b"
   exit 1
 fi
-log "protobuf $a in both images"
+log "protobuf, bindings $a in both images"
 
 # A rerun must start clean, and is checked before the 24 h run, not
 # after it: a run folder holds Spark checkpoints for offsets that no
