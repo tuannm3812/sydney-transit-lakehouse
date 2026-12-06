@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-11-29 (Phase 1 gate passed, D-064).*
+*Rewritten in place. Last updated 2026-12-06 (Phase 2 streak reset by I-31, D-077).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -94,7 +94,8 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] Data dictionary for every layer, generated from the code and the dbt YAML; a test fails on an undocumented column or a stale page (docs/14_data_dictionary.md)
 - [x] Incremental builds by service day (D-060) and the nightly build with the gate check after it, `scripts/gold_nightly.sh` at 23:30 UTC (D-069, D-072)
 - [ ] Excess wait time
-- [ ] **After the worker is live:** a full day of every mode, then the 7-day quality clock (D-039, gate about 9 Dec), the volume test and the public quality page
+- [ ] **After the worker is live:** a full day of every mode, then the 7-day quality clock (D-039), the volume test and the public quality page. Live since 29 Nov: 30 Nov to 4 Dec green after the D-073, D-075 and D-076 rebuilds; 5 Dec red on duplicate route 52 headways (I-31, fixed by D-077, rebuild pending), so the streak is back at 0 and the earliest pass is the 12 Dec build (13 Dec Sydney)
+- [ ] Train timetable agreement: the feed sends its own scheduled time on only 24 to 161 train arrivals a day, about 90% of the checked ones from replacement or cancelled runs, so the bar mostly measures altered runs (docs/reports/train-schedule-agree-20261206.md); which trains it should judge is open
 
 ## Phase 3, started 2026-11-24 on branches (docs/12_phase3.md)
 
