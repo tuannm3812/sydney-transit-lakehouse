@@ -203,3 +203,16 @@ def test_the_unscheduled_run_counts_as_unmatched(data_dir) -> None:
         "select realtime_trips, matched_trips from gold.dq_trip_match"
         f" where service_date = date '{MONDAY}' and mode = 'bus'",
     ) == [(5, 3)]
+
+
+def test_each_night_run_is_its_own_days_outcome(data_dir) -> None:
+    build(data_dir, None, GRACE, None)
+    # E1, dated by its operating day, ran: joining on start_date read
+    # it as never seen (D-078); N0 ran on Monday night (N1 ends too
+    # close to the last snapshot to be judged)
+    assert query(
+        data_dir,
+        "select trip_id, outcome from gold.fct_trip_outcome"
+        f" where service_date = date '{MONDAY}' and trip_id <> 'N1'"
+        " order by 1",
+    ) == [("E1", "ran"), ("N0", "ran")]
