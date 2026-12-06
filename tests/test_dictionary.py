@@ -28,7 +28,12 @@ def test_every_column_has_a_description() -> None:
 
 def test_source_yaml_lists_exactly_the_worker_columns() -> None:
     real = dictionary.iceberg_tables()
-    docs = dictionary.source_docs()
+    # ops tables are written by the gold build itself, not the worker
+    docs = {
+        name: entry
+        for name, entry in dictionary.source_docs().items()
+        if not name.startswith("ops.")
+    }
     assert set(docs) == set(real)
     for name, entry in docs.items():
         documented = [c["name"] for c in entry.get("columns") or []]

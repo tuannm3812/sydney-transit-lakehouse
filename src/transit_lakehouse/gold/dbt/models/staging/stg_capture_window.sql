@@ -5,6 +5,12 @@
 -- that could not be read or decoded as a whole is not capture: it
 -- shows no trips, so a run of them would turn every trip into a ghost.
 -- A partial decode keeps its readable entities and still counts.
+-- A gap that a short TfNSW outage caused, within the D-037 allowance
+-- (ops.upstream_gap, written before each build from the manifest), does
+-- not start a new stretch either (D-081): on 6 Dec 2026 a six-minute
+-- outage at 02:43 UTC otherwise left every earlier trip uncovered. The
+-- gap in bronze may run up to coverage_max_gap_s past the outage at
+-- either end, as unchanged polls land no snapshot.
 with snaps as (
     select
         feed,
@@ -21,9 +27,20 @@ flagged as (
     select
         *,
         case
-            when prev_at is null
-                or epoch(fetched_at - prev_at) > {{ var('coverage_max_gap_s') }}
-            then 1 else 0
+            when prev_at is null then 1
+            when epoch(fetched_at - prev_at) <= {{ var('coverage_max_gap_s') }}
+                then 0
+            when exists (
+                select 1 from {{ source('ops', 'upstream_gap') }} u
+                where u.feed = snaps.feed
+                    and prev_at >= u.gap_from
+                        - to_seconds({{ var('coverage_max_gap_s') }})
+                    and prev_at <= u.gap_from + interval 5 second
+                    and fetched_at >= u.gap_to - interval 5 second
+                    and fetched_at <= u.gap_to
+                        + to_seconds({{ var('coverage_max_gap_s') }})
+            ) then 0
+            else 1
         end as new_stretch
     from snaps
 ),

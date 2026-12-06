@@ -42,6 +42,7 @@ from transit_lakehouse.gold import (
     handcheck,
     publish,
     replay,
+    upstream,
 )
 from transit_lakehouse.gold.views import refresh_views
 from transit_lakehouse.worker.tables import open_catalog
@@ -116,6 +117,16 @@ def build(
     views = build_views(data_dir, since, until)
     for v in views:
         log.info("view %s over %d files", v.name, v.files)
+    # Short TfNSW outages within D-037 do not break capture (D-081).
+    gaps = upstream.allowed_gaps(
+        data_dir,
+        since,
+        until,
+        float(variables.get("coverage_max_gap_s", 120)),
+    )
+    with duckdb.connect(str(paths["db"])) as con:
+        upstream.write_gaps(con, gaps)
+    log.info("%d upstream gaps within the D-037 allowance", len(gaps))
     results = paths["target"] / "run_results.json"
     # A dbt run that fails before it writes its results (a parse error)
     # must not leave the last run's file to be recorded as this one's

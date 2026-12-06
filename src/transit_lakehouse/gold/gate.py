@@ -75,6 +75,7 @@ QUALITY_SCHEMA = (
 DAY_COLUMN = {"dq_position_plausibility": "obs_date"}
 SHARE_TEST = "share_at_least"
 GATE_DAYS = 7
+SYDNEY_TZ = "Australia/Sydney"
 CAPTURE_BAR = 0.95
 LEFT_FEED_BAR = 0.90
 OPERATOR_DROP_MIN_TRIPS = 20
@@ -448,6 +449,35 @@ def check_capture(con: duckdb.DuckDBPyConnection, day: date) -> list[Check]:
     ]
 
 
+def check_upstream(con: duckdb.DuckDBPyConnection, day: date) -> list[Check]:
+    """Short TfNSW outages bridged under D-037 that day: a warning."""
+    if not _relation_exists(con, "ops.upstream_gap"):
+        return []
+    rows = _rows(
+        con,
+        "select count(distinct feed), count(*),"
+        " max(epoch(gap_to - gap_from))"
+        " from ops.upstream_gap"
+        " where timezone(?, gap_from)::date = ?",
+        (SYDNEY_TZ, day),
+    )
+    feeds, gaps, longest = rows[0]
+    if not gaps:
+        return []
+    return [
+        Check(
+            "capture:upstream",
+            None,
+            WARN,
+            value=gaps,
+            detail=(
+                f"{gaps} TfNSW outage gap(s) on {feeds} feed(s), longest"
+                f" {longest:.0f} s, within the D-037 allowance (D-081)"
+            ),
+        )
+    ]
+
+
 def check_operators(con: duckdb.DuckDBPyConnection, day: date) -> list[Check]:
     """D-038: only operators with realtime that day are judged."""
     out = []
@@ -658,6 +688,7 @@ def judge_day(
         *check_build(con, day, complete_at, share_node_prefixes(bars)),
         *check_modes(con, day, modes),
         *check_capture(con, day),
+        *check_upstream(con, day),
         *check_bars(con, day, bars, modes),
         *check_operators(con, day),
         *check_trip_left(con, day),
