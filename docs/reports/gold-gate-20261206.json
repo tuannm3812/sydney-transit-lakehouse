@@ -1,0 +1,4412 @@
+{
+  "checked_at": "2026-12-07T01:39:23.781449+00:00",
+  "since": "2026-11-29",
+  "until": null,
+  "days_needed": 7,
+  "grace_minutes": 180,
+  "modes": [
+    "bus",
+    "ferry",
+    "lightrail",
+    "metro",
+    "train"
+  ],
+  "bars": [
+    {
+      "model": "dq_trip_match",
+      "column": "match_share",
+      "threshold": 0.95
+    },
+    {
+      "model": "dq_stop_arrival",
+      "column": "delay_sane_share",
+      "threshold": 0.99
+    },
+    {
+      "model": "dq_stop_arrival",
+      "column": "schedule_agree_share",
+      "threshold": 0.95
+    },
+    {
+      "model": "dq_stop_arrival",
+      "column": "before_exit_share",
+      "threshold": 0.95
+    },
+    {
+      "model": "dq_position_plausibility",
+      "column": "plausible_share",
+      "threshold": 0.99
+    },
+    {
+      "model": "dq_arrival_position",
+      "column": "within_150m_share",
+      "threshold": 0.9
+    }
+  ],
+  "streak_start": "2026-11-30",
+  "streak_days": 7,
+  "passed": true,
+  "earliest_pass_day": null,
+  "days": [
+    {
+      "service_date": "2026-11-29",
+      "status": "red",
+      "failures": 1,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run c1f82d0f at 2026-12-06 23:58 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 24139,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 512,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 284,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 255,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 1721,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.99316,
+          "bar": 0.95,
+          "detail": "24,975 of 25,147 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "778 of 778 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,129 of 1,129 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "fail",
+          "value": 0.831579,
+          "bar": 0.95,
+          "detail": "237 of 285 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,833 of 1,833 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.994141,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999419,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999134,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999661,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "only 0 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.992965,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.996317,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.998865,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.99978,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.965547,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.984456,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.975119,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "34 of 57 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 23949,
+          "bar": 23949,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 10 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 525,
+          "bar": 525,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 284,
+          "bar": 284,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 237,
+          "bar": 237,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 1733,
+          "bar": 1733,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 24987,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "23,832 of 23,832 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 2.8%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 531,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "525 of 525 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 311,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "275 of 275 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 264,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "237 of 237 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 2156,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.991324,
+          "bar": 0.9,
+          "detail": "1,714 of 1,729 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-11-30",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 1350cb80 at 2026-12-07 00:11 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 43990,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 695,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2817,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "52,932 of 52,932 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,122 of 1,122 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,397 of 1,397 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "433 of 433 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "3,145 of 3,145 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999909,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999645,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999519,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 0.666667,
+          "bar": 0.95,
+          "detail": "only 6 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.993028,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.996713,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.998722,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999676,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.964275,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.985201,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.972736,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "28 of 659 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 43880,
+          "bar": 43880,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 11 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": 712,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": 282,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": 433,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 2957,
+          "bar": 2957,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 45454,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "43,463 of 43,463 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 4.3%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "712 of 712 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 331,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "268 of 268 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 444,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "433 of 433 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 3626,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.974106,
+          "bar": 0.9,
+          "detail": "2,859 of 2,935 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-01",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run d4c28708 at 2026-12-07 00:25 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 44020,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 709,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2911,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "52,954 of 52,954 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,122 of 1,122 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,395 of 1,395 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "433 of 433 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "3,165 of 3,165 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999909,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.998626,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999999,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999256,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "only 2 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.99268,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.995293,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.998877,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999678,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.964476,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.991561,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0.99979,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.967841,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "27 of 653 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 43909,
+          "bar": 43909,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 11 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": 712,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": 282,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": 433,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 2977,
+          "bar": 2977,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 45365,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "43,531 of 43,531 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 3.8%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "712 of 712 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 345,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "256 of 256 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 441,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "432 of 432 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 3806,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.979501,
+          "bar": 0.9,
+          "detail": "2,867 of 2,927 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-02",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 6e0dd043 at 2026-12-07 00:39 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 44121,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 705,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 432,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2970,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "53,117 of 53,117 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,122 of 1,122 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,395 of 1,395 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "433 of 433 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "3,222 of 3,222 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999909,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999261,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 0.5,
+          "bar": 0.95,
+          "detail": "only 6 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.992403,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.996435,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.995745,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999011,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999706,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.963234,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.987069,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.975874,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "28 of 655 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 44012,
+          "bar": 44012,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 11 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": 712,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": 282,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": 433,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 3034,
+          "bar": 3034,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 45474,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "43,583 of 43,583 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 3.1%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 715,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "711 of 711 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 333,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "269 of 269 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 438,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "433 of 433 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 50.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 3843,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.969727,
+          "bar": 0.9,
+          "detail": "2,915 of 3,006 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-03",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 154a66b2 at 2026-12-07 00:53 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 44183,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 696,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 283,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2827,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "53,256 of 53,256 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,124 of 1,124 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,395 of 1,395 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "433 of 433 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "3,200 of 3,200 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999909,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0.996466,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999277,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "only 14 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.991117,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.994824,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999014,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999696,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.9637,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.989293,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0.999585,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.970591,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "30 of 656 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 44073,
+          "bar": 44073,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 11 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": 712,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 282,
+          "bar": 282,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 433,
+          "bar": 433,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 3012,
+          "bar": 3012,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 45564,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "43,416 of 43,416 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 4.1%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 712,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "712 of 712 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 338,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "260 of 260 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 449,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "424 of 424 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 3964,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.984746,
+          "bar": 0.9,
+          "detail": "2,905 of 2,950 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-04",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 6e91c873 at 2026-12-07 01:07 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 43989,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 707,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 289,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 475,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2971,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "53,073 of 53,073 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,134 of 1,134 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "1,414 of 1,414 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "475 of 475 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "3,292 of 3,292 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999909,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999663,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999257,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 0.8,
+          "bar": 0.95,
+          "detail": "only 5 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.989978,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.994718,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.995327,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999006,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999707,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.963378,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.985263,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0.995448,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.972037,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "25 of 651 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 43883,
+          "bar": 43883,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 11 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 718,
+          "bar": 718,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 4 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 289,
+          "bar": 289,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 475,
+          "bar": 475,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 3104,
+          "bar": 3104,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 45330,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "43,107 of 43,107 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 2.7%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 718,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "710 of 710 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 364,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "242 of 242 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 493,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "463 of 463 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 3874,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.971391,
+          "bar": 0.9,
+          "detail": "2,988 of 3,076 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-05",
+      "status": "green",
+      "failures": 0,
+      "warnings": 6,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 70f676ed at 2026-12-07 01:17 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 27863,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 579,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 292,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 205,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2236,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "29,765 of 29,765 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "851 of 851 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "726 of 726 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "200 of 200 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "2,379 of 2,379 scheduled trips covered"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999713,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.965458,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0.97561,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999553,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999999,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999439,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "only 2 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.99338,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.994723,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.997873,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999002,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999763,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.965124,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.99661,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.945634,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "35 of 77 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 27756,
+          "bar": 27756,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 10 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 562,
+          "bar": 562,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 292,
+          "bar": 292,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 200,
+          "bar": 200,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 2268,
+          "bar": 2268,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 28935,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "27,616 of 27,616 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 2.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 583,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "560 of 560 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 86.7%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 327,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "274 of 274 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 266,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "197 of 197 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 2856,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.986696,
+          "bar": 0.9,
+          "detail": "2,225 of 2,255 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    },
+    {
+      "service_date": "2026-12-06",
+      "status": "green",
+      "failures": 0,
+      "warnings": 7,
+      "checks": [
+        {
+          "check": "build",
+          "mode": null,
+          "status": "pass",
+          "value": 56,
+          "bar": 56,
+          "detail": "run 1871e606 at 2026-12-07 01:39 UTC"
+        },
+        {
+          "check": "modes",
+          "mode": "bus",
+          "status": "pass",
+          "value": 23580,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 526,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 284,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "metro",
+          "status": "pass",
+          "value": 205,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "modes",
+          "mode": "train",
+          "status": "pass",
+          "value": 2100,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "capture",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "24,844 of 24,844 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "780 of 780 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "670 of 670 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "205 of 205 scheduled trips covered"
+        },
+        {
+          "check": "capture",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": "2,272 of 2,272 scheduled trips covered"
+        },
+        {
+          "check": "capture:upstream",
+          "mode": null,
+          "status": "warn",
+          "value": 11,
+          "bar": null,
+          "detail": "11 TfNSW outage gap(s) on 10 feed(s), longest 562 s, within the D-037 allowance (D-081)"
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.990494,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_trip_match.match_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.99,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999999,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.delay_sane_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999405,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.schedule_agree_share",
+          "mode": "train",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "only 0 rows to measure (under 100)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.95,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.992892,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_stop_arrival.before_exit_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.998692,
+          "bar": 0.95,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.999007,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_position_plausibility.plausible_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.999663,
+          "bar": 0.99,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "lightrail",
+          "status": "warn",
+          "value": null,
+          "bar": 0.9,
+          "detail": "no light rail arrivals yet (O-04)"
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0.965047,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0.990228,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "bar:dq_arrival_position.within_150m_share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.94565,
+          "bar": 0.9,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "34 of 57 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "bus",
+          "status": "pass",
+          "value": 23512,
+          "bar": 23512,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 10 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 525,
+          "bar": 525,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 284,
+          "bar": 284,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "1 of 1 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "metro",
+          "status": "pass",
+          "value": 205,
+          "bar": 205,
+          "detail": ""
+        },
+        {
+          "check": "operators:rule",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "2 of 3 operators covered"
+        },
+        {
+          "check": "operators:mart",
+          "mode": "train",
+          "status": "pass",
+          "value": 2167,
+          "bar": 2167,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "bus",
+          "status": "pass",
+          "value": 24425,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "bus",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "23,420 of 23,420 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "bus",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 5.5%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 530,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "522 of 522 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "ferry",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 313,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "273 of 273 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "lightrail",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "metro",
+          "status": "pass",
+          "value": 221,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "metro",
+          "status": "pass",
+          "value": 1.0,
+          "bar": 0.9,
+          "detail": "205 of 205 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "metro",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:rows",
+          "mode": "train",
+          "status": "pass",
+          "value": 2722,
+          "bar": null,
+          "detail": ""
+        },
+        {
+          "check": "trip_left:share",
+          "mode": "train",
+          "status": "pass",
+          "value": 0.990736,
+          "bar": 0.9,
+          "detail": "2,139 of 2,159 trips seen to run left the feed"
+        },
+        {
+          "check": "trip_left:burst",
+          "mode": "train",
+          "status": "pass",
+          "value": 0,
+          "bar": 0,
+          "detail": "largest share removed by one snapshot 100.0%"
+        },
+        {
+          "check": "trip_left:empty",
+          "mode": "train",
+          "status": "warn",
+          "value": 2,
+          "bar": null,
+          "detail": "an empty snapshot ended over half the trips"
+        }
+      ]
+    }
+  ]
+}

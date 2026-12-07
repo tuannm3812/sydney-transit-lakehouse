@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-12-06 (Phase 2 at 6 green days after I-31 to I-33, D-077 to D-079).*
+*Rewritten in place. Last updated 2026-12-07 (Phase 2 gate passed, D-082).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -8,7 +8,7 @@
 
 ## Revised plan (Mike, 2026-11-24, D-039 to D-044)
 
-Phases and gates are unchanged; later work now runs in parallel. Targets set on 24 Nov: Phase 0 gate about 28 Nov (passed 28 Nov), Phase 1 gate about 2 Dec (passed 29 Nov), Phase 2 gate about 9 Dec (now 7 Dec at the earliest, below), Phase 3 gate about 13 Dec, launch about 20 Dec (was about 10 Jan 2027).
+Phases and gates are unchanged; later work now runs in parallel. Targets set on 24 Nov: Phase 0 gate about 28 Nov (passed 28 Nov), Phase 1 gate about 2 Dec (passed 29 Nov), Phase 2 gate about 9 Dec (passed 7 Dec), Phase 3 gate about 13 Dec, launch about 20 Dec (was about 10 Jan 2027).
 
 - Gate day (pre-approved runbook, D-043, D-056): gate check and R0-02, S3 backfill into the live lakehouse, then the worker starts. The SSH approval names the commit.
 - Phase 2's 7-day quality clock starts when the worker goes live (D-039).
@@ -59,7 +59,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets set on 
 
 ## Reports
 
-Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (superseded: failed on 29 Nov, fixes in D-061 and D-063), R1-03 Phase 1 gate rerun (final, pass).
+Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (superseded: failed on 29 Nov, fixes in D-061 and D-063), R1-03 Phase 1 gate rerun (final, pass), R2-02 Phase 2 seven-day quality gate (final, pass).
 
 ## Phase 1, started 2026-11-18 on branches (docs/9_phase1.md)
 
@@ -94,8 +94,9 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] Data dictionary for every layer, generated from the code and the dbt YAML; a test fails on an undocumented column or a stale page (docs/14_data_dictionary.md)
 - [x] Incremental builds by service day (D-060) and the nightly build with the gate check after it, `scripts/gold_nightly.sh` at 23:30 UTC (D-069, D-072)
 - [ ] Excess wait time
-- [ ] **After the worker is live:** a full day of every mode, then the 7-day quality clock (D-039), the volume test and the public quality page. Live since 29 Nov: 30 Nov to 4 Dec green after the D-073, D-075 and D-076 rebuilds; 5 Dec first red on duplicate route 52 headways (I-31, D-077), then on metro trip match (I-32, D-078), and green when rebuilt at b5ac8ac: 6 green days in a row (30 Nov to 5 Dec), so the gate can pass on the 6 Dec build (7 Dec, 10:30 Sydney)
-- [ ] Train timetable agreement: the feed sends its own scheduled time on only 24 to 161 train arrivals a day, about 90% of the checked ones from replacement or cancelled runs, so the bar mostly measures altered runs (docs/reports/train-schedule-agree-20261206.md); which trains it should judge is open
+- [x] **Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02):** 30 Nov to 6 Dec green, 7 days in a row, after D-073 and D-075 to D-081 and a rebuild of every day. 6 Dec is green with the TfNSW outage of that afternoon (I-34) bridged under the D-037 allowance (D-081). Warnings: light rail has no arrivals yet (O-04), train timetable agreement under 100 rows (D-080)
+- [ ] The volume test and the public quality page (wait for four weeks of silver and the dashboard host)
+- [x] Train timetable agreement: the feed sends its own scheduled time almost only for runs it altered, and the disagreements are those runs' own re-plans; the timetable version and stop mapping are ruled out (docs/reports/train-schedule-agree-20261206.md). The bar now judges only runs never altered before the stop, origins aside, so trains warn under the 100-row minimum until the feed sends times for normal runs (D-080)
 
 ## Phase 3, started 2026-11-24 on branches (docs/12_phase3.md)
 

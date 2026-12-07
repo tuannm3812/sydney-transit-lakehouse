@@ -123,7 +123,11 @@ select
     )
     and not {{ early_hidden() }}
     and not (at_origin and mode in {{ mode_list('untimed_origin_modes') }})
-        as time_known
+        as time_known,
+    at_origin,
+    -- the feed kept the run SCHEDULED until this stop passed, so its
+    -- last prediction was made for the timetabled run (D-080)
+    scheduled_run
 from timed
 ) as day_rows
 {{ window_rows() }}
