@@ -25,6 +25,8 @@ docs/reports/*
 !docs/reports/phase1-gate-20261129.md
 !docs/reports/phase1-gate-pass-20261129.md
 !docs/reports/train-schedule-agree-20261206.md
+!docs/reports/gold-gate-20261206.json
+!docs/reports/phase2-gate-20261207.md
 
 # Python
 __pycache__/
