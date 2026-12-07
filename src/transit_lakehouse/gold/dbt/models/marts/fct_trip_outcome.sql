@@ -51,14 +51,19 @@ captured_modes as (
 
 -- Every realtime CTE is keyed on mode as well as trip and start date,
 -- as stg_rt_trip_state is, so a trip id two modes share never mixes.
-rt as (
+-- A trip left the feed only if a REMOVED row came after its last state.
+-- The train feed lists and drops carried-over trips at 01:00 Sydney; with
+-- no start_date such a row is dated to the next real run's day, and as
+-- that group's left_feed_at it made the run seem gone hours before its
+-- start, so rt_match found no run (I-35).
+rt_rows as (
     select
         mode,
         trip_id,
         start_date,
         min(fetched_at) as first_seen_at,
         max(fetched_at) filter (trip_status <> 'REMOVED') as last_state_at,
-        max(fetched_at) filter (trip_status = 'REMOVED') as left_feed_at,
+        max(fetched_at) filter (trip_status = 'REMOVED') as last_removed_at,
         min(stop_count) filter (trip_status <> 'REMOVED') as min_stops_left,
         arg_max(trip_status, fetched_at) filter (trip_status <> 'REMOVED')
             as last_status,
@@ -67,6 +72,16 @@ rt as (
         count(*) filter (trip_status <> 'REMOVED') as states
     from {{ ref('stg_rt_trip_state') }}
     group by all
+),
+
+rt as (
+    select
+        * exclude (last_removed_at),
+        case
+            when last_state_at is null or last_removed_at > last_state_at
+                then last_removed_at
+        end as left_feed_at
+    from rt_rows
 ),
 
 last_prediction as (

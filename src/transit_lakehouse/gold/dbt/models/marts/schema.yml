@@ -230,7 +230,7 @@ models:
         config:
           meta: {unit: "UTC instant"}
       - name: left_feed_at
-        description: Poll of the trip's REMOVED row, the first snapshot without it (D-036).
+        description: Poll of the trip's REMOVED row, the first snapshot without it (D-036); null when no REMOVED row came after its last state, as when the train feed drops a carried-over trip at 01:00 before the run (I-35).
         data_type: TIMESTAMP WITH TIME ZONE
         config:
           meta: {unit: "UTC instant"}

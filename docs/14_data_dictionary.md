@@ -538,7 +538,7 @@ Replaced per service day (D-060).
 | `operator_covered` | BOOLEAN |  | Another trip of the same operator and mode appeared in trip updates that day (D-038). |
 | `first_seen_at` | TIMESTAMP WITH TIME ZONE | UTC instant | First poll with a trip state for the trip. |
 | `last_state_at` | TIMESTAMP WITH TIME ZONE | UTC instant | Last poll that wrote a non-REMOVED trip state. |
-| `left_feed_at` | TIMESTAMP WITH TIME ZONE | UTC instant | Poll of the trip's REMOVED row, the first snapshot without it (D-036). |
+| `left_feed_at` | TIMESTAMP WITH TIME ZONE | UTC instant | Poll of the trip's REMOVED row, the first snapshot without it (D-036); null when no REMOVED row came after its last state, as when the train feed drops a carried-over trip at 01:00 before the run (I-35). |
 | `min_stops_left` | BIGINT | count | Stops to go: the smaller of the fewest stops a trip update listed and the stops still ahead when it left the feed (D-047). |
 | `last_status` | VARCHAR |  | The trip's last status before it left the feed (SCHEDULED, CANCELED, ...). |
 | `first_position_at` | TIMESTAMP WITH TIME ZONE | UTC instant | First plausible vehicle position for the trip. |
