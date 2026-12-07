@@ -5,13 +5,13 @@
     "subject": "36103 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-06",
-    "as_of_label": "6 December 2026, 05:00 UTC (4:00 pm Sydney)",
-    "version": "v29",
-    "repo_commit": "bdead29",
+    "as_of": "2026-12-07",
+    "as_of_label": "7 December 2026, 00:30 UTC (11:30 am Sydney)",
+    "version": "v30",
+    "repo_commit": "8e53b12",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 and 1 passed their gates. Phase 2 has 6 green days in a row; the gate can pass on the 6 Dec build",
+  "headline": "Phases 0 and 1 passed their gates. Phase 2 reached 7 days but for a 6-minute TfNSW outage on 6 Dec; the Phase 0 outage rule now applies (D-081)",
   "phases": [
     {
       "id": "0",
@@ -33,7 +33,7 @@
       "id": "2",
       "name": "Reliability marts",
       "state": "running",
-      "note": "Nightly gold with the gate check after it. 30 Nov to 5 Dec green after the night-run fixes (D-077, D-078): 6 days in a row. Passes on 7 Dec if 6 Dec is green.",
+      "note": "30 Nov to 5 Dec green; 6 Dec red on a 6-minute TfNSW outage (I-34). The Phase 0 outage allowance now applies (D-081): with 6 Dec rebuilt, 7 green days.",
       "gate": "DQ page green 7 days",
       "target": "~7 Dec"
     },
@@ -71,29 +71,29 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "79",
+      "value": "80",
       "label": "decisions logged",
-      "detail": "D-001 to D-080 (no D-050)"
+      "detail": "D-001 to D-081 (no D-050)"
     },
     {
-      "value": "70",
+      "value": "71",
       "label": "pull requests merged",
-      "detail": "main bdead29, 6 Dec"
+      "detail": "main 8e53b12, 7 Dec"
     },
     {
-      "value": "276",
+      "value": "281",
       "label": "tests passing",
-      "detail": "pytest, 6 Dec"
+      "detail": "pytest, 7 Dec"
     }
   ],
   "next_steps": [
     {
-      "when": "7 Dec 10:30 am Sydney",
-      "what": "Build 6 Dec; Phase 2 gate passes if green (D-057)"
+      "when": "After PR #74",
+      "what": "Rebuild 6 Dec; Phase 2 gate passes if green"
     },
     {
-      "when": "After the gate",
-      "what": "Deploy D-079 and D-080, rebuild history"
+      "when": "Then",
+      "what": "R2-02 gate report and decks"
     },
     {
       "when": "~13 Dec",
@@ -526,6 +526,23 @@
         {
           "kind": "done",
           "text": "Train timetable audit: version and stop mapping ruled out; only unaltered runs judged (D-080)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "6 Dec red: a 6-minute TfNSW outage broke capture in every mode (I-34)"
+        },
+        {
+          "kind": "decision",
+          "text": "Phase 2 gate allows short TfNSW outages, as Phase 0 (D-081, Mike)"
+        },
+        {
+          "kind": "done",
+          "text": "D-079 and D-080 deploying; 29 Nov to 6 Dec rebuilding"
         }
       ]
     }
@@ -1330,6 +1347,12 @@
       "id": "D-080",
       "date": "6 Dec",
       "text": "Train timetable agreement judges only unaltered runs",
+      "state": "active"
+    },
+    {
+      "id": "D-081",
+      "date": "7 Dec",
+      "text": "Phase 2 gate allows short TfNSW outages (Mike)",
       "state": "proposed"
     }
   ],
@@ -1753,6 +1776,12 @@
       "date": "6 Dec",
       "title": "Trip outcomes find the realtime run by time (D-079)",
       "area": "gold"
+    },
+    {
+      "n": 72,
+      "date": "7 Dec",
+      "title": "Train agreement on unaltered runs only (D-080)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -2062,6 +2091,11 @@
       "version": "v29",
       "date": "6 Dec 2026",
       "text": "Train timetable audit and rule (D-080); PR #71 merged (D-079)."
+    },
+    {
+      "version": "v30",
+      "date": "7 Dec 2026",
+      "text": "6 Dec TfNSW outage (I-34) and the gold outage allowance (D-081); PR #72 merged and deployed."
     }
   ],
   "incident_source": {

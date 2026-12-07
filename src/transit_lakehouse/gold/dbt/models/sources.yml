@@ -875,3 +875,26 @@ sources:
             description: 1 when the time is exact, 0 when approximate.
             config:
               meta: {source: "stop_times.timepoint", nulls: "none published"}
+
+  - name: ops
+    schema: ops
+    tables:
+      - name: upstream_gap
+        description: >
+          Gaps in a realtime feed's capture that a short TfNSW outage
+          caused, within the D-037 allowance: the collector kept polling
+          and TfNSW failed every attempt, up to 30 minutes a feed a UTC
+          day and 2 outages a week. Written from the poll manifest by
+          transit_lakehouse.gold.upstream before each build; a capture
+          stretch does not break across one (D-081).
+        columns:
+          - name: feed
+            description: Feed name from config/feeds.toml, e.g. buses_tripupdates.
+          - name: gap_from
+            description: The last successful poll before the outage.
+            config:
+              meta: {unit: "UTC timestamp"}
+          - name: gap_to
+            description: The first successful poll after the outage.
+            config:
+              meta: {unit: "UTC timestamp"}
