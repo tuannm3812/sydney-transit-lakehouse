@@ -175,6 +175,10 @@ def service_days(
 
     A day is complete when trip updates were captured past its last
     scheduled trip end plus the grace, so every trip could be judged.
+    The capture is the latest build's (staging) or, kept per day, the
+    build that last wrote the day (gold.dq_day_capture): staging holds
+    only the latest window, so rebuilding an older day would otherwise
+    reopen every later day.
     """
     last = _rows(
         con,
@@ -186,11 +190,21 @@ def service_days(
         "select service_date, max(sched_end_utc) from gold.fct_trip_outcome"
         " group by 1 order by 1",
     )
+    kept: dict[date, datetime] = {}
+    if _relation_exists(con, "gold.dq_day_capture"):
+        kept = dict(
+            _rows(
+                con,
+                "select service_date, max(tu_captured_to)"
+                " from gold.dq_day_capture group by 1",
+            )
+        )
     grace = timedelta(minutes=grace_minutes)
-    return [
-        (d, last is not None and last >= end + grace, end + grace)
-        for d, end in days
-    ]
+    out = []
+    for d, end in days:
+        seen = [t for t in (last, kept.get(d)) if t is not None]
+        out.append((d, bool(seen) and max(seen) >= end + grace, end + grace))
+    return out
 
 
 # Per-day gold tables that keep every day built (D-060), one per kind:
