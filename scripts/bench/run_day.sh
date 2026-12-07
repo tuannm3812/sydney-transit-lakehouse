@@ -27,18 +27,21 @@ compose() { docker compose --profile bench "$@"; }
 
 mkdir -p data-bench
 # bronze.snapshot stores protobuf's error text, so the benchmark image is
-# built with the worker image's protobuf, then checked (27 Nov rehearsal).
-pb() { docker compose --profile "$1" run --rm --no-deps --entrypoint \
-  python "$2" -c "import google.protobuf as p; print(p.__version__)"; }
+# built with the worker image's protobuf and GTFS-realtime bindings, then
+# checked (27 Nov rehearsal; the bindings since the 5 Dec run).
+ver() { docker compose --profile "$1" run --rm --no-deps --entrypoint \
+  python "$2" -c "from importlib.metadata import version as v; \
+print(v('protobuf'), v('gtfs-realtime-bindings'))"; }
 docker compose --profile worker build worker
-a="$(pb worker worker)"
-compose build --build-arg PROTOBUF_VERSION="$a"
-b="$(pb bench bench-produce)"
+a="$(ver worker worker)"
+compose build --build-arg PROTOBUF_VERSION="${a%% *}" \
+  --build-arg GTFS_RT_VERSION="${a##* }"
+b="$(ver bench bench-produce)"
 if [ "$a" != "$b" ]; then
-  log "protobuf differs: worker $a, bench $b"
+  log "protobuf, bindings differ: worker $a, bench $b"
   exit 1
 fi
-log "protobuf $a in both images"
+log "protobuf, bindings $a in both images"
 
 # A rerun must start clean, and is checked before the 24 h run, not
 # after it: a run folder holds Spark checkpoints for offsets that no
@@ -64,6 +67,13 @@ sample() {  # one stats file per run, so runs do not mix
 }
 trap '[ -n "$sampler" ] && kill $sampler 2>/dev/null || true' EXIT
 
+# Flat out, every micro-batch is full, and 400 snapshots per batch ran the
+# pandas grouped-state step past the 6 GiB stream limit on an 8 GB box
+# (6 Dec run; 100 also ran out, 50 held at about 4.5 GiB). The flat run takes BENCH_MAX_OFFSETS (default 50).
+offsets() {
+  if [ "$1" = flat ]; then echo "${BENCH_MAX_OFFSETS:-50}"; else echo 400; fi
+}
+
 run_stream() {  # $1 = folder under data-bench, $2 = speed
   local dir="$1" pace="$2" name="bench-stream-$1" code produced
   log "run $dir: speed $pace, $start to $end"
@@ -76,7 +86,8 @@ run_stream() {  # $1 = folder under data-bench, $2 = speed
   # logs can be read.
   compose run -d --name "$name" \
     -e BENCH_DATA_DIR="/bench/$dir" bench-stream \
-    stream --trigger "${BENCH_TRIGGER_S:-15}" --idle-stop 300
+    stream --trigger "${BENCH_TRIGGER_S:-15}" --idle-stop 300 \
+    --max-offsets "$(offsets "$dir")"
   # Stop the producer at once if the stream dies part-way.
   ( while [ "$(docker inspect -f '{{.State.Running}}' "$name")" = true ]
     do sleep 30; done

@@ -881,16 +881,20 @@ def s_prs(p, inc, per=32):
 
 
 def s_evidence(p, inc):
-    rows = "".join(
-        f'<tr><td><code>{e(x["id"])}</code></td><td>{e(x["title"])}</td>'
-        f'<td>{e(x["kind"])}</td><td>{e(x["date"])}</td><td>'
-        f'{e(x["status"])}</td></tr>' for x in p["evidence"])
-    dn = " dense" if len(p["evidence"]) > 14 else ""
-    return f"""<table class="tbl{dn}"><thead><tr><th>Id</th><th>What</th>
-      <th>Kind</th><th>Date</th><th>Status</th></tr></thead><tbody>{rows}
-      </tbody></table><p class="note">Reports live in <code>docs/reports/
-      </code>, PDFs in the project's reports folder; the manifest holds every
-      poll attempt and is where capture rate is computed from (D-007).</p>"""
+    out = []
+    for pg in balanced(p["evidence"], 16):
+        rows = "".join(
+            f'<tr><td><code>{e(x["id"])}</code></td><td>{e(x["title"])}'
+            f'</td><td>{e(x["kind"])}</td><td>{e(x["date"])}</td><td>'
+            f'{e(x["status"])}</td></tr>' for x in pg)
+        dn = " dense" if len(pg) > 12 else ""
+        out.append(f"""<table class="tbl{dn}"><thead><tr><th>Id</th>
+      <th>What</th><th>Kind</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>{rows}</tbody></table><p class="note">Reports live in
+      <code>docs/reports/</code>, PDFs in the project's reports folder; the
+      manifest holds every poll attempt and is where capture rate is
+      computed from (D-007).</p>""")
+    return out if len(out) > 1 else out[0]
 
 
 def s_open_items(p, inc):

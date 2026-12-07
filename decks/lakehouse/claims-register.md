@@ -415,3 +415,17 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Benchmark rehearsed on a real peak hour | D-062: 25 Nov 8 am hour, 28 of 28 table-hours identical |
 | 67 decisions logged | docs/3_decisions.md at 666a2f0: D-001 to D-068, no D-050 |
 | Held off the face (relay only): 697 M stop predictions; Monday-peak latency within 60 s; deployed at 666a2f0 | not in the repo at 666a2f0 (STATUS.md weekday-peak item still open) |
+
+## v104, 7 Dec 2026: Spark benchmark day (PR 73, 5006c9f; R1-04, D-083)
+| Claim on the face | Source |
+|---|---|
+| 2 Dec replayed on an 8 GB instance (m7i-flex.large) | R1-04 front matter |
+| Flat-out replay: Spark 3.7 h, worker 47 min | R1-04 summary and section 3.2/3.3 |
+| Peak memory: Spark 6.0 GB (6,030 MB), worker 789 MiB | R1-04 peak table and section 3.3 |
+| Spark p95 broker-to-commit 8.2 to 19.4 s per feed at real time | R1-04 section 3.1 |
+| Worker within 26.8 s at its gate | R1-03 / D-064 (pre-commit stamp; different instrument, noted in speaker notes) |
+| 672 of 672 table-hours identical against both Spark runs | R1-04 section 3.4 |
+| 50 snapshots a batch; 400 and 100 killed at 6 GiB | R1-04 section 3.2 |
+| "6 times the memory" | R1-04 summary ("about 6 times the memory") |
+| Light worker stays production; Spark stays a benchmark | D-083 |
+| 82 decisions logged | docs/3_decisions.md on PR 73: D-001 to D-083, no D-050 |

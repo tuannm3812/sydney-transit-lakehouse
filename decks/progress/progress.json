@@ -6,8 +6,8 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-07",
-    "as_of_label": "7 December 2026, 04:00 UTC (3 pm Sydney)",
-    "version": "v32",
+    "as_of_label": "7 December 2026, 03:50 UTC (2:50 pm Sydney)",
+    "version": "v33",
     "repo_commit": "a2eba96",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
@@ -71,12 +71,12 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "81",
+      "value": "82",
       "label": "decisions logged",
-      "detail": "D-001 to D-082 (no D-050)"
+      "detail": "D-001 to D-083 (no D-050)"
     },
     {
-      "value": "73",
+      "value": "74",
       "label": "pull requests merged",
       "detail": "main a2eba96, 7 Dec"
     },
@@ -505,6 +505,10 @@
         {
           "kind": "done",
           "text": "30 Nov to 4 Dec rebuilt: five green days in a row"
+        },
+        {
+          "kind": "done",
+          "text": "Spark benchmark day starts on 2 Dec's data, at real time for 24 h (D-041)"
         }
       ]
     },
@@ -526,6 +530,10 @@
         {
           "kind": "done",
           "text": "Train timetable audit: version and stop mapping ruled out; only unaltered runs judged (D-080)"
+        },
+        {
+          "kind": "problem",
+          "text": "Flat-out Spark run OOM-killed at 400 and at 100 per batch (I-37)"
         }
       ]
     },
@@ -551,6 +559,10 @@
         {
           "kind": "done",
           "text": "4 cancelled trains read as never seen (I-35): fixed, 1 and 3 Dec rebuilt"
+        },
+        {
+          "kind": "done",
+          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)"
         }
       ]
     }
@@ -849,6 +861,11 @@
       "result": "Built and rehearsed on the 25 Nov 8 am peak: 28 of 28 table-hours equal the worker (D-062). One on-demand day left",
       "ref": "D-062",
       "open": true
+    },
+    {
+      "item": "Redpanda + Spark benchmark day on 2 Dec (D-041, D-062)",
+      "result": "672 of 672 table-hours identical; Spark p95 8 to 19 s at 4.8 GB, worker replay 47 min at 789 MiB; worker stays",
+      "ref": "R1-04"
     }
   ],
   "decisions": [
@@ -1368,6 +1385,12 @@
       "date": "7 Dec",
       "text": "Phase 2 gate passed: 30 Nov to 6 Dec (R2-02)",
       "state": "active"
+    },
+    {
+      "id": "D-083",
+      "date": "7 Dec",
+      "text": "Spark stays a benchmark; light worker stays (R1-04)",
+      "state": "active"
     }
   ],
   "prs": [
@@ -1798,6 +1821,12 @@
       "area": "gold"
     },
     {
+      "n": 73,
+      "date": "7 Dec",
+      "title": "Spark benchmark day: report R1-04 (D-083), bench fixes",
+      "area": "ops"
+    },
+    {
       "n": 74,
       "date": "7 Dec",
       "title": "Phase 2 gate allows short TfNSW outages (D-081)",
@@ -1950,9 +1979,21 @@
       "date": "6 Dec",
       "kind": "Analysis",
       "status": "Explained; rule open"
+    },
+    {
+      "id": "R1-04",
+      "title": "Redpanda and Spark benchmark day",
+      "date": "7 Dec",
+      "kind": "Phase report",
+      "status": "Final: info (D-083)"
     }
   ],
   "open_items": [
+    {
+      "what": "Terminate the Spark benchmark instance (results copied off)",
+      "owner": "Mike",
+      "when": "Now"
+    },
     {
       "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
       "owner": "Mike",
@@ -2139,6 +2180,11 @@
       "version": "v32",
       "date": "7 Dec 2026",
       "text": "PR #75 merged and deployed: I-35 fixed, 1 and 3 Dec rebuilt; gate file reopening later days after a rebuild (I-36) fixed in a PR."
+    },
+    {
+      "version": "v33",
+      "date": "7 Dec 2026",
+      "text": "Spark benchmark day (R1-04, D-083, I-37); PR #73 merged."
     }
   ],
   "incident_source": {
