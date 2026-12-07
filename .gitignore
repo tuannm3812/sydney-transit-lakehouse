@@ -22,6 +22,7 @@ docs/reports/*
 !docs/reports/handcheck-20261122.md
 !docs/reports/handcheck-20261123.md
 !docs/reports/bench-rehearsal-20261127.md
+!docs/reports/spark-benchmark-20261207.md
 !docs/reports/phase1-gate-20261129.md
 !docs/reports/phase1-gate-pass-20261129.md
 !docs/reports/train-schedule-agree-20261206.md

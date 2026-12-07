@@ -40,6 +40,10 @@ Evidence: [docs/reports/bench-rehearsal-20261127.md](reports/bench-rehearsal-202
 
 Flat-out latency means nothing (every file waits behind the backlog), so latency comes from the paced run. Unit tests (`tests/test_bench.py`) cut a replayed window into random micro-batches, drop the per-worker cache at random, and check the rows still equal the live worker's under `verify`.
 
+## Benchmark day, 5 to 7 Dec
+
+Report: [R1-04](reports/spark-benchmark-20261207.md), decision D-083. Tuesday 2 Dec 2026 replayed on an m7i-flex.large. Spark at real time: p95 broker-to-commit 8.2 to 19.4 s per feed, maxima of 125 to 146 s at each hourly compaction, peak 4.8 GB. Flat out: 3.7 h for the day at 50 snapshots per batch, peak 6.0 GB (400 and 100 ran out of memory, I-36). Worker replay: 47 min, peak 789 MiB. `worker verify`: 672 of 672 table-hours identical against both Spark runs.
+
 ## Benchmark day runbook (about 3 Dec)
 
 Mike starts and stops the instance (D-041). Nothing here runs on the collector host, and the collector's IAM role is not reused.

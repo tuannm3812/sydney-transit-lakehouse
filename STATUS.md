@@ -12,7 +12,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets set on 
 
 - Gate day (pre-approved runbook, D-043, D-056): gate check and R0-02, S3 backfill into the live lakehouse, then the worker starts. The SSH approval names the commit.
 - Phase 2's 7-day quality clock starts when the worker goes live (D-039).
-- Spark benchmark: one on-demand day around 3 Dec, outside the Phase 1 gate (D-041).
+- Spark benchmark: ran 5 to 7 Dec on 2 Dec's data; the light worker stays (D-083, R1-04).
 - Phase 3 starts now in the cloud on replayed S3 hours (D-042); dashboard with Evidence (D-044).
 
 ## Phase 0 checklist
@@ -77,7 +77,7 @@ Built against tests and captured data while the capture run finishes; nothing is
 - [x] **Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03):** 28 Nov replayed from S3 inside 650 MB (peak 562 MB), 672 of 672 table-hours identical, p95 fetch to the pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s; commit time not yet measured). The first try that morning failed (R1-02): replay OOM in compaction (I-24) and bus trip updates p95 62.0 s; fixed by D-061 (30 s loop, lighter compaction) and D-063 (maintenance no longer pauses loading, I-25)
 - [ ] Weekday peak latency to the committed row: `worker latency` over 29 Nov 20:00 to 23:00 UTC (Mon 30 Nov 7 to 10 am Sydney), plus each pass's duration from the worker log as an upper bound on stamp-to-commit time; needs Mike's SSH approval naming the commit
 - [x] Redpanda + Spark benchmark built and rehearsed in the cloud on the real 25 Nov 8 am peak hour: Spark's tables equal the worker replay's, 28 of 28 table-hours identical (D-062, docs/13_spark_benchmark.md)
-- [ ] Redpanda + Spark benchmark day, around 3 Dec, outside the Phase 1 gate (D-041; Mike starts and stops the instance; runbook in docs/13_spark_benchmark.md)
+- [x] **Redpanda + Spark benchmark day ran on 2 Dec's data, 5 to 7 Dec (R1-04, D-083):** Spark's tables equal the worker's, 672 of 672 table-hours identical at real time and flat out; Spark p95 8 to 19 s at real time but 4.8 to 6 GB of memory, and 3.7 h flat out against the worker's 47 min. The light worker stays (D-023)
 - [ ] Re-decide the long-term host before the AWS credits run out (D-015)
 
 ## Phase 2, started 2026-11-21 on branches (docs/11_phase2.md)
