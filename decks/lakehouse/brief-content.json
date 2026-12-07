@@ -171,8 +171,8 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 3 December 2026:** Phase 0 and Phase 1 gates passed; nightly gold with its gate check is built for Phase 2",
-      "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
+      "subtitle": "**Status 7 December 2026:** Phase 0, 1 and 2 gates passed; the Phase 3 ghost and bunching gate is next",
+      "problem": "TfNSW publishes live vehicle and trip feeds every 10\u201315 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
       "findings": [
         {
@@ -212,7 +212,7 @@
           }
         }
       ],
-      "next": "Pass the Phase 2 gate: 7 green days on the quality page (about 9 Dec); benchmark day about 3 Dec.",
+      "next": "Pass the Phase 3 gate: 20 ghost flags hand-checked on backfilled history (about 13 Dec).",
       "question": "What is the project, in one page?",
       "notes": {
         "purpose": "Give the whole project on one page.",
@@ -224,7 +224,8 @@
           "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
           "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
           "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
-          "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72."
+          "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md",
@@ -245,7 +246,7 @@
       "topic": "On the street",
       "accent": "blue",
       "title": "Riders see the problem every day, but nobody keeps the record",
-      "subtitle": "Three everyday scenes¹, each answered by one feed the project keeps",
+      "subtitle": "Three everyday scenes\u00b9, each answered by one feed the project keeps",
       "question": "What problem does a rider actually see?",
       "figures": [
         {
@@ -308,7 +309,7 @@
         ]
       },
       "source_in_notes": true,
-      "note": "¹ Illustrative photos from York Street and Central station, not measurements; the 8:05 trip is an example."
+      "note": "\u00b9 Illustrative photos from York Street and Central station, not measurements; the 8:05 trip is an example."
     },
     {
       "id": "live-data",
@@ -338,7 +339,7 @@
           "id": "polls",
           "path": "assets/project/poll-timeline.png",
           "alt": "Timeline of four minutes: before the collector starts, snapshots are served but not kept; after it starts, vehicle positions land every 15 s, trip updates every 30 s, service alerts every 60 s, and the static timetable as a zip when it changes.",
-          "title": "What a poller keeps, in a 3-minute slice¹",
+          "title": "What a poller keeps, in a 3-minute slice\u00b9",
           "legend_items": [
             {
               "kind": "swatch",
@@ -377,7 +378,7 @@
         }
       ],
       "caption": "Each row is one feed; filled marks are snapshots the collector lands, outlined marks are served but never kept.",
-      "note": "¹ Schematic, not to scale. Upstream feeds refresh every 10 to 15 s for buses and trains; the timetable is checked every 6 h."
+      "note": "\u00b9 Schematic, not to scale. Upstream feeds refresh every 10 to 15 s for buses and trains; the timetable is checked every 6 h."
     },
     {
       "id": "quota",
@@ -391,7 +392,7 @@
       "figures": [
         {
           "id": "q",
-          "title": "Daily budget and per-second limit¹",
+          "title": "Daily budget and per-second limit\u00b9",
           "path": "assets/project/quota-budget.png",
           "alt": "Stacked bar: positions 17,280, trip updates 8,640 and alerts 1,440 calls a day for the original 8 feeds, 27,342 a day measured over 24 hours (46%). A teal-outlined segment adds Inner West light rail and Sydney Ferries, enabled 18 November: +14,400 to 41,764 a day, 70% projected, under a dashed 80% guard line. All 7 modes would need 60,480, over the 60,000 quota. Tiles: 60,000 calls a day quota; 70% projected for 12 feeds; 0 rate-limit hits since 17 Nov; 1 request a second. Below, one request a second has drawn no rate-limit hits, while a fourth request within one second returns 429."
         }
@@ -420,7 +421,7 @@
         }
       ],
       "caption": "The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.",
-      "note": "¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.",
+      "note": "\u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.",
       "takeaway": "The quota now holds **12 feeds at 70%**; other light rail lines need their paths and quota checked first.",
       "notes": {
         "purpose": "Show the quota is not the bottleneck and what it allows next.",
@@ -569,7 +570,7 @@
       "title": "What this project proves, milestone by milestone",
       "image": {
         "path": "assets/project/milestones.png",
-        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 about 28 November, Phase 1 about 2 December, Phase 2 about 9 December, Phase 3 about 13 December, Phase 4 and launch about 20 December. Four lanes by work type and a We are here marker at 3 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November, Phase 1 gate passed. Running: dbt gold marts; ghost trips and bunching radar on replayed S3 hours, with Evidence. Planned: a one-day Spark benchmark, the public quality page, the long-term host by March, the text-to-SQL analyst with a 30-question eval, and the write-up and launch. Each milestone lists its tools, ticked when running in the repo."
+        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 about 28 November, Phase 1 about 2 December, Phase 2 about 9 December, Phase 3 about 13 December, Phase 4 and launch about 20 December. Four lanes by work type and a We are here marker at 7 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November, Phase 1 gate passed. Running: dbt gold marts; ghost trips and bunching radar on replayed S3 hours, with Evidence. Planned: a one-day Spark benchmark, the public quality page, the long-term host by March, the text-to-SQL analyst with a 30-question eval, and the write-up and launch. Each milestone lists its tools, ticked when running in the repo."
       },
       "caption": "",
       "question": "What does the project prove to a hiring manager?",
@@ -581,7 +582,8 @@
           "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
           "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
           "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
-          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0."
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md",
@@ -711,7 +713,7 @@
         "purpose": "Follow one record through the medallion layers.",
         "script": [
           "This is the pattern from the Airbnb warehouse deck: follow one record through every layer. Replace it with a real vehicle once silver exists.",
-          "Source: project plan §Data model and §Data quality checks, https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+          "Source: project plan \u00a7Data model and \u00a7Data quality checks, https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ],
         "references": [
           "sources.md",
@@ -889,19 +891,20 @@
       "topic": "Plan and status",
       "accent": "ochre",
       "title": "Where the build is heading: launch about 20 December",
-      "subtitle": "Plan revised 24 November, status at 3 December 2026: later phases run in parallel, so launch moves from about 10 Jan to about 20 Dec",
+      "subtitle": "Plan revised 24 November, status at 7 December 2026: later phases run in parallel, so launch moves from about 10 Jan to about 20 Dec",
       "caption": "",
       "question": "What is the plan, and where are we in it?",
       "notes": {
         "purpose": "Show the phase plan and the current position.",
         "script": [
           "Move the 'current phase' marker as gates are passed, and update the gate slide.",
-          "Source: Project plan §Phased plan, redrawn; repo STATUS.md at 385fd4b and progress snapshot, 18 Nov 2026.",
+          "Source: Project plan \u00a7Phased plan, redrawn; repo STATUS.md at 385fd4b and progress snapshot, 18 Nov 2026.",
           "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
           "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
           "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
           "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
-          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0."
+          "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md",
@@ -915,7 +918,7 @@
       },
       "image": {
         "path": "assets/project/phased-plan-wide.png",
-        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work now runs in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 13 December, Phase 4 7 to 20 December. A red line marks 3 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 now, nightly gold then 7 green days, gate about 9 December; Phase 3 building now on replayed S3 hours, gate about 13 December; Phase 4 not started, from about 7 December, launch about 20 December."
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work now runs in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 13 December, Phase 4 7 to 20 December. A red line marks 7 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 now, nightly gold then 7 green days, gate about 9 December; Phase 3 building now on replayed S3 hours, gate about 13 December; Phase 4 not started, from about 7 December, launch about 20 December."
       },
       "source_in_notes": true
     },
@@ -992,7 +995,7 @@
       "topic": "Live findings",
       "accent": "ochre",
       "title": "Running it live changed four assumptions",
-      "subtitle": "What the first runs on a Mac and on EC2 showed, 16–17 November 2026",
+      "subtitle": "What the first runs on a Mac and on EC2 showed, 16\u201317 November 2026",
       "question": "What did running it live teach us?",
       "figures": [
         {
@@ -1316,7 +1319,7 @@
         "purpose": "Keep the risk register visible.",
         "script": [
           "Other risks: cloud bill creep (budget alerts, compaction, snapshot expiry) and feed schema changes (raw bronze, schema-drift check, replay).",
-          "Source: Project plan §Risks; repo decisions D-013, D-015 and D-018."
+          "Source: Project plan \u00a7Risks; repo decisions D-013, D-015 and D-018."
         ],
         "references": [
           "sources.md",
@@ -1337,7 +1340,7 @@
         "purpose": "Brainstorm map of all angles.",
         "script": [
           "Stretch needs: delay contagion needs weeks of archive and graph modelling over event time; weather lens needs BoM and road-hazard ingestion (check terms); missed connections need a streaming feature store and online inference; the daily brief needs gold marts and grounded numbers only.",
-          "Source: Project plan §Creative angles 1–8 (effort); the archive axis is our reading of the plan. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+          "Source: Project plan \u00a7Creative angles 1\u20138 (effort); the archive axis is our reading of the plan. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ],
         "references": [
           "sources.md",
@@ -1397,7 +1400,7 @@
       "notes": {
         "purpose": "Fix the MVP scope.",
         "script": [
-          "Source: Project plan §Creative angles 1, 2, 4 and 8; repo brief §Products. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
+          "Source: Project plan \u00a7Creative angles 1, 2, 4 and 8; repo brief \u00a7Products. https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ],
         "references": [
           "sources.md",
@@ -1469,7 +1472,7 @@
       "id": "next",
       "layout": "full_width_figure",
       "section": "Ideas",
-      "title": "Next: gold every night, then the Phase 2 gate",
+      "title": "Next: the Phase 3 gate, then the analyst and launch",
       "subtitle": "Steps overlap where the evidence allows; launch about 20 December",
       "accent": "slate",
       "question": "What happens next?",
@@ -1485,7 +1488,8 @@
           "29 Nov, main ffe93ea/691dbe8: STATUS.md records backfill finished 28 Nov 17:14 UTC and the worker started 22:23 UTC at fb2d0ae. First Phase 1 gate check 29 Nov failed (R1-02): replay OOM-killed in compaction at 650 MB (I-24) and bus trip updates p95 62.0 s at a 60 s loop; 54 table-hours replayed identical. Fixes in D-061 (30 s loop, lighter compaction); next: deploy, then rerun (Mike's SSH approval). Decisions D-001 to D-061, no D-050: 60.",
           "30 Nov: main 666a2f0. Phase 1 gate passed 29 Nov 13:07 UTC at d16ed73 (D-064, R1-03 docs/reports/phase1-gate-pass-20261129.md): 28 Nov replayed in a 650 MB cap, peak 562 MB, 672 of 672 table-hours identical, p95 fetch to pre-commit stamp within 60 s on all 11 feeds (highest 26.8 s). D-062 benchmark rehearsed on the 25 Nov 8 am peak hour. Decisions D-001 to D-068, no D-050: 67. Relay-only, kept off the face until in the repo: 697 M stop predictions, Monday-peak latency to the committed row, deployed at 666a2f0.",
           "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72.",
-          "7 Dec: step 4 from R1-04 and D-083 (PR 73): Spark peak 6,030 MB flat out vs worker replay 789 MiB, about 6 to 8 times."
+          "7 Dec: step 4 from R1-04 and D-083 (PR 73): Spark peak 6,030 MB flat out vs worker replay 789 MiB, about 6 to 8 times.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md",
@@ -1503,7 +1507,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/next-steps.png",
-        "alt": "Four steps in order. 1, now: run gold every night, reliability marts for buses, trains, metro, light rail and ferries; in hand: the Phase 1 gate passed with 672 of 672 table-hours identical, and gold builds one service day at a time; and a nightly build with the gate check after it, built 2 December. 2, now: pass the Phase 2 gate about 9 December, the data-quality page green 7 days straight; in hand: the first marts pass on real bus hours, and the gate check judges every mode every day; still to do: seven green days in a row. 3, later: ghosts and bunching, shipping the ghost-bus tracker and bunching radar about 13 December; in hand: first real days with 0.45% of trips missing, and 40 trips hand-checked with 0 lost; still to do: 20 ghost flags checked on history. 4, later: pick the long-term host before early March 2027; in hand: the benchmark day built the same tables with Spark at 6 times the memory, so the light worker stays in production; still to do: AWS or Hetzner before the credits end."
+        "alt": "Four steps in order. 1, passed 7 December: the Phase 2 gate, the data-quality page green 7 days straight; in hand: nightly gold then the gate check, seven green days from 30 November to 6 December, and trains judged on unaltered runs only. 2, about 13 December: ghosts and bunching on the live tables; in hand: first real days with 0.45% of trips missing, and cancelled trains no longer read as ghosts; still to do: 20 ghost flags checked on history. 3, about 20 December, later: the text-to-SQL analyst held to a 30-question eval; still to do: at least 80% of the eval set, and the write-up, demo and portfolio card. 4, before early March 2027, later: pick the long-term host; in hand: benchmark day with the same tables at 6 times the memory, and the light worker stays in production; still to do: AWS or Hetzner before the credits end."
       }
     },
     {
@@ -1623,7 +1627,7 @@
         "purpose": "Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.",
         "script": [
           "These are drafts from the plan, not commitments; each becomes a STATUS.md checklist when its phase starts.",
-          "Source: project plan §Architecture and stack, §Data model, §Phased plan, §Portfolio deliverables; repo D-015 and D-020."
+          "Source: project plan \u00a7Architecture and stack, \u00a7Data model, \u00a7Phased plan, \u00a7Portfolio deliverables; repo D-015 and D-020."
         ],
         "references": [
           "sources.md"
@@ -1650,7 +1654,7 @@
         "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
         "script": [
           "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
-          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020.",
+          "Source: project plan \u00a7Architecture and stack, \u00a7Data model and data quality, \u00a7Phased plan, \u00a7Portfolio deliverables; repo D-015, D-018, D-020.",
           "Phase 1 follows D-023 (18 Nov): a light worker is the always-on path; Redpanda and Spark Structured Streaming run on demand as a measured benchmark.",
           "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
           "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
@@ -1706,21 +1710,22 @@
       "topic": "Later phases",
       "accent": "slate",
       "header_style": "appendix",
-      "title": "Phase 2 plan: marts built ahead; nightly gold waits for a memory fix",
-      "subtitle": "Reliability marts with tests anyone can see; built and merged to main from the plan, D-035 and report R2-01",
+      "title": "Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec",
+      "subtitle": "Nightly gold for buses, trains, metro, light rail and ferries; gate passed 7 December (R2-02)",
       "question": "What does this phase involve, task by task?",
       "caption": "",
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase2-plan.png",
-        "alt": "Phase 2 plan, merged to main and tested on two real bus hours (R2-01); the worker is live; the nightly gold build waits for the per-day build (D-060). Built and tested, ticked in teal: fct_stop_arrival, the last prediction before the stop dropped, with the bus a median 48 m away; fct_headway with a bunching flag; fct_trip_outcome, which counts a trip as a ghost only where its operator has realtime that day; mart_route_reliability, with excess wait still to come; referential integrity, 99.7% of bus trips match against a 95% bar; plausibility and delay sanity, 99.9% of delays within minus 30 to plus 180 minutes; the dq_results table. Still to do: the volume test over 4 weeks, the public quality page, and the nightly build by 04:00. Gate: the data-quality page green for 7 straight days."
+        "alt": "Phase 2 tasks by part, gate passed 7 December over 30 November to 6 December (R2-02); built tasks ticked in teal. Gold models: fct_stop_arrival, the last prediction before the stop dropped, with the bus a median 48 m away; fct_headway with a bunching flag; fct_trip_outcome, which counts a trip as a ghost only where its operator has realtime that day; mart_route_reliability, with excess wait still to come; all built. Quality tests: referential integrity, 99.7% of bus trips match against a 95% bar; plausibility and delay sanity, 99.9% of delays within minus 30 to plus 180 minutes; the train timetable check judged on unaltered runs only, since 242 of 244 timed train rows were altered runs; all built. Still to do: the volume test over 4 weeks. Publish: the dq_results table and the nightly build, one service day at a time then the gate check, built; the public quality page still to do. Gate passed 7 December: 7 green days in a row, 30 November to 6 December, 5 modes checked every day."
       },
       "notes": {
         "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
         "script": [
           "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
-          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020.",
-          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050."
+          "Source: project plan \u00a7Architecture and stack, \u00a7Data model and data quality, \u00a7Phased plan, \u00a7Portfolio deliverables; repo D-015, D-018, D-020.",
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md"
@@ -1796,14 +1801,15 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase3-plan.png",
-        "alt": "Phase 3 plan, building on replayed S3 hours, gate about 13 December; built tasks ticked in teal. Ghost trips: tracker built, 0.45% of judged trips missing on Monday 23 November (report R3-01); hand-check of 40 trips done, none lost by the pipeline. Bunching radar: headway view built; bunching hot spots built, 2,274 bus bunches on Monday with a 3 to 7 pm peak. Map replay: a service day replayed, 48 Sydney hours with positions every 30 seconds, built. Serving: Evidence dashboard pages built, hosting still to do; a flagship portfolio card, still to do. Gate: ghost flags hand-checked on 20 trips."
+        "alt": "Phase 3 plan, building on replayed S3 hours, gate about 13 December; built tasks ticked in teal. Ghost trips: tracker built, 0.45% of judged trips missing on Monday 23 November (report R3-01); hand-check of 40 trips done, none lost by the pipeline; cancelled trains no longer read as ghosts, 4 false flags fixed (I-35). Bunching radar: headway view built; bunching hot spots built, 2,274 bus bunches on Monday with a 3 to 7 pm peak. Map replay: a service day replayed, 48 Sydney hours with positions every 30 seconds, built. Serving: Evidence dashboard pages built, hosting still to do; a flagship portfolio card, still to do. Gate: ghost flags hand-checked on 20 trips."
       },
       "notes": {
         "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
         "script": [
           "Built-task ticks and figures from report R3-01 (interim), main 5a1b918 (PR 33), gold 9928028.",
           "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
-          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020."
+          "Source: project plan \u00a7Architecture and stack, \u00a7Data model and data quality, \u00a7Phased plan, \u00a7Portfolio deliverables; repo D-015, D-018, D-020.",
+          "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture."
         ],
         "references": [
           "sources.md"
@@ -1830,7 +1836,7 @@
         "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
         "script": [
           "Drafts from the plan, not commitments. Confirm or change at the previous gate.",
-          "Source: project plan §Architecture and stack, §Data model and data quality, §Phased plan, §Portfolio deliverables; repo D-015, D-018, D-020."
+          "Source: project plan \u00a7Architecture and stack, \u00a7Data model and data quality, \u00a7Phased plan, \u00a7Portfolio deliverables; repo D-015, D-018, D-020."
         ],
         "references": [
           "sources.md"
@@ -2005,7 +2011,7 @@
           "x": 0.95,
           "y": 0.385,
           "title": "Why store changes only?",
-          "text": "Measured 18 Nov: train predictions shrink **6–27×**, bus predictions only **2–3.4×** by day, likely because a delay updates every later stop."
+          "text": "Measured 18 Nov: train predictions shrink **6\u201327\u00d7**, bus predictions only **2\u20133.4\u00d7** by day, likely because a delay updates every later stop."
         },
         {
           "figure": "L",
@@ -2053,7 +2059,7 @@
           "x": 0.47,
           "y": 0.28,
           "title": "Why three facts, three grains?",
-          "text": "Each answers one question at its own grain: **trip × day** (did it run?), **trip × stop × lead time** (was the prediction right?), **bus pair × stop** (bunched?)."
+          "text": "Each answers one question at its own grain: **trip \u00d7 day** (did it run?), **trip \u00d7 stop \u00d7 lead time** (was the prediction right?), **bus pair \u00d7 stop** (bunched?)."
         },
         {
           "figure": "L",
@@ -2114,7 +2120,7 @@
         {
           "id": "co",
           "path": "assets/project/cost-runway.png",
-          "title": "Monthly cost, credit runway and the Phase 1 host¹",
+          "title": "Monthly cost, credit runway and the Phase 1 host\u00b9",
           "alt": "Three panels. Where the money goes: EC2 t3.small USD 23 a month including IPv4, the 80 GB disk USD 5, the TfNSW API USD 0, and a hatched S3 raw archive segment estimated at about USD 5 a month by February, after 3 months of growth. The disk now keeps 3 days of raw, so 80 GB is enough. The USD 100 credit lasts about 3.5 months from 17 Nov at USD 28 a month, running out in early March 2027. Spark benchmark host with 8 to 16 GB: AWS EC2 USD 50+ a month, over the AUD 30 budget; Hetzner VM about AUD 21 a month, inside it; choose before the credits end, with Hetzner as the fallback. Logos of Transport for NSW, AWS and Hetzner mark each provider."
         }
       ],
@@ -2142,7 +2148,7 @@
         }
       ],
       "caption": "",
-      "note": "¹ Paid from AWS new-account Free plan credits. S3 is the D-026 estimate; Phase 1 prices are estimates from the direction notes.",
+      "note": "\u00b9 Paid from AWS new-account Free plan credits. S3 is the D-026 estimate; Phase 1 prices are estimates from the direction notes.",
       "takeaway": "Choose the **host for after the credits** before they run out; Spark needs a big host only **on demand**.",
       "source_in_notes": true,
       "notes": {
@@ -2170,7 +2176,7 @@
         {
           "id": "pc",
           "path": "assets/project/platform-cost.png",
-          "title": "Estimated monthly cost, same workload, USD¹",
+          "title": "Estimated monthly cost, same workload, USD\u00b9",
           "alt": "Range chart with each platform's logo beside its name of estimated monthly cost for the same workload. Our budget stack, a VM with Iceberg on S3, DuckDB and dbt, about USD 33. AWS-native with Athena and Glue on the same Iceberg on S3, USD 35 to 60. BigQuery, with raw crossing from AWS, USD 35 to 55. Snowflake Standard in AWS Sydney, USD 120 to 200. Databricks serverless jobs and SQL on Premium, USD 120 to 250. Every total keeps the USD 28 collector VM. Workload: 12 feeds, about 150 GB of raw a month, about 730 hourly loads and one nightly gold build."
         }
       ],
@@ -2191,7 +2197,7 @@
         }
       ],
       "caption": "",
-      "note": "¹ Estimates from list prices read 24 Nov 2026; Databricks rates from secondary sources.",
+      "note": "\u00b9 Estimates from list prices read 24 Nov 2026; Databricks rates from secondary sources.",
       "takeaway": "At **5 GB a day**, budget wins; paid pays off with **more data, users or streaming**.",
       "source_in_notes": true,
       "notes": {
@@ -2466,7 +2472,7 @@
       "id": "credits",
       "layout": "references",
       "title": "Image credits",
-      "subtitle": "Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo © State of New South Wales (Transport for NSW).",
+      "subtitle": "Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo \u00a9 State of New South Wales (Transport for NSW).",
       "accent": "slate",
       "section": "Appendix",
       "topic": "Image credits",
@@ -2490,7 +2496,7 @@
           "url": "https://commons.wikimedia.org/wiki/File:Central_Station_Departures_Board_Sydney.jpg"
         },
         {
-          "label": "Journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted",
+          "label": "Journalists: Michal B\u011blka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted",
           "url": "https://commons.wikimedia.org/wiki/File:BBC_Broadcasting_House_newsroom_2013.jpg"
         },
         {

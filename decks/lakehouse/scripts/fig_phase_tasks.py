@@ -13,7 +13,7 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Benchmark',['Redpanda, on demand','Spark Streaming, same feeds','Compare latency, cost, ops']),
       ('Lakehouse',['+Light worker writes bronze','+Silver positions, stop times','+Alerts SCD2, tolerant proto','+Compaction, snapshot expiry'])],
       'Replay of bronze rebuilds silver identically'),
-    ('Phase 2','Reliability marts','Weeks 4 to 5','hub',False,[
+    ('Phase 2','Reliability marts','Weeks 4 to 5','hub',True,[
       ('Models',['+dbt on DuckDB','+Stop arrivals, headways','+Trip outcomes','+Route reliability mart']),
       ('Quality',['+Match rate above 95%','+Plausibility, delay sanity','+dq_results table','Public quality page'])],
       'DQ page green for 7 straight days'),
