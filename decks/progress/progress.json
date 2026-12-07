@@ -6,12 +6,12 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-07",
-    "as_of_label": "7 December 2026, 00:30 UTC (11:30 am Sydney)",
-    "version": "v30",
-    "repo_commit": "8e53b12",
+    "as_of_label": "7 December 2026, 02:30 UTC (1:30 pm Sydney)",
+    "version": "v31",
+    "repo_commit": "a8fc0c2",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 and 1 passed their gates. Phase 2 reached 7 days but for a 6-minute TfNSW outage on 6 Dec; the Phase 0 outage rule now applies (D-081)",
+  "headline": "Phases 0, 1 and 2 passed their gates. Phase 2: 30 Nov to 6 Dec green, 7 days in a row (D-082, R2-02)",
   "phases": [
     {
       "id": "0",
@@ -32,8 +32,8 @@
     {
       "id": "2",
       "name": "Reliability marts",
-      "state": "running",
-      "note": "30 Nov to 5 Dec green; 6 Dec red on a 6-minute TfNSW outage (I-34). The Phase 0 outage allowance now applies (D-081): with 6 Dec rebuilt, 7 green days.",
+      "state": "passed",
+      "note": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 in a row. 6 Dec's TfNSW outage (I-34) allowed as in Phase 0 (D-081).",
       "gate": "DQ page green 7 days",
       "target": "~7 Dec"
     },
@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "80",
+      "value": "81",
       "label": "decisions logged",
-      "detail": "D-001 to D-081 (no D-050)"
+      "detail": "D-001 to D-082 (no D-050)"
     },
     {
-      "value": "71",
+      "value": "72",
       "label": "pull requests merged",
-      "detail": "main 8e53b12, 7 Dec"
+      "detail": "main a8fc0c2, 7 Dec"
     },
     {
       "value": "281",
@@ -88,12 +88,12 @@
   ],
   "next_steps": [
     {
-      "when": "After PR #74",
-      "what": "Rebuild 6 Dec; Phase 2 gate passes if green"
+      "when": "Now",
+      "what": "Check 4 train trips newly never seen after D-079"
     },
     {
-      "when": "Then",
-      "what": "R2-02 gate report and decks"
+      "when": "Nightly",
+      "what": "Gold build and gate keep running at 23:30 UTC"
     },
     {
       "when": "~13 Dec",
@@ -542,7 +542,11 @@
         },
         {
           "kind": "done",
-          "text": "D-079 and D-080 deploying; 29 Nov to 6 Dec rebuilding"
+          "text": "D-079 to D-081 deployed; 29 Nov to 6 Dec rebuilt, metro night trips all seen"
+        },
+        {
+          "kind": "done",
+          "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)"
         }
       ]
     }
@@ -1353,7 +1357,13 @@
       "id": "D-081",
       "date": "7 Dec",
       "text": "Phase 2 gate allows short TfNSW outages (Mike)",
-      "state": "proposed"
+      "state": "active"
+    },
+    {
+      "id": "D-082",
+      "date": "7 Dec",
+      "text": "Phase 2 gate passed: 30 Nov to 6 Dec (R2-02)",
+      "state": "active"
     }
   ],
   "prs": [
@@ -1782,6 +1792,12 @@
       "date": "7 Dec",
       "title": "Train agreement on unaltered runs only (D-080)",
       "area": "gold"
+    },
+    {
+      "n": 74,
+      "date": "7 Dec",
+      "title": "Phase 2 gate allows short TfNSW outages (D-081)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -1826,6 +1842,13 @@
       "date": "21 Nov",
       "kind": "Phase report (PDF)",
       "status": "Interim, merged (PR #22)"
+    },
+    {
+      "id": "R2-02",
+      "title": "Phase 2 seven-day quality gate",
+      "date": "7 Dec",
+      "kind": "Phase report",
+      "status": "Final: pass (D-082)"
     },
     {
       "id": "R3-01",
@@ -2096,6 +2119,11 @@
       "version": "v30",
       "date": "7 Dec 2026",
       "text": "6 Dec TfNSW outage (I-34) and the gold outage allowance (D-081); PR #72 merged and deployed."
+    },
+    {
+      "version": "v31",
+      "date": "7 Dec 2026",
+      "text": "Phase 2 gate passed (D-082, R2-02); PR #74 merged and deployed; 6 Dec rebuilt green."
     }
   ],
   "incident_source": {
@@ -2179,8 +2207,8 @@
       },
       {
         "item": "Phase 2 gate check: 7 green service days in a row",
-        "result": "Live nightly; 6 green days (30 Nov to 5 Dec)",
-        "ref": "D-057"
+        "result": "Passed 7 Dec: 30 Nov to 6 Dec green",
+        "ref": "D-082"
       },
       {
         "item": "Train timetable agreement: disagreements are the feed’s re-plans of altered runs; version and stop mapping ruled out",
@@ -2188,13 +2216,13 @@
         "ref": "D-080"
       },
       {
-        "item": "A full day of every mode, volume test, public quality page",
-        "result": "Starts when the live worker runs (D-039)",
+        "item": "Volume test and public quality page",
+        "result": "Wait for four weeks of silver and the dashboard host",
         "ref": "",
         "open": true
       }
     ],
-    "status": "Gold live and nightly since 1 Dec. 30 Nov to 5 Dec green after D-073, D-075 to D-078: 6 days in a row. Train timetable agreement explained (docs/reports/train-schedule-agree-20261206.md)."
+    "status": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 days in a row, every day rebuilt on the deployed fixes (D-077 to D-081). Warnings only: light rail has no arrivals yet (O-04), train agreement under 100 rows (D-080)."
   },
   "roadmap": {
     "start": "2026-11-16",
