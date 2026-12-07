@@ -187,6 +187,22 @@ models:
         config:
           meta: {unit: "share 0-1"}
 
+  - name: dq_day_capture
+    description: >
+      How far trip updates were captured when each service day was last
+      built, so the Phase 2 gate (D-057) knows a day closed even after a
+      later rebuild of an older day.
+    columns:
+      - name: service_date
+        description: GTFS service day (Sydney).
+        data_type: DATE
+        config:
+          meta: {unit: "Sydney date"}
+      - name: tu_captured_to
+        description: End of the latest trip-update capture stretch in the build that last wrote this day (stg_capture_window).
+        data_type: TIMESTAMP WITH TIME ZONE
+        config:
+          meta: {unit: "UTC instant"}
   - name: dq_trip_left
     description: >
       Trips leaving the feed (D-036) per service day and mode, for the

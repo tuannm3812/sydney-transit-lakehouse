@@ -315,6 +315,26 @@ def test_a_day_whose_grace_has_not_passed_is_open(db: Path) -> None:
     assert res["streak_days"] == 1
 
 
+def test_a_rebuilt_older_day_does_not_reopen_later_days(db: Path) -> None:
+    # Rebuilding 25 Nov moves the staging window back to 25 Nov; 26 Nov
+    # was built after it closed and keeps that capture (7 Dec 2026)
+    sql(
+        db,
+        "update staging.stg_capture_window"
+        " set covered_to = timestamptz '2026-11-26 00:00:00+00'",
+    )
+    sql(
+        db,
+        "create table gold.dq_day_capture as select * from (values"
+        " (date '2026-11-25', timestamptz '2026-11-26 00:00:00+00'),"
+        " (date '2026-11-26', timestamptz '2026-11-26 21:00:00+00'))"
+        " as t(service_date, tu_captured_to)",
+    )
+    res = run(db)
+    assert [d["status"] for d in res["days"]] == ["green", "green"]
+    assert res["streak_days"] == 2
+
+
 def test_a_red_day_restarts_the_run(tmp_path: Path) -> None:
     db = make_db(tmp_path / "transit.duckdb", (D1, D2, D2 + timedelta(days=1)))
     sql(

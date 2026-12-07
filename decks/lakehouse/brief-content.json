@@ -1690,7 +1690,7 @@
       "notes": {
         "purpose": "Show the architecture choice was tested, not assumed.",
         "script": [
-          "Source: repo docs/reports/spark-benchmark-20261207.md (R1-04), D-083 and I-36, PR 73 (branch claude/bench-pin, 5006c9f). m7i-flex.large, 2 vCPU, 8 GB. Paced run p95 broker-to-commit 8.2 to 19.4 s per feed, maxima 125 to 146 s on hourly compaction; flat out 3.71 h (6.5 times real time) at 50 snapshots per batch; peaks from docker stats: Spark paced 4,809 MB, flat out 6,030 MB; worker replay 47 min, 789 MiB peak (section 3.3). worker verify 672 of 672 table-hours identical against each Spark run.",
+          "Source: repo docs/reports/spark-benchmark-20261207.md (R1-04), D-083 and I-37, PR 73 (branch claude/bench-pin, 5006c9f). m7i-flex.large, 2 vCPU, 8 GB. Paced run p95 broker-to-commit 8.2 to 19.4 s per feed, maxima 125 to 146 s on hourly compaction; flat out 3.71 h (6.5 times real time) at 50 snapshots per batch; peaks from docker stats: Spark paced 4,809 MB, flat out 6,030 MB; worker replay 47 min, 789 MiB peak (section 3.3). worker verify 672 of 672 table-hours identical against each Spark run.",
           "The worker's 26.8 s is from its own gate (R1-03, D-064), measured to the pre-commit stamp, not the same instrument as Spark's broker-to-commit; say so if asked."
         ],
         "references": [
