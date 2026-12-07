@@ -17,12 +17,12 @@ def wrap(d,text,font,width):
         else: out.append(line); line=w
     return out+[line]
 STEPS=[
- ('Run gold every night','hub','Built 2 Dec',BLUE,'Reliability marts for buses, trains, metro, light rail, ferries',
-  [('done','Phase 1 gate passed: 672 of 672 table-hours identical'),('done','Gold builds one service day at a time'),('done','Nightly build, then the gate check')]),
- ('Pass the Phase 2 gate','schedule','About 9 Dec',BLUE,'The data-quality page green 7 days straight',
-  [('done','First marts pass on real bus hours'),('done','Gate check judges every mode, every day'),('todo','Seven green days in a row')]),
- ('Ghosts and bunching','directions_bus','About 13 Dec',GREY,'Ghost-bus tracker and bunching radar on the live tables',
-  [('done','First real days: 0.45% of trips missing'),('done','40 trips hand-checked, 0 lost'),('todo','20 ghost flags checked on history')]),
+ ('Pass the Phase 2 gate','hub','Passed 7 Dec',BLUE,'The data-quality page green 7 days straight',
+  [('done','Nightly gold, then the gate check'),('done','Seven green days: 30 Nov to 6 Dec'),('done','Trains judged on unaltered runs only')]),
+ ('Ghosts and bunching','directions_bus','About 13 Dec',BLUE,'Ghost-bus tracker and bunching radar on the live tables',
+  [('done','First real days: 0.45% of trips missing'),('done','Cancelled trains no longer read as ghosts'),('todo','20 ghost flags checked on history')]),
+ ('Analyst, then launch','psychology','About 20 Dec',GREY,'Text-to-SQL analyst held to a 30-question eval',
+  [('todo','At least 80% of the eval set'),('todo','Write-up, demo and portfolio card')]),
  ('Pick the long-term host','dns','Before early March 2027',GREY,'Spark benchmarked; the host after the credits',
   [('done','Benchmark day: same tables, 6x the memory'),('done','Light worker stays in production'),('todo','AWS or Hetzner, before credits end')]),
 ]

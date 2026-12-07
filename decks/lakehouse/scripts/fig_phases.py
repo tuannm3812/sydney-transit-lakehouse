@@ -10,8 +10,8 @@ f=lambda s,b=False: ImageFont.truetype(FB if b else FR,s)
 W,H=2400,1011; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 phases=[('Phase 0','Collect first','stream',['Collector on EC2','Raw snapshots','SLA checks'],['7 days at 99%','capture; quota','confirmed'],'done',0,12,0),
  ('Phase 1','Build the lakehouse','storage',['Light worker','Bronze and silver','Backfill from S3'],['Replay of bronze','rebuilds silver','identically'],'done',12,16,0),
- ('Phase 2','Reliability marts','hub',['dbt gold marts','DQ tests','Public quality page'],['DQ page green','for 7 straight','days'],'run',14,23,1),
- ('Phase 3','Headline product','directions_bus',['Ghost trips','Bunching radar','Map replay'],['Ghost flags','hand-checked','on 20 trips'],'plan',9,27,2),
+ ('Phase 2','Reliability marts','hub',['dbt gold marts','DQ tests','Public quality page'],['DQ page green','for 7 straight','days'],'done',14,23,1),
+ ('Phase 3','Headline product','directions_bus',['Ghost trips','Bunching radar','Map replay'],['Ghost flags','hand-checked','on 20 trips'],'run',9,27,2),
  ('Phase 4','Analyst, launch','psychology',['Text-to-SQL','Eval set, write-up','Portfolio card'],['At least 80% of','a 30-question','eval set'],'plan',21,34,0)]
 x0=0; ND=35; dw=(W-6)/ND; ww=7*dw
 for wk in range(5):
@@ -32,14 +32,14 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
     for l in gate: d.text((x+28,y),l,font=f(37),fill=BODY); y+=54
     sy=CB-196
     if st=='done':
-        t1,t2,t3={0:('Passed 28 Nov','All 12 feeds above 99%','lowest 99.84%'),1:('Passed 29 Nov','672 of 672 table-hours','identical on replay')}[i]
+        t1,t2,t3={0:('Passed 28 Nov','All 12 feeds above 99%','lowest 99.84%'),1:('Passed 29 Nov','672 of 672 table-hours','identical on replay'),2:('Passed 7 Dec','7 green days in a row','30 Nov to 6 Dec')}[i]
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=TEAL)
         paste(im,'check_circle','white',34,x+34,sy+16); d.text((x+78,sy+14),t1,font=f(32,True),fill='white')
         d.text((x+34,sy+64),t2,font=f(28,True),fill='white'); d.text((x+34,sy+104),t3,font=f(28),fill='white')
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
-        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Nightly gold, then',font=f(28,True),fill='white')
-        d.text((x+34,sy+104),'7 days; gate about 9 Dec',font=f(26),fill='white')
+        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'20 ghost flags checked',font=f(28,True),fill='white')
+        d.text((x+34,sy+104),'on history; about 13 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
         hot=i==3
@@ -47,6 +47,6 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+14),lines[0],font=f(32,True),fill=OCHRE if hot else BODY)
         d.text((x+34,sy+64),lines[1],font=f(28,True),fill=INK); d.text((x+34,sy+104),lines[2],font=f(28),fill=BODY)
 # we are here pin on the week bar
-hx=x0+dw*17.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
-d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 3 Dec',font=f(26,True),fill='white')
+hx=x0+dw*21.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
+d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 7 Dec',font=f(26,True),fill='white')
 im.save(A+'project/phased-plan-wide.png'); print(W,H)

@@ -442,3 +442,10 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Slide 26 step 4 becomes "Pick the long-term host" with the benchmark done. Decisions slide: 82 logged, to 7 Dec.
 - Committed to PR 73's branch per the repo rule (deck updates ride with the result PR).
 - Build 0/0/0; slides 26, 28, 32, 50 rendered.
+
+## v105, 7 Dec 2026: Phase 2 gate passed; trains (main 4343aac)
+- Verified on main 4343aac: D-082 / R2-02 (30 Nov to 6 Dec green, 7 in a row; 5 modes every day), D-080 (PR 72, trains judged on never-altered runs), I-35 (PR 75, cancelled trains no longer false ghosts), I-36 (PR 76).
+- Slides 3, 9, 15, 26, 30, 33, 35 updated: Phase 2 passed (teal), Phase 3 current, pins at 7 Dec, next steps = Phase 2 done, ghosts and bunching, analyst and launch, host. Phase 2 plan slide retitled as passed; stale "waits for a memory fix" text removed; train check and nightly build ticked. Phase 3 plan adds the cancelled-trains fix.
+- Milestones: the Phase 2 "passed 7 Dec" label moved clear of the "we are here" line.
+- Decisions count stays 82: the deck branch carries PR 73 (D-083).
+- Build 0/0/0; slides 3, 9, 15, 26, 30, 33, 35 rendered.

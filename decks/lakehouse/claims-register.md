@@ -429,3 +429,15 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | "6 times the memory" | R1-04 summary ("about 6 times the memory") |
 | Light worker stays production; Spark stays a benchmark | D-083 |
 | 82 decisions logged | docs/3_decisions.md on PR 73: D-001 to D-083, no D-050 |
+
+## v105, 7 Dec 2026: Phase 2 gate (main 4343aac; R2-02, D-080, D-082, I-35)
+| Claim on the face | Source |
+|---|---|
+| Phase 2 gate passed 7 Dec | D-082; R2-02 (gate ran 7 Dec 01:39 UTC = 12:39 pm Sydney) |
+| 7 green days in a row, 30 Nov to 6 Dec | R2-02 summary; docs/reports/gold-gate-20261206.json |
+| 5 modes checked every day | R2-02 summary (Bus, Ferries, Light rail, Metro, Trains) |
+| 242 of 244 timed train rows were altered runs | D-080 (30 Nov to 5 Dec: REPLACEMENT or CANCELED before the pass); docs/reports/train-schedule-agree-20261206.md |
+| Trains judged on unaltered runs only | D-080 (PR 72) |
+| Cancelled trains no longer read as ghosts: 4 false flags fixed | I-35 (1 on 1 Dec, 3 on 3 Dec), PR 75 a2eba96 |
+| Phase 3 gate: 20 ghost flags hand-checked, about 13 Dec | STATUS.md Phase 3 gate (D-046); target from D-039..D-044 plan |
+| Analyst gate 80% of 30, launch about 20 Dec | STATUS.md targets (unchanged) |

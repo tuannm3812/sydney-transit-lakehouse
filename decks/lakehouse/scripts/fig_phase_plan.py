@@ -23,13 +23,13 @@ PLANS={
   ('Bronze','database',[('bronze.snapshot','One row per raw file, for lineage and latency (D-027)',1),('Compaction, expiry','Small files merged per closed hour, rows unchanged (D-032)',1)]),
   ('Silver','layers',[('vehicle_position','Change-only against the previous snapshot (D-027)',1),('stop_prediction','Stored relative to the trip delay: 55% of rows at peak (D-028)',1),('alert','Type 2 history, TfNSW field repaired (D-030)',1),('timetable','Versions share stop patterns (D-029)',1)])],
   'Passed 29 Nov: 672 of 672 table-hours identical; replay peak 562 MB of a 650 MB cap'),
-'phase2-plan.png':('Groundwork merged to main: tested on two real bus hours (R2-01); the worker is live; nightly gold waits for the per-day build (D-060)',GREY,[
+'phase2-plan.png':('Nightly gold for every mode; gate passed 7 Dec over 30 Nov to 6 Dec (R2-02)',BLUE,[
   ('Gold models','hub',[('fct_stop_arrival','Last prediction before the stop dropped; the bus a median 48 m away',1),('fct_headway','Gap between consecutive vehicles, with a bunching flag',1),('fct_trip_outcome','Ran, partial, cancelled or never seen; ghosts only where the operator has realtime',1),('mart_route_reliability','On-time share and delay by route, day and hour; excess wait to come',1)]),
-  ('Quality tests','check_circle',[('Referential integrity','99.7% of bus trips match the day\'s timetable, bar 95%',1),('Plausibility, delay sanity','Positions inside NSW; 99.9% of delays within -30 to +180 min',1),('Volume','Rows within 3 standard deviations of the same hour over 4 weeks',0)]),
-  ('Publish','public',[('dq_results table','Every model and test result from each build',1),('Public quality page','Capture rate, freshness and test results',0),('Nightly build by 04:00','Gold for the previous day; waits for the per-day build (D-060)',0)])],
-  'Data-quality page green for 7 straight days'),
-'phase3-plan.png':('First real days built on replayed S3 hours (R3-01); gate about 13 Dec',GREY,[
-  ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Hand-check','40 trips checked, 0 lost by the pipeline',1)]),
+  ('Quality tests','check_circle',[('Referential integrity','99.7% of bus trips match the day\'s timetable, bar 95%',1),('Plausibility, delay sanity','Positions inside NSW; 99.9% of delays within -30 to +180 min',1),('Train timetable check','Judged on unaltered runs: 242 of 244 timed train rows were altered runs',1),('Volume','Rows within 3 standard deviations of the same hour over 4 weeks',0)]),
+  ('Publish','public',[('dq_results table','Every model and test result from each build',1),('Public quality page','Capture rate, freshness and test results',0),('Nightly build','Gold for the previous day, one service day at a time, then the gate check',1)])],
+  'Passed 7 Dec: 7 green days in a row, 30 Nov to 6 Dec, 5 modes checked every day'),
+'phase3-plan.png':('First real days built on replayed S3 hours (R3-01); gate about 13 Dec',BLUE,[
+  ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Hand-check','40 trips checked, 0 lost by the pipeline',1),('Cancelled trains','No longer read as ghosts: 4 false flags fixed (I-35)',1)]),
   ('Bunching radar','analytics',[('Headway view','Actual against scheduled headways from fct_headway',1),('Bunching hot spots','2,274 bus bunches on Mon 23 Nov, peak 3 to 7 pm',1)]),
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Evidence pages built from SQL; hosting still to do',1),('Portfolio link','Flagship card on the portfolio site')])],
@@ -41,7 +41,7 @@ PLANS={
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
     W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name=='phase1-plan.png' else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
     d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
     if p1:
         lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30
