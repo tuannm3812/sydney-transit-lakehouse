@@ -436,3 +436,9 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Figure scripts now resolve paths from their own folder (ROOT), so the deck builds from decks/lakehouse/ in the repo; fig_street reads raw photos from DECK_PHOTOS.
 - Repo copy: decks/lakehouse/ (source, assets with OFL fonts, compressed PDF 8.6 MB). From now on each result PR updates the repo copy (AGENTS.md rule).
 - Build 0/0/0; slides 9, 15, 26 rendered.
+
+## v104, 7 Dec 2026: Spark benchmark day (in PR 73)
+- New appendix slide 32 (bench): Spark vs light worker on 2 Dec: replay time, peak memory, p95 latency, 672 of 672 identical, verdict (D-083). Appendix contents updated.
+- Slide 26 step 4 becomes "Pick the long-term host" with the benchmark done. Decisions slide: 82 logged, to 7 Dec.
+- Committed to PR 73's branch per the repo rule (deck updates ride with the result PR).
+- Build 0/0/0; slides 26, 28, 32, 50 rendered.

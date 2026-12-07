@@ -23,8 +23,8 @@ STEPS=[
   [('done','First marts pass on real bus hours'),('done','Gate check judges every mode, every day'),('todo','Seven green days in a row')]),
  ('Ghosts and bunching','directions_bus','About 13 Dec',GREY,'Ghost-bus tracker and bunching radar on the live tables',
   [('done','First real days: 0.45% of trips missing'),('done','40 trips hand-checked, 0 lost'),('todo','20 ghost flags checked on history')]),
- ('Benchmark, pick a host','stream','Before early March 2027',GREY,'Redpanda and Spark on demand; the host after the credits',
-  [('done','Rehearsed on a real peak hour'),('todo','One day, about 3 Dec, on 8 to 16 GB'),('todo','AWS or Hetzner, before credits end')]),
+ ('Pick the long-term host','dns','Before early March 2027',GREY,'Spark benchmarked; the host after the credits',
+  [('done','Benchmark day: same tables, 6x the memory'),('done','Light worker stays in production'),('todo','AWS or Hetzner, before credits end')]),
 ]
 W,H=2464,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # key, one row on top
