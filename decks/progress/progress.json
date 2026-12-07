@@ -88,8 +88,8 @@
   ],
   "next_steps": [
     {
-      "when": "Now",
-      "what": "Check 4 train trips newly never seen after D-079"
+      "when": "After PR #75",
+      "what": "Deploy the I-35 fix; rebuild 1 and 3 Dec"
     },
     {
       "when": "Nightly",
@@ -547,6 +547,10 @@
         {
           "kind": "done",
           "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)"
+        },
+        {
+          "kind": "problem",
+          "text": "4 cancelled trains read as never seen: a stray 01:00 feed row (I-35), fixed in PR #75"
         }
       ]
     }
@@ -2123,7 +2127,7 @@
     {
       "version": "v31",
       "date": "7 Dec 2026",
-      "text": "Phase 2 gate passed (D-082, R2-02); PR #74 merged and deployed; 6 Dec rebuilt green."
+      "text": "Phase 2 gate passed (D-082, R2-02); PR #74 merged and deployed; 6 Dec rebuilt green. I-35 found and fixed in the same PR."
     }
   ],
   "incident_source": {
