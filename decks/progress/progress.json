@@ -88,7 +88,7 @@
   ],
   "next_steps": [
     {
-      "when": "After PR #79",
+      "when": "After PR #80",
       "what": "Deploy; rebuild 7 Dec; live gate passes again"
     },
     {
@@ -583,7 +583,7 @@
         },
         {
           "kind": "done",
-          "text": "Both fixed in PR #79; deploy, then rebuild 7 Dec"
+          "text": "Both fixed in PR #80; deploy, then rebuild 7 Dec"
         }
       ]
     }
@@ -2228,7 +2228,7 @@
     {
       "version": "v34",
       "date": "8 Dec 2026",
-      "text": "Live gate red on 8 Dec from two rule bugs (I-38, I-39); fix and D-084 in PR #79; PRs #76 and #77 merged."
+      "text": "Live gate red on 8 Dec from two rule bugs (I-38, I-39); fix and D-084 in PR #80; PRs #76 and #77 merged."
     }
   ],
   "incident_source": {
