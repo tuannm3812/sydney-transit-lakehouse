@@ -117,8 +117,9 @@ def build(
     views = build_views(data_dir, since, until)
     for v in views:
         log.info("view %s over %d files", v.name, v.files)
-    # Short TfNSW outages within D-037 do not break capture (D-081).
-    gaps = upstream.allowed_gaps(
+    # Short TfNSW outages within D-037 (D-081) and stretches of unchanged
+    # polls (D-084) do not break capture.
+    gaps, quiet = upstream.bridged_gaps(
         data_dir,
         since,
         until,
@@ -126,7 +127,9 @@ def build(
     )
     with duckdb.connect(str(paths["db"])) as con:
         upstream.write_gaps(con, gaps)
+        upstream.write_gaps(con, quiet, upstream.QUIET_TABLE)
     log.info("%d upstream gaps within the D-037 allowance", len(gaps))
+    log.info("%d quiet gaps of unchanged polls", len(quiet))
     results = paths["target"] / "run_results.json"
     # A dbt run that fails before it writes its results (a parse error)
     # must not leave the last run's file to be recorded as this one's

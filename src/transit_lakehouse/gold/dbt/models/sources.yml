@@ -898,3 +898,21 @@ sources:
             description: The first successful poll after the outage.
             config:
               meta: {unit: "UTC timestamp"}
+      - name: quiet_gap
+        description: >
+          Gaps between landed snapshots of a realtime feed in which every
+          poll succeeded but the feed was unchanged, so nothing new was
+          landed in bronze. The feed was captured throughout, so a capture
+          stretch does not break across one (D-084). Written from the poll
+          manifest by transit_lakehouse.gold.upstream before each build.
+        columns:
+          - name: feed
+            description: Feed name from config/feeds.toml, e.g. ferries_tripupdates.
+          - name: gap_from
+            description: The last poll that landed a snapshot before the gap.
+            config:
+              meta: {unit: "UTC timestamp"}
+          - name: gap_to
+            description: The first poll that landed a snapshot after the gap.
+            config:
+              meta: {unit: "UTC timestamp"}

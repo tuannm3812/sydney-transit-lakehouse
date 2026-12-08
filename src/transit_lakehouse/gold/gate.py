@@ -277,20 +277,38 @@ def check_build(
     if not _relation_exists(con, DQ_TABLE):
         return [Check("build", None, FAIL, detail="no dq_results table")]
     # Only a full build counts: a later `gold build --select` run holds
-    # a few nodes and must not hide a failed full build.
+    # a few nodes and must not hide a failed full build. A full build
+    # holds every model that any build had recorded by then: a model
+    # added later (dq_day_capture, PR 76) must not make every earlier
+    # build partial, which turned 29 Nov to 6 Dec red on 8 Dec (I-38).
     models = sorted(model_names())
     marks = ", ".join("?" for _ in models)
     run = _rows(
         con,
-        f"select run_id, min(run_at) as run_at from {DQ_TABLE}"
-        " where (service_date_from is null or service_date_from <= ?)"
-        " and (service_date_to is null or service_date_to >= ?)"
-        " and run_at >= ?"
-        " group by run_id"
-        " having count(distinct node) filter ("
-        f"resource_type = 'model' and node in ({marks})) = ?"
-        " order by run_at desc limit 1",
-        (day, day, complete_at, *models, len(models)),
+        f"""
+        with runs as (
+            select
+                run_id,
+                min(run_at) as run_at,
+                max(run_at) as last_at,
+                count(distinct node) filter (
+                    resource_type = 'model' and node in ({marks})
+                ) as held
+            from {DQ_TABLE}
+            where (service_date_from is null or service_date_from <= ?)
+                and (service_date_to is null or service_date_to >= ?)
+                and run_at >= ?
+            group by run_id
+        )
+        select run_id, run_at from runs
+        where held = (
+            select count(distinct d.node) from {DQ_TABLE} d
+            where d.resource_type = 'model' and d.node in ({marks})
+                and d.run_at <= runs.last_at
+        )
+        order by run_at desc limit 1
+        """,  # noqa: S608
+        (*models, day, day, complete_at, *models),
     )
     if not run:
         return [

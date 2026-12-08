@@ -5,13 +5,13 @@
     "subject": "36103 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-07",
-    "as_of_label": "7 December 2026, 03:50 UTC (2:50 pm Sydney)",
-    "version": "v33",
-    "repo_commit": "a2eba96",
+    "as_of": "2026-12-08",
+    "as_of_label": "8 December 2026, 16:30 UTC (3:30 am Sydney, 9 Dec)",
+    "version": "v34",
+    "repo_commit": "99a5cc3",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0, 1 and 2 passed their gates. Phase 2: 30 Nov to 6 Dec green, 7 days in a row (D-082, R2-02)",
+  "headline": "Phases 0, 1 and 2 passed their gates (D-082). The live gate's 8 Dec red came from two rule bugs, not data; both fixed (I-38, I-39)",
   "phases": [
     {
       "id": "0",
@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "82",
+      "value": "83",
       "label": "decisions logged",
-      "detail": "D-001 to D-083 (no D-050)"
+      "detail": "D-001 to D-084 (no D-050)"
     },
     {
-      "value": "74",
+      "value": "76",
       "label": "pull requests merged",
-      "detail": "main a2eba96, 7 Dec"
+      "detail": "main 99a5cc3, 8 Dec"
     },
     {
       "value": "281",
@@ -88,8 +88,8 @@
   ],
   "next_steps": [
     {
-      "when": "Next",
-      "what": "Rebuilt old days no longer reopen later gate days (I-36)"
+      "when": "After PR #80",
+      "what": "Deploy; rebuild 7 Dec; live gate passes again"
     },
     {
       "when": "Nightly",
@@ -563,6 +563,27 @@
         {
           "kind": "done",
           "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "Live gate red: older builds read as partial after a new model (I-38)"
+        },
+        {
+          "kind": "problem",
+          "text": "7 Dec ferry capture 91%: feed frozen upstream 31 min, every poll answered (I-39)"
+        },
+        {
+          "kind": "decision",
+          "text": "Unchanged polls count as capture, as in Phase 0 (D-084)"
+        },
+        {
+          "kind": "done",
+          "text": "Both fixed in PR #80; deploy, then rebuild 7 Dec"
         }
       ]
     }
@@ -1391,6 +1412,12 @@
       "date": "7 Dec",
       "text": "Spark stays a benchmark; light worker stays (R1-04)",
       "state": "active"
+    },
+    {
+      "id": "D-084",
+      "date": "8 Dec",
+      "text": "Unchanged polls count as capture in gold (I-39)",
+      "state": "proposed"
     }
   ],
   "prs": [
@@ -1837,6 +1864,18 @@
       "date": "7 Dec",
       "title": "Phase 2 gate passed (R2-02, D-082); stray train row (I-35)",
       "area": "reports"
+    },
+    {
+      "n": 76,
+      "date": "7 Dec",
+      "title": "Rebuilt old days do not reopen later gate days (I-36)",
+      "area": "gold"
+    },
+    {
+      "n": 77,
+      "date": "7 Dec",
+      "title": "Presentation deck v105: Phase 2 passed",
+      "area": "decks"
     }
   ],
   "evidence": [
@@ -2185,6 +2224,11 @@
       "version": "v33",
       "date": "7 Dec 2026",
       "text": "Spark benchmark day (R1-04, D-083, I-37); PR #73 merged."
+    },
+    {
+      "version": "v34",
+      "date": "8 Dec 2026",
+      "text": "Live gate red on 8 Dec from two rule bugs (I-38, I-39); fix and D-084 in PR #80; PRs #76 and #77 merged."
     }
   ],
   "incident_source": {
