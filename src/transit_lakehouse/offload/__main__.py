@@ -1,4 +1,4 @@
-"""``python -m transit_lakehouse.offload upload|prune`` (D-026).
+"""``python -m transit_lakehouse.offload upload|prune|public`` (D-026).
 
 Bucket and region come from ``OFFLOAD_BUCKET`` and ``AWS_REGION``.
 Credentials come from the EC2 instance role; no keys are stored.
@@ -18,7 +18,7 @@ from transit_lakehouse.offload import core
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("command", choices=["upload", "prune"])
+    parser.add_argument("command", choices=["upload", "prune", "public"])
     parser.add_argument(
         "--data-dir",
         type=Path,
@@ -50,6 +50,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(f"bucket {args.bucket} reachable")
     now = datetime.now(UTC)
+    if args.command == "public":
+        # Its own files only, so it never waits on the hourly upload.
+        res = core.upload_public(
+            args.data_dir, s3, args.bucket, dry_run=args.dry_run
+        )
+        print(
+            f"public: {res.uploaded} done, {res.skipped} already done, "
+            f"{res.failed} failed, {res.bytes:,} bytes"
+        )
+        return 1 if res.failed else 0
     try:
         with core.offload_lock(args.data_dir):
             res = _run(args, s3, now)
