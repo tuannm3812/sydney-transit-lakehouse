@@ -31,11 +31,14 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import tarfile
+import tempfile
 import zlib
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Protocol
 
 import duckdb
 from google.protobuf.message import DecodeError
@@ -43,6 +46,135 @@ from google.protobuf.message import DecodeError
 from transit_lakehouse.worker.decode import _envelope, read_payload
 
 SYDNEY = "Australia/Sydney"
+
+
+class TarSource(Protocol):
+    """Where the offloaded hour tars live (``worker.replay.S3Tars``)."""
+
+    def fetch(self, key: str, dest: Path) -> bool:
+        """Copy one object to ``dest``; False when it does not exist."""
+
+
+class RawFiles:
+    """Raw snapshot bytes by path, from disk or the offloaded hour tars.
+
+    The prune deletes local raw hours after 3 days (D-026), so a gate
+    run on backfilled history finds most of its window gone. With a
+    ``source``, a file that is not on disk is read from its hour's tar
+    (``raw/feed=…/date=…/hour=HH.tar``): each tar is fetched once into
+    ``scratch`` and read in place. Nothing is unpacked into
+    ``data/raw``, so the live worker and the prune never see these
+    files, and :meth:`release` drops tars the check has moved past.
+    """
+
+    def __init__(
+        self,
+        data_dir: Path,
+        source: TarSource | None = None,
+        scratch: Path | None = None,
+    ) -> None:
+        self.data_dir = data_dir
+        self.source = source
+        self._scratch = scratch
+        self._own: tempfile.TemporaryDirectory | None = None
+        # key -> (open tar, members by name), or None if no such tar
+        self._tars: dict[str, tuple[tarfile.TarFile, dict] | None] = {}
+        self._bad: set[str] = set()
+        self.tars_fetched = 0
+
+    def read(self, rel: str) -> bytes | None:
+        """The payload of one raw file; None when it cannot be found."""
+        path = self.data_dir / rel
+        if path.exists():
+            return read_payload(path)
+        if self.source is None:
+            return None
+        key, name = tar_key(rel)
+        if key is None:
+            return None
+        opened = self._open(key)
+        if opened is None:
+            return None
+        tar, members = opened
+        member = members.get(name)
+        if member is None:
+            return None
+        fh = tar.extractfile(member)
+        if fh is None:
+            return None
+        data = fh.read()
+        return gzip.decompress(data) if name.endswith(".gz") else data
+
+    def _open(self, key: str):
+        if key in self._tars:
+            return self._tars[key]
+        if key in self._bad:
+            raise tarfile.ReadError(f"unreadable tar {key}")
+        dest = self._dir() / key.replace("/", "_")
+        opened = None
+        if self.source.fetch(key, dest):
+            self.tars_fetched += 1
+            try:
+                # closed by release() or close()
+                tar = tarfile.open(dest)  # noqa: SIM115
+            except tarfile.TarError:
+                # every file of the hour then counts as unreadable
+                self._bad.add(key)
+                dest.unlink(missing_ok=True)
+                raise
+            opened = (tar, {m.name: m for m in tar.getmembers()})
+        self._tars[key] = opened
+        return opened
+
+    def _dir(self) -> Path:
+        if self._scratch is None:
+            self._own = tempfile.TemporaryDirectory(prefix="handcheck-")
+            self._scratch = Path(self._own.name)
+        self._scratch.mkdir(parents=True, exist_ok=True)
+        return self._scratch
+
+    def release(self, before: datetime) -> None:
+        """Close and delete the tars of hours that end by ``before``."""
+        for key in list(self._tars):
+            hour = tar_hour(key)
+            if hour is None or hour + timedelta(hours=1) > before:
+                continue
+            opened = self._tars.pop(key)
+            if opened is not None:
+                opened[0].close()
+                (self._dir() / key.replace("/", "_")).unlink(missing_ok=True)
+
+    def close(self) -> None:
+        for opened in self._tars.values():
+            if opened is not None:
+                opened[0].close()
+        self._tars.clear()
+        if self._own is not None:
+            self._own.cleanup()
+            self._own = None
+        elif self._scratch is not None:
+            for p in self._scratch.glob("raw_feed=*.tar"):
+                p.unlink(missing_ok=True)
+
+
+def tar_key(rel: str) -> tuple[str | None, str]:
+    """The offload tar key and member name of a raw file (D-026)."""
+    path = Path(rel)
+    parent = path.parent.as_posix()
+    if not parent.startswith("raw/feed=") or "/hour=" not in parent:
+        return None, path.name
+    return f"{parent}.tar", path.name
+
+
+def tar_hour(key: str) -> datetime | None:
+    parts = dict(p.split("=", 1) for p in key.split("/") if "=" in p)
+    try:
+        return datetime.strptime(
+            f"{parts['date']}T{parts['hour'].removesuffix('.tar')}+0000",
+            "%Y-%m-%dT%H%z",
+        )
+    except (KeyError, ValueError):
+        return None
 
 
 @dataclass
@@ -132,10 +264,22 @@ def gather(
     trips: list[dict],
     pad_minutes: int = 30,
     near_m: float = 300.0,
+    raw: RawFiles | None = None,
 ) -> list[Evidence]:
-    """Collect the evidence for each sampled trip."""
-    out = []
-    for t in trips:
+    """Collect the evidence for each sampled trip.
+
+    Trips are worked through in start order, so the hour tars fetched
+    for one (``raw`` with a source) can be dropped once the check has
+    moved past them; the sheet keeps the sample's order.
+    """
+    raw = raw or RawFiles(data_dir)
+    pad = timedelta(minutes=pad_minutes)
+    order = sorted(
+        range(len(trips)), key=lambda i: trips[i]["sched_start_utc"]
+    )
+    found: dict[int, Evidence] = {}
+    for i in order:
+        t = trips[i]
         ev = Evidence(
             trip_id=t["trip_id"],
             start_date=t["start_date"],
@@ -154,19 +298,22 @@ def gather(
             stops_done=t["stops_done"],
             route_trips_seen=t["route_trips_seen"] or 0,
         )
-        lo = ev.sched_start_utc - timedelta(minutes=pad_minutes)
-        hi = ev.sched_end_utc + timedelta(minutes=pad_minutes)
-        _raw(con, data_dir, ev, lo, hi)
+        lo = ev.sched_start_utc - pad
+        hi = ev.sched_end_utc + pad
+        raw.release(lo)
+        _raw(con, data_dir, ev, lo, hi, raw)
         _silver(con, ev, lo, hi)
         if ev.ghost_kind == "missing":
             _untracked(con, ev, near_m)
         _alerts(con, ev, lo, hi)
         ev.reading, ev.why = reading(ev)
-        out.append(ev)
-    return out
+        found[i] = ev
+    return [found[i] for i in range(len(trips))]
 
 
-def _raw(con, data_dir: Path, ev: Evidence, lo, hi) -> None:
+def _raw(
+    con, data_dir: Path, ev: Evidence, lo, hi, raw: RawFiles | None = None
+) -> None:
     files = con.execute(
         "select source_file, fetched_at from bronze.snapshot"
         " where mode = ? and kind in ('trip_updates', 'vehicle_positions')"
@@ -174,19 +321,26 @@ def _raw(con, data_dir: Path, ev: Evidence, lo, hi) -> None:
         [ev.mode, lo, hi],
     ).fetchall()
     needle = ev.trip_id.encode()
+    raw = raw or RawFiles(data_dir)
     for rel, fetched in files:
-        path = data_dir / rel
-        if not path.exists():
-            # Pruned (D-026) or not downloaded: counted, so the reading
-            # can say the evidence is incomplete instead of clean.
-            ev.raw_files_missing += 1
-            continue
         try:
-            payload = read_payload(path)
-        except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
+            payload = raw.read(rel)
+        except (
+            OSError,
+            EOFError,
+            gzip.BadGzipFile,
+            zlib.error,
+            tarfile.TarError,
+        ):
             # A corrupt or half-written file: counted with the missing
             # ones, so it blocks a clean reading instead of crashing.
             ev.raw_files_unreadable += 1
+            continue
+        if payload is None:
+            # Pruned (D-026) and not in its hour tar, or no tar source:
+            # counted, so the reading says the evidence is incomplete
+            # instead of clean.
+            ev.raw_files_missing += 1
             continue
         ev.raw_files_scanned += 1
         if carries_trip(payload, needle):
@@ -353,8 +507,8 @@ def reading(ev: Evidence) -> tuple[str, str]:
         return (
             "raw_incomplete",
             f"{absent} of {absent + ev.raw_files_scanned} raw files "
-            "are not on disk or unreadable; extract the hour tars "
-            "from object storage and run the check again before a verdict",
+            "are not on disk or unreadable; read the hour tars from "
+            "object storage (--bucket) and run the check again",
         )
     if ev.other_start_dates:
         return (

@@ -39,7 +39,14 @@ cd dashboard && npm ci && npm run sources && npm run build  # dashboard/README.m
 3. **Untracked vehicles** (missing trips): vehicles with no trip within 300 m of the first stop within 10 minutes of the start.
 4. **Alerts** naming the trip or its route, and the number of other trips of the route seen that day.
 
-The automatic reading is one of `pipeline_miss`, `raw_incomplete`, `start_date_mismatch`, `alert_explains`, `untracked_vehicle`, `consistent_ghost`, `consistent_vanish` or `no_raw`. `raw_incomplete` means some raw files of the window are not on disk (pruned after 3 days, D-026): extract the hour tars and rerun before a verdict. A raw hit must be the trip's own id in a trip update or vehicle, and only alerts still in the feed during the trip count (D-052). The person checking confirms or overrules each row in the sheet's verdict column, and the Phase 3 report quotes the agreement.
+On backfilled history the prune (D-026) has deleted most raw files of the window from the host. With `--bucket` (default `OFFLOAD_BUCKET`), a file that is not on disk is read from its hour tar in object storage: each tar is fetched once into a temporary folder (or `--scratch`) and read in place, and dropped once the check has moved past its hour. Nothing is unpacked into `data/raw`, so the live worker and the prune never see these files. A file listed in bronze but in no tar still counts as missing. On the host it runs with the instance role, while no gold build runs:
+
+```bash
+docker compose --profile gold run --rm gold handcheck --service-date 2026-11-28 \
+    --bucket sydney-transit-lakehouse-raw-7342
+```
+
+The automatic reading is one of `pipeline_miss`, `raw_incomplete`, `start_date_mismatch`, `alert_explains`, `untracked_vehicle`, `consistent_ghost`, `consistent_vanish` or `no_raw`. `raw_incomplete` means some raw files of the window are neither on disk nor in their hour tar (or `--bucket` was not given): rerun with `--bucket` before a verdict. A raw hit must be the trip's own id in a trip update or vehicle, and only alerts still in the feed during the trip count (D-052). The person checking confirms or overrules each row in the sheet's verdict column, and the Phase 3 report quotes the agreement.
 
 ## Work items
 

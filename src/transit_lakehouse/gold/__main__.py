@@ -206,9 +206,24 @@ def run_handcheck(args: argparse.Namespace) -> int:
     """Write the hand-check sheet for one service day (D-045)."""
     db = gold_paths(args.data_dir)["db"]
     views_for_day(args.data_dir, args.service_date)
-    with duckdb.connect(str(db), read_only=True) as con:
-        trips = handcheck.sample(con, args.service_date, args.n, args.seed)
-        evidence = handcheck.gather(con, args.data_dir, trips)
+    source = None
+    if args.bucket:
+        import boto3  # the offload extra; credentials from the role
+
+        from transit_lakehouse.worker.replay import S3Tars
+
+        source = S3Tars(boto3.client("s3"), args.bucket)
+    raw = handcheck.RawFiles(args.data_dir, source, args.scratch)
+    try:
+        with duckdb.connect(str(db), read_only=True) as con:
+            trips = handcheck.sample(con, args.service_date, args.n, args.seed)
+            evidence = handcheck.gather(con, args.data_dir, trips, raw=raw)
+    finally:
+        raw.close()
+    if source is not None:
+        log.info(
+            "read %d hour tars from s3://%s", raw.tars_fetched, args.bucket
+        )
     if not evidence:
         log.warning("no ghost trips on %s", args.service_date)
         return 1
@@ -304,6 +319,16 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("-n", type=int, default=20)
     h.add_argument("--seed", default="phase3")
     h.add_argument("--out", type=Path)
+    h.add_argument(
+        "--bucket",
+        default=os.environ.get("OFFLOAD_BUCKET"),
+        help="read pruned raw files from this bucket's hour tars (D-026)",
+    )
+    h.add_argument(
+        "--scratch",
+        type=Path,
+        help="folder for the fetched tars (default: a temporary folder)",
+    )
     pub = sub.add_parser("publish", help="the dashboard's public extract")
     pub.add_argument("--out", type=Path, help="default DATA_DIR/gold/public")
     pub.add_argument(
