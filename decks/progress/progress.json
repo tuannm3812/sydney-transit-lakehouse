@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-08",
-    "as_of_label": "8 December 2026, 16:30 UTC (3:30 am Sydney, 9 Dec)",
-    "version": "v34",
-    "repo_commit": "99a5cc3",
+    "as_of_label": "8 December 2026, 22:00 UTC (9 am Sydney, 9 Dec)",
+    "version": "v35",
+    "repo_commit": "e016991",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
   "headline": "Phases 0, 1 and 2 passed their gates (D-082). The live gate's 8 Dec red came from two rule bugs, not data; both fixed (I-38, I-39)",
@@ -584,6 +584,10 @@
         {
           "kind": "done",
           "text": "Both fixed in PR #80; deploy, then rebuild 7 Dec"
+        },
+        {
+          "kind": "done",
+          "text": "Gate passes again: 30 Nov to 7 Dec green; an old-day rebuild still reopened days (I-40), fixed"
         }
       ]
     }
@@ -2229,6 +2233,11 @@
       "version": "v34",
       "date": "8 Dec 2026",
       "text": "Live gate red on 8 Dec from two rule bugs (I-38, I-39); fix and D-084 in PR #80; PRs #76 and #77 merged."
+    },
+    {
+      "version": "v35",
+      "date": "8 Dec 2026",
+      "text": "PR #80 deployed, gate passes 30 Nov to 7 Dec; I-40 fixed."
     }
   ],
   "incident_source": {

@@ -199,10 +199,14 @@ def service_days(
                 " from gold.dq_day_capture group by 1",
             )
         )
+    # Capture only grows, so a build of a later day that captured past
+    # this day's end closes it too: a day built before dq_day_capture
+    # existed has no row of its own (I-40).
     grace = timedelta(minutes=grace_minutes)
     out = []
     for d, end in days:
-        seen = [t for t in (last, kept.get(d)) if t is not None]
+        later = [t for day, t in kept.items() if day >= d and t is not None]
+        seen = [t for t in (last, *later) if t is not None]
         out.append((d, bool(seen) and max(seen) >= end + grace, end + grace))
     return out
 

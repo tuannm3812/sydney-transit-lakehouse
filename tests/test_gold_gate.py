@@ -335,6 +335,21 @@ def test_a_rebuilt_older_day_does_not_reopen_later_days(db: Path) -> None:
     assert res["streak_days"] == 2
 
 
+def test_a_later_days_capture_closes_a_day_with_no_row(db: Path) -> None:
+    # 25 Nov was built before dq_day_capture existed; a rebuild of an
+    # older day moved staging back, and only 26 Nov has a row (I-40)
+    sql(
+        db,
+        "update staging.stg_capture_window"
+        " set covered_to = timestamptz '2026-11-24 00:00:00+00'",
+        "create table gold.dq_day_capture as select * from (values"
+        " (date '2026-11-26', timestamptz '2026-11-26 21:00:00+00'))"
+        " as t(service_date, tu_captured_to)",
+    )
+    res = run(db)
+    assert [d["status"] for d in res["days"]] == ["green", "green"]
+
+
 def test_a_red_day_restarts_the_run(tmp_path: Path) -> None:
     db = make_db(tmp_path / "transit.duckdb", (D1, D2, D2 + timedelta(days=1)))
     sql(
