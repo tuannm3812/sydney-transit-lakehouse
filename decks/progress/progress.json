@@ -6,7 +6,7 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-09",
-    "as_of_label": "9 December 2026, 04:00 UTC (3 pm Sydney)",
+    "as_of_label": "9 December 2026, 05:15 UTC (4:15 pm Sydney)",
     "version": "v37",
     "repo_commit": "7354b15",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "85",
+      "value": "86",
       "label": "decisions logged",
-      "detail": "D-001 to D-087 (no D-050; D-086 in an open PR)"
+      "detail": "D-001 to D-088 (no D-050; D-086 in an open PR)"
     },
     {
-      "value": "80",
+      "value": "81",
       "label": "pull requests merged",
-      "detail": "main 7354b15, 9 Dec"
+      "detail": "main dd9c189, 9 Dec"
     },
     {
       "value": "281",
@@ -88,8 +88,8 @@
   ],
   "next_steps": [
     {
-      "when": "Nightly",
-      "what": "Gold build and gate keep running at 23:30 UTC; 8 Dec metro red under investigation"
+      "when": "Now",
+      "what": "Deploy D-088 and rebuild 8 Dec; the live gate streak restarts"
     },
     {
       "when": "Next",
@@ -616,7 +616,11 @@
         },
         {
           "kind": "problem",
-          "text": "8 Dec nightly red on metro: no metro trips seen; live Phase 2 streak restarts"
+          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)"
+        },
+        {
+          "kind": "decision",
+          "text": "Each mode reads the timetable version that carries its trips (D-088)"
         }
       ]
     }
@@ -1224,7 +1228,7 @@
       "date": "24 Nov",
       "text": "Three judging rules fixed on real days",
       "state": "amended",
-      "by": "D-048, D-053, D-065"
+      "by": "D-048, D-053, D-065, D-088"
     },
     {
       "id": "D-048",
@@ -1463,6 +1467,12 @@
       "date": "9 Dec",
       "text": "Phase 3 gate passed: 20 of 20 hand-checked ghosts hold (R3-02)",
       "state": "active"
+    },
+    {
+      "id": "D-088",
+      "date": "9 Dec",
+      "text": "Timetable version chosen per mode (I-42)",
+      "state": "proposed"
     }
   ],
   "prs": [
@@ -1947,6 +1957,12 @@
       "area": "gold"
     },
     {
+      "n": 84,
+      "date": "9 Dec",
+      "title": "Timetable version chosen per mode (I-42, D-088)",
+      "area": "gold"
+    },
+    {
       "n": 83,
       "date": "9 Dec",
       "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
@@ -2325,7 +2341,7 @@
     {
       "version": "v37",
       "date": "9 Dec 2026",
-      "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; PRs #80, #81 and #83."
+      "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; 8 Dec metro red from the day's timetable version (I-42, D-088); PRs #80, #81, #83 and #84."
     }
   ],
   "incident_source": {
