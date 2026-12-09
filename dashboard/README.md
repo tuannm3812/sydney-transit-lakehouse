@@ -41,7 +41,7 @@ Nothing deploys until the repository variable `DASHBOARD_DEPLOY` is `on`. A manu
 
 | Where | What |
 |---|---|
-| Cloudflare (free account) | Create the Pages project once: `npx wrangler pages project create sydney-transit-lakehouse --production-branch main`. Make an API token with "Cloudflare Pages: Edit", and note the account id. |
+| Cloudflare (free account) | Make an API token with "Account, Cloudflare Pages, Edit", and note the account id. The first deploy creates the Pages project if it does not exist. |
 | Stadia Maps (free account) | Add the site's domain (`<project>.pages.dev`, and any custom domain) so the basemap tiles load (D-074). |
 | AWS | A read-only key for the site build: `s3:GetObject` on `<bucket>/public/*` and `s3:ListBucket` with prefix `public/`. The host role already has put on the bucket (D-026). |
 | GitHub, repository secrets | `DASHBOARD_AWS_ACCESS_KEY_ID`, `DASHBOARD_AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |

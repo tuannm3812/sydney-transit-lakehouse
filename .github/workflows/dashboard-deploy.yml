@@ -84,5 +84,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PROJECT: ${{ vars.CF_PAGES_PROJECT || 'sydney-transit-lakehouse' }}
         run: |
+          # First deploy: create the project (no terminal needed).
+          if ! npx --yes wrangler@4 pages project list | grep -qw "$PROJECT"; then
+            npx --yes wrangler@4 pages project create "$PROJECT" \
+              --production-branch main
+          fi
           npx --yes wrangler@4 pages deploy build \
             --project-name "$PROJECT" --branch main --commit-dirty=true
