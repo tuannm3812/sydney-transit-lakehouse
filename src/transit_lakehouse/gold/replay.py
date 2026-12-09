@@ -23,6 +23,7 @@ Hours are Sydney local time for the reader; the data stays UTC
 from __future__ import annotations
 
 import json
+import shutil
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
@@ -180,6 +181,26 @@ _BUNCH_KEYS = (
     "min_gap_s",
     "scheduled_gap_s",
 )
+
+
+def keep_days(out: Path, keep: int) -> list[str]:
+    """Keep only the newest ``keep`` days in ``index.json``.
+
+    The dropped days' folders are deleted, so the public site carries a
+    rolling window of replay days (about 90 MB a day at 30 s).
+    Returns the dropped days.
+    """
+    path = out / "index.json"
+    if keep < 1 or not path.exists():
+        return []
+    index = json.loads(path.read_text())
+    days = sorted(index["days"], key=lambda d: d["day"], reverse=True)
+    dropped = [d["day"] for d in days[keep:]]
+    index["days"] = days[:keep]
+    path.write_text(json.dumps(index, indent=1))
+    for day in dropped:
+        shutil.rmtree(out / day, ignore_errors=True)
+    return dropped
 
 
 def write_index(out: Path, entry: dict) -> dict:

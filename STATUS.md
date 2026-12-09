@@ -117,5 +117,6 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [ ] Light rail arrivals (O-04)
 - [x] Gold builds one service day at a time and fits the host's 300 MB (I-23, D-060)
 - [ ] Live radar from the latest trip updates (after the worker is live)
-- [ ] Dashboard host and portfolio link (Mike's choice)
+- [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-086)
+- [ ] Dashboard live: Cloudflare and Stadia set up, first deploy, portfolio link
 - [ ] Hand-check of 20 trips on backfilled history (the gate): pass at 18 of 20 with no pipeline miss (D-046)
