@@ -6,7 +6,7 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-09",
-    "as_of_label": "9 December 2026, 05:15 UTC (4:15 pm Sydney)",
+    "as_of_label": "9 December 2026, 05:30 UTC (4:30 pm Sydney)",
     "version": "v37",
     "repo_commit": "7354b15",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
@@ -88,8 +88,8 @@
   ],
   "next_steps": [
     {
-      "when": "Now",
-      "what": "Deploy D-088 and rebuild 8 Dec; the live gate streak restarts"
+      "when": "Nightly",
+      "what": "Gold build and gate keep running at 23:30 UTC; live gate green 30 Nov to 8 Dec after D-088"
     },
     {
       "when": "Next",
@@ -621,6 +621,10 @@
         {
           "kind": "decision",
           "text": "Each mode reads the timetable version that carries its trips (D-088)"
+        },
+        {
+          "kind": "done",
+          "text": "D-088 deployed, 8 Dec rebuilt: live gate green 30 Nov to 8 Dec"
         }
       ]
     }
