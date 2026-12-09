@@ -28,7 +28,7 @@ npm run dev            # local preview at http://localhost:3000
 
 `npm run sources` runs DuckDB in WebAssembly, which downloads its Parquet extension from `extensions.duckdb.org`. The cloud sessions block that host, so the build there runs in CI; it works on a Mac or a GitHub runner.
 
-## Deploy (Cloudflare Pages, D-084)
+## Deploy (Cloudflare Pages, D-086)
 
 The live site is built from real gold only, never from the synthetic CI data. Each morning:
 

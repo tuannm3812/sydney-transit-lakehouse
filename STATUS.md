@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-12-07 (Phase 2 gate passed, D-082).*
+*Rewritten in place. Last updated 2026-12-08 (Phase 2: live gate passes 30 Nov to 7 Dec; I-40).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -95,6 +95,7 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] Incremental builds by service day (D-060) and the nightly build with the gate check after it, `scripts/gold_nightly.sh` at 23:30 UTC (D-069, D-072)
 - [ ] Excess wait time
 - [x] **Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02):** 30 Nov to 6 Dec green, 7 days in a row, after D-073 and D-075 to D-081 and a rebuild of every day. 6 Dec is green with the TfNSW outage of that afternoon (I-34) bridged under the D-037 allowance (D-081). Warnings: light rail has no arrivals yet (O-04), train timetable agreement under 100 rows (D-080)
+- [ ] Live gate after the pass: the 7 Dec nightly run read 29 Nov to 6 Dec red because a model added later made older builds look partial (I-38), and 7 Dec red because a frozen ferry feed broke capture though every poll succeeded (I-39, D-084). Both fixed (PR 80) and 7 Dec rebuilt on 8 Dec: 30 Nov to 7 Dec green, 8 in a row. A later rebuild of 28 Nov reopened days built before the per-day capture existed (I-40), fixed in a PR
 - [ ] The volume test and the public quality page (wait for four weeks of silver and the dashboard host)
 - [x] Train timetable agreement: the feed sends its own scheduled time almost only for runs it altered, and the disagreements are those runs' own re-plans; the timetable version and stop mapping are ruled out (docs/reports/train-schedule-agree-20261206.md). The bar now judges only runs never altered before the stop, origins aside, so trains warn under the 100-row minimum until the feed sends times for normal runs (D-080)
 
@@ -115,6 +116,6 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [ ] Light rail arrivals (O-04)
 - [x] Gold builds one service day at a time and fits the host's 300 MB (I-23, D-060)
 - [ ] Live radar from the latest trip updates (after the worker is live)
-- [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-084)
+- [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-086)
 - [ ] Dashboard live: Cloudflare and Stadia set up, first deploy, portfolio link
 - [ ] Hand-check of 20 trips on backfilled history (the gate): pass at 18 of 20 with no pipeline miss (D-046)

@@ -337,6 +337,23 @@ def test_handcheck_sample_is_fixed_by_its_seed(db: Path) -> None:
     assert len(a) == 2
 
 
+def test_handcheck_pools_several_service_days(data_dir, db: Path) -> None:
+    # a day with fewer ghosts than the sheet needs is pooled with
+    # another (the Phase 3 gate, 28 Nov 2026 had 18); the pool of one
+    # real day and an empty one draws the same trips in the same order
+    other = DAY - timedelta(days=1)
+    with duckdb.connect(str(db)) as con:
+        one = handcheck.sample(con, DAY, 20, "s1")
+        pooled = handcheck.sample(con, [other, DAY], 20, "s1")
+        evidence = handcheck.gather(con, data_dir, pooled)
+    assert [t["trip_id"] for t in pooled] == [t["trip_id"] for t in one]
+    sheet = handcheck.to_markdown(evidence, [other, DAY])
+    assert sheet.startswith(
+        f"# Ghost trip hand-check, service days {other}, {DAY}"
+    )
+    assert f"| {str(DAY)[5:]} " in sheet
+
+
 def test_raw_mention_of_a_missing_trip_is_a_pipeline_miss() -> None:
     ev = handcheck.Evidence(
         trip_id="X",

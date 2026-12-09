@@ -182,12 +182,14 @@ models:
           meta: {unit: "UTC instant"}
       - name: outcome
         description: >
-          ran (got within ran_max_stops_left stops of its end, or left
+          ran (got within ran_max_stops_left stops of its end, left
           the feed less than partial_min_early_minutes before its
-          scheduled end), partial (seen, then left with stops to go),
+          scheduled end, or was still listed when capture ended, D-085),
+          partial (seen, then left the feed with stops to go),
           cancelled (the feed said CANCELED), never_seen (no trip update
           and no position, operator covered), or not_judged (capture did
-          not cover the trip, or its operator had no realtime that day).
+          not cover the trip, its trip-update feed was frozen during its run
+          (tu_quiet, D-085), or its operator had no realtime that day).
         data_type: VARCHAR
         tests:
           - not_null
@@ -199,7 +201,9 @@ models:
           high, medium or low. never_seen is high when other trips of the
           route were seen and positions covered the trip, medium with
           only the first, low otherwise; ran is high when seen in trip
-          updates. Null for not_judged.
+          updates and it reached its last stops or left the feed, medium
+          when it was only still listed at the end (D-085). Null for
+          not_judged.
         data_type: VARCHAR
       - name: seen_tu
         description: Any trip update mentioned the trip.
@@ -212,6 +216,13 @@ models:
           Trip updates of the mode were captured from
           outcome_lead_minutes before the start to outcome_grace_minutes
           after the end. Only covered trips are judged.
+        data_type: BOOLEAN
+      - name: tu_quiet
+        description: >
+          The mode's trip-update feed was frozen (an ops.quiet_gap,
+          D-084) at some time from outcome_lead_minutes before the start
+          to the scheduled end, so the trip is not judged though it
+          counts as captured (D-085).
         data_type: BOOLEAN
       - name: vp_covered
         description: Vehicle positions of the mode were captured over the whole scheduled run.

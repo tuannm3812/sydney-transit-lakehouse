@@ -117,8 +117,9 @@ def build(
     views = build_views(data_dir, since, until)
     for v in views:
         log.info("view %s over %d files", v.name, v.files)
-    # Short TfNSW outages within D-037 do not break capture (D-081).
-    gaps = upstream.allowed_gaps(
+    # Short TfNSW outages within D-037 (D-081) and stretches of unchanged
+    # polls (D-084) do not break capture.
+    gaps, quiet = upstream.bridged_gaps(
         data_dir,
         since,
         until,
@@ -126,7 +127,9 @@ def build(
     )
     with duckdb.connect(str(paths["db"])) as con:
         upstream.write_gaps(con, gaps)
+        upstream.write_gaps(con, quiet, upstream.QUIET_TABLE)
     log.info("%d upstream gaps within the D-037 allowance", len(gaps))
+    log.info("%d quiet gaps of unchanged polls", len(quiet))
     results = paths["target"] / "run_results.json"
     # A dbt run that fails before it writes its results (a parse error)
     # must not leave the last run's file to be recorded as this one's
@@ -203,20 +206,45 @@ def views_for_day(data_dir: Path, day: date) -> None:
 
 
 def run_handcheck(args: argparse.Namespace) -> int:
-    """Write the hand-check sheet for one service day (D-045)."""
+    """Write the hand-check sheet for one or more service days (D-045)."""
     db = gold_paths(args.data_dir)["db"]
-    views_for_day(args.data_dir, args.service_date)
-    with duckdb.connect(str(db), read_only=True) as con:
-        trips = handcheck.sample(con, args.service_date, args.n, args.seed)
-        evidence = handcheck.gather(con, args.data_dir, trips)
+    days = sorted(set(args.service_date))
+    # the views follow one window (D-060): from the UTC day before the
+    # first service day to the last one
+    build_views(args.data_dir, days[0] - timedelta(days=1), days[-1])
+    source = None
+    if args.bucket:
+        import boto3  # the offload extra; credentials from the role
+
+        from transit_lakehouse.worker.replay import S3Tars
+
+        source = S3Tars(boto3.client("s3"), args.bucket)
+    raw = handcheck.RawFiles(args.data_dir, source, args.scratch)
+    picked = days if len(days) > 1 else days[0]
+    try:
+        with duckdb.connect(str(db), read_only=True) as con:
+            trips = handcheck.sample(con, picked, args.n, args.seed)
+            evidence = handcheck.gather(con, args.data_dir, trips, raw=raw)
+    finally:
+        raw.close()
+    if source is not None:
+        log.info(
+            "read %d hour tars from s3://%s", raw.tars_fetched, args.bucket
+        )
     if not evidence:
-        log.warning("no ghost trips on %s", args.service_date)
+        log.warning("no ghost trips on %s", ", ".join(map(str, days)))
         return 1
-    out = args.out or (
-        args.data_dir / "gold" / f"handcheck-{args.service_date}.md"
-    )
+    if len(evidence) < args.n:
+        log.warning(
+            "only %d ghost trips on %s, fewer than %d",
+            len(evidence),
+            ", ".join(map(str, days)),
+            args.n,
+        )
+    name = str(days[0]) if len(days) == 1 else f"{days[0]}_{days[-1]}"
+    out = args.out or (args.data_dir / "gold" / f"handcheck-{name}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(handcheck.to_markdown(evidence, args.service_date))
+    out.write_text(handcheck.to_markdown(evidence, picked))
     out.with_suffix(".json").write_text(handcheck.to_json(evidence))
     print(f"{len(evidence)} trips -> {out}")
     return 0
@@ -303,10 +331,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub.add_parser("dq", help="results of the last build")
     h = sub.add_parser("handcheck", help="ghost trip hand-check sheet")
-    h.add_argument("--service-date", type=date.fromisoformat, required=True)
+    h.add_argument(
+        "--service-date",
+        type=date.fromisoformat,
+        nargs="+",
+        required=True,
+        help="one or more service days, sampled as one pool",
+    )
     h.add_argument("-n", type=int, default=20)
     h.add_argument("--seed", default="phase3")
     h.add_argument("--out", type=Path)
+    h.add_argument(
+        "--bucket",
+        default=os.environ.get("OFFLOAD_BUCKET"),
+        help="read pruned raw files from this bucket's hour tars (D-026)",
+    )
+    h.add_argument(
+        "--scratch",
+        type=Path,
+        help="folder for the fetched tars (default: a temporary folder)",
+    )
     pub = sub.add_parser("publish", help="the dashboard's public extract")
     pub.add_argument("--out", type=Path, help="default DATA_DIR/gold/public")
     pub.add_argument(

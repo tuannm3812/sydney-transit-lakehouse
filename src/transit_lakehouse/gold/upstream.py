@@ -14,6 +14,13 @@ UTC day and 2 outages a week. The same allowance applies here: the
 allowed gaps are written to ``ops.upstream_gap`` before each build, and
 ``stg_capture_window`` does not start a new stretch across one. Gaps the
 collector caused, or outages beyond the allowance, still break it.
+
+A feed that does not change lands nothing: the collector records an
+``unchanged`` poll and bronze gets no snapshot. On 7 Dec 2026 both
+ferry feeds sent the same bytes for 31 minutes late at night, the
+capture stretch broke, and 100 ferry trips went uncovered though every
+poll succeeded. Such a quiet gap (``ops.quiet_gap``) was captured, so it
+never breaks a stretch and needs no allowance (D-084).
 """
 
 from __future__ import annotations
@@ -39,6 +46,7 @@ from transit_lakehouse.collector.config import load_feeds
 log = logging.getLogger(__name__)
 
 TABLE = "ops.upstream_gap"
+QUIET_TABLE = "ops.quiet_gap"
 REALTIME_KINDS = ("trip_updates", "vehicle_positions")
 DEFAULT_INTERVAL_S = 30.0
 WEEK = timedelta(days=7)
@@ -66,6 +74,28 @@ def upstream_gaps(
         if (b - a).total_seconds() > max_gap_s
         and is_upstream_gap(polls, a, b, interval_s)
     ]
+
+
+def quiet_gaps(feed: str, polls: list[Poll], max_gap_s: float) -> list[Gap]:
+    """Gaps over max_gap_s between landed polls in which the collector
+    polled successfully throughout and the feed was unchanged."""
+    gaps = []
+    landed = [p for p in polls if p.outcome == "new"]
+    for a, b in itertools.pairwise(landed):
+        if (b.fetched_at - a.fetched_at).total_seconds() <= max_gap_s:
+            continue
+        inside = [
+            p for p in polls if a.fetched_at < p.fetched_at < b.fetched_at
+        ]
+        if not inside or any(p.outcome != "unchanged" for p in inside):
+            continue
+        marks = [a.fetched_at, *(p.fetched_at for p in inside), b.fetched_at]
+        if all(
+            (y - x).total_seconds() <= max_gap_s
+            for x, y in itertools.pairwise(marks)
+        ):
+            gaps.append(Gap(feed, a.fetched_at, b.fetched_at))
+    return gaps
 
 
 def within_allowance(gaps: list[Gap]) -> list[Gap]:
@@ -105,21 +135,22 @@ def manifest_days(data_dir: Path) -> tuple[date, date] | None:
     return (days[0], days[-1]) if days else None
 
 
-def allowed_gaps(
+def bridged_gaps(
     data_dir: Path,
     since: date | None,
     until: date | None,
     max_gap_s: float,
     feeds_path: Path | None = None,
-) -> list[Gap]:
-    """Allowed upstream gaps of the realtime feeds in the build window.
+) -> tuple[list[Gap], list[Gap]]:
+    """Allowed upstream gaps and quiet gaps of the realtime feeds in the
+    build window.
 
     The window is read from a week before ``since`` so that the weekly
     outage count sees the outages before it.
     """
     span = manifest_days(data_dir)
     if span is None:
-        return []
+        return [], []
     first = since or span[0]
     last = (until or span[1]) + timedelta(days=1)
     start = datetime.combine(first, time(), UTC) - WEEK
@@ -140,6 +171,7 @@ def allowed_gaps(
     # midnight is still seen: a week of every feed's polls at once would
     # cost the build's memory.
     found: dict[str, set[Gap]] = {}
+    quiet: set[Gap] = set()
     day = start
     while day < end:
         polls_by_feed = read_polls(
@@ -152,18 +184,26 @@ def allowed_gaps(
             found.setdefault(feed, set()).update(
                 upstream_gaps(feed, polls, max_gap_s, interval)
             )
+            quiet.update(quiet_gaps(feed, polls, max_gap_s))
         day += timedelta(days=1)
-    return [g for gaps in found.values() for g in within_allowance(list(gaps))]
+    allowed = [
+        g for gaps in found.values() for g in within_allowance(list(gaps))
+    ]
+    return allowed, sorted(quiet, key=lambda g: (g.feed, g.gap_from))
 
 
-def write_gaps(con: duckdb.DuckDBPyConnection, gaps: list[Gap]) -> None:
+def write_gaps(
+    con: duckdb.DuckDBPyConnection,
+    gaps: list[Gap],
+    table: str = TABLE,
+) -> None:
     con.execute("create schema if not exists ops")
     con.execute(
-        f"create or replace table {TABLE} ("
+        f"create or replace table {table} ("
         "feed varchar, gap_from timestamptz, gap_to timestamptz)"
     )
     if gaps:
         con.executemany(
-            f"insert into {TABLE} values (?, ?, ?)",  # noqa: S608
+            f"insert into {table} values (?, ?, ?)",  # noqa: S608
             [(g.feed, g.gap_from, g.gap_to) for g in gaps],
         )

@@ -11,6 +11,10 @@
 -- outage at 02:43 UTC otherwise left every earlier trip uncovered. The
 -- gap in bronze may run up to coverage_max_gap_s past the outage at
 -- either end, as unchanged polls land no snapshot.
+-- A gap in which every poll succeeded but the feed did not change
+-- (ops.quiet_gap) was captured and does not start a new stretch either
+-- (D-084): on 7 Dec 2026 both ferry feeds were unchanged for 31 minutes
+-- late at night, and 100 ferry trips read as uncovered.
 with snaps as (
     select
         feed,
@@ -31,7 +35,13 @@ flagged as (
             when epoch(fetched_at - prev_at) <= {{ var('coverage_max_gap_s') }}
                 then 0
             when exists (
-                select 1 from {{ source('ops', 'upstream_gap') }} u
+                select 1 from (
+                    select feed, gap_from, gap_to
+                    from {{ source('ops', 'upstream_gap') }}
+                    union all
+                    select feed, gap_from, gap_to
+                    from {{ source('ops', 'quiet_gap') }}
+                ) u
                 where u.feed = snaps.feed
                     and prev_at >= u.gap_from
                         - to_seconds({{ var('coverage_max_gap_s') }})

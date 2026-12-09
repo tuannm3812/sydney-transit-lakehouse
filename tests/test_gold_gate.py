@@ -335,6 +335,21 @@ def test_a_rebuilt_older_day_does_not_reopen_later_days(db: Path) -> None:
     assert res["streak_days"] == 2
 
 
+def test_a_later_days_capture_closes_a_day_with_no_row(db: Path) -> None:
+    # 25 Nov was built before dq_day_capture existed; a rebuild of an
+    # older day moved staging back, and only 26 Nov has a row (I-40)
+    sql(
+        db,
+        "update staging.stg_capture_window"
+        " set covered_to = timestamptz '2026-11-24 00:00:00+00'",
+        "create table gold.dq_day_capture as select * from (values"
+        " (date '2026-11-26', timestamptz '2026-11-26 21:00:00+00'))"
+        " as t(service_date, tu_captured_to)",
+    )
+    res = run(db)
+    assert [d["status"] for d in res["days"]] == ["green", "green"]
+
+
 def test_a_red_day_restarts_the_run(tmp_path: Path) -> None:
     db = make_db(tmp_path / "transit.duckdb", (D1, D2, D2 + timedelta(days=1)))
     sql(
@@ -538,6 +553,36 @@ def test_a_partial_select_run_does_not_hide_a_failed_build(db: Path) -> None:
     assert ("2026-11-25", "build", None) in failed(res)
     build = next(c for c in res["days"][0]["checks"] if c["check"] == "build")
     assert "run run-1" in build["detail"]
+
+
+def test_a_model_added_later_keeps_earlier_builds_full(db: Path) -> None:
+    # run-1 predates dq_day_capture; run-2, a later nightly build of
+    # another day, is the first to hold it (8 Dec 2026, I-38)
+    sql(
+        db,
+        "delete from gold.dq_results where node = 'dq_day_capture'",
+        "insert into gold.dq_results select 'run-2',"
+        " timestamptz '2026-11-28 00:00:00+00', date '2026-11-27',"
+        " date '2026-11-27', node, resource_type, status, failures,"
+        " message, seconds from gold.dq_results where run_id = 'run-1'",
+        "insert into gold.dq_results values ('run-2',"
+        " timestamptz '2026-11-28 00:00:00+00', date '2026-11-27',"
+        " date '2026-11-27', 'dq_day_capture', 'model', 'success', 0,"
+        " null, 1.0)",
+    )
+    res = run(db)
+    assert [d["status"] for d in res["days"]] == ["green", "green"]
+    # a partial run after it still does not count as full
+    sql(
+        db,
+        "delete from gold.dq_results where run_id = 'run-2'",
+        "insert into gold.dq_results values ('run-2',"
+        " timestamptz '2026-11-28 00:00:00+00', null, null,"
+        " 'dq_day_capture', 'model', 'success', 0, null, 1.0)",
+        "update gold.dq_results set status = 'error'"
+        " where run_id = 'run-1' and node = 'fct_trip_outcome'",
+    )
+    assert ("2026-11-25", "build", None) in failed(run(db))
 
 
 def test_burst_check_skips_unreadable_files(db: Path) -> None:

@@ -228,3 +228,93 @@ def test_a_corrupt_raw_file_blocks_a_clean_reading(con, tmp_path) -> None:
     handcheck._raw(con, tmp_path, ev, LO, HI)
     assert (ev.raw_files_scanned, ev.raw_files_unreadable) == (1, 1)
     assert handcheck.reading(ev)[0] == "raw_incomplete"
+
+
+def offload(tmp_path: Path, files: dict[str, bytes]) -> Path:
+    """Tars laid out like the offload bucket (D-026), one per hour."""
+    import io
+    import tarfile
+
+    root = tmp_path / "bucket"
+    by_hour: dict[str, dict[str, bytes]] = {}
+    for rel, payload in files.items():
+        hour, name = rel.rsplit("/", 1)
+        by_hour.setdefault(hour, {})[name] = gzip.compress(payload)
+    for hour, members in by_hour.items():
+        path = root / f"{hour}.tar"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(path, "w") as tar:
+            for name, data in members.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+    return root
+
+
+HOUR = "raw/feed=buses_vehiclepos/date=2026-11-17/hour=21"
+
+
+def test_pruned_files_are_read_from_their_hour_tar(con, tmp_path) -> None:
+    from transit_lakehouse.worker.replay import LocalTars
+
+    data_dir = tmp_path / "data"
+    rels = [f"{HOUR}/a.pb.gz", f"{HOUR}/b.pb.gz", f"{HOUR}/gone.pb.gz"]
+    bucket = offload(tmp_path, {rels[0]: feed(["9"]), rels[1]: feed(["1234"])})
+    for i, rel in enumerate(rels):
+        con.execute(
+            "insert into bronze.snapshot"
+            " values (?, ?, 'bus', 'vehicle_positions')",
+            [rel, START + timedelta(minutes=i)],
+        )
+    raw = handcheck.RawFiles(data_dir, LocalTars(bucket), tmp_path / "s")
+    ev = evidence("1234")
+    handcheck._raw(con, data_dir, ev, LO, HI, raw)
+    # two files found in the tar, one in bronze but in no tar
+    assert (ev.raw_files_scanned, ev.raw_files_missing) == (2, 1)
+    assert ev.raw_files_with_trip == 1
+    assert raw.tars_fetched == 1
+    # nothing was unpacked into data/raw
+    assert not (data_dir / "raw").exists()
+    raw.release(START + timedelta(hours=2))
+    assert not list((tmp_path / "s").iterdir())
+    raw.close()
+
+
+def test_a_local_file_wins_over_the_tar(con, tmp_path) -> None:
+    from transit_lakehouse.worker.replay import LocalTars
+
+    rel = f"{HOUR}/a.pb.gz"
+    bucket = offload(tmp_path, {rel: feed(["1234"])})
+    (tmp_path / rel).parent.mkdir(parents=True)
+    (tmp_path / rel).write_bytes(gzip.compress(feed(["9"])))
+    raw = handcheck.RawFiles(tmp_path, LocalTars(bucket))
+    assert handcheck.carries_trip(raw.read(rel), b"9")
+    assert raw.tars_fetched == 0
+    raw.close()
+
+
+def test_a_broken_tar_counts_as_unreadable(con, tmp_path) -> None:
+    from transit_lakehouse.worker.replay import LocalTars
+
+    rel = f"{HOUR}/a.pb.gz"
+    bucket = tmp_path / "bucket"
+    (bucket / f"{HOUR}.tar").parent.mkdir(parents=True)
+    (bucket / f"{HOUR}.tar").write_bytes(b"not a tar")
+    con.execute(
+        "insert into bronze.snapshot"
+        " values (?, ?, 'bus', 'vehicle_positions')",
+        [rel, START],
+    )
+    raw = handcheck.RawFiles(tmp_path / "d", LocalTars(bucket))
+    ev = evidence("1234")
+    handcheck._raw(con, tmp_path / "d", ev, LO, HI, raw)
+    assert ev.raw_files_unreadable == 1
+    assert handcheck.reading(ev)[0] == "no_raw"
+    raw.close()
+
+
+def test_tar_key_and_hour() -> None:
+    key, name = handcheck.tar_key(f"{HOUR}/x.pb.gz")
+    assert (key, name) == (f"{HOUR}.tar", "x.pb.gz")
+    assert handcheck.tar_hour(key) == datetime(2026, 11, 17, 21, tzinfo=UTC)
+    assert handcheck.tar_key("raw/feed=x/a.pb.gz")[0] is None
