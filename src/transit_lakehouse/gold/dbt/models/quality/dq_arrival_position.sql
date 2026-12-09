@@ -18,8 +18,11 @@ with arr as (
         s.stop_lon
     from {{ ref('fct_stop_arrival') }} a
     join {{ ref('stg_service_day') }} d using (service_date)
+    left join {{ ref('stg_service_day_mode') }} m
+        on m.service_date = a.service_date and m.mode = a.mode
     join {{ source('silver', 'timetable_stop') }} s
-        on s.version = d.version and s.stop_id = a.stop_id
+        on s.version = coalesce(m.version, d.version)
+        and s.stop_id = a.stop_id
     where not a.skipped and a.time_known
 ),
 

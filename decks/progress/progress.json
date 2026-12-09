@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-09",
-    "as_of_label": "9 December 2026, 01:30 UTC (12:30 pm Sydney)",
+    "as_of_label": "9 December 2026, 05:00 UTC (4 pm Sydney)",
     "version": "v36",
-    "repo_commit": "f38fc3b",
+    "repo_commit": "7354b15",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
   "headline": "Phases 0, 1 and 2 passed their gates (D-082). The live gate's 8 Dec red came from two rule bugs, not data; both fixed (I-38, I-39)",
@@ -71,9 +71,9 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "83",
+      "value": "85",
       "label": "decisions logged",
-      "detail": "D-001 to D-084 (no D-050)"
+      "detail": "D-001 to D-088 in this repo (no D-050; D-086, D-087 in open PRs)"
     },
     {
       "value": "76",
@@ -88,8 +88,8 @@
   ],
   "next_steps": [
     {
-      "when": "Nightly",
-      "what": "Gold build and gate keep running at 23:30 UTC"
+      "when": "Next",
+      "what": "Deploy D-088; rebuild 8 Dec; live gate passes again"
     },
     {
       "when": "~13 Dec",
@@ -601,6 +601,19 @@
         {
           "kind": "done",
           "text": "Cloud replay of 28 Nov with D-085: 18 ghosts, all consistent with raw, 0 pipeline misses"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)"
+        },
+        {
+          "kind": "decision",
+          "text": "Each mode reads the timetable version that carries its trips (D-088)"
         }
       ]
     }
@@ -1208,7 +1221,7 @@
       "date": "24 Nov",
       "text": "Three judging rules fixed on real days",
       "state": "amended",
-      "by": "D-048, D-053, D-065"
+      "by": "D-048, D-053, D-065, D-088"
     },
     {
       "id": "D-048",
@@ -1440,6 +1453,12 @@
       "id": "D-085",
       "date": "9 Dec",
       "text": "Ghost claims need a live feed: no judging in a frozen feed; vanished means left the feed (I-41)",
+      "state": "proposed"
+    },
+    {
+      "id": "D-088",
+      "date": "9 Dec",
+      "text": "Timetable version chosen per mode (I-42)",
       "state": "proposed"
     }
   ],
@@ -2274,6 +2293,11 @@
       "version": "v36",
       "date": "9 Dec 2026",
       "text": "Phase 3 gate run: first hand-check found I-41; fixes and D-085 in PR #82; PR #78 merged."
+    },
+    {
+      "version": "v36",
+      "date": "9 Dec 2026",
+      "text": "8 Dec metro red from the day's timetable version (I-42); per-mode version D-088 in a PR."
     }
   ],
   "incident_source": {

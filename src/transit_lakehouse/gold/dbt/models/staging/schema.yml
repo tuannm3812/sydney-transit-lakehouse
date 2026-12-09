@@ -4,6 +4,11 @@ models:
     columns:
       - name: service_date
         tests: [unique, not_null]
+  - name: stg_service_day_mode
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [service_date, mode]
   - name: stg_scheduled_trip
     tests:
       - unique_combination:
