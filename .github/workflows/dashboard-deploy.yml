@@ -72,10 +72,9 @@ jobs:
           npm run build:strict
           du -sh build
           echo "files: $(find build -type f | wc -l) (Pages allows 20,000)"
-          big=$(find build -type f -size +25M)
-          if [ -n "$big" ]; then
-            echo "over Pages' 25 MiB per file: $big"; exit 1
-          fi
+          # DuckDB-WASM's two engines are over 25 MiB: served from
+          # jsDelivr instead (scripts/pages_large_files.sh, D-086).
+          scripts/pages_large_files.sh build
       - name: Deploy to Cloudflare Pages
         if: vars.DASHBOARD_DEPLOY == 'on'
         working-directory: dashboard
