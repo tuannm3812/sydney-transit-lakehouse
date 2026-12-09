@@ -1,13 +1,25 @@
 {{ config(materialized="table") }}
 -- Every trip the timetable in effect schedules on each service day,
--- with its route, operator, mode, region and UTC start and end.
-with day as (
-    select * from {{ ref('stg_service_day') }}
+-- with its route, operator, mode, region and UTC start and end. Each
+-- mode reads the version chosen for it (stg_service_day_mode, I-42),
+-- or the day's version when it had no realtime trips.
+with day_versions as (
+    select d.service_date, d.day_origin_utc, d.version_fallback, d.version
+    from {{ ref('stg_service_day') }} d
+    union
+    select d.service_date, d.day_origin_utc, d.version_fallback, m.version
+    from {{ ref('stg_service_day') }} d
+    join {{ ref('stg_service_day_mode') }} m using (service_date)
+),
+
+day as (
+    select * from day_versions
 ),
 
 cal as (
     select
         d.service_date,
+        d.version,
         c.service_id
     from day d
     join {{ source('silver', 'timetable_calendar') }} c
@@ -25,6 +37,7 @@ cal as (
 exceptions as (
     select
         d.service_date,
+        d.version,
         x.service_id,
         x.exception_type
     from day d
@@ -34,15 +47,17 @@ exceptions as (
 ),
 
 active as (
-    select service_date, service_id from cal
+    select service_date, version, service_id from cal
     where not exists (
         select 1 from exceptions e
         where e.service_date = cal.service_date
+            and e.version = cal.version
             and e.service_id = cal.service_id
             and e.exception_type = 2
     )
     union
-    select service_date, service_id from exceptions where exception_type = 1
+    select service_date, version, service_id
+    from exceptions where exception_type = 1
 ),
 
 pattern as (
@@ -60,8 +75,9 @@ box as (
         {{ var('sydney_box')['max_lat'] }} as max_lat,
         {{ var('sydney_box')['min_lon'] }} as min_lon,
         {{ var('sydney_box')['max_lon'] }} as max_lon
-)
+),
 
+trips as (
 select
     d.service_date,
     d.version,
@@ -96,7 +112,8 @@ select
     {{ gtfs_to_utc('d.day_origin_utc', 'p.last_arrival_s') }} as sched_end_utc,
     d.day_origin_utc
 from day d
-join active act on act.service_date = d.service_date
+join active act
+    on act.service_date = d.service_date and act.version = d.version
 join {{ source('silver', 'timetable_trip') }} t
     on t.version = d.version and t.service_id = act.service_id
 left join {{ source('silver', 'timetable_route') }} r
@@ -108,3 +125,16 @@ left join pattern p on p.pattern_id = t.pattern_id
 left join {{ source('silver', 'timetable_stop') }} s
     on s.version = d.version and s.stop_id = p.first_stop_id
 cross join box
+),
+
+mode_version as (
+    select service_date, mode, version
+    from {{ ref('stg_service_day_mode') }}
+)
+
+select t.*
+from trips t
+join {{ ref('stg_service_day') }} d on d.service_date = t.service_date
+left join mode_version m
+    on m.service_date = t.service_date and m.mode = t.mode
+where t.version = coalesce(m.version, d.version)
