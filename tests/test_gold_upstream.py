@@ -124,6 +124,17 @@ def test_a_feed_that_did_not_change_is_captured(quiet_db) -> None:
     assert query(quiet_db, C1) == [(True,)]
 
 
+def test_a_trip_during_a_frozen_feed_is_not_judged(quiet_db) -> None:
+    # captured (the feed answered), but six frozen minutes at C1's start
+    # could hide it, so no outcome is claimed (D-085)
+    assert query(
+        quiet_db,
+        "select tu_covered, tu_quiet, outcome, confidence"
+        " from gold.fct_trip_outcome"
+        " where trip_id = 'C1' and service_date = '2026-11-18'",
+    ) == [(True, True, "not_judged", None)]
+
+
 def gap(day: int, hour: int, minutes: float) -> Gap:
     a = datetime(2026, 12, day, hour, tzinfo=UTC)
     return Gap("f", a, a + timedelta(minutes=minutes))

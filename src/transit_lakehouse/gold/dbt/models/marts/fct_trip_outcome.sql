@@ -28,6 +28,23 @@
 -- trip update and no vehicle position mentioned the trip; it is not
 -- proof the bus did not run (docs/7_data_model.md).
 --
+-- A trip is not judged either when its trip-update feed was frozen
+-- (an ops.quiet_gap, D-084) at any time from outcome_lead_minutes
+-- before its start to its scheduled end. The feed answered, so the trip
+-- stays tu_covered for the capture checks, but a frozen snapshot shows
+-- no trip starting or leaving: on 28 Nov 2026 the bus feeds served the
+-- same bytes for 2.8 hours from 01:51 Sydney, and every bus due then
+-- read as never seen. A bus due near the end of the freeze may have
+-- finished before the feed came back, so a few fresh minutes are not
+-- enough either: the feed has to be live over the whole run (D-085).
+--
+-- A trip is partial ("vanished", D-045) only if it left the feed. One
+-- still listed after its scheduled end, with stale stops, was retired
+-- late by the feed, not cut short: the Central Coast & Newcastle
+-- intercity trains stop updating past Wyee yet stay in the trip
+-- updates for hours, while their positions run to Newcastle (D-085).
+-- Such a run is ran, with medium confidence.
+--
 -- A mode's feed does not carry every operator of that mode: the
 -- light rail feed is the Inner West line only (agency LR, not L2/L3
 -- or Parramatta), the ferry feed is Sydney Ferries only, and some bus
@@ -178,9 +195,27 @@ vp as (
     group by all
 ),
 
+-- Quiet gaps of each mode's trip-update feed (D-084), for D-085.
+quiet as (
+    select distinct c.mode, q.gap_from, q.gap_to
+    from {{ source('ops', 'quiet_gap') }} q
+    join (
+        select distinct feed, mode
+        from {{ ref('stg_capture_window') }}
+        where kind = 'trip_updates'
+    ) c on c.feed = q.feed
+),
+
 judged as (
     select
         s.*,
+        exists (
+            select 1 from quiet q
+            where q.mode = s.mode
+                and q.gap_from < s.sched_end_utc
+                and q.gap_to > s.sched_start_utc
+                    - to_minutes({{ var('outcome_lead_minutes') }})
+        ) as tu_quiet,
         exists (
             select 1 from captured_modes c
             where c.mode = s.mode
@@ -299,12 +334,14 @@ outcome as (
         coalesce(rs.seen, 0) - (b.seen_tu or b.seen_vp)::int as route_trips_seen,
         os.mode is not null as operator_covered,
         case
-            when not b.tu_covered then 'not_judged'
+            when not b.tu_covered or b.tu_quiet then 'not_judged'
             when b.last_status = 'CANCELED' then 'cancelled'
             when b.min_stops_left <= {{ var('ran_max_stops_left') }} then 'ran'
             when b.left_feed_at >= b.sched_end_utc
                 - to_minutes({{ var('partial_min_early_minutes') }})
                 then 'ran'
+            -- still listed when capture ended past its end: not vanished
+            when b.seen_tu and b.left_feed_at is null then 'ran'
             -- Only an operator in the trip-update feed that day can
             -- have a partial trip; a trip seen only in positions of an
             -- uncovered operator is not judged, as never_seen is not.
@@ -346,13 +383,17 @@ select
             then 'high'
         when outcome = 'never_seen' and route_trips_seen > 0 then 'medium'
         when outcome = 'never_seen' then 'low'
-        when outcome = 'ran' and seen_tu then 'high'
+        when outcome = 'ran' and seen_tu
+            and (left_feed_at is not null
+                or min_stops_left <= {{ var('ran_max_stops_left') }})
+            then 'high'
         when outcome = 'not_judged' then null
         else 'medium'
     end as confidence,
     seen_tu,
     seen_vp,
     tu_covered,
+    tu_quiet,
     vp_covered,
     operator_covered,
     first_seen_at,

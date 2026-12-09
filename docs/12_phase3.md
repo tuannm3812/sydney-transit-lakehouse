@@ -39,10 +39,11 @@ cd dashboard && npm ci && npm run sources && npm run build  # dashboard/README.m
 3. **Untracked vehicles** (missing trips): vehicles with no trip within 300 m of the first stop within 10 minutes of the start.
 4. **Alerts** naming the trip or its route, and the number of other trips of the route seen that day.
 
-On backfilled history the prune (D-026) has deleted most raw files of the window from the host. With `--bucket` (default `OFFLOAD_BUCKET`), a file that is not on disk is read from its hour tar in object storage: each tar is fetched once into a temporary folder (or `--scratch`) and read in place, and dropped once the check has moved past its hour. Nothing is unpacked into `data/raw`, so the live worker and the prune never see these files. A file listed in bronze but in no tar still counts as missing. On the host it runs with the instance role, while no gold build runs:
+On backfilled history the prune (D-026) has deleted most raw files of the window from the host. With `--bucket` (default `OFFLOAD_BUCKET`), a file that is not on disk is read from its hour tar in object storage: each tar is fetched once into a temporary folder (or `--scratch`) and read in place, and dropped once the check has moved past its hour. Nothing is unpacked into `data/raw`, so the live worker and the prune never see these files. A file listed in bronze but in no tar still counts as missing. On the host it runs with the instance role, while no gold build runs. Several service days can be given; they are sampled as one pool, for a quiet day with fewer than 20 ghosts (28 Nov 2026 had 18 after D-085):
 
 ```bash
-docker compose --profile gold run --rm gold handcheck --service-date 2026-11-28 \
+docker compose --profile gold run --rm gold handcheck \
+    --service-date 2026-11-27 2026-11-28 \
     --bucket sydney-transit-lakehouse-raw-7342
 ```
 
