@@ -27,11 +27,12 @@ with h as (
     from {{ ref('fct_headway') }} h
     -- the version from the per-day trip outcomes, not stg_service_day,
     -- which holds only the latest build's window (D-060)
+    -- and per mode, as each mode reads its own version (I-42)
     join (
-        select service_date, any_value(timetable_version) as version
+        select service_date, mode, any_value(timetable_version) as version
         from {{ ref('fct_trip_outcome') }}
-        group by 1
-    ) d on d.service_date = h.service_date
+        group by 1, 2
+    ) d on d.service_date = h.service_date and d.mode = h.mode
     where h.scheduled_headway_s <> 0
 )
 
