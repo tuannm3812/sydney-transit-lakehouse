@@ -6,12 +6,12 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-09",
-    "as_of_label": "9 December 2026, 01:30 UTC (12:30 pm Sydney)",
-    "version": "v36",
-    "repo_commit": "f38fc3b",
+    "as_of_label": "9 December 2026, 04:00 UTC (3 pm Sydney)",
+    "version": "v37",
+    "repo_commit": "7354b15",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0, 1 and 2 passed their gates (D-082). The live gate's 8 Dec red came from two rule bugs, not data; both fixed (I-38, I-39)",
+  "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087)",
   "phases": [
     {
       "id": "0",
@@ -40,8 +40,8 @@
     {
       "id": "3",
       "name": "Headline product",
-      "state": "groundwork",
-      "note": "Gate run started 8 Dec on 28 Nov: the first sheet found two judging bugs (I-41), fixed in D-085. Rerun pools 27 and 28 Nov. Dashboard site merged (PR #47, D-074).",
+      "state": "passed",
+      "note": "Gate passed 9 Dec (D-087, R3-02): 20 ghost trips from 27 and 28 Nov, all 20 hold, 0 pipeline misses. The first run found two judging bugs (I-41), fixed by D-085.",
       "gate": "Ghost flags hand-checked",
       "target": "~13 Dec"
     },
@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "83",
+      "value": "85",
       "label": "decisions logged",
-      "detail": "D-001 to D-084 (no D-050)"
+      "detail": "D-001 to D-087 (no D-050; D-086 in an open PR)"
     },
     {
-      "value": "76",
+      "value": "80",
       "label": "pull requests merged",
-      "detail": "main 99a5cc3, 8 Dec"
+      "detail": "main 7354b15, 9 Dec"
     },
     {
       "value": "281",
@@ -89,11 +89,15 @@
   "next_steps": [
     {
       "when": "Nightly",
-      "what": "Gold build and gate keep running at 23:30 UTC"
+      "what": "Gold build and gate keep running at 23:30 UTC; 8 Dec metro red under investigation"
     },
     {
-      "when": "~13 Dec",
-      "what": "Phase 3 gate: deploy D-085, hand-check 20 ghosts on 27 and 28 Nov (D-046)"
+      "when": "Next",
+      "what": "Live bunching radar and the public dashboard (Cloudflare Pages, PR #79)"
+    },
+    {
+      "when": "~20 Dec",
+      "what": "Phase 4: text-to-SQL analyst and launch"
     }
   ],
   "timeline": [
@@ -601,6 +605,18 @@
         {
           "kind": "done",
           "text": "Cloud replay of 28 Nov with D-085: 18 ghosts, all consistent with raw, 0 pipeline misses"
+        },
+        {
+          "kind": "done",
+          "text": "Gate run at 7354b15: 27 and 28 Nov rebuilt, 20 ghosts sampled from both days"
+        },
+        {
+          "kind": "done",
+          "text": "Phase 3 gate passed: 20 of 20 hold, 0 pipeline misses; Mike agreed with all 20 (D-087, R3-02)"
+        },
+        {
+          "kind": "problem",
+          "text": "8 Dec nightly red on metro: no metro trips seen; live Phase 2 streak restarts"
         }
       ]
     }
@@ -1440,7 +1456,13 @@
       "id": "D-085",
       "date": "9 Dec",
       "text": "Ghost claims need a live feed: no judging in a frozen feed; vanished means left the feed (I-41)",
-      "state": "proposed"
+      "state": "active"
+    },
+    {
+      "id": "D-087",
+      "date": "9 Dec",
+      "text": "Phase 3 gate passed: 20 of 20 hand-checked ghosts hold (R3-02)",
+      "state": "active"
     }
   ],
   "prs": [
@@ -1907,10 +1929,28 @@
       "area": "gold"
     },
     {
+      "n": 80,
+      "date": "8 Dec",
+      "title": "Live gate: older builds stay full; unchanged polls are capture (I-38, I-39, D-084)",
+      "area": "gold"
+    },
+    {
+      "n": 81,
+      "date": "8 Dec",
+      "title": "Gate: a later day's capture closes earlier days (I-40)",
+      "area": "gold"
+    },
+    {
       "n": 82,
       "date": "9 Dec",
       "title": "Phase 3 gate fixes: frozen feeds and stale train listings (D-085, I-41)",
       "area": "gold"
+    },
+    {
+      "n": 83,
+      "date": "9 Dec",
+      "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
+      "area": "reports"
     }
   ],
   "evidence": [
@@ -2060,6 +2100,13 @@
       "date": "7 Dec",
       "kind": "Phase report",
       "status": "Final: info (D-083)"
+    },
+    {
+      "id": "R3-02",
+      "title": "Phase 3 ghost trip hand-check gate",
+      "date": "9 Dec",
+      "kind": "Phase report",
+      "status": "Final: pass (D-087)"
     }
   ],
   "open_items": [
@@ -2274,6 +2321,11 @@
       "version": "v36",
       "date": "9 Dec 2026",
       "text": "Phase 3 gate run: first hand-check found I-41; fixes and D-085 in PR #82; PR #78 merged."
+    },
+    {
+      "version": "v37",
+      "date": "9 Dec 2026",
+      "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; PRs #80, #81 and #83."
     }
   ],
   "incident_source": {
@@ -2443,9 +2495,9 @@
         "detail": "2.44% of 1.46 M bus gaps; 1,138 on Sunday. 48% include an overtake (D-051, D-054)"
       },
       {
-        "value": "40 of 40",
-        "label": "hand-checks agreed",
-        "detail": "Mike agreed with every reading on 25 Nov: 0 pipeline misses; bar is 18 of 20 (D-046)"
+        "value": "20 of 20",
+        "label": "gate hand-checks hold",
+        "detail": "27 and 28 Nov, 0 pipeline misses (D-087); bar is 18 of 20 (D-046)"
       }
     ],
     "routes": [
@@ -2482,7 +2534,7 @@
     ],
     "data": "Replayed from S3: 102,864 snapshots, 126.7 M stop predictions, 14.2 M vehicle positions (Sydney service days 22 and 23 Nov).",
     "caveat": "Two days are not a pattern, and hot spots rest on 6 to 13 gaps. R3-01 judged no trains; D-059 now judges them from 25 Nov.",
-    "status": "All merged on main (PR #42, D-053 and D-054; 6625e13). Next: dashboard hosting, the live radar after the worker deploys, and the gate on backfilled history.",
+    "status": "Gate passed 9 Dec (D-087, R3-02) after D-085 fixed two judging bugs the first run caught (I-41). Next: the live radar and the public dashboard.",
     "by_hour": {
       "title": "Monday 23 Nov: % of bus gaps bunched, by Sydney hour",
       "labels": [
