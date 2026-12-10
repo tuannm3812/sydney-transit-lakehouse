@@ -484,11 +484,8 @@ def s_glance(p, inc):
           f'<div class="kl">incidents logged</div><div class="kd">'
           f'{counts["fixed"]} fixed, {counts["handled"]} handled upstream, '
           f'{counts["open"]} open problems</div></div>')
-    nx = "".join(f'<li><b>{e(x["when"])}</b><span>{e(x["what"])}</span></li>'
-                 for x in p["next_steps"])
-    return f"""<div class="phases">{ph}</div>{gate_strip(p)}
-      <div class="glance2"><div class="kpis">{k}</div>
-      <div class="next"><h3>Coming up</h3><ul>{nx}</ul></div></div>"""
+    return f"""<div class="phases">{ph}</div>
+      <div class="kpis glance-k">{k}</div>"""
 
 
 def s_roadmap(p, inc):
@@ -1183,7 +1180,7 @@ SLIDES = [
      "Milestones, problems and decisions from the last seven days, and "
      "what comes next", s_changes),
     ("Overview", "Where the project stands",
-     "Phase status, the numbers that matter and what comes next", s_glance),
+     "Each phase and its gate, and the numbers that matter", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
      "Phase windows and gate targets after D-039 to D-044 (24 Nov 2026)",
      s_roadmap),
@@ -1299,6 +1296,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
 .tkb.row{display:grid;grid-template-columns:110px 1fr;align-items:center;
  padding:10px 16px}.tkb.row .tkl{margin:0}
+.glance-k{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
 .chc{border-top:3px solid;background:var(--card);padding:10px 14px}
