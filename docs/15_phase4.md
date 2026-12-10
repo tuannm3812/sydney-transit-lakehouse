@@ -25,7 +25,7 @@ Nothing here changes the collector host without Mike's approval naming the actio
 - [ ] **Disk.** Measure the host (read-only: `df -h`, `du` of `data/lakehouse/silver`, `data/gold`, raw and the Docker cache). On 8 Dec it had 30 GB free after the build-cache prune; silver grows about 1.2 GB a day and each gold image rebuild adds about 2 GB of build cache, so at about 1.5 GB a day the 10 GB alert fires around 21 to 22 Dec (estimate; to be confirmed by the measurement).
 - [ ] **Silver retention (recommended)** rather than a bigger disk: keep the last N days of silver on the host and expire older Iceberg snapshots and files. Raw stays in S3 (D-026), so any older day can be rebuilt by replay, and gold keeps every built day. Needs a decision row and a code change; N is set from the measurement (gold needs the day before each service day, I-21; the Phase 2 volume test wants four weeks). Stopgap if it slips: grow the EBS volume (online, about USD 0.10 per GB a month) or prune the Docker build cache again.
 - [ ] Build-cache prune after each image rebuild in the deploy runbook (`docker builder prune -f`, never `image prune -a`).
-- [ ] Rebuild 8 Dec gold on the D-088 code (I-42) and confirm the live Phase 2 gate is green again.
+- [ ] STATUS still shows the 8 Dec rebuild (I-42, D-088) open; the host reported the live gate green 30 Nov to 8 Dec on 9 Dec. Confirm on the latest `gate.json` and tick it.
 - [ ] Weekday peak latency to the committed row (`worker latency` over a Monday 7 to 10 am, STATUS Phase 1), Monday 14 Dec; needs Mike's SSH approval naming the commit.
 - [ ] Alerts and crons checked once more before launch: collector, offload, prune, nightly gold, 01:00 UTC publish, 13:00 Sydney site deploy.
 
