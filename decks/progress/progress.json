@@ -2,7 +2,7 @@
   "meta": {
     "title": "Project progress log",
     "project": "Sydney Transport Live Lakehouse",
-    "subject": "36103 Big Data Engineering",
+    "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-09",
@@ -2302,7 +2302,7 @@
     {
       "version": "v37",
       "date": "10 Dec 2026",
-      "text": "New cover (phase track, mode-line motif) and a contents slide with links to every section."
+      "text": "New cover (phase track, mode-line motif), contents slide with links and a deck strip; chapter tracker and section in every header; full incident tables moved to an appendix; subject code 94693."
     }
   ],
   "incident_source": {

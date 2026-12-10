@@ -39,6 +39,7 @@ CHAPTER = {
     "Incidents": ("plum", "plum_f"),
     "Build": ("done", "done_f"),
     "Record": ("cur", "cur_f"),
+    "Appendix": ("grey", "grey_f"),
 }
 STATUS = {  # chip label -> (ink, fill)
     "fixed": ("done", "done_f"), "handled": ("cur", "cur_f"),
@@ -146,19 +147,33 @@ def parse_playbook(md_text):
 
 
 # ---------------------------------------------------------------- frame
-def slide(chapter, title, sub, body, n, total, meta, cls=""):
+def tracker(chapter):
+    out = []
+    for i, ch in enumerate(CHAPTER, 1):
+        ink, fill = CHAPTER[ch]
+        on = ch == chapter
+        out.append(f'<span class="ctk{" on" if on else ""}" title="{e(ch)}" '
+                   f'style="{"background:" + C[ink] + ";color:#fff" if on else ""}'
+                   f'">{i if ch != "Appendix" else "A"}</span>')
+    return '<div class="trk">' + "".join(out) + "</div>"
+
+
+def slide(chapter, title, sub, body, n, total, meta, cls="", section=""):
     ink, fill = CHAPTER[chapter]
+    crumb = (f'<span class="crumb">{e(section)}</span>' if section
+             and section != title else "")
     return f"""
 <section class="slide {cls}">
   <header class="hd">
     <div>
       <div class="eyebrow" style="color:{C[ink]}"><span class="dot"
-        style="background:{C[ink]}"></span>{e(chapter)}</div>
+        style="background:{C[ink]}"></span>{e(chapter)}{crumb}</div>
       <h2>{e(title)}</h2>
       <p class="sub">{e(sub)}</p>
     </div>
-    <div class="logos"><img src="{LOGO_TF}" alt="Transport for NSW"
-      class="tf"><img src="{LOGO_UTS}" alt="UTS" class="uts"></div>
+    <div class="hdr">{tracker(chapter)}<div class="logos"><img
+      src="{LOGO_TF}" alt="Transport for NSW" class="tf"><img
+      src="{LOGO_UTS}" alt="UTS" class="uts"></div></div>
   </header>
   <div class="bd">{body}</div>
   <footer class="ft"><b>{e(meta['project'])}</b>
@@ -251,13 +266,14 @@ AGENDA_NOTE = {
     "Incidents": "Each problem paired with its fix",
     "Build": "What each phase built and measured",
     "Record": "Decisions, pull requests and evidence",
+    "Appendix": "Every incident in full",
 }
 AGENDA_LABEL = {
     "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
     "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
-    "s_inc_live": "Live data incidents",
-    "s_inc_ops": "Platform and operations incidents",
+    "s_inc_live": "Live data incidents, in full",
+    "s_inc_ops": "Platform incidents, in full",
     "s_open": "Open problems and the outage playbook",
     "s_volume": "Quota, volume and storage",
     "s_phase1": "Phase 1: the lakehouse", "s_phase2": "Phase 2: gold marts",
@@ -268,7 +284,16 @@ AGENDA_LABEL = {
 }
 
 
-def s_agenda(groups):
+def s_agenda(groups, total):
+    chap = {}
+    for ch, items in groups:
+        for _lab, a, z in items:
+            for k in range(a, z + 1):
+                chap[k] = ch
+    strip = "".join(
+        f'<a href="#s{k}" class="sq" title="{k}" style="background:'
+        f'{C[CHAPTER[chap[k]][0]] if k in chap else C["slate"]}"></a>'
+        for k in range(1, total + 1))
     cards = []
     for n, (ch, items) in enumerate(groups, 1):
         ink, fill = CHAPTER[ch]
@@ -282,7 +307,9 @@ def s_agenda(groups):
             f'<div class="agt">{e(ch)}</div>'
             f'<div class="agd">{e(AGENDA_NOTE.get(ch, ""))}</div>'
             f'<ul>{rows}</ul></div>')
-    return f'<div class="agenda">{"".join(cards)}</div>'
+    return (f'<div class="agenda" style="grid-template-columns:repeat('
+            f'{len(groups)},minmax(0,1fr))">{"".join(cards)}</div>'
+            f'<div class="agstrip">{strip}</div>')
 
 
 def modes_row():
@@ -1026,12 +1053,6 @@ SLIDES = [
     ("Incidents", "Every incident so far, and every one has a response",
      "Incidents by the day they happened (UTC); colour is the status in "
      "docs/10_incidents.md", s_incmap),
-    ("Incidents", "Live data incidents and how each was handled",
-     "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
-     s_inc_live),
-    ("Incidents", "Platform and operations incidents, all with a response",
-     "Hosting, storage, review and tooling problems (repo "
-     "docs/10_incidents.md)", s_inc_ops),
     ("Incidents", "Open problems, each with a plan",
      "And the standard response when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
@@ -1062,6 +1083,12 @@ SLIDES = [
      "Reports, reviews and logs this deck draws on", s_evidence),
     ("Record", "Open items and who they wait on",
      "Plus how to update this deck", s_open_items),
+    ("Appendix", "Live data incidents and how each was handled",
+     "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
+     s_inc_live),
+    ("Appendix", "Platform and operations incidents, all with a response",
+     "Hosting, storage, review and tooling problems (repo "
+     "docs/10_incidents.md)", s_inc_ops),
 ]
 
 
@@ -1140,8 +1167,16 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .modes figure{margin:0;text-align:center;font-size:10px;color:#C9D1D9}
 .modes img{width:38px;height:38px;display:block;margin:0 auto 4px}
 /* agenda */
-.agenda{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;flex:1;
- align-items:start}
+.agenda{display:grid;gap:12px;flex:1;align-items:start}
+.agstrip{display:flex;gap:3px;margin-top:12px}
+.agstrip .sq{flex:1;height:14px;border-radius:2px;opacity:.85}
+.hdr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.trk{display:flex;gap:4px}
+.ctk{width:20px;height:20px;border-radius:50%%;border:1px solid var(--hair);
+ font-size:10.5px;font-weight:700;color:#8A96A0;display:flex;
+ align-items:center;justify-content:center}
+.crumb{color:#8A96A0;font-weight:700;margin-left:4px;padding-left:10px;
+ border-left:1px solid #C3CAD1}
 .ag{border-top:5px solid;background:var(--card);padding:12px 14px 14px;
  align-self:stretch}
 .agn{font-size:30px;font-weight:700;line-height:1}
@@ -1405,10 +1440,12 @@ def build(repo, pdf):
     total = len(pages) + 2
     parts = [s_cover(p, inc),
              slide("Overview", "Contents",
-                   "Five parts; click a line to jump to its slide",
-                   s_agenda(groups), 2, total, p["meta"])]
-    for i, (ch, title, sub, body, _fn) in enumerate(pages, first):
-        parts.append(slide(ch, title, sub, body, i, total, p["meta"]))
+                   "Status first, then what broke and how it was fixed, "
+                   "then the full record; click a line or square to jump",
+                   s_agenda(groups, total), 2, total, p["meta"])]
+    for i, (ch, title, sub, body, fn) in enumerate(pages, first):
+        parts.append(slide(ch, title, sub, body, i, total, p["meta"],
+                           section=AGENDA_LABEL.get(fn, "")))
     css = CSS % {"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
                  "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
                  "c": b64(A / "GoogleSansCode-Regular.ttf", "font/ttf")}
