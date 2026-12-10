@@ -35,7 +35,7 @@ C = {
 }
 CHAPTER = {
     "Overview": ("slate", "slate_f"),
-    "Phase 0 gate": ("pend", "pend_f"),
+    "Gates": ("pend", "pend_f"),
     "Incidents": ("plum", "plum_f"),
     "Build": ("done", "done_f"),
     "Record": ("cur", "cur_f"),
@@ -252,18 +252,21 @@ def s_cover(p, inc):
 
 
 AGENDA_NOTE = {
-    "Overview": "Status, the plan and every day so far",
-    "Phase 0 gate": "Seven days at 99% capture",
+    "Overview": "Status, what changed and the plan",
+    "Gates": "How each phase proved itself",
     "Incidents": "Each problem paired with its fix",
     "Build": "What each phase built and measured",
-    "Record": "Decisions, pull requests and evidence",
+    "Record": "The daily log, decisions, pull requests and evidence",
     "Appendix": "Every incident in full",
 }
 AGENDA_LABEL = {
     "s_summary": "The project on one page",
     "s_changes": "What changed this week",
     "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
-    "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
+    "s_timeline": "Day by day", "s_gate": "Phase 0: capture",
+    "s_gate1": "Phase 1: replay and latency",
+    "s_gate2": "Phase 2: gold quality", "s_gate3": "Phase 3: ghost hand-check",
+    "s_gate_days": "Phase 0 gate days, in full",
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
     "s_inc_live": "Live data incidents, in full",
     "s_inc_ops": "Platform incidents, in full",
@@ -728,22 +731,108 @@ def gate_calendar(g, today=None):
 
 def s_gate(p, inc):
     g = p["gate"]
+    return f"""<div class="legend"><span><i style="background:{C['done']}">
+      </i>Pass or counted</span><span><i style="background:{C['risk']}">
+      </i>Fail</span><span><i class="ring" style="border-color:
+      {C['slate']}"></i>Partial day</span></div>
+      <div class="g0c">{gate_chart(g)}</div>
+      {gate_calendar(g, date.fromisoformat(p["meta"]["as_of"]))}
+      <p class="note" style="margin:0"><b>Rule</b> {e(g['rule'])}.</p>"""
+
+
+def s_gate_days(p, inc):
+    g = p["gate"]
     rows = "".join(
         f'<tr><td><b>{e(d["day"])}</b></td><td>{e(d_short(d["date"]))}</td>'
         f'<td class="num">{d["lowest"]:.2f}%</td><td>{e(d["lowest_feed"])}'
         f'</td><td>{chip(d["result"])}</td><td>{e(d["note"])}</td></tr>'
         for d in g["days"])
-    return f"""<div class="gate2">
-      <div><div class="legend"><span><i style="background:{C['done']}">
-        </i>Pass or counted</span><span><i style="background:{C['risk']}">
-        </i>Fail</span><span><i class="ring" style="border-color:
-        {C['slate']}"></i>Partial day</span></div>{gate_chart(g)}</div>
-      <div><h3>Gate calendar (UTC days)</h3>{gate_calendar(g, date.fromisoformat(p["meta"]["as_of"]))}
-        <p class="note"><b>Rule</b> {e(g['rule'])}.<br><b>{"Result" if g['earliest_pass'].startswith("Passed") else "Earliest pass"}</b>
-        {e(g['earliest_pass'])}.</p></div></div>
-      <table class="tbl{' dense' if len(g['days']) > 5 else ''}{' tight' if len(g['days']) > 8 else ''}"><thead><tr><th>Day</th><th>Date</th>
+    return f"""<table class="tbl"><colgroup><col style="width:6%">
+      <col style="width:8%"><col style="width:9%"><col style="width:15%">
+      <col style="width:9%"><col style="width:53%"></colgroup>
+      <thead><tr><th>Day</th><th>Date</th>
       <th class="num">Lowest feed</th><th>Feed</th><th>Result</th>
       <th>What happened</th></tr></thead><tbody>{rows}</tbody></table>"""
+
+
+def s_gate1(p, inc):
+    q = p["gates"]["g1"]
+    W, row, lab = 560, 24, 170
+    sc = (W - lab - 40) / q["sla"]
+    bars = ""
+    for i, (name, v) in enumerate(q["feeds"]):
+        y = 10 + i * row
+        bars += (f'<text x="{lab-8}" y="{y+13}" font-size="11.5" '
+                 f'text-anchor="end" fill="#1B2430">{e(name)}</text>'
+                 f'<rect x="{lab}" y="{y+2}" width="{v*sc:.1f}" height="'
+                 f'{row-8}" fill="{C["done"]}"/><text x="{lab+v*sc+5:.1f}" '
+                 f'y="{y+13}" font-size="11" fill="#1B2430">{v:g} s</text>')
+    H = 10 + len(q["feeds"]) * row + 22
+    x60 = lab + q["sla"] * sc
+    bars += (f'<line x1="{x60:.1f}" x2="{x60:.1f}" y1="4" y2="{H-18}" '
+             f'stroke="{C["risk"]}" stroke-width="2"/><text x="{x60:.1f}" '
+             f'y="{H-4}" font-size="11" text-anchor="end" '
+             f'fill="{C["risk"]}">{q["sla"]} s bar</text>')
+    k = "".join(f'<div class="kpi"><div class="kv">{e(v)}</div>'
+                f'<div class="kl">{e(t)}</div></div>' for v, t in [
+                    (q["identical"], "table-hours identical after replay"),
+                    (q["replay"], "to replay a full day from raw"),
+                    (q["peak"], "peak memory, under a 650 MB cap")])
+    return f"""<div class="kpis three">{k}</div>
+      <div class="box"><h3>p95 time from fetch to stored row, per feed
+      ({e(q['source'])})</h3><svg viewBox="0 0 {W} {H}"
+      style="width:100%;height:auto;max-height:330px">{bars}</svg></div>"""
+
+
+def s_gate2(p, inc):
+    q = p["gates"]["g2"]
+    names = {"bus": "Bus", "train": "Trains", "metro": "Metro",
+             "lightrail": "Light rail", "ferry": "Ferries"}
+    head = "".join(f'<th>{e(d_short(d["date"]))}</th>' for d in q["days"])
+    body = ""
+    for m in q["modes"]:
+        cells = "".join(
+            f'<td><span class="hm" style="background:'
+            f'{C["done"] if d["modes"].get(m) == "pass" else C["risk"]}">'
+            f'{"✓" if d["modes"].get(m) == "pass" else "✕"}</span></td>'
+            for d in q["days"])
+        body += f'<tr><th class="hml">{e(names[m])}</th>{cells}</tr>'
+    day = "".join(
+        f'<td>{chip("pass" if d["status"] == "green" else "fail")}</td>'
+        for d in q["days"])
+    body += f'<tr class="hmd"><th class="hml">Day</th>{day}</tr>'
+    bars = p["gates"].get("g2_bars", [])
+    return f"""<div class="box"><h3>Gold quality by mode and service day
+      ({e(q['source'])})</h3><table class="hmap"><thead><tr><th></th>
+      {head}</tr></thead><tbody>{body}</tbody></table></div>
+      <p class="note">Each square is every check for that mode that day:
+      capture, trip match, delays, timetable agreement, exits, positions
+      and arrival distance. A day is green only when all five modes
+      are.</p>"""
+
+
+def s_gate3(p, inc):
+    q = p["gates"]["g3"]
+    ink = {"missing": C["risk"], "vanished": C["pend"]}
+    tiles = "".join(
+        f'<div class="gt3" style="border-top-color:{ink[t["kind"]]}">'
+        f'<b>{e(t["route"])}</b><span>{e(t["start"])}</span>'
+        f'<i>✓</i></div>' for t in q["trips"])
+    nm = sum(t["kind"] == "missing" for t in q["trips"])
+    nv = len(q["trips"]) - nm
+    fr = q["first_run"]
+    return f"""<div class="legend"><span><i style="background:{C['risk']}">
+      </i>Never in the feed ({nm})</span><span><i style="background:
+      {C['pend']}"></i>Left the feed mid-trip ({nv})</span><span style="margin-left:26px">✓ held
+      up against the raw files</span></div>
+      <div class="gt3s">{tiles}</div>
+      <div class="kpis three"><div class="kpi"><div class="kv">
+      {fr['pipeline_miss']} → {q['rerun']['pipeline_miss']}</div>
+      <div class="kl">pipeline misses, first run to rerun</div></div>
+      <div class="kpi"><div class="kv">{len(q['trips'])} of
+      {len(q['trips'])}</div><div class="kl">ghost trips Mike agreed
+      with</div></div><div class="kpi"><div class="kv">18</div>
+      <div class="kl">needed to pass</div></div></div>"""
 
 
 def s_outage(p, inc):
@@ -1236,19 +1325,19 @@ def s_open_items(p, inc):
         f'{C[owners[x["owner"]]]};background:{C[owners[x["owner"]]+"_f"]}">'
         f'{e(x["owner"])}</span></td><td>{e(x["when"])}</td></tr>'
         for x in p["open_items"])
-    recent = p["changelog"][-5:][::-1]
+    recent = p["changelog"][-4:][::-1]
     cl = "".join(f'<li><b>{e(x["version"])}</b> {e(x["date"])}: '
                  f'{e(x["text"])}</li>' for x in recent)
     if len(p["changelog"]) > len(recent):
         cl += ('<li class="mut">Earlier versions: see changelog in '
-               '<code>data/progress.json</code>.</li>')
+               '<code>progress.json</code>.</li>')
     return f"""<div class="two w64"><div><table class="tbl"><thead><tr>
       <th>Open item</th><th>Owner</th><th>When</th></tr></thead><tbody>{rows}
       </tbody></table></div><div class="box"><h3>How this deck updates</h3>
       <ol class="steps small"><li><span class="sn">1</span><span>Problems:
       add a row to <code>docs/10_incidents.md</code> in the repo.</span></li>
       <li><span class="sn">2</span><span>Progress, gate days, decisions, PRs:
-      edit <code>data/progress.json</code>.</span></li><li><span class="sn">
+      edit <code>decks/progress/progress.json</code>.</span></li><li><span class="sn">
       3</span><span>Run <code>python build.py --repo &lt;repo&gt; --pdf
       </code> and republish.</span></li></ol><h3 class="mt">Change log</h3>
       <ul class="cl">{cl}</ul></div></div>"""
@@ -1266,11 +1355,18 @@ SLIDES = [
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
      "Phase windows and gate targets after D-039 to D-044 (24 Nov 2026)",
      s_roadmap),
-    ("Overview", "What happened, day by day",
-     "Every working day since the first poll on 16 November 2026 (UTC dates)", s_timeline),
-    ("Phase 0 gate", "The 7-day capture gate passed on 28 Nov, after a restart on day 3",
-     "Lowest-feed capture for each logged day against the 99% rule",
+    ("Gates", "Phase 0: seven days at 99% capture, passed 28 Nov after a restart",
+     "Lowest-feed capture for each logged day against the 99% rule (R0-02)",
      s_gate),
+    ("Gates", "Phase 1: the replay matched and every feed landed within 60 s",
+     "A full day rebuilt from raw files, and fetch-to-row latency on 29 Nov",
+     s_gate1),
+    ("Gates", "Phase 2: one red day, then seven green in a row",
+     "Gold quality checks for every mode, 29 Nov to 6 Dec service days",
+     s_gate2),
+    ("Gates", "Phase 3: all 20 hand-checked ghost trips held up",
+     "Ghost trips from 27 and 28 Nov, each checked against the raw feed",
+     s_gate3),
     ("Incidents", "Day 3: TfNSW's gateway went down for 36 minutes",
      "The collector stayed up, kept polling and logged every failed "
      "attempt", s_outage),
@@ -1282,7 +1378,7 @@ SLIDES = [
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
      "Measured in the 24-hour report (D-024) and the offload runs (D-026)",
      s_volume),
-    ("Build", "Phase 1 passed its gate on 29 Nov: replay identical, latency within 60 s",
+    ("Build", "Phase 1: what the lakehouse build delivered",
      "Work items from docs/9_phase1.md with their measured results",
      s_phase1),
     ("Build", "Phase 2 groundwork: the first gold marts pass on real data",
@@ -1297,6 +1393,8 @@ SLIDES = [
     ("Build", "Data dictionary: every column in every layer, from the code",
      "39 tables and files, 530 columns (docs/14_data_dictionary.md)",
      s_dictionary),
+    ("Record", "What happened, day by day",
+     "Every working day since the first poll on 16 November 2026 (UTC dates)", s_timeline),
     ("Record", "{n_dec} decisions, each dated and traceable",
      "docs/3_decisions.md; amended or superseded rows show what replaced "
      "them", s_decisions),
@@ -1307,6 +1405,8 @@ SLIDES = [
      "Reports, reviews and logs this deck draws on", s_evidence),
     ("Record", "Open items and who they wait on",
      "Plus how to update this deck", s_open_items),
+    ("Appendix", "Phase 0 gate, day by day",
+     "Every logged day of the 7-day capture gate (R0-02)", s_gate_days),
     ("Appendix", "Live data incidents and how each was handled",
      "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
      s_inc_live),
@@ -1504,6 +1604,20 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tcol li{font-size:13px;display:flex;gap:7px;line-height:1.3}
 .kd2{width:8px;height:8px;border-radius:50%%;flex:none;margin-top:4px}
 /* gate */
+.g0c{flex:none;height:250px}.g0c svg{height:250px;width:auto}
+.hmap{border-collapse:separate;border-spacing:6px 5px;width:100%%}
+.hmap th{font-size:11.5px;font-weight:700;color:var(--body)}
+.hmap th.hml{text-align:left;color:var(--ink);font-size:13px}
+.hmap td{text-align:center}
+.hm{display:flex;height:40px;align-items:center;justify-content:center;
+ color:#fff;font-weight:700;font-size:15px;border-radius:3px}
+.hmd td{padding-top:4px}
+.gt3s{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.gt3{border-top:4px solid;background:var(--card);padding:6px 6px 7px;
+ display:flex;flex-direction:column;position:relative;min-height:58px}
+.gt3 b{font-size:14px}.gt3 span{font-size:10.5px;color:var(--body)}
+.gt3 i{position:absolute;right:6px;top:5px;color:#2E6B66;font-style:normal;
+ font-weight:700}
 .gate2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .chart{width:100%%;height:auto;display:block}
 .chart .ax{font-size:11px;fill:#5A6370;font-family:GS,sans-serif}

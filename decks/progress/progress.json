@@ -2168,11 +2168,6 @@
   ],
   "open_items": [
     {
-      "what": "Terminate the Spark benchmark instance (results copied off)",
-      "owner": "Mike",
-      "when": "Now"
-    },
-    {
       "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
       "owner": "Mike",
       "when": "Before launch"
@@ -2392,12 +2387,12 @@
     {
       "version": "v39",
       "date": "10 Dec 2026",
-      "text": "Design pass from the main deck: photo cover with no figures; contents without the appendix; one-page summary; 'What changed this week' slide; kit-style takeaways (yellow band, red markers on the figure) on the plan, incident map and volume slides; sentence-case section and chapter tracker in every header; full incident tables moved to an appendix."
+      "text": "Design pass: photo cover, contents, one-page summary, 'What changed this week', kit-style takeaways with markers, incident tables to an appendix."
     },
     {
       "version": "v40",
       "date": "10 Dec 2026",
-      "text": "Incident appendix: each row as red-dot impact and cause and green-tick response points; pages filled by measured row height (21 pages to 10)."
+      "text": "Gates chapter: one evidence slide per gate (Phases 0 to 3); day-by-day log moves to Record; incident appendix as red-dot and green-tick points, 21 pages to 11."
     }
   ],
   "incident_source": {
@@ -2866,6 +2861,413 @@
           "y": 60.4
         }
       ]
+    },
+    "s_gate": {
+      "takeaway": "The restart cost **a week** but made the pass hard to argue with: seven clean days on every feed.",
+      "points": [
+        {
+          "title": "Day 3 outage",
+          "text": "TfNSW's 502 outage cut one feed to **93.82%** and restarted the clock.",
+          "x": 24.5,
+          "y": 31.7
+        },
+        {
+          "title": "Short blips allowed",
+          "text": "A TfNSW slowdown on 23 Nov fell inside the **fixed short-outage allowance**, so it was tagged, not ignored.",
+          "x": 39.2,
+          "y": 17.7
+        },
+        {
+          "title": "A clean week",
+          "text": "Days 4 to 10 passed on **all 12 feeds**; the gate passed on 28 Nov.",
+          "x": 94.6,
+          "y": 64.4
+        }
+      ]
+    },
+    "s_gate1": {
+      "takeaway": "Latency is set by the worker's **30 s loop**, not by data volume, so the 60 s bar has room to spare.",
+      "points": [
+        {
+          "title": "Rebuilt from raw",
+          "text": "Every table-hour of 28 Nov replayed from object storage **matched** the live tables.",
+          "x": 17.7,
+          "y": 2.9
+        },
+        {
+          "title": "Slowest feed 26.8 s",
+          "text": "Light rail positions, **less than half** the 60 s bar.",
+          "x": 61.4,
+          "y": 23.0
+        },
+        {
+          "title": "Busiest feed 22.3 s",
+          "text": "Bus trip updates fell from **62 s** once the loop ran every 30 s.",
+          "x": 58.3,
+          "y": 32.8
+        }
+      ]
+    },
+    "s_gate2": {
+      "takeaway": "The only red day was **one metro capture gap**; after it every mode passed every check for a week.",
+      "points": [
+        {
+          "title": "29 Nov red",
+          "text": "Metro capture **83%**: 237 of 285 trips covered.",
+          "x": 12.0,
+          "y": 31.5
+        },
+        {
+          "title": "Seven green days",
+          "text": "30 Nov to 6 Dec, **all five modes**, every check.",
+          "x": 95.8,
+          "y": 7.9
+        },
+        {
+          "title": "Warnings stay visible",
+          "text": "**6 or 7 warnings** a day are logged for review but do not fail the day.",
+          "x": 96.9,
+          "y": 55.9
+        }
+      ]
+    },
+    "s_gate3": {
+      "takeaway": "Every ghost the tracker flagged held up against the raw feed, so its claims are **safe to publish**.",
+      "points": [
+        {
+          "title": "Never in the feed",
+          "text": "Trips absent from **every raw file** while other trips on the route ran.",
+          "x": 14.4,
+          "y": 0
+        },
+        {
+          "title": "Left mid-trip",
+          "text": "Trips that dropped out of the feed and **never came back**.",
+          "x": 33.7,
+          "y": 0
+        },
+        {
+          "title": "First run found two bugs",
+          "text": "6 pipeline misses on 28 Nov led to **D-085**; the rerun had none.",
+          "x": 10.1,
+          "y": 39.3
+        }
+      ]
+    }
+  },
+  "gates": {
+    "g1": {
+      "sla": 60,
+      "identical": "672 of 672",
+      "peak": "562 MB",
+      "replay": "43 min",
+      "source": "R1-03",
+      "feeds": [
+        [
+          "Light rail positions",
+          26.8
+        ],
+        [
+          "Bus positions",
+          23.8
+        ],
+        [
+          "Bus trip updates",
+          22.3
+        ],
+        [
+          "Train positions",
+          20.8
+        ],
+        [
+          "Train trip updates",
+          19.3
+        ],
+        [
+          "Metro positions",
+          17.8
+        ],
+        [
+          "Metro trip updates",
+          16.4
+        ],
+        [
+          "Service alerts",
+          14.8
+        ],
+        [
+          "Light rail trip updates",
+          10.4
+        ],
+        [
+          "Ferry positions",
+          7.9
+        ],
+        [
+          "Ferry trip updates",
+          6.8
+        ]
+      ]
+    },
+    "g2": {
+      "source": "R2-02",
+      "modes": [
+        "bus",
+        "train",
+        "metro",
+        "lightrail",
+        "ferry"
+      ],
+      "days": [
+        {
+          "date": "2026-11-29",
+          "status": "red",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "fail",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-11-30",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-01",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-02",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-03",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-04",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-05",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-06",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 7
+        }
+      ]
+    },
+    "g3": {
+      "source": "R3-02",
+      "trips": [
+        {
+          "n": 1,
+          "route": "56BM",
+          "operator": "CDC Charter",
+          "start": "11-28 06:50",
+          "kind": "missing"
+        },
+        {
+          "n": 2,
+          "route": "SCO",
+          "operator": "NSW Trains",
+          "start": "11-27 20:31",
+          "kind": "missing"
+        },
+        {
+          "n": 3,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 14:55",
+          "kind": "vanished"
+        },
+        {
+          "n": 4,
+          "route": "854",
+          "operator": "Transit Systems NSW SW",
+          "start": "11-28 15:47",
+          "kind": "missing"
+        },
+        {
+          "n": 5,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 15:08",
+          "kind": "vanished"
+        },
+        {
+          "n": 6,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 15:30",
+          "kind": "vanished"
+        },
+        {
+          "n": 7,
+          "route": "66T8",
+          "operator": "Punchbowl Bus Company",
+          "start": "11-28 08:36",
+          "kind": "vanished"
+        },
+        {
+          "n": 8,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-27 22:01",
+          "kind": "vanished"
+        },
+        {
+          "n": 9,
+          "route": "S949",
+          "operator": "Rover Coaches",
+          "start": "11-27 15:35",
+          "kind": "vanished"
+        },
+        {
+          "n": 10,
+          "route": "309",
+          "operator": "Transdev John Holland Buses",
+          "start": "11-27 16:48",
+          "kind": "vanished"
+        },
+        {
+          "n": 11,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-28 13:13",
+          "kind": "vanished"
+        },
+        {
+          "n": 12,
+          "route": "S908",
+          "operator": "Rover Coaches",
+          "start": "11-27 06:40",
+          "kind": "vanished"
+        },
+        {
+          "n": 13,
+          "route": "853",
+          "operator": "Transit Systems NSW SW",
+          "start": "11-27 17:28",
+          "kind": "vanished"
+        },
+        {
+          "n": 14,
+          "route": "9813",
+          "operator": "Transit Systems NSW",
+          "start": "11-27 15:10",
+          "kind": "vanished"
+        },
+        {
+          "n": 15,
+          "route": "6359",
+          "operator": "Hunter Valley Buses",
+          "start": "11-27 16:09",
+          "kind": "vanished"
+        },
+        {
+          "n": 16,
+          "route": "144",
+          "operator": "Keolis Downer Northern Beaches",
+          "start": "11-28 10:44",
+          "kind": "vanished"
+        },
+        {
+          "n": 17,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-28 11:13",
+          "kind": "vanished"
+        },
+        {
+          "n": 18,
+          "route": "65T8",
+          "operator": "Punchbowl Bus Company",
+          "start": "11-28 11:45",
+          "kind": "vanished"
+        },
+        {
+          "n": 19,
+          "route": "431",
+          "operator": "Transit Systems",
+          "start": "11-28 15:55",
+          "kind": "vanished"
+        },
+        {
+          "n": 20,
+          "route": "2574",
+          "operator": "Hunter Valley Buses",
+          "start": "11-27 15:45",
+          "kind": "vanished"
+        }
+      ],
+      "first_run": {
+        "pipeline_miss": 6,
+        "no_raw": 5
+      },
+      "rerun": {
+        "pipeline_miss": 0
+      }
     }
   }
 }
