@@ -149,12 +149,12 @@ def parse_playbook(md_text):
 # ---------------------------------------------------------------- frame
 def tracker(chapter):
     out = []
-    for i, ch in enumerate(CHAPTER, 1):
+    for i, ch in enumerate([c for c in CHAPTER if c != "Appendix"], 1):
         ink, fill = CHAPTER[ch]
         on = ch == chapter
         out.append(f'<span class="ctk{" on" if on else ""}" title="{e(ch)}" '
                    f'style="{"background:" + C[ink] + ";color:#fff" if on else ""}'
-                   f'">{i if ch != "Appendix" else "A"}</span>')
+                   f'">{i}</span>')
     return '<div class="trk">' + "".join(out) + "</div>"
 
 
@@ -229,10 +229,7 @@ def phase_track(p):
 
 def s_cover(p, inc):
     m = p["meta"]
-    tiles = "".join(
-        f'<div class="ct"><div class="cv">{e(k["value"])}</div>'
-        f'<div class="cl">{e(k["label"])}</div></div>'
-        for k in p["kpis"][:4])
+    photo = b64(KIT / "project" / "close-druitt.jpg", "image/jpeg")
     return f"""
 <section class="slide cover">
   <div class="cv-left">
@@ -243,20 +240,14 @@ def s_cover(p, inc):
         · Progress log {e(m['version'])}</div>
       <h1>{e(m['project'])}</h1>
       <div class="h1b">Every milestone, problem and fix</div>
-      <p class="lede">A living record of the project, rebuilt from the
-      repository at each update: phases and gates, every incident with its
-      response, every decision and every pull request.</p>
+      <p class="lede">A living record of the project: phases and gates,
+      every incident with its response, and every decision.</p>
     </div>
-    {phase_track(p)}
-    <div class="who"><b>{e(m['author'])}</b> · {e(m['org'])}<br>
-      Status {e(m['as_of_label'])} · repo
-      <code>{e(m['repo_commit'])}</code></div>
+    <div class="who"><b>{e(m['author'])}</b><br>{e(m['org'])}<br>
+      Status {e(d_short(m['as_of']))} {e(m['as_of'][:4])}</div>
   </div>
-  <div class="cv-right">
-    {cover_motif()}
-    <div class="cv-head">{e(p['headline'])}</div>
-    <div class="ctiles">{tiles}</div>
-  </div>
+  <div class="cv-right"><img src="{photo}" alt="Sydney buses in a
+    line on Druitt Street in the city centre"></div>
 </section>"""
 
 
@@ -287,6 +278,7 @@ AGENDA_LABEL = {
 
 def s_agenda(groups, total):
     chap = {}
+    groups = [g for g in groups if g[0] != "Appendix"]
     for ch, items in groups:
         for _lab, a, z in items:
             for k in range(a, z + 1):
@@ -294,7 +286,7 @@ def s_agenda(groups, total):
     strip = "".join(
         f'<a href="#s{k}" class="sq" title="{k}" style="background:'
         f'{C[CHAPTER[chap[k]][0]] if k in chap else C["slate"]}"></a>'
-        for k in range(1, total + 1))
+        for k in range(1, total + 1) if k in chap or k < 3)
     cards = []
     for n, (ch, items) in enumerate(groups, 1):
         ink, fill = CHAPTER[ch]
@@ -387,12 +379,28 @@ def s_summary(p, inc):
       <div class="sntg">Targets: {tg}</div></div>"""
 
 
-def with_takeaways(body, items):
-    li = "".join(f"<li><b>{i}</b><span>{e(x)}</span></li>"
-                 for i, x in enumerate(items, 1))
-    return (f'<div class="tkw"><div class="tkm">{body}</div>'
-            f'<aside class="tka"><h3>Takeaways</h3><ol>{li}</ol></aside>'
-            f'</div>')
+MARK = "#B8452E"  # evidence marker red, as in the UTS kit
+
+
+def marker(n, x=None, y=None):
+    pos = (f' style="position:absolute;left:{x}%;top:{y}%"'
+           if x is not None else "")
+    return f'<span class="mk"{pos}>{n}</span>'
+
+
+def with_takeaways(body, tk, fill):
+    """Kit layout: figure left with red markers, interpretation right."""
+    pts = tk["points"]
+    marks = "".join(marker(i, x["x"], x["y"])
+                    for i, x in enumerate(pts, 1))
+    li = "".join(
+        f'<li>{marker(i)}<div><b>{md_inline(x["title"].format(**fill))}'
+        f'</b><p>{md_inline(x["text"].format(**fill))}</p></div></li>'
+        for i, x in enumerate(pts, 1))
+    return (f'<div class="tkw"><div class="tkm">{body}{marks}</div>'
+            f'<aside class="tka"><div class="tkb"><div class="tkl">Takeaway'
+            f'</div><p>{md_inline(tk["takeaway"].format(**fill))}</p></div>'
+            f'<ol>{li}</ol></aside></div>')
 
 
 def modes_row():
@@ -1226,8 +1234,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  flex:1;min-height:0}
 .sc{border-top:3px solid #2E6B66;padding:10px 2px 0;display:flex;
  flex-direction:column;gap:4px}
-.scp{font-size:11px;font-weight:700;letter-spacing:.06em;
- text-transform:uppercase;color:var(--body)}
+.scp{font-size:12.5px;font-weight:700;color:var(--body)}
 .scv{font-size:34px;font-weight:700;line-height:1.05;color:var(--ink)}
 .scl{font-size:13px;color:var(--ink)}
 .scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
@@ -1239,28 +1246,33 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
  gap:2px}
 .sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
-.tkw{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px;
+.tkw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;
  flex:1;min-height:0}
-.tkm{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
-.tka{border-left:3px solid #32658A;background:#F3F6F9;padding:12px 14px}
-.tka h3{color:#32658A}
+.tkm{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;
+ position:relative}
+.mk{width:20px;height:20px;border-radius:50%%;background:#B8452E;color:#fff;
+ font-size:11px;font-weight:700;display:inline-flex;align-items:center;
+ justify-content:center;flex:none;z-index:2;
+ box-shadow:0 0 0 2px #fff}
+.tka{display:flex;flex-direction:column;gap:18px}
+.tkb{background:#F6F1E5;border-left:3px solid #B89245;padding:12px 16px}
+.tkl{font-size:10.5px;font-weight:700;letter-spacing:.08em;
+ text-transform:uppercase;color:#765718;margin-bottom:6px}
+.tkb p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
 .tka ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
- gap:12px}
-.tka li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:13px;
- line-height:1.4}
-.tka li b{width:20px;height:20px;border-radius:50%%;background:#32658A;
- color:#fff;font-size:11px;display:flex;align-items:center;
- justify-content:center}
+ gap:14px}
+.tka li{display:grid;grid-template-columns:24px 1fr;gap:8px}
+.tka li b{font-size:14px;color:var(--ink)}
+.tka li p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--body)}
 .take{margin-top:10px;background:#F6F1E5;border-left:3px solid #B89245;
  padding:8px 12px;font-weight:700;color:#765718}
 /* cover */
 .cover{padding:0;flex-direction:row}
-.cv-left{width:60%%;padding:40px 48px 34px;display:flex;flex-direction:column;
- justify-content:space-between;box-sizing:border-box}
-.cv-right{width:40%%;background:#1B2430;color:#fff;padding:36px 40px 40px;
- box-sizing:border-box;display:flex;flex-direction:column;gap:26px;
- justify-content:flex-start;overflow:hidden}
-.cv-right .ctiles{margin-top:auto}
+.cv-left{width:58%%;padding:40px 48px 40px;display:flex;
+ flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.cv-right{width:42%%;overflow:hidden;position:relative}
+.cv-right img{width:100%%;height:100%%;object-fit:cover;
+ object-position:100%% 60%%;display:block}
 .motif{width:calc(100%% + 40px);margin-left:-40px;height:auto;display:block}
 .logos.big .uts{height:64px}.logos.big .tf{height:40px}
 .logos.big{gap:20px}
@@ -1292,7 +1304,8 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .ctk{width:20px;height:20px;border-radius:50%%;border:1px solid var(--hair);
  font-size:10.5px;font-weight:700;color:#8A96A0;display:flex;
  align-items:center;justify-content:center}
-.crumb{color:#8A96A0;font-weight:700;margin-left:4px;padding-left:10px;
+.crumb{color:#6B7682;font-weight:400;margin-left:4px;padding-left:10px;
+ text-transform:none;letter-spacing:0;font-size:12.5px;
  border-left:1px solid #C3CAD1}
 .ag{border-top:5px solid;background:var(--card);padding:12px 14px 14px;
  align-self:stretch}
@@ -1542,7 +1555,7 @@ def build(repo, pdf):
         if tk and isinstance(body, str):
             n = dict(inc["counts"], live=len(inc["live"]),
                      ops=len(inc["ops"]))
-            body = with_takeaways(body, [x.format(**n) for x in tk])
+            body = with_takeaways(body, tk, n)
         bodies = body if isinstance(body, list) else [body]
         for k, b in enumerate(bodies, 1):
             t = title if len(bodies) == 1 else \

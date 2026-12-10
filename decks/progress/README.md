@@ -28,3 +28,10 @@ A living log of the whole project: phase status, the day-by-day timeline, the Ph
 
    The PDF needs Chrome or Chromium (set `CHROME_BIN` if it is not found). `qa_check.js` needs Playwright; the cover's two "side" hits are expected (the cover bleeds to the edge).
 4. Commit `progress.json` and `output/progress-deck.pdf` in the same pull request, and republish `output/progress-deck.html` to the artifact link above.
+
+## Image credits
+
+Credits stay off the slide faces, as in the presentation deck.
+
+- Cover photo: `decks/lakehouse/assets/project/close-druitt.jpg`, -wuppertaler, [AUS Sydney, Central Business District, Druitt Street 004](https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg), Wikimedia Commons, CC BY 4.0, cropped.
+- TfNSW logo and mode symbols: © State of New South Wales (Transport for NSW), used with TfNSW's agreement.

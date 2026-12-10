@@ -2302,7 +2302,7 @@
     {
       "version": "v37",
       "date": "10 Dec 2026",
-      "text": "Design pass from the main deck: new cover (phase track, mode-line motif); contents slide with links and a deck strip; one-page summary (problem, approach, four results, next); takeaway columns on the plan, incident map and volume slides; chapter tracker and section in every header; full incident tables moved to an appendix; subject code 94693."
+      "text": "Design pass from the main deck: photo cover with no figures; contents without the appendix; one-page summary (problem, approach, four results, next); kit-style takeaways (yellow band, red markers on the figure) on the plan, incident map and volume slides; chapter tracker and sentence-case section in every header; full incident tables moved to an appendix; subject code 94693."
     }
   ],
   "incident_source": {
@@ -2702,20 +2702,74 @@
     ]
   },
   "takeaways": {
-    "s_roadmap": [
-      "Running the Phase 1 and 2 gates side by side moved launch from about 10 Jan to about 20 Dec (D-039 to D-044)",
-      "Phases 0, 1 and 2 passed on or before their targets",
-      "The Spark benchmark ran off the critical path (D-041)"
-    ],
-    "s_incmap": [
-      "{total} incidents logged; every one is fixed or handled upstream",
-      "{live} came from TfNSW's live data, {ops} from the platform itself",
-      "Since 1 Dec most new ones are gold rules meeting real feed quirks, caught by the nightly gate"
-    ],
-    "s_volume": [
-      "12 feeds use about 70% of the daily quota, leaving room for retries",
-      "Bus trip updates are most of the bytes, so they set the storage cost",
-      "Raw files move to S3 every hour, so the server disk stays small"
-    ]
+    "s_roadmap": {
+      "takeaway": "Overlapping the gates bought **three weeks**: launch moved from about 10 Jan to about 20 Dec.",
+      "points": [
+        {
+          "title": "Gates on time",
+          "text": "Phases 0, 1 and 2 each passed **on or before** their target.",
+          "x": 69.6,
+          "y": 24.3
+        },
+        {
+          "title": "Products started early",
+          "text": "Ghost and bunching work began on **replayed data** before Phase 0 ended.",
+          "x": 30.3,
+          "y": 30.8
+        },
+        {
+          "title": "Benchmark beside the plan",
+          "text": "Spark ran for **one day** and never held up a gate.",
+          "x": 46.2,
+          "y": 49.3
+        }
+      ]
+    },
+    "s_incmap": {
+      "takeaway": "Outages are routine: each one ends in **a fix or a playbook step**, never a silent gap.",
+      "points": [
+        {
+          "title": "{live} from TfNSW's feeds",
+          "text": "The collector kept polling through each one and **logged every failed attempt**.",
+          "x": 55,
+          "y": 20
+        },
+        {
+          "title": "{ops} from the platform",
+          "text": "Hosting, storage and tooling problems, each fixed by a change that **prevents a repeat**.",
+          "x": 51.5,
+          "y": 38.2
+        },
+        {
+          "title": "Real data finds rule bugs",
+          "text": "Since 1 Dec most new incidents are **gold rules meeting feed quirks**, caught by the nightly gate.",
+          "x": 77.7,
+          "y": 49
+        }
+      ]
+    },
+    "s_volume": {
+      "takeaway": "**Volume, not compute**, sets the running cost, so storage is planned around bus trip updates.",
+      "points": [
+        {
+          "title": "Room for retries",
+          "text": "At 70% of the quota the collector can **back off and retry** after an outage.",
+          "x": 44.5,
+          "y": 42.7
+        },
+        {
+          "title": "One feed dominates",
+          "text": "Bus trip updates are **68%** of stored bytes, so their retention sets the bill.",
+          "x": 67.8,
+          "y": 30.6
+        },
+        {
+          "title": "Disk stays small",
+          "text": "Raw files move to S3 **every hour**; the server keeps only recent days.",
+          "x": 84.1,
+          "y": 60.4
+        }
+      ]
+    }
   }
 }
