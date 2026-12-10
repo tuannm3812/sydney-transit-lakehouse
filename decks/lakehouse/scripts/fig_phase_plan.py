@@ -32,7 +32,7 @@ PLANS={
   ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Hand-check','40 trips checked, 0 lost by the pipeline',1),('Cancelled trains','No longer read as ghosts: 4 false flags fixed (I-35)',1)]),
   ('Bunching radar','analytics',[('Headway view','Actual against scheduled headways from fct_headway',1),('Bunching hot spots','2,274 bus bunches on Mon 23 Nov, peak 3 to 7 pm',1)]),
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
-  ('Serving','dashboard',[('Public dashboard','Evidence pages built from SQL; hosting still to do',1),('Portfolio link','Flagship card on the portfolio site')])],
+  ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Ghost flags hand-checked on 20 trips'),
 'phase4-plan.png':('From about 7 Dec; launch about 20 Dec',GREY,[
   ('AI analyst','psychology',[('Text-to-SQL agent','Over the gold marts; reuses earlier agent work'),('Semantic layer, guardrails','Grounded in the marts; refuses what they cannot answer'),('30-question eval set','Scored at each change; the gate is 80%')]),

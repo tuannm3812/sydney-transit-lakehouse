@@ -20,7 +20,7 @@ STEPS=[
  ('Pass the Phase 2 gate','hub','Passed 7 Dec',BLUE,'The data-quality page green 7 days straight',
   [('done','Nightly gold, then the gate check'),('done','Seven green days: 30 Nov to 6 Dec'),('done','Trains judged on unaltered runs only')]),
  ('Ghosts and bunching','directions_bus','About 13 Dec',BLUE,'Ghost-bus tracker and bunching radar on the live tables',
-  [('done','First real days: 0.45% of trips missing'),('done','Cancelled trains no longer read as ghosts'),('todo','20 ghost flags checked on history')]),
+  [('done','First real days: 0.45% of trips missing'),('done','Dashboard live since 10 Dec'),('todo','20 ghost flags checked on history')]),
  ('Analyst, then launch','psychology','About 20 Dec',GREY,'Text-to-SQL analyst held to a 30-question eval',
   [('todo','At least 80% of the eval set'),('todo','Write-up, demo and portfolio card')]),
  ('Pick the long-term host','dns','Before early March 2027',GREY,'Spark benchmarked; the host after the credits',

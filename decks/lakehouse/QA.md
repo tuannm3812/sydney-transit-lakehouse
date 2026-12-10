@@ -449,3 +449,8 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Milestones: the Phase 2 "passed 7 Dec" label moved clear of the "we are here" line.
 - Decisions count stays 82: the deck branch carries PR 73 (D-083).
 - Build 0/0/0; slides 3, 9, 15, 26, 30, 33, 35 rendered.
+
+## v106, 10 Dec 2026: public dashboard live
+- Verified on branch claude/project-thread-7qieiv 867803c: STATUS.md (dashboard live 10 Dec at https://sydney-transit-lakehouse.pages.dev, 29 Nov to 9 Dec, 7 replay days, rebuilt daily), docs/12_phase3.md item 8, D-086 (Cloudflare Pages free plan, built from the public S3 copy).
+- Slide 3 subtitle: status 10 Dec, the public dashboard is live. Slide 26 step 2: "Dashboard live since 10 Dec" ticked in teal; the cancelled-trains tick moved off this card (it stays on slide 35) so the card keeps three items. Slide 35 Serving: public dashboard live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily. Notes on all three cite 867803c, D-086, PRs 79 and 85.
+- Not rebuilt: the kit copy on the Mac that matches kit-pin.json's file hashes lacks the 0.5.0 agenda/summary-figure patch (its summary cards drew no figures and the partner logo shrank), and Ghostscript is missing. A trial build ran 0/0/0 and slides 3, 26, 35 were checked at full size, but its PDF and generated files were not committed. lakehouse-deck.pdf is still v105; rebuild with the patched kit to refresh it.

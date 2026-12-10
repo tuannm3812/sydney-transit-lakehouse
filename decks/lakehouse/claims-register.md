@@ -441,3 +441,11 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Cancelled trains no longer read as ghosts: 4 false flags fixed | I-35 (1 on 1 Dec, 3 on 3 Dec), PR 75 a2eba96 |
 | Phase 3 gate: 20 ghost flags hand-checked, about 13 Dec | STATUS.md Phase 3 gate (D-046); target from D-039..D-044 plan |
 | Analyst gate 80% of 30, launch about 20 Dec | STATUS.md targets (unchanged) |
+
+## v106, 10 Dec 2026: public dashboard live (branch claude/project-thread-7qieiv 867803c)
+
+| Claim | Source |
+|---|---|
+| Status 10 December 2026; the public dashboard is live | STATUS.md line 121 at 867803c; D-086 |
+| Dashboard live since 10 Dec | STATUS.md at 867803c ("Dashboard live ... (10 Dec 2026)"); docs/12_phase3.md item 8 |
+| Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily | STATUS.md at 867803c (rebuilt daily at 13:00 Sydney from the 01:00 UTC publish); D-086 (Cloudflare Pages free plan, built nightly from the public S3 copy) |
