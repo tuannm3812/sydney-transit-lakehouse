@@ -96,7 +96,7 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [ ] Excess wait time
 - [x] **Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02):** 30 Nov to 6 Dec green, 7 days in a row, after D-073 and D-075 to D-081 and a rebuild of every day. 6 Dec is green with the TfNSW outage of that afternoon (I-34) bridged under the D-037 allowance (D-081). Warnings: light rail has no arrivals yet (O-04), train timetable agreement under 100 rows (D-080)
 - [ ] Live gate after the pass: the 7 Dec nightly run read 29 Nov to 6 Dec red because a model added later made older builds look partial (I-38), and 7 Dec red because a frozen ferry feed broke capture though every poll succeeded (I-39, D-084). Both fixed (PR 80) and 7 Dec rebuilt on 8 Dec: 30 Nov to 7 Dec green, 8 in a row. A later rebuild of 28 Nov reopened days built before the per-day capture existed (I-40), fixed in a PR
-- [ ] 8 Dec red: metro matched no trip, because the day's single timetable version did not carry the renumbered metro trip ids (I-42). Each mode now reads its own version (D-088), in a PR; deploy, then rebuild 8 Dec
+- [ ] 8 Dec red: metro matched no trip, because the day's single timetable version did not carry the renumbered metro trip ids (I-42). Each mode now reads its own version (D-088, PR 84, on the host since 9 Dec); rebuild 8 Dec
 - [ ] The volume test and the public quality page (wait for four weeks of silver and the dashboard host)
 - [x] Train timetable agreement: the feed sends its own scheduled time almost only for runs it altered, and the disagreements are those runs' own re-plans; the timetable version and stop mapping are ruled out (docs/reports/train-schedule-agree-20261206.md). The bar now judges only runs never altered before the stop, origins aside, so trains warn under the 100-row minimum until the feed sends times for normal runs (D-080)
 
@@ -118,5 +118,6 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [x] Gold builds one service day at a time and fits the host's 300 MB (I-23, D-060)
 - [ ] Live radar from the latest trip updates (after the worker is live)
 - [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-086)
-- [ ] Dashboard live: Cloudflare and Stadia set up, first deploy, portfolio link
+- [x] Dashboard live at https://sydney-transit-lakehouse.pages.dev (10 Dec 2026): 29 Nov to 9 Dec, 7 replay days; rebuilt daily at 13:00 Sydney from the 01:00 UTC publish (D-086)
+- [ ] Portfolio link to the dashboard
 - [x] **Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02):** 20 ghost trips sampled from 27 and 28 Nov, all 20 hold (17 vanished, 3 missing), 0 pipeline miss; Mike agreed with every verdict. The first run on 28 Nov alone found 6 Central Coast & Newcastle trains still listed but read as vanished, and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged)

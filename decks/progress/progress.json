@@ -5,13 +5,13 @@
     "subject": "36103 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-09",
-    "as_of_label": "9 December 2026, 05:30 UTC (4:30 pm Sydney)",
-    "version": "v37",
-    "repo_commit": "7354b15",
+    "as_of": "2026-12-10",
+    "as_of_label": "10 December 2026, 07:00 UTC (6 pm Sydney)",
+    "version": "v38",
+    "repo_commit": "a8a1608",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
-  "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087)",
+  "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087). Public dashboard live 10 Dec",
   "phases": [
     {
       "id": "0",
@@ -76,9 +76,9 @@
       "detail": "D-001 to D-088 (no D-050)"
     },
     {
-      "value": "84",
+      "value": "85",
       "label": "pull requests merged",
-      "detail": "main with PR #83, 10 Dec"
+      "detail": "main with PR #86, 10 Dec"
     },
     {
       "value": "281",
@@ -93,7 +93,7 @@
     },
     {
       "when": "Next",
-      "what": "Live bunching radar and the public dashboard (Cloudflare Pages, PR #79)"
+      "what": "Live bunching radar; portfolio link to the live dashboard"
     },
     {
       "when": "~20 Dec",
@@ -625,6 +625,19 @@
         {
           "kind": "done",
           "text": "D-088 deployed, 8 Dec rebuilt: live gate green 30 Nov to 8 Dec"
+        },
+        {
+          "kind": "problem",
+          "text": "S3 role edit blocked offload 7 h; caught up, nothing lost (I-43)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days"
         }
       ]
     }
@@ -1482,7 +1495,7 @@
       "id": "D-088",
       "date": "9 Dec",
       "text": "Timetable version chosen per mode (I-42)",
-      "state": "proposed"
+      "state": "active"
     }
   ],
   "prs": [
@@ -1989,6 +2002,12 @@
       "date": "9 Dec",
       "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
       "area": "reports"
+    },
+    {
+      "n": 86,
+      "date": "10 Dec",
+      "title": "Dashboard live: STATUS, I-43 and both decks",
+      "area": "docs"
     }
   ],
   "evidence": [
@@ -2364,6 +2383,11 @@
       "version": "v37",
       "date": "9 Dec 2026",
       "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; 8 Dec metro red from the day's timetable version (I-42, D-088); D-086 dashboard host; PRs #79 to #85."
+    },
+    {
+      "version": "v38",
+      "date": "10 Dec 2026",
+      "text": "Public dashboard live (D-086); S3 role outage I-43; D-088 active."
     }
   ],
   "incident_source": {
