@@ -449,3 +449,8 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Status 10 December 2026; the public dashboard is live | STATUS.md line 121 at 867803c; D-086 |
 | Dashboard live since 10 Dec | STATUS.md at 867803c ("Dashboard live ... (10 Dec 2026)"); docs/12_phase3.md item 8 |
 | Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily | STATUS.md at 867803c (rebuilt daily at 13:00 Sydney from the 01:00 UTC publish); D-086 (Cloudflare Pages free plan, built nightly from the public S3 copy) |
+| We are here, 10 Dec; Phase 3 now with the dashboard live 10 Dec (slides 9, 15) | STATUS.md at 665875f; D-086 |
+| Spark benchmark with Redpanda, done 7 Dec (slides 9, 30) | R1-04 docs/reports/spark-benchmark-20261207.md (Redpanda 25.2.10, Spark 4.1.4); D-083 |
+| Phase 3 tags built: ghost-trip tracker, bunching hot spots, map replay, public dashboard; live bunching radar planned (slide 30) | docs/12_phase3.md items 1, 2, 4, 8 (built or live) and item 7 (planned) at 665875f |
+| 86 decisions logged, to 10 December (slide 49) | docs/3_decisions.md at 665875f: D-001 to D-088, no D-050 or D-087 (`grep -c '^\| D-0'` = 86) |
+| Dashboard on Cloudflare Pages, free; decided 9 Dec (slide 49) | D-086 (2026-12-09) |

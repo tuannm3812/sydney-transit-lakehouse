@@ -38,8 +38,8 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+64),t2,font=f(28,True),fill='white'); d.text((x+34,sy+104),t3,font=f(28),fill='white')
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
-        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'20 ghost flags checked',font=f(28,True),fill='white')
-        d.text((x+34,sy+104),'on history; about 13 Dec',font=f(26),fill='white')
+        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Dashboard live 10 Dec',font=f(28,True),fill='white')
+        d.text((x+34,sy+104),'Gate: 20 ghosts, ~13 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
         hot=i==3
@@ -47,6 +47,6 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+14),lines[0],font=f(32,True),fill=OCHRE if hot else BODY)
         d.text((x+34,sy+64),lines[1],font=f(28,True),fill=INK); d.text((x+34,sy+104),lines[2],font=f(28),fill=BODY)
 # we are here pin on the week bar
-hx=x0+dw*21.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
-d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 7 Dec',font=f(26,True),fill='white')
+hx=x0+dw*24.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
+d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 10 Dec',font=f(26,True),fill='white')
 im.save(A+'project/phased-plan-wide.png'); print(W,H)
