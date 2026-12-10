@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-12-09 (Phase 2: 8 Dec metro timetable version, I-42, D-088).*
+*Rewritten in place. Last updated 2026-12-09 (Phase 3 gate passed: 20 of 20 hand-checked ghost trips hold, D-087; 8 Dec metro timetable version, I-42, D-088).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -8,7 +8,7 @@
 
 ## Revised plan (Mike, 2026-11-24, D-039 to D-044)
 
-Phases and gates are unchanged; later work now runs in parallel. Targets set on 24 Nov: Phase 0 gate about 28 Nov (passed 28 Nov), Phase 1 gate about 2 Dec (passed 29 Nov), Phase 2 gate about 9 Dec (passed 7 Dec), Phase 3 gate about 13 Dec, launch about 20 Dec (was about 10 Jan 2027).
+Phases and gates are unchanged; later work now runs in parallel. Targets set on 24 Nov: Phase 0 gate about 28 Nov (passed 28 Nov), Phase 1 gate about 2 Dec (passed 29 Nov), Phase 2 gate about 9 Dec (passed 7 Dec), Phase 3 gate about 13 Dec (passed 9 Dec), launch about 20 Dec (was about 10 Jan 2027).
 
 - Gate day (pre-approved runbook, D-043, D-056): gate check and R0-02, S3 backfill into the live lakehouse, then the worker starts. The SSH approval names the commit.
 - Phase 2's 7-day quality clock starts when the worker goes live (D-039).
@@ -59,7 +59,7 @@ Phases and gates are unchanged; later work now runs in parallel. Targets set on 
 
 ## Reports
 
-Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (superseded: failed on 29 Nov, fixes in D-061 and D-063), R1-03 Phase 1 gate rerun (final, pass), R2-02 Phase 2 seven-day quality gate (final, pass).
+Phase reports follow one standard and render to PDF (docs/reports/README.md): R0-01 Phase 0 first 24 hours (interim), R1-01 light worker dry run, R2-01 gold marts dry run (interim), R3-01 ghost trips and bunching on two real days (interim), R0-02 Phase 0 seven-day capture gate (final, pass), R1-02 Phase 1 replay, verify and latency gate (superseded: failed on 29 Nov, fixes in D-061 and D-063), R1-03 Phase 1 gate rerun (final, pass), R2-02 Phase 2 seven-day quality gate (final, pass), R3-02 Phase 3 ghost trip hand-check gate (final, pass).
 
 ## Phase 1, started 2026-11-18 on branches (docs/9_phase1.md)
 
@@ -119,4 +119,4 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [ ] Live radar from the latest trip updates (after the worker is live)
 - [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-086)
 - [ ] Dashboard live: Cloudflare and Stadia set up, first deploy, portfolio link
-- [ ] Hand-check of 20 trips on backfilled history (the gate): pass at 18 of 20 with no pipeline miss (D-046)
+- [x] **Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02):** 20 ghost trips sampled from 27 and 28 Nov, all 20 hold (17 vanished, 3 missing), 0 pipeline miss; Mike agreed with every verdict. The first run on 28 Nov alone found 6 Central Coast & Newcastle trains still listed but read as vanished, and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged)

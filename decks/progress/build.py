@@ -874,7 +874,7 @@ def s_prs(p, inc, per=32):
                       f'{e(r["area"])} · {e(r["date"])}</span>'
                       f'{chip(st)}</div>')
         rows = -(-len(chunk) // 2)
-        dn = " dense" if rows > 14 else ""
+        dn = " dense" if rows >= 14 else ""
         out.append(f'<div class="prs{dn}" style="grid-template-rows:'
                    f'repeat({rows},auto)">{items}</div>')
     return out if len(out) > 1 else out[0]

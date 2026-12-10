@@ -61,7 +61,7 @@ The automatic reading is one of `pipeline_miss`, `raw_incomplete`, `start_date_m
 | 6 | Run on about 2 days of S3 hours (R3-01, interim) | done 2026-11-24: 22 and 23 Nov; three rules fixed (D-047) | Mike's verdicts on the two hand-check sheets |
 | 7 | Live radar: bunches forming now, from the latest trip updates | planned | the worker live on the host |
 | 8 | Hosting the dashboard (static host, free tier) and the portfolio link | host chosen: Cloudflare Pages (D-086); nightly publish and deploy workflow written, deploy off | Mike's Cloudflare and Stadia accounts, the S3 copy on the host, then the first deploy |
-| 9 | Hand-check of 20 trips on backfilled history (the gate) | planned | the backfill after the worker deploys (D-040) |
+| 9 | Hand-check of 20 trips on backfilled history (the gate) | **passed 2026-12-09:** 20 of 20 hold, 0 pipeline miss, on 27 and 28 Nov at 7354b15 after I-41 and D-085 (D-087, R3-02) | none |
 
 ## Open risks
 

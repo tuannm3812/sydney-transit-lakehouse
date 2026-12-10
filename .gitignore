@@ -28,6 +28,9 @@ docs/reports/*
 !docs/reports/train-schedule-agree-20261206.md
 !docs/reports/gold-gate-20261206.json
 !docs/reports/phase2-gate-20261207.md
+!docs/reports/phase3-gate-20261209.md
+!docs/reports/handcheck-20261127-28.md
+!docs/reports/handcheck-20261128-first.md
 
 # Python
 __pycache__/
