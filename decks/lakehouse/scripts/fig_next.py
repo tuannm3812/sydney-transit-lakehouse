@@ -17,12 +17,12 @@ def wrap(d,text,font,width):
         else: out.append(line); line=w
     return out+[line]
 STEPS=[
- ('Pass the Phase 2 gate','hub','Passed 7 Dec',BLUE,'The data-quality page green 7 days straight',
-  [('done','Nightly gold, then the gate check'),('done','Seven green days: 30 Nov to 6 Dec'),('done','Trains judged on unaltered runs only')]),
- ('Ghosts and bunching','directions_bus','About 13 Dec',BLUE,'Ghost-bus tracker and bunching radar on the live tables',
-  [('done','First real days: 0.45% of trips missing'),('done','Dashboard live since 10 Dec'),('todo','20 ghost flags checked on history')]),
- ('Analyst, then launch','psychology','About 20 Dec',GREY,'Text-to-SQL analyst held to a 30-question eval',
+ ('Pass the Phase 3 gate','directions_bus','Passed 9 Dec',BLUE,'Ghost flags hand-checked against the raw snapshots',
+  [('done','20 of 20 ghost trips held on 27 and 28 Nov'),('done','None lost by the pipeline'),('done','Two judging bugs found and fixed')]),
+ ('Analyst, then launch','psychology','About 20 Dec',BLUE,'Text-to-SQL analyst held to a 30-question eval',
   [('todo','At least 80% of the eval set'),('todo','Write-up, demo and portfolio card')]),
+ ('Products in public','public','Live since 10 Dec',GREY,'Ghost tracker and bunching on the public dashboard',
+  [('done','Dashboard live, rebuilt daily'),('todo','Live bunching radar'),('todo','Portfolio link to the dashboard')]),
  ('Pick the long-term host','dns','Before early March 2027',GREY,'Spark benchmarked; the host after the credits',
   [('done','Benchmark day: same tables, 6x the memory'),('done','Light worker stays in production'),('todo','AWS or Hetzner, before credits end')]),
 ]

@@ -28,12 +28,12 @@ PLANS={
   ('Quality tests','check_circle',[('Referential integrity','99.7% of bus trips match the day\'s timetable, bar 95%',1),('Plausibility, delay sanity','Positions inside NSW; 99.9% of delays within -30 to +180 min',1),('Train timetable check','Judged on unaltered runs: 242 of 244 timed train rows were altered runs',1),('Volume','Rows within 3 standard deviations of the same hour over 4 weeks',0)]),
   ('Publish','public',[('dq_results table','Every model and test result from each build',1),('Public quality page','Capture rate, freshness and test results',0),('Nightly build','Gold for the previous day, one service day at a time, then the gate check',1)])],
   'Passed 7 Dec: 7 green days in a row, 30 Nov to 6 Dec, 5 modes checked every day'),
-'phase3-plan.png':('First real days built on replayed S3 hours (R3-01); gate about 13 Dec',BLUE,[
-  ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Hand-check','40 trips checked, 0 lost by the pipeline',1),('Cancelled trains','No longer read as ghosts: 4 false flags fixed (I-35)',1)]),
+'phase3-plan.png':('Gate passed 9 Dec on 20 ghost trips from 27 and 28 Nov (R3-02)',BLUE,[
+  ('Ghost trips','directions_bus',[('Ghost-trip tracker','0.45% of judged trips missing on Mon 23 Nov (R3-01)',1),('Gate hand-check','20 of 20 held against the raw snapshots; 0 lost by the pipeline',1),('What it caught','First run: trains still listed read as vanished; buses in a frozen feed. Fixed',1),('Cancelled trains','No longer read as ghosts: 4 false flags fixed (I-35)',1)]),
   ('Bunching radar','analytics',[('Headway view','Actual against scheduled headways from fct_headway',1),('Bunching hot spots','2,274 bus bunches on Mon 23 Nov, peak 3 to 7 pm',1)]),
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
-  'Ghost flags hand-checked on 20 trips'),
+  'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
 'phase4-plan.png':('From about 7 Dec; launch about 20 Dec',GREY,[
   ('AI analyst','psychology',[('Text-to-SQL agent','Over the gold marts; reuses earlier agent work'),('Semantic layer, guardrails','Grounded in the marts; refuses what they cannot answer'),('30-question eval set','Scored at each change; the gate is 80%')]),
   ('Launch','newspaper',[('README and cost table','Architecture diagram and one-command local stack'),('Technical write-up','"Building the archive Sydney\'s transit data doesn\'t have"'),('2-minute demo video','Bunching radar and the AI analyst'),('Portfolio card, post','Linked card and a LinkedIn post at launch')])],
@@ -41,7 +41,7 @@ PLANS={
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
     W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
     d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
     if p1:
         lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30
