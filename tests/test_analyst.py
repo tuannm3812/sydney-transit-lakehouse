@@ -383,3 +383,9 @@ def test_a_window_keeps_only_its_service_days(public: Path) -> None:
         assert "1 service days, 2026-12-05 to 2026-12-05" in data.describe(c)
     finally:
         c.close()
+
+
+def test_grade_takes_a_small_value_rounded() -> None:
+    assert grade.compare([(0.303,)], [(0.3,)])[0]
+    assert not grade.compare([(0.303,)], [(0.4,)])[0]
+    assert not grade.compare([(0.04,)], [(0.0,)])[0]  # no 0-place rounding

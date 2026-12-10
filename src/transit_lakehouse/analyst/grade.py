@@ -11,8 +11,8 @@ strictly where the answer would change:
 - the number of rows must be the same; row order matters only when the
   question says so (``ordered: true``, for "top 5" questions);
 - whole numbers must be equal; other numbers may differ by 1% or by
-  0.0006 (a share rounded to 0.1%), and a share may be given as a
-  percentage (x100);
+  0.0006 (a share rounded to 0.1%), or be the reference rounded to 1
+  to 3 decimals, and a share may be given as a percentage (x100);
 - dates and text compare as text, so 2026-11-30 matches '2026-11-30'.
 """
 
@@ -54,7 +54,19 @@ def value_equal(ref: object, got: object, scale: float = 1.0) -> bool:
     if isinstance(ref, int):
         # counts are exact, and never a percentage
         return scale == 1.0 and r == g
-    return abs(r - g) <= max(REL_TOL * abs(r), ABS_TOL)
+    if abs(r - g) <= max(REL_TOL * abs(r), ABS_TOL):
+        return True
+    return _rounded_from(r, g)
+
+
+def _rounded_from(r: float, g: float) -> bool:
+    """g is r rounded to g's own decimals (at least one), e.g. 0.3 from
+    0.303: the 1% band is too tight for small values shown to 0.1."""
+    text = repr(g)
+    if "e" in text or "." not in text:
+        return False
+    places = len(text.split(".")[1].rstrip("0"))
+    return 1 <= places <= 3 and abs(round(r, places) - g) < 1e-9
 
 
 def _sort_key(v: object) -> tuple:

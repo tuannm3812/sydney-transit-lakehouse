@@ -27,8 +27,11 @@ across modes and regions.
 - When you have the answer, call the answer tool once, with a short \
 plain-English answer and the single SQL query whose result supports \
 it. That query must return the figures your answer states, so a \
-reader can rerun it. Prefer a query that returns exactly what was \
-asked, with readable column names.
+reader can rerun it. It should return the rows the answer states \
+and no others: for "which ... the most" give the top row, or every \
+row tied for the top, not a top-N list; for "how many" one row. Extra \
+columns for context are fine. Leave figures unrounded in the SQL and \
+round them in the answer text.
 - Shares in the data are 0 to 1; say them as percentages in the \
 answer. Times are Sydney local time unless a column says UTC.
 - If the data cannot answer the question (it is outside these tables, \

@@ -7,6 +7,9 @@
 # Every question is answered on that extract only, so "the week" means
 # those seven service days.
 #
+# "Which ... the most" references keep every row tied for the top
+# (rank() = 1), so a tie is not a wrong answer.
+#
 # Grading (analyst/grade.py): the analyst's answer query must return the
 # reference result (execution match). `ordered: true` when the order is
 # part of the answer. `expect: decline` questions have no answer in the
@@ -33,8 +36,7 @@ questions:
       select service_date,
              (trips_missing + trips_vanished) / trips_judged as ghost_share
       from service_days
-      order by ghost_share desc
-      limit 1
+      qualify rank() over (order by ghost_share desc) = 1
 
   - id: q03
     kind: ratio
@@ -71,8 +73,7 @@ questions:
       from route_honesty
       where mode = 'bus'
       group by region, route_id, route_short_name, agency_name
-      order by missing desc
-      limit 1
+      qualify rank() over (order by missing desc) = 1
 
   - id: q07
     kind: ranking
@@ -81,8 +82,7 @@ questions:
       select agency_name, sum(trips_missing + trips_vanished) as ghosts
       from route_honesty
       group by agency_name
-      order by ghosts desc
-      limit 1
+      qualify rank() over (order by ghosts desc) = 1
 
   - id: q08
     kind: time
@@ -148,16 +148,16 @@ questions:
       from ghost_trips
       where ghost_kind = 'missing'
       group by local_hour
-      order by missing desc
-      limit 1
+      qualify rank() over (order by missing desc) = 1
 
   - id: q14
     kind: aggregate
     question: How many ghost trips were flagged with high, medium and low confidence over the week?
     sql: |
-      select confidence, count(*) as ghosts
-      from ghost_trips
-      group by confidence
+      select c.confidence, count(g.trip_id) as ghosts
+      from (values ('high'), ('medium'), ('low')) c(confidence)
+      left join ghost_trips g using (confidence)
+      group by c.confidence
 
   - id: q15
     kind: time
@@ -175,9 +175,9 @@ questions:
       select route_short_name, count(*) as vanished
       from ghost_trips
       where mode = 'train' and ghost_kind = 'vanished'
+        and agency_name ilike '%sydney trains%'
       group by route_short_name
-      order by vanished desc
-      limit 1
+      qualify rank() over (order by vanished desc) = 1
 
   - id: q17
     kind: lookup
@@ -200,8 +200,8 @@ questions:
       from route_hour
       where mode = 'bus' and service_date = date '2026-11-30'
         and local_hour = 8 and trips_judged >= 10
-      order by p90_delay_s desc nulls last
-      limit 1
+        and p90_delay_s is not null
+      qualify rank() over (order by p90_delay_s desc) = 1
 
   - id: q19
     kind: time
@@ -211,8 +211,7 @@ questions:
       from route_hour
       where service_date = date '2026-12-05'
       group by local_hour
-      order by trips desc
-      limit 1
+      qualify rank() over (order by trips desc) = 1
 
   - id: q20
     kind: ratio
@@ -239,8 +238,7 @@ questions:
       from bunching_events
       where mode = 'bus'
       group by region, route_id, route_short_name
-      order by bunches desc
-      limit 1
+      qualify rank() over (order by bunches desc) = 1
 
   - id: q23
     kind: time
@@ -253,8 +251,7 @@ questions:
       where mode = 'bus' and day_type = 'weekday'
       group by local_hour
       having sum(headways) >= 1000
-      order by bunched_share desc
-      limit 1
+      qualify rank() over (order by bunched_share desc) = 1
 
   - id: q24
     kind: ranking
@@ -265,8 +262,7 @@ questions:
       select stop_name, route_short_name, local_hour, bunched
       from bunching_hotspots
       where day_type = 'weekday'
-      order by bunched desc
-      limit 1
+      qualify rank() over (order by bunched desc) = 1
 
   - id: q25
     kind: aggregate
