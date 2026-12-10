@@ -10,7 +10,7 @@ INK='#1B2430'; BODY='#5A6370'; HAIR='#D8DEE3'; SOFT='#F4F5F6'; BLUE='#32658A'; G
 f=lambda s,b=False: ImageFont.truetype(FB if b else FR,s)
 PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Host',['+Worker fits the small host','+Raw moves to object storage']),
-      ('Benchmark',['Redpanda, on demand','Spark Streaming, same feeds','Compare latency, cost, ops']),
+      ('Benchmark',['+Redpanda, on demand','+Spark Streaming, same feeds','+Compare latency, cost, ops']),
       ('Lakehouse',['+Light worker writes bronze','+Silver positions, stop times','+Alerts SCD2, tolerant proto','+Compaction, snapshot expiry'])],
       'Replay of bronze rebuilds silver identically'),
     ('Phase 2','Reliability marts','Weeks 4 to 5','hub',True,[
@@ -18,8 +18,8 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Quality',['+Match rate above 95%','+Plausibility, delay sanity','+dq_results table','Public quality page'])],
       'DQ page green for 7 straight days'),
     ('Phase 3','Headline product','Week 6','directions_bus',False,[
-      ('Product',['Ghost-trip tracker','Bunching radar','Map replay']),
-      ('Serving',['Public dashboard','Gold marts by 04:00'])],
+      ('Product',['+Ghost-trip tracker','+Bunching hot spots','Live bunching radar','+Map replay']),
+      ('Serving',['+Public dashboard, live 10 Dec','Gold marts by 04:00'])],
       'Ghost flags hand-checked on 20 trips'),
     ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',False,[
       ('Analyst',['Text-to-SQL agent','30-question eval set','Guardrails']),

@@ -343,6 +343,15 @@ def mini_viz(kind, p):
         return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="2" y="{H-2}" '
                 f'{lab}>Nov</text><text x="31" y="{H-2}" {lab}>Dec'
                 f'</text></svg>')
+    if kind == "checks":
+        out = "".join(
+            f'<rect x="{(k % 10)*20+1:.0f}" y="{(k // 10)*26+30}" '
+            f'width="16" height="20" fill="{C["done"]}"/><text '
+            f'x="{(k % 10)*20+9:.0f}" y="{(k // 10)*26+44}" font-size="10" '
+            f'fill="#fff" text-anchor="middle">✓</text>' for k in range(20))
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
+                f'{lab}>one square per ghost trip checked by hand</text>'
+                f'</svg>')
     if kind == "bench":
         rows = [("Worker", 47, C["done"]),
                 ("Spark flat-out", 222, C["slate"])]
@@ -1124,7 +1133,7 @@ def s_prs(p, inc, per=32):
                       f'{e(r["area"])} · {e(r["date"])}</span>'
                       f'{chip(st)}</div>')
         rows = -(-len(chunk) // 2)
-        dn = " dense" if rows > 14 else ""
+        dn = " dense" if rows >= 14 else ""
         out.append(f'<div class="prs{dn}" style="grid-template-rows:'
                    f'repeat({rows},auto)">{items}</div>')
     return out if len(out) > 1 else out[0]
@@ -1173,9 +1182,9 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
-    ("Overview", "Three gates passed; the light worker stays",
-     "The project on one page: the problem, the approach, four results "
-     "and what comes next", s_summary),
+    ("Overview", "Four gates passed on live data; Phase 4 is next",
+     "The problem, the approach and the result of each phase gate",
+     s_summary),
     ("Overview", "What changed this week",
      "Milestones, problems and decisions from the last seven days, and "
      "what comes next", s_changes),

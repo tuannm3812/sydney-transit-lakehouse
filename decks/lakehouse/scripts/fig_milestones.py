@@ -18,8 +18,9 @@ for name,a_,b_,c,gate in ph:
     d.rounded_rectangle([X(a_)+4,42,X(b_)-4,80],radius=10,fill=c); d.text((X(a_)+16,47),name,font=f(25,True),fill='white')
     gx=X(b_)-4; d.polygon([(gx,86),(gx+11,97),(gx,108),(gx-11,97)],fill=c)
     w=d.textlength(gate,font=f(21)); tx=gx-w-16
-    if tx-6<X(21/7)<gx: tx=X(21/7)-w-20  # keep clear of the 'we are here' line
-    d.text((tx,85),gate,font=f(21),fill=BODY)
+    gf=f(21)
+    if tx-6<X(24/7)<gx: gf=f(18); w=d.textlength(gate,font=gf); tx=X(24/7)+16  # between the 'we are here' line and the gate
+    d.text((tx,86),gate,font=gf,fill=BODY)
 lanes=[('Ingest and streaming','stream',BLUE,2),('Storage and modelling','database',PLUM,1),('Quality, cost and ops','query_stats',OCHRE,2),('Products and AI','psychology',TEAL,2)]
 LT=124; P=110; LANE=[]; y=LT
 for nm,ic,c,rows in lanes:
@@ -30,7 +31,7 @@ for nm,ic,c,rows in lanes:
 BOT=y-6
 for k in range(1,5):
     for yy in range(LT,BOT,14): d.line([(X(k),yy),(X(k),yy+6)],fill='#C5CCD3',width=2)
-hx=X(21/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
+hx=X(24/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
 def ms(lane,a,b,row,title,sub,tag,status,tools=()):
     c=lanes[lane][2]; y=LANE[lane]+8+row*P; xa,xb=X(a)+7,X(b)-7
     if status=='done': d.rounded_rectangle([xa,y,xb,y+100],radius=12,fill=c); tc,sc='white','#EEF2F5'
@@ -55,7 +56,7 @@ def ms(lane,a,b,row,title,sub,tag,status,tools=()):
 # Ingest and streaming
 ms(0,0,12/7,0,'Collector','12 feeds on EC2','Python','done',('Docker','EC2'))
 ms(0,12/7,3,0,'Light worker','live 29 Nov; gate passed','Lakehouse','done',('Iceberg','PyIceberg','S3 replay'))
-ms(0,16/7,24/7,1,'Spark benchmark','one day',None,'plan',('Redpanda','Spark'))
+ms(0,16/7,23/7,1,'Spark benchmark','done 7 Dec',None,'done',('Redpanda','Spark'))
 ms(0,0,12/7,1,'Light rail and ferries','live 18 Nov, 70% of quota',None,'done',('GTFS-RT','quota budget'))
 # Storage and modelling
 ms(1,0,12/7,0,'Raw snapshots','~4.9 GB a day','Replay','done',('gzip','SHA-256'))
@@ -66,11 +67,12 @@ ms(2,0,12/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture
 ms(2,16/7,5,0,'Long-term host','AWS or Hetzner, by March','Cost','plan',('cost model',))
 ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','plan',('dbt tests','freshness','public page'))
 # Products and AI
-ms(3,9/7,27/7,0,'Ghost trips, bunching radar','on replayed S3 hours','Analytics','run',('maps','GTFS joins','Evidence'))
+ms(3,9/7,23/7,0,'Ghost trips, bunching radar','built on real days','Analytics','done',('maps','GTFS joins','Evidence'))
+ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
 ms(3,3,34/7,1,'Text-to-SQL analyst','30-question eval set','Applied AI','plan',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Write-up, launch','demo, portfolio',None,'plan',('write-up','demo video'))
 d.rounded_rectangle([hx-8,BOT+8,hx+290,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx+2,BOT+13)
-d.text((hx+38,BOT+15),'We are here, 7 Dec',font=f(24,True),fill='white')
+d.text((hx+38,BOT+15),'We are here, 10 Dec',font=f(24,True),fill='white')
 # legend on top, right-aligned (kit: legends sit above the figure)
 LG=Image.new('RGB',(W,40),'white'); ld=ImageDraw.Draw(LG); ly=6; lx=0
 ld.text((lx,ly),'Status:',font=f(24,True),fill=INK); lx+=96

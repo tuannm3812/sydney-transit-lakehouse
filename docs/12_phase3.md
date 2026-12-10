@@ -60,12 +60,12 @@ The automatic reading is one of `pipeline_miss`, `raw_incomplete`, `start_date_m
 | 5 | Evidence dashboard: overview, ghosts, bunching, replay, quality | pages written; CI builds them | real hours |
 | 6 | Run on about 2 days of S3 hours (R3-01, interim) | done 2026-11-24: 22 and 23 Nov; three rules fixed (D-047) | Mike's verdicts on the two hand-check sheets |
 | 7 | Live radar: bunches forming now, from the latest trip updates | planned | the worker live on the host |
-| 8 | Hosting the dashboard (static host, free tier) and the portfolio link | host chosen: Cloudflare Pages (D-086); nightly publish and deploy workflow written, deploy off | Mike's Cloudflare and Stadia accounts, the S3 copy on the host, then the first deploy |
-| 9 | Hand-check of 20 trips on backfilled history (the gate) | planned | the backfill after the worker deploys (D-040) |
+| 8 | Hosting the dashboard (static host, free tier) and the portfolio link | live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086), rebuilt daily | the portfolio link |
+| 9 | Hand-check of 20 trips on backfilled history (the gate) | **passed 2026-12-09:** 20 of 20 hold, 0 pipeline miss, on 27 and 28 Nov at 7354b15 after I-41 and D-085 (D-087, R3-02) | none |
 
 ## Open risks
 
 - **Two days are not a pattern.** Ghost shares and hot spots need weeks to rank routes fairly; the dashboard shows how many trips and gaps each figure rests on.
 - **Realtime route ids differ from the timetable's for buses** (Phase 2 finding), so every product joins on `trip_id` and `start_date` and takes route names from the timetable.
-- **Basemap tiles** come from Stadia Maps' free tier (D-074), authorised by the site's domain. The domain must be added to Mike's Stadia account before the site goes live, or the maps load without a basemap.
+- **Basemap tiles** come from Stadia Maps' free tier (D-074), authorised by the site's domain. The site's domain is authorised in Mike's Stadia account; tiles load on the live site (checked 10 Dec).
 - **The replay files are large.** A full day of every mode at 30 s is tens of MB; the viewer loads one hour at a time, and the step can be raised.
