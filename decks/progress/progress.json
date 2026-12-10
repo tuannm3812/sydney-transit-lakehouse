@@ -7,7 +7,7 @@
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-10",
     "as_of_label": "10 December 2026, 07:00 UTC (6 pm Sydney)",
-    "version": "v39",
+    "version": "v40",
     "repo_commit": "a8a1608",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
   },
@@ -2393,6 +2393,11 @@
       "version": "v39",
       "date": "10 Dec 2026",
       "text": "Design pass from the main deck: photo cover with no figures; contents without the appendix; one-page summary; 'What changed this week' slide; kit-style takeaways (yellow band, red markers on the figure) on the plan, incident map and volume slides; sentence-case section and chapter tracker in every header; full incident tables moved to an appendix."
+    },
+    {
+      "version": "v40",
+      "date": "10 Dec 2026",
+      "text": "Incident appendix: each row as red-dot impact and cause and green-tick response points; pages filled by measured row height (21 pages to 10)."
     }
   ],
   "incident_source": {

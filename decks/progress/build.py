@@ -781,23 +781,55 @@ def s_outage(p, inc):
       <div class="resp"><h3>How it unfolded</h3><ol>{resp}</ol></div>"""
 
 
+def bullets(text):
+    """Split a long repo cell into short points at '; ' and at sentence
+    ends, but never inside brackets or code spans."""
+    out, cur, depth, code = [], "", 0, False
+    t = text.strip()
+    for i, ch in enumerate(t):
+        if ch == "`":
+            code = not code
+        elif not code and ch in "([":
+            depth += 1
+        elif not code and ch in ")]":
+            depth = max(0, depth - 1)
+        nxt = t[i + 1:i + 3]
+        cut = (not code and depth == 0 and (
+            (ch == ";" and nxt[:1] == " ")
+            or (ch == "." and nxt[:1] == " " and nxt[1:2].isupper()
+                and (cur[-1:].isalnum() or cur.endswith(")"))
+                and not cur.endswith(("e.g", "i.e", "approx")))))
+        if cut:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    out.append(cur)
+    pts = [x.strip().rstrip(".") for x in out if x.strip()]
+    return [x[0].upper() + x[1:] if x[0].islower() and not x.startswith(
+        ("tests/", "gold.", "stg_")) else x for x in pts]
+
+
 def inc_table(rows):
+    """Incident rows as the main deck's evidence lists: red dots for
+    what went wrong, green ticks for the response."""
     out = ""
     for r in rows:
         st = r["status"].lower()
-        out += f"""<tr><td class="id"><b>{e(r['#'])}</b><br>
-          <span class="mut">{md_inline(r['date (utc)'])}</span></td>
-          <td>{md_inline(r['what happened'])}<div class="cause">Cause:
-            {md_inline(r['cause'])}</div></td>
-          <td>{md_inline(r['impact'])}</td>
-          <td class="fix">{md_inline(r['response'])}</td>
-          <td>{chip(st)}</td></tr>"""
-    dense = " dense" if len(rows) > 8 else ""
-    return f"""<table class="tbl inc{dense}"><colgroup><col style="width:9%">
-      <col style="width:30%"><col style="width:22%"><col style="width:31%">
-      <col style="width:8%"></colgroup><thead><tr><th>#</th>
-      <th>Problem and cause</th><th>Impact</th><th>Response</th>
-      <th>Status</th></tr></thead><tbody>{out}</tbody></table>"""
+        bad = (f'<li class="rd"><b>Impact</b> {md_inline(r["impact"])}</li>'
+               f'<li class="rd"><b>Cause</b> {md_inline(r["cause"])}</li>')
+        good = "".join(f'<li class="gt">{md_inline(x)}</li>'
+                       for x in bullets(r["response"]))
+        out += f"""<tr><td class="id"><b>{e(r['#'])}</b>
+          <div class="mut">{md_inline(r['date (utc)'])}</div>
+          <div class="st">{chip(st)}</div></td>
+          <td><div class="what">{md_inline(r['what happened'])}</div>
+          <ul class="ipts">{bad}</ul></td>
+          <td class="fix"><ul class="ipts">{good}</ul></td></tr>"""
+    return f"""<table class="tbl inc"><colgroup><col style="width:9%">
+      <col style="width:54%"><col style="width:37%"></colgroup><thead><tr>
+      <th>#</th><th>What went wrong</th><th>Response</th></tr></thead>
+      <tbody>{out}</tbody></table>"""
 
 
 def wrap(text, width, lines):
@@ -887,43 +919,84 @@ def s_incmap(p, inc):
       <div class="imap-wrap">{"".join(out)}</div>"""
 
 
+FONTS = {}
+
+
+def measure_rows(inc, meta):
+    """Render every incident row once in headless Chrome and return each
+    row's height and the room a page has for rows, so pages fill exactly.
+    Returns None when no browser is found (then rows are estimated)."""
+    try:
+        chrome = chrome_bin()
+    except SystemExit:
+        return None
+    css = CSS % FONTS
+    body = "".join(
+        f'<div class="frame" id="m{k}">'
+        f'{slide("Appendix", "x", "x", inc_table(inc[k]), 1, 1, meta)}'
+        f'</div>' for k in ("live", "ops"))
+    js = """<script>window.addEventListener('load',()=>{const o={};
+for(const k of ['live','ops']){const f=document.getElementById('m'+k);
+const bd=f.querySelector('.bd');const cs=getComputedStyle(bd);
+const room=bd.clientHeight-parseFloat(cs.paddingTop)
+-parseFloat(cs.paddingBottom);const th=f.querySelector('thead')
+.getBoundingClientRect().height;o[k]={room:room-th,rows:[...f
+.querySelectorAll('tbody tr')].map(r=>r.getBoundingClientRect().height)}}
+const pre=document.createElement('pre');pre.id='out';
+pre.textContent=JSON.stringify(o);document.body.appendChild(pre)})
+</script>"""
+    html = (f'<!doctype html><meta charset="utf-8"><style>{css}'
+            f'.frame{{position:static;aspect-ratio:auto;height:720px}}'
+            f'.slide{{position:relative}}</style>{body}{js}')
+    tmp = HERE / "output" / "_measure.html"
+    tmp.parent.mkdir(exist_ok=True)
+    tmp.write_text(html)
+    try:
+        r = subprocess.run([chrome, "--headless", "--no-sandbox",
+                            "--disable-gpu", "--virtual-time-budget=5000",
+                            "--window-size=1400,900", "--dump-dom",
+                            tmp.as_uri()], capture_output=True, text=True,
+                           timeout=120)
+        m = re.search(r'<pre id="out">(.*?)</pre>', r.stdout, re.S)
+        return json.loads(m.group(1).replace("&quot;", '"')) if m else None
+    finally:
+        tmp.unlink()
+
+
 def row_lines(r):
-    """Rough number of text lines an incident row takes."""
+    """Rough height of an incident row in px, when not measured."""
     def n(text, chars):
         return -(-len(text) // chars)
-    return max(n(r["what happened"], 52) + n(r["cause"], 52),
-               n(r["impact"], 38), n(r["response"], 54), 2) + 0.6
+    left = (n(r["what happened"], 78) + n("Impact " + r["impact"], 72)
+            + n("Cause " + r["cause"], 72))
+    right = sum(n(x, 60) for x in bullets(r["response"]))
+    return (max(left, right, 3) + 1.0) * 16.5
 
 
-def weighted_pages(rows, budget):
-    """Fewest contiguous pages under the line budget, evenly filled."""
-    w = [row_lines(r) for r in rows]
-    for k in range(1, len(rows) + 1):
-        target = max(sum(w) / k, max(w))
-        pages, cur, tot = [], [], 0.0
-        for r, x in zip(rows, w):
-            if cur and tot + x > target + 0.01 and len(pages) < k - 1:
-                pages.append(cur)
-                cur, tot = [], 0.0
-            cur.append(r)
-            tot += x
+def paged(rows, size=None):
+    """Fill each page in order up to the room (Mike, 10 Dec: no half-empty
+    pages). size is {"room": px, "rows": [px, ...]} from measure_rows."""
+    room = size["room"] - 6 if size else 500
+    h = size["rows"] if size else [row_lines(r) for r in rows]
+    pages, cur, tot = [], [], 0.0
+    for i, _r in enumerate(rows):
+        if cur and tot + h[i] > room:
+            pages.append(cur)
+            cur, tot = [], 0.0
+        cur.append(i)
+        tot += h[i]
+    if cur:
         pages.append(cur)
-        if all(sum(row_lines(r) for r in pg) <= budget for pg in pages):
-            return pages
-    return [[r] for r in rows]
-
-
-def paged(rows, per=7, budget=34):
-    return [inc_table(r) for r in weighted_pages(rows, budget)]
+    return [inc_table([rows[i] for i in pg]) for pg in pages]
 
 
 def s_inc_live(p, inc):
-    return paged(inc["live"])
+    return paged(inc["live"], (inc.get("size") or {}).get("live"))
 
 
 def s_inc_ops(p, inc):
     # ops rows run long (code spans, multi-line causes), so page at 6
-    return paged(inc["ops"])
+    return paged(inc["ops"], (inc.get("size") or {}).get("ops"))
 
 
 def s_open(p, inc):
@@ -1459,6 +1532,16 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tbl.inc.dense td{padding:4px 6px}
 .tbl .id{white-space:nowrap}
 .cause{color:var(--body);font-size:.92em;margin-top:2px}
+.tbl.inc .what{font-weight:700;margin-bottom:4px}
+.tbl.inc .st{margin-top:6px}
+ul.ipts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;
+ gap:3px}
+ul.ipts li{position:relative;padding-left:17px}
+ul.ipts li b{color:var(--ink)}
+ul.ipts li.rd::before{content:"";position:absolute;left:3px;top:.45em;
+ width:7px;height:7px;border-radius:50%%;background:#B23A2E}
+ul.ipts li.gt::before{content:"✓";position:absolute;left:1px;top:0;
+ color:#2E6B66;font-weight:700}
 .fix{background:#F7FAF9}
 /* outage */
 .strip{position:relative;height:46px;background:#F1F3F5;margin:22px 0 2px}
@@ -1615,6 +1698,10 @@ def build(repo, pdf):
         "fixed": sum(r["status"].lower() == "fixed" for r in allr),
         "handled": sum(r["status"].lower() == "handled" for r in allr),
         "open": len(inc["open"])}
+    FONTS.update({"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
+                  "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
+                  "c": b64(A / "GoogleSansCode-Regular.ttf", "font/ttf")})
+    inc["size"] = measure_rows(inc, p["meta"])
     pages = []
     for ch, title, sub, fn in SLIDES:
         title = title.format(n_dec=sum(
@@ -1650,9 +1737,7 @@ def build(repo, pdf):
     for i, (ch, title, sub, body, fn) in enumerate(pages, first):
         parts.append(slide(ch, title, sub, body, i, total, p["meta"],
                            section=AGENDA_LABEL.get(fn, "")))
-    css = CSS % {"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
-                 "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
-                 "c": b64(A / "GoogleSansCode-Regular.ttf", "font/ttf")}
+    css = CSS % FONTS
     frames = "".join(f'<div class="frame" id="s{i}">{s}</div>'
                      for i, s in enumerate(parts, 1))
     page = (f'<meta charset="utf-8">\n<title>Lakehouse Progress Log</title>\n'
