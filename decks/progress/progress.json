@@ -2761,7 +2761,7 @@
         "phase": "Phase 0",
         "title": "Capture",
         "value": "99.84%",
-        "label": "lowest feed over the 7 gate days",
+        "label": "lowest feed over the 7 days combined; worst single day 99.31%",
         "ref": "Passed 28 Nov (R0-02, D-058)",
         "viz": "gate"
       },
