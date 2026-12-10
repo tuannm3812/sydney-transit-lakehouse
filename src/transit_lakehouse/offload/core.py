@@ -5,6 +5,11 @@ near 300 a day however many snapshots land::
 
     raw/feed=<feed>/date=YYYY-MM-DD/hour=HH.tar      (snapshots, as landed)
     manifest/feed=<feed>/date=YYYY-MM-DD/hour=HH.jsonl
+    public/<path>                            the dashboard's extract
+
+``public`` copies ``gold/public/`` (the Parquet extract and the map
+replay files) for the site build to read; it is public data only
+(D-045) and the object is replaced when the local file changes.
 
 The tar is uncompressed because every member is already gzip or zip.
 Members are sorted and their mtimes fixed, so a re-run builds the same
@@ -279,4 +284,58 @@ def prune(
         marker.write_text(json.dumps(meta))
         res.uploaded += 1
         log(f"deleted local {part.path}")
+    return res
+
+
+PUBLIC_DIR = Path("gold") / "public"
+
+
+def upload_public(
+    data_dir: Path,
+    s3: S3Like,
+    bucket: str,
+    dry_run: bool = False,
+    log=print,
+) -> Result:
+    """Copy ``gold/public/`` to ``public/`` in the bucket.
+
+    A file whose S3 copy already matches (size and SHA-256) is skipped,
+    so a nightly run sends only the tables that changed and the new
+    replay day. Objects the extract no longer has are left in place:
+    the site build reads only the tables and the replay days that
+    ``replay/index.json`` lists, and the role has no delete (D-026).
+    """
+    res = Result()
+    root = data_dir / PUBLIC_DIR
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        if path.name.endswith(".tmp"):
+            continue  # a publish still writing it
+        key = "public/" + path.relative_to(root).as_posix()
+        size = path.stat().st_size
+        digest = sha256_b64(path)
+        if remote_matches(s3, bucket, key, size, digest):
+            res.skipped += 1
+            continue
+        if dry_run:
+            log(f"would upload {key}")
+            res.uploaded += 1
+            continue
+        try:
+            with path.open("rb") as fh:
+                s3.put_object(
+                    Bucket=bucket,
+                    Key=key,
+                    Body=fh,
+                    ChecksumSHA256=digest,
+                    Metadata={"sha256": digest},
+                )
+            if not remote_matches(s3, bucket, key, size, digest):
+                raise RuntimeError("uploaded object does not match")
+        except Exception as exc:  # noqa: BLE001 - keep going, report
+            log(f"FAILED {key}: {type(exc).__name__}: {exc}")
+            res.failed += 1
+            continue
+        res.uploaded += 1
+        res.bytes += size
+        log(f"uploaded {key} ({size:,} bytes)")
     return res

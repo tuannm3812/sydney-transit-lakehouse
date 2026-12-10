@@ -71,14 +71,14 @@
       "detail": "gzipped raw; bus trip updates are 68%"
     },
     {
-      "value": "86",
+      "value": "87",
       "label": "decisions logged",
-      "detail": "D-001 to D-088 (no D-050; D-086 in an open PR)"
+      "detail": "D-001 to D-088 (no D-050)"
     },
     {
-      "value": "81",
+      "value": "84",
       "label": "pull requests merged",
-      "detail": "main dd9c189, 9 Dec"
+      "detail": "main with PR #83, 10 Dec"
     },
     {
       "value": "281",
@@ -1467,6 +1467,12 @@
       "state": "active"
     },
     {
+      "id": "D-086",
+      "date": "9 Dec",
+      "text": "Dashboard hosted on Cloudflare Pages, built nightly from a public S3 copy",
+      "state": "active"
+    },
+    {
       "id": "D-087",
       "date": "9 Dec",
       "text": "Phase 3 gate passed: 20 of 20 hand-checked ghosts hold (R3-02)",
@@ -1967,6 +1973,18 @@
       "area": "gold"
     },
     {
+      "n": 79,
+      "date": "9 Dec",
+      "title": "Dashboard: nightly publish and Cloudflare Pages deploy (D-086)",
+      "area": "dashboard"
+    },
+    {
+      "n": 85,
+      "date": "9 Dec",
+      "title": "Dashboard deploy: DuckDB-WASM engines from jsDelivr",
+      "area": "dashboard"
+    },
+    {
       "n": 83,
       "date": "9 Dec",
       "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
@@ -2345,7 +2363,7 @@
     {
       "version": "v37",
       "date": "9 Dec 2026",
-      "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; 8 Dec metro red from the day's timetable version (I-42, D-088); PRs #80, #81, #83 and #84."
+      "text": "Phase 3 gate passed (D-087, R3-02): 20 of 20 hand-checked ghost trips hold; D-085 active; 8 Dec metro red from the day's timetable version (I-42, D-088); D-086 dashboard host; PRs #79 to #85."
     }
   ],
   "incident_source": {

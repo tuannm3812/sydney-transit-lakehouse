@@ -276,6 +276,9 @@ def run_replay(args: argparse.Namespace) -> int:
                 f"{day}: {len(entry['hours'])} hours,"
                 f" {entry['bunches']} bunches -> {args.out}"
             )
+    if args.keep:
+        for day in replay.keep_days(args.out, args.keep):
+            print(f"{day}: dropped (keeping the newest {args.keep} days)")
     return 0
 
 
@@ -373,6 +376,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--step", type=int, default=30, help="seconds")
     r.add_argument("--mode", action="append", help="repeat; default all")
+    r.add_argument(
+        "--keep",
+        type=int,
+        default=0,
+        help="keep only the newest N days in the index (0 = all)",
+    )
     g = sub.add_parser("gate", help="Phase 2 gate: green days in a row")
     g.add_argument(
         "--since",

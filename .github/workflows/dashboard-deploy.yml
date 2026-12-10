@@ -1,0 +1,92 @@
+name: dashboard-deploy
+
+# Builds the public dashboard from the real public extract and deploys
+# it to Cloudflare Pages (Mike, 9 Dec 2026 Sydney, D-086; docs/12_phase3.md item 8).
+#
+# The collector host writes the extract and the replay days to
+# s3://PUBLIC_BUCKET/public/ each morning (scripts/dashboard_publish.sh).
+# This job reads that copy with read-only keys, builds the Evidence site
+# and uploads it with wrangler. The host never builds or serves the site.
+#
+# Nothing deploys until the repository variable DASHBOARD_DEPLOY is
+# "on": the schedule skips, and a manual run only builds. Setup is in
+# dashboard/README.md ("Deploy").
+#
+# Repository variables: DASHBOARD_DEPLOY, PUBLIC_BUCKET,
+#   CF_PAGES_PROJECT (default sydney-transit-lakehouse)
+# Repository secrets: DASHBOARD_AWS_ACCESS_KEY_ID,
+#   DASHBOARD_AWS_SECRET_ACCESS_KEY (read-only on public/),
+#   CLOUDFLARE_API_TOKEN (Pages: Edit), CLOUDFLARE_ACCOUNT_ID
+
+on:
+  schedule:
+    # 02:00 UTC is 13:00 Sydney in summer time: after the nightly gold
+    # build (23:30 UTC, waits to 09:00 Sydney) and the publish after it.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.DASHBOARD_DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.DASHBOARD_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.DASHBOARD_AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ap-southeast-2
+      PUBLIC_BUCKET: ${{ vars.PUBLIC_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Fetch the public extract and the listed replay days
+        run: |
+          test -n "$PUBLIC_BUCKET" || { echo "PUBLIC_BUCKET is not set"; exit 1; }
+          src="s3://$PUBLIC_BUCKET/public"
+          aws s3 cp "$src/" data/gold/public/ --recursive \
+            --exclude "*" --include "*.parquet" --exclude "replay/*"
+          replay=dashboard/static/replay-map/data
+          mkdir -p "$replay"
+          aws s3 cp "$src/replay/index.json" "$replay/index.json"
+          # Only the days the index lists: older objects stay in the
+          # bucket (the host role has no delete) but never ship.
+          for day in $(jq -r '.days[].day' "$replay/index.json"); do
+            aws s3 cp "$src/replay/$day/" "$replay/$day/" --recursive
+          done
+          ls -la data/gold/public
+          du -sh "$replay"
+      - name: Build the dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run sources
+          npm run build:strict
+          du -sh build
+          echo "files: $(find build -type f | wc -l) (Pages allows 20,000)"
+          # DuckDB-WASM's two engines are over 25 MiB: served from
+          # jsDelivr instead (scripts/pages_large_files.sh, D-086).
+          scripts/pages_large_files.sh build
+      - name: Deploy to Cloudflare Pages
+        if: vars.DASHBOARD_DEPLOY == 'on'
+        working-directory: dashboard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'sydney-transit-lakehouse' }}
+        run: |
+          # First deploy: create the project (no terminal needed).
+          if ! npx --yes wrangler@4 pages project list | grep -qw "$PROJECT"; then
+            npx --yes wrangler@4 pages project create "$PROJECT" \
+              --production-branch main
+          fi
+          npx --yes wrangler@4 pages deploy build \
+            --project-name "$PROJECT" --branch main --commit-dirty=true

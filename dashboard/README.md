@@ -28,6 +28,28 @@ npm run dev            # local preview at http://localhost:3000
 
 `npm run sources` runs DuckDB in WebAssembly, which downloads its Parquet extension from `extensions.duckdb.org`. The cloud sessions block that host, so the build there runs in CI; it works on a Mac or a GitHub runner.
 
+## Deploy (Cloudflare Pages, D-086)
+
+The live site is built from real gold only, never from the synthetic CI data. Each morning:
+
+1. **Collector host, cron** (after the nightly gold build): `scripts/dashboard_publish.sh` writes the public extract for the complete days from 29 Nov to yesterday, adds yesterday's map replay, keeps the newest 7 replay days (`REPLAY_DAYS`), and copies `data/gold/public/` to `s3://<bucket>/public/` with the instance role (`python -m transit_lakehouse.offload public`). Only changed files are sent.
+2. **GitHub Actions** (`.github/workflows/dashboard-deploy.yml`, 02:00 UTC): fetches the Parquet files and the replay days that `replay/index.json` lists, runs `npm run sources` and `npm run build:strict`, checks the build fits Pages (20,000 files, 25 MiB a file), then deploys `build/` with `wrangler pages deploy`. DuckDB-WASM's two engines (`duckdb-eh.wasm`, `duckdb-mvp.wasm`, about 32 MB each), which every page loads to run its queries, are over Pages' limit: `scripts/pages_large_files.sh` checks each against the npm package byte for byte, removes it and adds a `_redirects` line to jsDelivr's copy of the same version. The site then depends on jsDelivr for those two files; if that ever fails, a host with a larger file limit (Vercel allows 100 MB) is the fallback.
+
+Nothing deploys until the repository variable `DASHBOARD_DEPLOY` is `on`. A manual run (Actions, "Run workflow") with it off only builds, which is how to check the real build first.
+
+### One-time setup
+
+| Where | What |
+|---|---|
+| Cloudflare (free account) | Make an API token with "Account, Cloudflare Pages, Edit", and note the account id. The first deploy creates the Pages project if it does not exist. |
+| Stadia Maps (free account) | Add the site's domain (`<project>.pages.dev`, and any custom domain) so the basemap tiles load (D-074). |
+| AWS | A read-only key for the site build: `s3:GetObject` on `<bucket>/public/*` and `s3:ListBucket` with prefix `public/`. The host role already has put on the bucket (D-026). |
+| GitHub, repository secrets | `DASHBOARD_AWS_ACCESS_KEY_ID`, `DASHBOARD_AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
+| GitHub, repository variables | `PUBLIC_BUCKET`; `CF_PAGES_PROJECT` if not `sydney-transit-lakehouse`; `DASHBOARD_DEPLOY=on` to go live |
+| Collector host | `git pull && docker compose --profile gold build gold && docker compose --profile tools build offload`, one run by hand (`PUBLIC_BUCKET=<bucket> scripts/dashboard_publish.sh`), then the cron line: `(crontab -l; echo '0 1 * * * cd ~/sydney-transit-lakehouse && PUBLIC_BUCKET=<bucket> scripts/dashboard_publish.sh') \| crontab -` |
+
+The publish shares the nightly build's lock and waits up to an hour for it. The replay folder is about 90 MB a day, so 7 days keep the site near 650 MB. Undo: set `DASHBOARD_DEPLOY` off (the site stays at its last deploy) or delete the Pages project; remove the cron line on the host.
+
 ## Synthetic data in CI
 
 CI builds the site against the synthetic route in `tests/test_gold_products.py` to check every page compiles. That build is never published: only a build from real gold data is.
