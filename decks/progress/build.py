@@ -168,6 +168,50 @@ def slide(chapter, title, sub, body, n, total, meta, cls=""):
 
 
 # ---------------------------------------------------------------- slides
+MODE_INK = [("bus", "#00B5EF"), ("train", "#F6891F"), ("metro", "#168388"),
+            ("lightrail", "#EE343F"), ("ferry", "#5AB031")]
+PHASE_SHORT = {"0": "Collect", "1": "Lakehouse", "2": "Reliability",
+               "3": "Ghosts and bunching", "4": "Analyst"}
+
+
+def cover_motif():
+    """Five mode-coloured lines running in parallel, schematic-map style,
+    each ending in its mode symbol. Drawn here, not taken from a map."""
+    out = ['<svg class="motif" viewBox="0 0 520 300" aria-hidden="true">']
+    for i, (k, ink) in enumerate(MODE_INK):
+        y0, y1 = 30 + i * 30, 140 + i * 30   # before and after the bend
+        xb = 140 + i * 12                    # where the line turns
+        xe = xb + (y1 - y0)                  # end of the 45 degree run
+        out.append(f'<path d="M-10 {y0} H{xb} L{xe} {y1} H432" '
+                   f'fill="none" stroke="{ink}" stroke-width="7" '
+                   f'stroke-linecap="round" stroke-linejoin="round"/>')
+        for sx, sy in ((46 + i * 8, y0), (112 + i * 6, y0),
+                       (xe + 40, y1), (xe + 110 - i * 8, y1)):
+            out.append(f'<circle cx="{sx}" cy="{sy}" r="5.5" '
+                       f'fill="#1B2430" stroke="#fff" stroke-width="2.5"/>')
+        out.append(f'<image href="{MODES[k]}" x="436" y="{y1 - 13}" '
+                   f'width="26" height="26"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def phase_track(p):
+    cells = []
+    for x in p["phases"]:
+        st = x["state"]
+        ink, fill = STATUS.get(st, ("grey", "grey_f"))
+        word = {"passed": "Gate passed", "running": "Running",
+                "groundwork": "In progress", "built": "Built",
+                "later": "Later"}.get(st, st)
+        cells.append(
+            f'<div class="pt" style="border-color:{C[ink]}">'
+            f'<div class="ptn" style="color:{C[ink]}">Phase {e(x["id"])}'
+            f'</div><div class="ptt">{e(PHASE_SHORT.get(x["id"], x["name"]))}'
+            f'</div><div class="pts" style="background:{C[fill]};'
+            f'color:{C[ink]}">{e(word)}</div></div>')
+    return '<div class="ptrack">' + "".join(cells) + "</div>"
+
+
 def s_cover(p, inc):
     m = p["meta"]
     tiles = "".join(
@@ -180,22 +224,65 @@ def s_cover(p, inc):
     <div class="logos big"><img src="{LOGO_UTS}" alt="UTS" class="uts">
       <img src="{LOGO_TF}" alt="Transport for NSW" class="tf"></div>
     <div class="cv-title">
-      <div class="eyebrow" style="color:{C['slate']}">{e(m['subject'])}</div>
+      <div class="eyebrow" style="color:{C['slate']}">{e(m['subject'])}
+        · Progress log {e(m['version'])}</div>
       <h1>{e(m['project'])}</h1>
-      <div class="h1b">{e(m['title'])}</div>
-      <p class="lede">Every milestone, problem, fix and log of the project,
-      rebuilt from the repo at each update.</p>
+      <div class="h1b">Every milestone, problem and fix</div>
+      <p class="lede">A living record of the project, rebuilt from the
+      repository at each update: phases and gates, every incident with its
+      response, every decision and every pull request.</p>
     </div>
-    <div class="who"><b>{e(m['author'])}</b><br>{e(m['org'])}<br>
-      Status {e(m['as_of_label'])} · {e(m['version'])} ·
-      repo <code>{e(m['repo_commit'])}</code></div>
+    {phase_track(p)}
+    <div class="who"><b>{e(m['author'])}</b> · {e(m['org'])}<br>
+      Status {e(m['as_of_label'])} · repo
+      <code>{e(m['repo_commit'])}</code></div>
   </div>
   <div class="cv-right">
+    {cover_motif()}
     <div class="cv-head">{e(p['headline'])}</div>
     <div class="ctiles">{tiles}</div>
-    {modes_row()}
   </div>
 </section>"""
+
+
+AGENDA_NOTE = {
+    "Overview": "Status, the plan and every day so far",
+    "Phase 0 gate": "Seven days at 99% capture",
+    "Incidents": "Each problem paired with its fix",
+    "Build": "What each phase built and measured",
+    "Record": "Decisions, pull requests and evidence",
+}
+AGENDA_LABEL = {
+    "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
+    "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
+    "s_outage": "Day 3 outage", "s_incmap": "Incident map",
+    "s_inc_live": "Live data incidents",
+    "s_inc_ops": "Platform and operations incidents",
+    "s_open": "Open problems and the outage playbook",
+    "s_volume": "Quota, volume and storage",
+    "s_phase1": "Phase 1: the lakehouse", "s_phase2": "Phase 2: gold marts",
+    "s_phase3": "Phase 3: ghosts and bunching",
+    "s_examples": "Two real examples", "s_dictionary": "Data dictionary",
+    "s_decisions": "Decisions", "s_prs": "Pull requests",
+    "s_evidence": "Evidence", "s_open_items": "Open items",
+}
+
+
+def s_agenda(groups):
+    cards = []
+    for n, (ch, items) in enumerate(groups, 1):
+        ink, fill = CHAPTER[ch]
+        rows = "".join(
+            f'<li><a href="#s{a}"><span>{e(lab)}</span><i></i>'
+            f'<b>{a if a == z else f"{a}–{z}"}</b></a></li>'
+            for lab, a, z in items)
+        cards.append(
+            f'<div class="ag" style="border-color:{C[ink]}">'
+            f'<div class="agn" style="color:{C[ink]}">{n:02d}</div>'
+            f'<div class="agt">{e(ch)}</div>'
+            f'<div class="agd">{e(AGENDA_NOTE.get(ch, ""))}</div>'
+            f'<ul>{rows}</ul></div>')
+    return f'<div class="agenda">{"".join(cards)}</div>'
 
 
 def modes_row():
@@ -1024,24 +1111,50 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  padding:8px 12px;font-weight:700;color:#765718}
 /* cover */
 .cover{padding:0;flex-direction:row}
-.cv-left{width:58%%;padding:40px 48px;display:flex;flex-direction:column;
+.cv-left{width:60%%;padding:40px 48px 34px;display:flex;flex-direction:column;
  justify-content:space-between;box-sizing:border-box}
-.cv-right{width:42%%;background:#1B2430;color:#fff;padding:48px 40px;
- box-sizing:border-box;display:flex;flex-direction:column;gap:22px;
- justify-content:center}
+.cv-right{width:40%%;background:#1B2430;color:#fff;padding:36px 40px 40px;
+ box-sizing:border-box;display:flex;flex-direction:column;gap:26px;
+ justify-content:flex-start;overflow:hidden}
+.cv-right .ctiles{margin-top:auto}
+.motif{width:calc(100%% + 40px);margin-left:-40px;height:auto;display:block}
 .logos.big .uts{height:64px}.logos.big .tf{height:40px}
 .logos.big{gap:20px}
-h1{font-size:46px;line-height:1.08;margin:10px 0 6px;text-wrap:balance}
-.h1b{font-size:30px;color:#526174;font-weight:700}
-.lede{font-size:16px;color:var(--body);max-width:520px}
-.who{font-size:13px;color:var(--body);line-height:1.5}
-.cv-head{font-size:21px;line-height:1.3;font-weight:700}
-.ctiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
+.h1b{font-size:26px;color:#526174;font-weight:700}
+.lede{font-size:15px;color:var(--body);max-width:560px;margin:10px 0 0}
+.who{font-size:12.5px;color:var(--body);line-height:1.55}
+.cv-head{font-size:19px;line-height:1.32;font-weight:700}
+.ctiles{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .ct{border-top:2px solid #5EC962;padding-top:8px}
-.cv{font-size:30px;font-weight:700}.cl{font-size:12px;color:#C9D1D9}
+.cv{font-size:28px;font-weight:700}.cl{font-size:12px;color:#C9D1D9}
+.ptrack{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pt{border-top:4px solid;padding-top:7px}
+.ptn{font-size:10.5px;font-weight:700;letter-spacing:.08em;
+ text-transform:uppercase}
+.ptt{font-size:13px;font-weight:700;color:var(--ink);margin:2px 0 6px;
+ min-height:34px;line-height:1.25}
+.pts{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;
+ border-radius:10px}
 .modes{display:flex;gap:14px}
 .modes figure{margin:0;text-align:center;font-size:10px;color:#C9D1D9}
 .modes img{width:38px;height:38px;display:block;margin:0 auto 4px}
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;flex:1;
+ align-items:start}
+.ag{border-top:5px solid;background:var(--card);padding:12px 14px 14px;
+ align-self:stretch}
+.agn{font-size:30px;font-weight:700;line-height:1}
+.agt{font-size:17px;font-weight:700;margin:6px 0 2px}
+.agd{font-size:12px;color:var(--body);min-height:32px;margin-bottom:8px}
+.ag ul{list-style:none;margin:0;padding:0}
+.ag li{border-top:1px solid var(--hair)}
+.ag a{display:flex;align-items:baseline;gap:6px;padding:7px 0;
+ font-size:12.5px;color:var(--ink);text-decoration:none;line-height:1.3}
+.ag a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
+.ag a b{color:var(--body);font-variant-numeric:tabular-nums;
+ white-space:nowrap}
+.ag a:hover span{text-decoration:underline}
 /* glance */
 .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .ph{border-top:4px solid;padding:10px 12px;border:1px solid var(--hair);
@@ -1273,21 +1386,34 @@ def build(repo, pdf):
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]))
         body = fn(p, inc)
-        if isinstance(body, list):
-            for k, b in enumerate(body, 1):
-                t = title if len(body) == 1 else \
-                    f"{title} ({k} of {len(body)})"
-                pages.append((ch, t, sub, b))
+        bodies = body if isinstance(body, list) else [body]
+        for k, b in enumerate(bodies, 1):
+            t = title if len(bodies) == 1 else \
+                f"{title} ({k} of {len(bodies)})"
+            pages.append((ch, t, sub, b, fn.__name__))
+    first = 3  # cover is 1, agenda is 2
+    groups = []
+    for i, (ch, _t, _s, _b, fn) in enumerate(pages, first):
+        if not groups or groups[-1][0] != ch:
+            groups.append((ch, []))
+        items = groups[-1][1]
+        lab = AGENDA_LABEL.get(fn, _t)
+        if items and items[-1][0] == lab:
+            items[-1] = (lab, items[-1][1], i)
         else:
-            pages.append((ch, title, sub, body))
-    total = len(pages) + 1
-    parts = [s_cover(p, inc)]
-    for i, (ch, title, sub, body) in enumerate(pages, 2):
+            items.append((lab, i, i))
+    total = len(pages) + 2
+    parts = [s_cover(p, inc),
+             slide("Overview", "Contents",
+                   "Five parts; click a line to jump to its slide",
+                   s_agenda(groups), 2, total, p["meta"])]
+    for i, (ch, title, sub, body, _fn) in enumerate(pages, first):
         parts.append(slide(ch, title, sub, body, i, total, p["meta"]))
     css = CSS % {"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
                  "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
                  "c": b64(A / "GoogleSansCode-Regular.ttf", "font/ttf")}
-    frames = "".join(f'<div class="frame">{s}</div>' for s in parts)
+    frames = "".join(f'<div class="frame" id="s{i}">{s}</div>'
+                     for i, s in enumerate(parts, 1))
     page = (f'<meta charset="utf-8">\n<title>Lakehouse Progress Log</title>\n'
             f'<meta name="claude:viewport-fit-sides" content="cover">\n'
             f'<style>{css}</style>\n<main class="deck">{frames}</main>\n'
