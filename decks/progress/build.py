@@ -309,7 +309,7 @@ def s_agenda(groups, total):
             f'<div class="agstrip">{strip}</div>')
 
 
-def mini_viz(kind, p):
+def mini_viz(kind, p, col="#21918C", txt="#fff"):
     """Small figure for a summary card, drawn from progress.json."""
     W, H = 200, 120
     lab = 'font-size="10" fill="#5B6670"'
@@ -320,7 +320,7 @@ def mini_viz(kind, p):
         for i, d in enumerate(days):
             h = max(4, (H - 34) * (d["lowest"] - lo) / (100 - lo))
             out += (f'<rect x="{i*bw+3:.1f}" y="{H-14-h:.1f}" width='
-                    f'"{bw-6:.1f}" height="{h:.1f}" fill="{C["done"]}"/>'
+                    f'"{bw-6:.1f}" height="{h:.1f}" fill="{col}"/>'
                     f'<text x="{i*bw+bw/2:.1f}" y="{H-16-h-3:.1f}" '
                     f'font-size="9" text-anchor="middle" fill="#1B2430">'
                     f'{d["lowest"]:g}</text>'
@@ -332,7 +332,7 @@ def mini_viz(kind, p):
     if kind == "grid":
         cells = "".join(
             f'<rect x="{(k % 28)*7.14:.2f}" y="{(k // 28)*4.4:.1f}" '
-            f'width="5.9" height="3.6" fill="{C["done"]}"/>'
+            f'width="5.9" height="3.6" fill="{col}"/>'
             for k in range(672))
         return (f'<svg viewBox="0 0 {W} {H}">{cells}<text x="0" y="{H-2}" '
                 f'{lab}>one square per table-hour, 11 feeds</text></svg>')
@@ -340,8 +340,8 @@ def mini_viz(kind, p):
         days = ["30", "1", "2", "3", "4", "5", "6"]
         out = "".join(
             f'<rect x="{i*28.6+2:.1f}" y="30" width="24" height="56" '
-            f'fill="{C["done"]}"/><text x="{i*28.6+14:.1f}" y="63" '
-            f'font-size="12" font-weight="700" fill="#fff" '
+            f'fill="{col}"/><text x="{i*28.6+14:.1f}" y="63" '
+            f'font-size="12" font-weight="700" fill="{txt}" '
             f'text-anchor="middle">{d}</text>' for i, d in enumerate(days))
         return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="2" y="{H-2}" '
                 f'{lab}>Nov</text><text x="31" y="{H-2}" {lab}>Dec'
@@ -349,14 +349,14 @@ def mini_viz(kind, p):
     if kind == "checks":
         out = "".join(
             f'<rect x="{(k % 10)*20+1:.0f}" y="{(k // 10)*26+30}" '
-            f'width="16" height="20" fill="{C["done"]}"/><text '
+            f'width="16" height="20" fill="{col}"/><text '
             f'x="{(k % 10)*20+9:.0f}" y="{(k // 10)*26+44}" font-size="10" '
-            f'fill="#fff" text-anchor="middle">✓</text>' for k in range(20))
+            f'fill="{txt}" text-anchor="middle">✓</text>' for k in range(20))
         return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
                 f'{lab}>one square per ghost trip checked by hand</text>'
                 f'</svg>')
     if kind == "bench":
-        rows = [("Worker", 47, C["done"]),
+        rows = [("Worker", 47, col),
                 ("Spark flat-out", 222, C["slate"])]
         out = ""
         for i, (name, m, col) in enumerate(rows):
@@ -374,12 +374,16 @@ def mini_viz(kind, p):
 
 def s_summary(p, inc):
     s = p["summary"]
+    # one Viridis stop per card (data colours, as in the main deck)
+    vir = [("#46327E", "#fff"), ("#365C8D", "#fff"), ("#277F8E", "#fff"),
+           ("#4AC16D", "#1B2430")]
     cards = "".join(
-        f'<div class="sc"><div class="scp">{e(c["phase"])} · '
-        f'{e(c["title"])}</div><div class="scv">{e(c["value"])}</div>'
-        f'<div class="scl">{e(c["label"])}</div>'
-        f'<div class="scz">{mini_viz(c["viz"], p)}</div>'
-        f'<div class="scr">{e(c["ref"])}</div></div>' for c in s["cards"])
+        f'<div class="sc" style="border-top-color:{col}"><div class="scp">'
+        f'{e(c["phase"])} · {e(c["title"])}</div><div class="scv">'
+        f'{e(c["value"])}</div><div class="scl">{e(c["label"])}</div>'
+        f'<div class="scz">{mini_viz(c["viz"], p, col, txt)}</div>'
+        f'<div class="scr">{e(c["ref"])}</div></div>'
+        for c, (col, txt) in zip(s["cards"], vir))
     return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
       <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
       <p>{e(s['approach'])}</p></div></div>
