@@ -2302,7 +2302,7 @@
     {
       "version": "v37",
       "date": "10 Dec 2026",
-      "text": "New cover (phase track, mode-line motif), contents slide with links and a deck strip; chapter tracker and section in every header; full incident tables moved to an appendix; subject code 94693."
+      "text": "Design pass from the main deck: new cover (phase track, mode-line motif); contents slide with links and a deck strip; one-page summary (problem, approach, four results, next); takeaway columns on the plan, incident map and volume slides; chapter tracker and section in every header; full incident tables moved to an appendix; subject code 94693."
     }
   ],
   "incident_source": {
@@ -2662,5 +2662,60 @@
       "A test fails if any column is not documented."
     ],
     "status": "Done, on main (PR #54, 691dbe8): docs/14_data_dictionary.md."
+  },
+  "summary": {
+    "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed keeps no history. Nobody can check later whether a timetabled trip ran, or how often buses bunch.",
+    "approach": "A collector polls 12 GTFS-realtime feeds within the 60,000-call daily quota and keeps every raw snapshot. A light worker builds Iceberg tables; dbt on DuckDB builds the gold marts behind the ghost tracker and bunching radar.",
+    "cards": [
+      {
+        "phase": "Phase 0",
+        "title": "Capture",
+        "value": "99.84%",
+        "label": "lowest feed over the 7 gate days",
+        "ref": "Passed 28 Nov (R0-02, D-058)",
+        "viz": "gate"
+      },
+      {
+        "phase": "Phase 1",
+        "title": "Lakehouse",
+        "value": "672 / 672",
+        "label": "table-hours identical after a full replay",
+        "ref": "Passed 29 Nov, p95 at most 26.8 s (R1-03)",
+        "viz": "grid"
+      },
+      {
+        "phase": "Phase 2",
+        "title": "Gold marts",
+        "value": "7 green days",
+        "label": "30 Nov to 6 Dec, every quality bar met",
+        "ref": "Passed 7 Dec (R2-02, D-082)",
+        "viz": "streak"
+      },
+      {
+        "phase": "Benchmark",
+        "title": "Spark vs worker",
+        "value": "47 min",
+        "label": "worker replays a day; Spark flat-out took 3.7 h",
+        "ref": "Same tables; the worker stays (R1-04, D-083)",
+        "viz": "bench"
+      }
+    ]
+  },
+  "takeaways": {
+    "s_roadmap": [
+      "Running the Phase 1 and 2 gates side by side moved launch from about 10 Jan to about 20 Dec (D-039 to D-044)",
+      "Phases 0, 1 and 2 passed on or before their targets",
+      "The Spark benchmark ran off the critical path (D-041)"
+    ],
+    "s_incmap": [
+      "{total} incidents logged; every one is fixed or handled upstream",
+      "{live} came from TfNSW's live data, {ops} from the platform itself",
+      "Since 1 Dec most new ones are gold rules meeting real feed quirks, caught by the nightly gate"
+    ],
+    "s_volume": [
+      "12 feeds use about 70% of the daily quota, leaving room for retries",
+      "Bus trip updates are most of the bytes, so they set the storage cost",
+      "Raw files move to S3 every hour, so the server disk stays small"
+    ]
   }
 }

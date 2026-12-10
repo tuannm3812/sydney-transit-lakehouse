@@ -269,6 +269,7 @@ AGENDA_NOTE = {
     "Appendix": "Every incident in full",
 }
 AGENDA_LABEL = {
+    "s_summary": "The project on one page",
     "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
     "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
@@ -310,6 +311,88 @@ def s_agenda(groups, total):
     return (f'<div class="agenda" style="grid-template-columns:repeat('
             f'{len(groups)},minmax(0,1fr))">{"".join(cards)}</div>'
             f'<div class="agstrip">{strip}</div>')
+
+
+def mini_viz(kind, p):
+    """Small figure for a summary card, drawn from progress.json."""
+    W, H = 200, 120
+    lab = 'font-size="10" fill="#5B6670"'
+    if kind == "gate":
+        days = [d for d in p["gate"]["days"] if d["result"] == "pass"][-7:]
+        bw, lo = W / len(days), 99.0
+        out = ""
+        for i, d in enumerate(days):
+            h = max(4, (H - 34) * (d["lowest"] - lo) / (100 - lo))
+            out += (f'<rect x="{i*bw+3:.1f}" y="{H-14-h:.1f}" width='
+                    f'"{bw-6:.1f}" height="{h:.1f}" fill="{C["done"]}"/>'
+                    f'<text x="{i*bw+bw/2:.1f}" y="{H-16-h-3:.1f}" '
+                    f'font-size="9" text-anchor="middle" fill="#1B2430">'
+                    f'{d["lowest"]:g}</text>'
+                    f'<text x="{i*bw+bw/2:.1f}" y="{H-2}" {lab} '
+                    f'text-anchor="middle">'
+                    f'{e(d_short(d["date"]).split()[0])}</text>')
+        return (f'<svg viewBox="0 0 {W} {H}"><line x1="0" x2="{W}" '
+                f'y1="{H-14}" y2="{H-14}" stroke="#C9D0D6"/>{out}</svg>')
+    if kind == "grid":
+        cells = "".join(
+            f'<rect x="{(k % 28)*7.14:.2f}" y="{(k // 28)*4.4:.1f}" '
+            f'width="5.9" height="3.6" fill="{C["done"]}"/>'
+            for k in range(672))
+        return (f'<svg viewBox="0 0 {W} {H}">{cells}<text x="0" y="{H-2}" '
+                f'{lab}>one square per table-hour, 11 feeds</text></svg>')
+    if kind == "streak":
+        days = ["30", "1", "2", "3", "4", "5", "6"]
+        out = "".join(
+            f'<rect x="{i*28.6+2:.1f}" y="30" width="24" height="56" '
+            f'fill="{C["done"]}"/><text x="{i*28.6+14:.1f}" y="63" '
+            f'font-size="12" font-weight="700" fill="#fff" '
+            f'text-anchor="middle">{d}</text>' for i, d in enumerate(days))
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="2" y="{H-2}" '
+                f'{lab}>Nov</text><text x="31" y="{H-2}" {lab}>Dec'
+                f'</text></svg>')
+    if kind == "bench":
+        rows = [("Worker", 47, C["done"]),
+                ("Spark flat-out", 222, C["slate"])]
+        out = ""
+        for i, (name, m, col) in enumerate(rows):
+            w = 130 * m / 222
+            y = 22 + i * 44
+            t = f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
+            out += (f'<text x="0" y="{y+12}" font-size="11" fill="#1B2430">'
+                    f'{name}</text><rect x="0" y="{y+18}" width="{w:.1f}" '
+                    f'height="12" fill="{col}"/><text x="{w+5:.1f}" '
+                    f'y="{y+28}" font-size="11" fill="#1B2430">{t}</text>')
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
+                f'{lab}>Time to replay one day (2 Dec)</text></svg>')
+    return ""
+
+
+def s_summary(p, inc):
+    s = p["summary"]
+    cards = "".join(
+        f'<div class="sc"><div class="scp">{e(c["phase"])} · '
+        f'{e(c["title"])}</div><div class="scv">{e(c["value"])}</div>'
+        f'<div class="scl">{e(c["label"])}</div>'
+        f'<div class="scz">{mini_viz(c["viz"], p)}</div>'
+        f'<div class="scr">{e(c["ref"])}</div></div>' for c in s["cards"])
+    nx = "".join(f'<li><b>{e(x["when"])}</b> {e(x["what"])}</li>'
+                 for x in p["next_steps"])
+    tg = " · ".join(f'Phase {e(x["id"])} {e(x.get("target", ""))}'
+                    for x in p["phases"] if x["state"] != "passed")
+    return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
+      <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
+      <p>{e(s['approach'])}</p></div></div>
+      <div class="scards">{cards}</div>
+      <div class="snext"><h3>Coming up</h3><ul>{nx}</ul>
+      <div class="sntg">Targets: {tg}</div></div>"""
+
+
+def with_takeaways(body, items):
+    li = "".join(f"<li><b>{i}</b><span>{e(x)}</span></li>"
+                 for i, x in enumerate(items, 1))
+    return (f'<div class="tkw"><div class="tkm">{body}</div>'
+            f'<aside class="tka"><h3>Takeaways</h3><ol>{li}</ol></aside>'
+            f'</div>')
 
 
 def modes_row():
@@ -1037,6 +1120,9 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
+    ("Overview", "Three gates passed; the light worker stays",
+     "The project on one page: the problem, the approach, four results "
+     "and what comes next", s_summary),
     ("Overview", "Where the project stands",
      "Phase status, the numbers that matter and what comes next", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
@@ -1134,6 +1220,37 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  letter-spacing:.02em}
 .box{background:var(--card);padding:14px 16px}
 .note{font-size:12px;color:var(--body);margin:8px 0 0}
+.sum2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sum2 p{margin:0;font-size:15px;line-height:1.45}
+.scards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+ flex:1;min-height:0}
+.sc{border-top:3px solid #2E6B66;padding:10px 2px 0;display:flex;
+ flex-direction:column;gap:4px}
+.scp{font-size:11px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--body)}
+.scv{font-size:34px;font-weight:700;line-height:1.05;color:var(--ink)}
+.scl{font-size:13px;color:var(--ink)}
+.scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
+.scr{font-size:11.5px;color:var(--body);border-top:1px solid var(--hair);
+ padding-top:5px}
+.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:10px 14px;
+ display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.snext h3{margin:0;color:#32658A}
+.snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:2px}
+.sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
+.tkw{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px;
+ flex:1;min-height:0}
+.tkm{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.tka{border-left:3px solid #32658A;background:#F3F6F9;padding:12px 14px}
+.tka h3{color:#32658A}
+.tka ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:12px}
+.tka li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:13px;
+ line-height:1.4}
+.tka li b{width:20px;height:20px;border-radius:50%%;background:#32658A;
+ color:#fff;font-size:11px;display:flex;align-items:center;
+ justify-content:center}
 .take{margin-top:10px;background:#F6F1E5;border-left:3px solid #B89245;
  padding:8px 12px;font-weight:700;color:#765718}
 /* cover */
@@ -1421,6 +1538,11 @@ def build(repo, pdf):
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]))
         body = fn(p, inc)
+        tk = p.get("takeaways", {}).get(fn.__name__)
+        if tk and isinstance(body, str):
+            n = dict(inc["counts"], live=len(inc["live"]),
+                     ops=len(inc["ops"]))
+            body = with_takeaways(body, [x.format(**n) for x in tk])
         bodies = body if isinstance(body, list) else [body]
         for k, b in enumerate(bodies, 1):
             t = title if len(bodies) == 1 else \
