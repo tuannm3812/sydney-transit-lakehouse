@@ -15,7 +15,7 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,6 +39,7 @@ CHAPTER = {
     "Incidents": ("plum", "plum_f"),
     "Build": ("done", "done_f"),
     "Record": ("cur", "cur_f"),
+    "Appendix": ("grey", "grey_f"),
 }
 STATUS = {  # chip label -> (ink, fill)
     "fixed": ("done", "done_f"), "handled": ("cur", "cur_f"),
@@ -146,19 +147,33 @@ def parse_playbook(md_text):
 
 
 # ---------------------------------------------------------------- frame
-def slide(chapter, title, sub, body, n, total, meta, cls=""):
+def tracker(chapter):
+    out = []
+    for i, ch in enumerate([c for c in CHAPTER if c != "Appendix"], 1):
+        ink, fill = CHAPTER[ch]
+        on = ch == chapter
+        out.append(f'<span class="ctk{" on" if on else ""}" title="{e(ch)}" '
+                   f'style="{"background:" + C[ink] + ";color:#fff" if on else ""}'
+                   f'">{i}</span>')
+    return '<div class="trk">' + "".join(out) + "</div>"
+
+
+def slide(chapter, title, sub, body, n, total, meta, cls="", section=""):
     ink, fill = CHAPTER[chapter]
+    crumb = (f'<span class="crumb">{e(section)}</span>' if section
+             and section != title else "")
     return f"""
 <section class="slide {cls}">
   <header class="hd">
     <div>
       <div class="eyebrow" style="color:{C[ink]}"><span class="dot"
-        style="background:{C[ink]}"></span>{e(chapter)}</div>
+        style="background:{C[ink]}"></span>{e(chapter)}{crumb}</div>
       <h2>{e(title)}</h2>
       <p class="sub">{e(sub)}</p>
     </div>
-    <div class="logos"><img src="{LOGO_TF}" alt="Transport for NSW"
-      class="tf"><img src="{LOGO_UTS}" alt="UTS" class="uts"></div>
+    <div class="hdr">{tracker(chapter)}<div class="logos"><img
+      src="{LOGO_TF}" alt="Transport for NSW" class="tf"><img
+      src="{LOGO_UTS}" alt="UTS" class="uts"></div></div>
   </header>
   <div class="bd">{body}</div>
   <footer class="ft"><b>{e(meta['project'])}</b>
@@ -168,34 +183,281 @@ def slide(chapter, title, sub, body, n, total, meta, cls=""):
 
 
 # ---------------------------------------------------------------- slides
+MODE_INK = [("bus", "#00B5EF"), ("train", "#F6891F"), ("metro", "#168388"),
+            ("lightrail", "#EE343F"), ("ferry", "#5AB031")]
+PHASE_SHORT = {"0": "Collect", "1": "Lakehouse", "2": "Reliability",
+               "3": "Ghosts and bunching", "4": "Analyst"}
+
+
+def cover_motif():
+    """Five mode-coloured lines running in parallel, schematic-map style,
+    each ending in its mode symbol. Drawn here, not taken from a map."""
+    out = ['<svg class="motif" viewBox="0 0 520 300" aria-hidden="true">']
+    for i, (k, ink) in enumerate(MODE_INK):
+        y0, y1 = 30 + i * 30, 140 + i * 30   # before and after the bend
+        xb = 140 + i * 12                    # where the line turns
+        xe = xb + (y1 - y0)                  # end of the 45 degree run
+        out.append(f'<path d="M-10 {y0} H{xb} L{xe} {y1} H432" '
+                   f'fill="none" stroke="{ink}" stroke-width="7" '
+                   f'stroke-linecap="round" stroke-linejoin="round"/>')
+        for sx, sy in ((46 + i * 8, y0), (112 + i * 6, y0),
+                       (xe + 40, y1), (xe + 110 - i * 8, y1)):
+            out.append(f'<circle cx="{sx}" cy="{sy}" r="5.5" '
+                       f'fill="#1B2430" stroke="#fff" stroke-width="2.5"/>')
+        out.append(f'<image href="{MODES[k]}" x="436" y="{y1 - 13}" '
+                   f'width="26" height="26"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def phase_track(p):
+    cells = []
+    for x in p["phases"]:
+        st = x["state"]
+        ink, fill = STATUS.get(st, ("grey", "grey_f"))
+        word = {"passed": "Gate passed", "running": "Running",
+                "groundwork": "In progress", "built": "Built",
+                "later": "Later"}.get(st, st)
+        cells.append(
+            f'<div class="pt" style="border-color:{C[ink]}">'
+            f'<div class="ptn" style="color:{C[ink]}">Phase {e(x["id"])}'
+            f'</div><div class="ptt">{e(PHASE_SHORT.get(x["id"], x["name"]))}'
+            f'</div><div class="pts" style="background:{C[fill]};'
+            f'color:{C[ink]}">{e(word)}</div></div>')
+    return '<div class="ptrack">' + "".join(cells) + "</div>"
+
+
 def s_cover(p, inc):
     m = p["meta"]
-    tiles = "".join(
-        f'<div class="ct"><div class="cv">{e(k["value"])}</div>'
-        f'<div class="cl">{e(k["label"])}</div></div>'
-        for k in p["kpis"][:4])
+    photo = b64(KIT / "project" / "close-druitt.jpg", "image/jpeg")
     return f"""
 <section class="slide cover">
   <div class="cv-left">
     <div class="logos big"><img src="{LOGO_UTS}" alt="UTS" class="uts">
       <img src="{LOGO_TF}" alt="Transport for NSW" class="tf"></div>
     <div class="cv-title">
-      <div class="eyebrow" style="color:{C['slate']}">{e(m['subject'])}</div>
+      <div class="eyebrow" style="color:{C['slate']}">{e(m['subject'])}
+        · Progress log {e(m['version'])}</div>
       <h1>{e(m['project'])}</h1>
-      <div class="h1b">{e(m['title'])}</div>
-      <p class="lede">Every milestone, problem, fix and log of the project,
-      rebuilt from the repo at each update.</p>
+      <div class="h1b">Every milestone, problem and fix</div>
+      <p class="lede">A living record of the project: phases and gates,
+      every incident with its response, and every decision.</p>
     </div>
     <div class="who"><b>{e(m['author'])}</b><br>{e(m['org'])}<br>
-      Status {e(m['as_of_label'])} · {e(m['version'])} ·
-      repo <code>{e(m['repo_commit'])}</code></div>
+      Status {e(d_short(m['as_of']))} {e(m['as_of'][:4])}</div>
   </div>
-  <div class="cv-right">
-    <div class="cv-head">{e(p['headline'])}</div>
-    <div class="ctiles">{tiles}</div>
-    {modes_row()}
-  </div>
+  <div class="cv-right"><img src="{photo}" alt="Sydney buses in a
+    line on Druitt Street in the city centre"></div>
 </section>"""
+
+
+AGENDA_NOTE = {
+    "Overview": "Status, the plan and every day so far",
+    "Phase 0 gate": "Seven days at 99% capture",
+    "Incidents": "Each problem paired with its fix",
+    "Build": "What each phase built and measured",
+    "Record": "Decisions, pull requests and evidence",
+    "Appendix": "Every incident in full",
+}
+AGENDA_LABEL = {
+    "s_summary": "The project on one page",
+    "s_changes": "What changed this week",
+    "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
+    "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
+    "s_outage": "Day 3 outage", "s_incmap": "Incident map",
+    "s_inc_live": "Live data incidents, in full",
+    "s_inc_ops": "Platform incidents, in full",
+    "s_open": "Open problems and the outage playbook",
+    "s_volume": "Quota, volume and storage",
+    "s_phase1": "Phase 1: the lakehouse", "s_phase2": "Phase 2: gold marts",
+    "s_phase3": "Phase 3: ghosts and bunching",
+    "s_examples": "Two real examples", "s_dictionary": "Data dictionary",
+    "s_decisions": "Decisions", "s_prs": "Pull requests",
+    "s_evidence": "Evidence", "s_open_items": "Open items",
+}
+
+
+def s_agenda(groups, total):
+    chap = {}
+    groups = [g for g in groups if g[0] != "Appendix"]
+    for ch, items in groups:
+        for _lab, a, z in items:
+            for k in range(a, z + 1):
+                chap[k] = ch
+    strip = "".join(
+        f'<a href="#s{k}" class="sq" title="{k}" style="background:'
+        f'{C[CHAPTER[chap[k]][0]] if k in chap else C["slate"]}"></a>'
+        for k in range(1, total + 1) if k in chap or k < 3)
+    cards = []
+    for n, (ch, items) in enumerate(groups, 1):
+        ink, fill = CHAPTER[ch]
+        rows = "".join(
+            f'<li><a href="#s{a}"><span>{e(lab)}</span><i></i>'
+            f'<b>{a if a == z else f"{a}–{z}"}</b></a></li>'
+            for lab, a, z in items)
+        cards.append(
+            f'<div class="ag" style="border-color:{C[ink]}">'
+            f'<div class="agn" style="color:{C[ink]}">{n:02d}</div>'
+            f'<div class="agt">{e(ch)}</div>'
+            f'<div class="agd">{e(AGENDA_NOTE.get(ch, ""))}</div>'
+            f'<ul>{rows}</ul></div>')
+    return (f'<div class="agenda" style="grid-template-columns:repeat('
+            f'{len(groups)},minmax(0,1fr))">{"".join(cards)}</div>'
+            f'<div class="agstrip">{strip}</div>')
+
+
+def mini_viz(kind, p):
+    """Small figure for a summary card, drawn from progress.json."""
+    W, H = 200, 120
+    lab = 'font-size="10" fill="#5B6670"'
+    if kind == "gate":
+        days = [d for d in p["gate"]["days"] if d["result"] == "pass"][-7:]
+        bw, lo = W / len(days), 99.0
+        out = ""
+        for i, d in enumerate(days):
+            h = max(4, (H - 34) * (d["lowest"] - lo) / (100 - lo))
+            out += (f'<rect x="{i*bw+3:.1f}" y="{H-14-h:.1f}" width='
+                    f'"{bw-6:.1f}" height="{h:.1f}" fill="{C["done"]}"/>'
+                    f'<text x="{i*bw+bw/2:.1f}" y="{H-16-h-3:.1f}" '
+                    f'font-size="9" text-anchor="middle" fill="#1B2430">'
+                    f'{d["lowest"]:g}</text>'
+                    f'<text x="{i*bw+bw/2:.1f}" y="{H-2}" {lab} '
+                    f'text-anchor="middle">'
+                    f'{e(d_short(d["date"]).split()[0])}</text>')
+        return (f'<svg viewBox="0 0 {W} {H}"><line x1="0" x2="{W}" '
+                f'y1="{H-14}" y2="{H-14}" stroke="#C9D0D6"/>{out}</svg>')
+    if kind == "grid":
+        cells = "".join(
+            f'<rect x="{(k % 28)*7.14:.2f}" y="{(k // 28)*4.4:.1f}" '
+            f'width="5.9" height="3.6" fill="{C["done"]}"/>'
+            for k in range(672))
+        return (f'<svg viewBox="0 0 {W} {H}">{cells}<text x="0" y="{H-2}" '
+                f'{lab}>one square per table-hour, 11 feeds</text></svg>')
+    if kind == "streak":
+        days = ["30", "1", "2", "3", "4", "5", "6"]
+        out = "".join(
+            f'<rect x="{i*28.6+2:.1f}" y="30" width="24" height="56" '
+            f'fill="{C["done"]}"/><text x="{i*28.6+14:.1f}" y="63" '
+            f'font-size="12" font-weight="700" fill="#fff" '
+            f'text-anchor="middle">{d}</text>' for i, d in enumerate(days))
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="2" y="{H-2}" '
+                f'{lab}>Nov</text><text x="31" y="{H-2}" {lab}>Dec'
+                f'</text></svg>')
+    if kind == "checks":
+        out = "".join(
+            f'<rect x="{(k % 10)*20+1:.0f}" y="{(k // 10)*26+30}" '
+            f'width="16" height="20" fill="{C["done"]}"/><text '
+            f'x="{(k % 10)*20+9:.0f}" y="{(k // 10)*26+44}" font-size="10" '
+            f'fill="#fff" text-anchor="middle">✓</text>' for k in range(20))
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
+                f'{lab}>one square per ghost trip checked by hand</text>'
+                f'</svg>')
+    if kind == "bench":
+        rows = [("Worker", 47, C["done"]),
+                ("Spark flat-out", 222, C["slate"])]
+        out = ""
+        for i, (name, m, col) in enumerate(rows):
+            w = 130 * m / 222
+            y = 22 + i * 44
+            t = f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
+            out += (f'<text x="0" y="{y+12}" font-size="11" fill="#1B2430">'
+                    f'{name}</text><rect x="0" y="{y+18}" width="{w:.1f}" '
+                    f'height="12" fill="{col}"/><text x="{w+5:.1f}" '
+                    f'y="{y+28}" font-size="11" fill="#1B2430">{t}</text>')
+        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
+                f'{lab}>Time to replay one day (2 Dec)</text></svg>')
+    return ""
+
+
+def s_summary(p, inc):
+    s = p["summary"]
+    cards = "".join(
+        f'<div class="sc"><div class="scp">{e(c["phase"])} · '
+        f'{e(c["title"])}</div><div class="scv">{e(c["value"])}</div>'
+        f'<div class="scl">{e(c["label"])}</div>'
+        f'<div class="scz">{mini_viz(c["viz"], p)}</div>'
+        f'<div class="scr">{e(c["ref"])}</div></div>' for c in s["cards"])
+    return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
+      <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
+      <p>{e(s['approach'])}</p></div></div>
+      <div class="scards">{cards}</div>
+      <div class="tkb row"><div class="tkl">Takeaway</div>
+      <p>{md_inline(s['takeaway'])}</p></div>"""
+
+
+def coming_up(p):
+    nx = "".join(f'<li><b>{e(x["when"])}</b> {e(x["what"])}</li>'
+                 for x in p["next_steps"])
+    tg = " · ".join(f'Phase {e(x["id"])} {e(x.get("target", ""))}'
+                    for x in p["phases"] if x["state"] != "passed")
+    return (f'<div class="snext"><h3>Coming up</h3><ul>{nx}</ul>'
+            f'<div class="sntg">Targets: {tg}</div></div>')
+
+
+def s_changes(p, inc, days=7, per=5):
+    """What changed in the last week, from the timeline."""
+    end = date.fromisoformat(p["meta"]["as_of"])
+    start = end - timedelta(days=days - 1)
+    status = {r["#"]: r["status"] for r in inc["live"] + inc["ops"]}
+    cols = {"done": [], "problem": [], "decision": []}
+    for t in p["timeline"]:
+        d = date.fromisoformat(t["date"])
+        if start <= d <= end:
+            for it in t["items"]:
+                cols[it["kind"]].append((d, it["text"]))
+    lab = d_short(start.isoformat()) + " to " + d_short(end.isoformat())
+    prs = [x for x in p["prs"] if start <= datetime.strptime(
+        f"{x['date']} {end.year}", "%d %b %Y").date() <= end]
+    counts = [(len(cols["done"]), "milestones"),
+              (len(cols["problem"]), "problems found"),
+              (len(cols["decision"]), "decisions"),
+              (len(prs), "pull requests merged")]
+    k = "".join(f'<div class="kpi"><div class="kv">{n}</div>'
+                f'<div class="kl">{e(t)}</div></div>' for n, t in counts)
+
+    def col(key, title, ink):
+        rows = ""
+        for d, text in cols[key][-per:]:
+            ids = re.findall(r"I-\d+", text)
+            st = status.get(ids[0], "") if ids and key == "problem" else ""
+            ch = chip(st, st) if st else ""
+            rows += (f'<li><span class="mut">{e(d_short(d.isoformat()))}'
+                     f'</span><p>{e(text)} {ch}</p></li>')
+        more = len(cols[key]) - per
+        extra = (f'<li class="mut">and {more} more in the timeline</li>'
+                 if more > 0 else "")
+        return (f'<div class="chc" style="border-top-color:{C[ink]}">'
+                f'<h3 style="color:{C[ink]}">{title}</h3>'
+                f'<ul>{rows}{extra}</ul></div>')
+    return f"""<p class="note" style="margin:0">{e(lab)}</p>
+      <div class="kpis four">{k}</div>
+      <div class="chg">{col("done", "Done", "done")}
+      {col("problem", "Problems and their status", "risk")}
+      {col("decision", "Decisions", "cur")}</div>{coming_up(p)}"""
+
+
+MARK = "#B8452E"  # evidence marker red, as in the UTS kit
+
+
+def marker(n, x=None, y=None):
+    pos = (f' style="position:absolute;left:{x}%;top:{y}%"'
+           if x is not None else "")
+    return f'<span class="mk"{pos}>{n}</span>'
+
+
+def with_takeaways(body, tk, fill):
+    """Kit layout: figure left with red markers, interpretation right."""
+    pts = tk["points"]
+    marks = "".join(marker(i, x["x"], x["y"])
+                    for i, x in enumerate(pts, 1))
+    li = "".join(
+        f'<li>{marker(i)}<div><b>{md_inline(x["title"].format(**fill))}'
+        f'</b><p>{md_inline(x["text"].format(**fill))}</p></div></li>'
+        for i, x in enumerate(pts, 1))
+    return (f'<div class="tkw"><div class="tkm">{body}{marks}</div>'
+            f'<aside class="tka"><div class="tkb"><div class="tkl">Takeaway'
+            f'</div><p>{md_inline(tk["takeaway"].format(**fill))}</p></div>'
+            f'<ol>{li}</ol></aside></div>')
 
 
 def modes_row():
@@ -231,11 +493,8 @@ def s_glance(p, inc):
           f'<div class="kl">incidents logged</div><div class="kd">'
           f'{counts["fixed"]} fixed, {counts["handled"]} handled upstream, '
           f'{counts["open"]} open problems</div></div>')
-    nx = "".join(f'<li><b>{e(x["when"])}</b><span>{e(x["what"])}</span></li>'
-                 for x in p["next_steps"])
-    return f"""<div class="phases">{ph}</div>{gate_strip(p)}
-      <div class="glance2"><div class="kpis">{k}</div>
-      <div class="next"><h3>Coming up</h3><ul>{nx}</ul></div></div>"""
+    return f"""<div class="phases">{ph}</div>
+      <div class="kpis glance-k">{k}</div>"""
 
 
 def s_roadmap(p, inc):
@@ -923,8 +1182,14 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
+    ("Overview", "Four gates passed on live data; Phase 4 is next",
+     "The problem, the approach and the result of each phase gate",
+     s_summary),
+    ("Overview", "What changed this week",
+     "Milestones, problems and decisions from the last seven days, and "
+     "what comes next", s_changes),
     ("Overview", "Where the project stands",
-     "Phase status, the numbers that matter and what comes next", s_glance),
+     "Each phase and its gate, and the numbers that matter", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
      "Phase windows and gate targets after D-039 to D-044 (24 Nov 2026)",
      s_roadmap),
@@ -939,12 +1204,6 @@ SLIDES = [
     ("Incidents", "Every incident so far, and every one has a response",
      "Incidents by the day they happened (UTC); colour is the status in "
      "docs/10_incidents.md", s_incmap),
-    ("Incidents", "Live data incidents and how each was handled",
-     "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
-     s_inc_live),
-    ("Incidents", "Platform and operations incidents, all with a response",
-     "Hosting, storage, review and tooling problems (repo "
-     "docs/10_incidents.md)", s_inc_ops),
     ("Incidents", "Open problems, each with a plan",
      "And the standard response when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
@@ -975,6 +1234,12 @@ SLIDES = [
      "Reports, reviews and logs this deck draws on", s_evidence),
     ("Record", "Open items and who they wait on",
      "Plus how to update this deck", s_open_items),
+    ("Appendix", "Live data incidents and how each was handled",
+     "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
+     s_inc_live),
+    ("Appendix", "Platform and operations incidents, all with a response",
+     "Hosting, storage, review and tooling problems (repo "
+     "docs/10_incidents.md)", s_inc_ops),
 ]
 
 
@@ -1020,28 +1285,110 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  letter-spacing:.02em}
 .box{background:var(--card);padding:14px 16px}
 .note{font-size:12px;color:var(--body);margin:8px 0 0}
+.sum2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sum2 p{margin:0;font-size:15px;line-height:1.45}
+.scards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+ flex:1;min-height:0}
+.sc{border-top:3px solid #2E6B66;padding:10px 2px 0;display:flex;
+ flex-direction:column;gap:4px}
+.scp{font-size:12.5px;font-weight:700;color:var(--body)}
+.scv{font-size:34px;font-weight:700;line-height:1.05;color:var(--ink)}
+.scl{font-size:13px;color:var(--ink)}
+.scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
+.scr{font-size:11.5px;color:var(--body);border-top:1px solid var(--hair);
+ padding-top:5px}
+.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:10px 14px;
+ display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.snext h3{margin:0;color:#32658A}
+.snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:2px}
+.sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
+.tkb.row{display:grid;grid-template-columns:110px 1fr;align-items:center;
+ padding:10px 16px}.tkb.row .tkl{margin:0}
+.glance-k{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+ flex:1;min-height:0}
+.chc{border-top:3px solid;background:var(--card);padding:10px 14px}
+.chc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:7px}
+.chc li{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:12.5px;
+ line-height:1.35}
+.chc li.mut{display:block}
+.chc li p{margin:0}
+.tkw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;
+ flex:1;min-height:0}
+.tkm{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;
+ position:relative}
+.mk{width:20px;height:20px;border-radius:50%%;background:#B8452E;color:#fff;
+ font-size:11px;font-weight:700;display:inline-flex;align-items:center;
+ justify-content:center;flex:none;z-index:2;
+ box-shadow:0 0 0 2px #fff}
+.tka{display:flex;flex-direction:column;gap:18px}
+.tkb{background:#F6F1E5;border-left:3px solid #B89245;padding:12px 16px}
+.tkl{font-size:10.5px;font-weight:700;letter-spacing:.08em;
+ text-transform:uppercase;color:#765718;margin-bottom:6px}
+.tkb p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.tka ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:14px}
+.tka li{display:grid;grid-template-columns:24px 1fr;gap:8px}
+.tka li b{font-size:14px;color:var(--ink)}
+.tka li p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--body)}
 .take{margin-top:10px;background:#F6F1E5;border-left:3px solid #B89245;
  padding:8px 12px;font-weight:700;color:#765718}
 /* cover */
 .cover{padding:0;flex-direction:row}
-.cv-left{width:58%%;padding:40px 48px;display:flex;flex-direction:column;
- justify-content:space-between;box-sizing:border-box}
-.cv-right{width:42%%;background:#1B2430;color:#fff;padding:48px 40px;
- box-sizing:border-box;display:flex;flex-direction:column;gap:22px;
- justify-content:center}
+.cv-left{width:58%%;padding:40px 48px 40px;display:flex;
+ flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.cv-right{width:42%%;overflow:hidden;position:relative}
+.cv-right img{width:100%%;height:100%%;object-fit:cover;
+ object-position:100%% 60%%;display:block}
+.motif{width:calc(100%% + 40px);margin-left:-40px;height:auto;display:block}
 .logos.big .uts{height:64px}.logos.big .tf{height:40px}
 .logos.big{gap:20px}
-h1{font-size:46px;line-height:1.08;margin:10px 0 6px;text-wrap:balance}
-.h1b{font-size:30px;color:#526174;font-weight:700}
-.lede{font-size:16px;color:var(--body);max-width:520px}
-.who{font-size:13px;color:var(--body);line-height:1.5}
-.cv-head{font-size:21px;line-height:1.3;font-weight:700}
-.ctiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
+.h1b{font-size:26px;color:#526174;font-weight:700}
+.lede{font-size:15px;color:var(--body);max-width:560px;margin:10px 0 0}
+.who{font-size:12.5px;color:var(--body);line-height:1.55}
+.cv-head{font-size:19px;line-height:1.32;font-weight:700}
+.ctiles{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .ct{border-top:2px solid #5EC962;padding-top:8px}
-.cv{font-size:30px;font-weight:700}.cl{font-size:12px;color:#C9D1D9}
+.cv{font-size:28px;font-weight:700}.cl{font-size:12px;color:#C9D1D9}
+.ptrack{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pt{border-top:4px solid;padding-top:7px}
+.ptn{font-size:10.5px;font-weight:700;letter-spacing:.08em;
+ text-transform:uppercase}
+.ptt{font-size:13px;font-weight:700;color:var(--ink);margin:2px 0 6px;
+ min-height:34px;line-height:1.25}
+.pts{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;
+ border-radius:10px}
 .modes{display:flex;gap:14px}
 .modes figure{margin:0;text-align:center;font-size:10px;color:#C9D1D9}
 .modes img{width:38px;height:38px;display:block;margin:0 auto 4px}
+/* agenda */
+.agenda{display:grid;gap:12px;flex:1;align-items:start}
+.agstrip{display:flex;gap:3px;margin-top:12px}
+.agstrip .sq{flex:1;height:14px;border-radius:2px;opacity:.85}
+.hdr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.trk{display:flex;gap:4px}
+.ctk{width:20px;height:20px;border-radius:50%%;border:1px solid var(--hair);
+ font-size:10.5px;font-weight:700;color:#8A96A0;display:flex;
+ align-items:center;justify-content:center}
+.crumb{color:#6B7682;font-weight:400;margin-left:4px;padding-left:10px;
+ text-transform:none;letter-spacing:0;font-size:12.5px;
+ border-left:1px solid #C3CAD1}
+.ag{border-top:5px solid;background:var(--card);padding:12px 14px 14px;
+ align-self:stretch}
+.agn{font-size:30px;font-weight:700;line-height:1}
+.agt{font-size:17px;font-weight:700;margin:6px 0 2px}
+.agd{font-size:12px;color:var(--body);min-height:32px;margin-bottom:8px}
+.ag ul{list-style:none;margin:0;padding:0}
+.ag li{border-top:1px solid var(--hair)}
+.ag a{display:flex;align-items:baseline;gap:6px;padding:7px 0;
+ font-size:12.5px;color:var(--ink);text-decoration:none;line-height:1.3}
+.ag a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
+.ag a b{color:var(--body);font-variant-numeric:tabular-nums;
+ white-space:nowrap}
+.ag a:hover span{text-decoration:underline}
 /* glance */
 .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .ph{border-top:4px solid;padding:10px 12px;border:1px solid var(--hair);
@@ -1273,22 +1620,48 @@ def build(repo, pdf):
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]))
         body = fn(p, inc)
-        if isinstance(body, list):
-            for k, b in enumerate(body, 1):
-                t = title if len(body) == 1 else \
-                    f"{title} ({k} of {len(body)})"
-                pages.append((ch, t, sub, b))
+        tk = p.get("takeaways", {}).get(fn.__name__)
+        if tk and isinstance(body, str):
+            n = dict(inc["counts"], live=len(inc["live"]),
+                     ops=len(inc["ops"]))
+            body = with_takeaways(body, tk, n)
+        bodies = body if isinstance(body, list) else [body]
+        for k, b in enumerate(bodies, 1):
+            t = title if len(bodies) == 1 else \
+                f"{title} ({k} of {len(bodies)})"
+            pages.append((ch, t, sub, b, fn.__name__))
+    first = 3  # cover is 1, agenda is 2
+    groups = []
+    for i, (ch, _t, _s, _b, fn) in enumerate(pages, first):
+        if not groups or groups[-1][0] != ch:
+            groups.append((ch, []))
+        items = groups[-1][1]
+        lab = AGENDA_LABEL.get(fn, _t)
+        if items and items[-1][0] == lab:
+            items[-1] = (lab, items[-1][1], i)
         else:
-            pages.append((ch, title, sub, body))
-    total = len(pages) + 1
-    parts = [s_cover(p, inc)]
-    for i, (ch, title, sub, body) in enumerate(pages, 2):
-        parts.append(slide(ch, title, sub, body, i, total, p["meta"]))
+            items.append((lab, i, i))
+    total = len(pages) + 2
+    parts = [s_cover(p, inc),
+             slide("Overview", "Contents",
+                   "Status first, then what broke and how it was fixed, "
+                   "then the full record; click a line or square to jump",
+                   s_agenda(groups, total), 2, total, p["meta"])]
+    for i, (ch, title, sub, body, fn) in enumerate(pages, first):
+        parts.append(slide(ch, title, sub, body, i, total, p["meta"],
+                           section=AGENDA_LABEL.get(fn, "")))
     css = CSS % {"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
                  "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
                  "c": b64(A / "GoogleSansCode-Regular.ttf", "font/ttf")}
-    frames = "".join(f'<div class="frame">{s}</div>' for s in parts)
+    frames = "".join(f'<div class="frame" id="s{i}">{s}</div>'
+                     for i, s in enumerate(parts, 1))
     page = (f'<meta charset="utf-8">\n<title>Lakehouse Progress Log</title>\n'
+            '<meta name="claude:search" content="A 16:9 slide deck that logs '
+            'a data engineering project on live Sydney transport feeds: '
+            'phase gates, a day-by-day timeline, every incident with its fix, '
+            'decisions and pull requests. Opens on a cover with a phase track '
+            'and a contents slide that links to each section. A project '
+            'status report or progress log.">\n'
             f'<meta name="claude:viewport-fit-sides" content="cover">\n'
             f'<style>{css}</style>\n<main class="deck">{frames}</main>\n'
             f'<script>{JS}</script>\n')
