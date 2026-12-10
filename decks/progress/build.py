@@ -1415,6 +1415,12 @@ def build(repo, pdf):
     frames = "".join(f'<div class="frame" id="s{i}">{s}</div>'
                      for i, s in enumerate(parts, 1))
     page = (f'<meta charset="utf-8">\n<title>Lakehouse Progress Log</title>\n'
+            '<meta name="claude:search" content="A 16:9 slide deck that logs '
+            'a data engineering project on live Sydney transport feeds: '
+            'phase gates, a day-by-day timeline, every incident with its fix, '
+            'decisions and pull requests. Opens on a cover with a phase track '
+            'and a contents slide that links to each section. A project '
+            'status report or progress log.">\n'
             f'<meta name="claude:viewport-fit-sides" content="cover">\n'
             f'<style>{css}</style>\n<main class="deck">{frames}</main>\n'
             f'<script>{JS}</script>\n')
