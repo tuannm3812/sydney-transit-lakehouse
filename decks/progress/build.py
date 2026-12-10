@@ -888,7 +888,7 @@ def s_gate3(p, inc):
     fr = q["first_run"]
     return f"""<div class="legend"><span><i style="background:{C['risk']}">
       </i>Never in the feed ({nm})</span><span><i style="background:
-      {C['pend']}"></i>Left the feed mid-trip ({nv})</span><span style="margin-left:26px">✓ held
+      {C['pend']}"></i>Left the feed mid-trip ({nv})</span><span>✓ held
       up against the raw files</span></div>
       <div class="gt3s">{tiles}</div>
       <div class="kpis three"><div class="kpi"><div class="kv">
@@ -1475,7 +1475,7 @@ SLIDES = [
     ("Appendix", "Live data incidents and how each was handled",
      "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
      s_inc_live),
-    ("Appendix", "Platform and operations incidents, all with a response",
+    ("Appendix", "Platform incidents and each response",
      "Hosting, storage, review and tooling problems (repo "
      "docs/10_incidents.md)", s_inc_ops),
 ]
@@ -1690,10 +1690,12 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .hm{display:flex;height:40px;align-items:center;justify-content:center;
  color:#fff;font-weight:700;font-size:15px;border-radius:3px}
 .hmd td{padding-top:4px}
-.gt3s{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.gt3s{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;
+ margin:10px 0 18px}
 .gt3{border-top:4px solid;background:var(--card);padding:6px 6px 7px;
- display:flex;flex-direction:column;position:relative;min-height:58px}
-.gt3 b{font-size:14px}.gt3 span{font-size:10.5px;color:var(--body)}
+ display:flex;flex-direction:column;position:relative;min-height:125px;
+ justify-content:flex-end;gap:2px}
+.gt3 b{font-size:17px}.gt3 span{font-size:11px;color:var(--body)}
 .gt3 i{position:absolute;right:6px;top:5px;color:#2E6B66;font-style:normal;
  font-weight:700}
 .gate2{display:grid;grid-template-columns:1fr 1fr;gap:24px}

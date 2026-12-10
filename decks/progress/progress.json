@@ -2937,20 +2937,20 @@
         {
           "title": "Never in the feed",
           "text": "Trips absent from **every raw file** while other trips on the route ran.",
-          "x": 14.4,
-          "y": 0
+          "x": 4.6,
+          "y": 5
         },
         {
           "title": "Left mid-trip",
           "text": "Trips that dropped out of the feed and **never came back**.",
-          "x": 33.7,
-          "y": 0
+          "x": 24.8,
+          "y": 5
         },
         {
           "title": "First run found two bugs",
           "text": "6 pipeline misses on 28 Nov led to **D-085**; the rerun had none.",
-          "x": 10.1,
-          "y": 39.3
+          "x": 11,
+          "y": 65.3
         }
       ]
     }
