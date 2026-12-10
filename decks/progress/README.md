@@ -5,6 +5,8 @@ A living log of the whole project: phase status, the day-by-day timeline, the Ph
 - Built PDF: [output/progress-deck.pdf](output/progress-deck.pdf), 16:9, one slide per page.
 - Interactive HTML: published as a private Claude artifact, https://claude.ai/artifact/3D5YTpF2wYyxxU7y2UekMv (ask Mike for access). The HTML build is not committed.
 
+Text alignment, cell padding, header and colour rules: [DESIGN.md](DESIGN.md).
+
 ## Sources
 
 | What | Where |

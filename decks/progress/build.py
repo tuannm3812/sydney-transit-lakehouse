@@ -147,14 +147,22 @@ def parse_playbook(md_text):
 
 
 # ---------------------------------------------------------------- frame
+def digit(n):
+    """A number centred by its ink: the flag on a 1 pulls it left."""
+    return f'<span class="dg{" one" if str(n) == "1" else ""}">{n}</span>'
+
+
 def tracker(chapter):
+    """Numbered section cells as in the main deck: a rule above each
+    number; the current one is thicker, on a pale fill."""
     out = []
     for i, ch in enumerate([c for c in CHAPTER if c != "Appendix"], 1):
         ink, fill = CHAPTER[ch]
         on = ch == chapter
-        out.append(f'<span class="ctk{" on" if on else ""}" title="{e(ch)}" '
-                   f'style="{"background:" + C[ink] + ";color:#fff" if on else ""}'
-                   f'">{i}</span>')
+        st = (f' style="background:{C[fill]};color:{C[ink]};'
+              f'--bar:{C[ink]}"' if on else "")
+        out.append(f'<span class="ctk{" on" if on else ""}" title="{e(ch)}"'
+                   f'{st}>{digit(i)}</span>')
     return '<div class="trk">' + "".join(out) + "</div>"
 
 
@@ -309,78 +317,132 @@ def s_agenda(groups, total):
             f'<div class="agstrip">{strip}</div>')
 
 
-def mini_viz(kind, p, col="#21918C", txt="#fff"):
-    """Small figure for a summary card, drawn from progress.json."""
-    W, H = 200, 120
-    lab = 'font-size="10" fill="#5B6670"'
+# Summary figures: each colour says something (Mike, 11 Dec). Teal stays
+# the status colour, so it appears only on the Gate passed chip.
+FIG = {"blue": "#33638D", "violet": "#482677",   # Viridis, data
+       "bronze": "#9C6430", "silver": "#7A858F", # lakehouse layers
+       "gold": "#A27C10", "gold_f": "#E9CF7A",
+       "amber": "#D98E04", "red": "#B23A2E"}      # lowest day; limit
+CARD_COL = {"gate": "blue", "grid": "bronze", "streak": "gold",
+            "checks": "violet"}
+
+
+def ghost(x, y, fill, stroke, eye):
+    """A 22 by 24 ghost with its top left corner at x, y."""
+    return (f'<g transform="translate({x:.1f} {y:.1f})"><path d="M1 23V11a10 '
+            f'10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.4" '
+            f'stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" '
+            f'fill="{eye}"/><circle cx="14.4" cy="10.5" r="2" '
+            f'fill="{eye}"/></g>')
+
+
+def mini_viz(kind, p):
+    """Small figure for a summary card, 264 by 190 px at deck size."""
+    W, H = 264, 190
+    lab = 'font-size="11" fill="#5A6370"'
+
+    def svg(body):
+        return f'<svg viewBox="0 0 {W} {H}">{body}</svg>'
+
     if kind == "gate":
+        # a transit line: one stop per gate day, against the 99% limit
         days = [d for d in p["gate"]["days"] if d["result"] == "pass"][-7:]
-        bw, lo = W / len(days), 99.0
-        out = ""
-        for i, d in enumerate(days):
-            h = max(4, (H - 34) * (d["lowest"] - lo) / (100 - lo))
-            out += (f'<rect x="{i*bw+3:.1f}" y="{H-14-h:.1f}" width='
-                    f'"{bw-6:.1f}" height="{h:.1f}" fill="{col}"/>'
-                    f'<text x="{i*bw+bw/2:.1f}" y="{H-16-h-3:.1f}" '
-                    f'font-size="9" text-anchor="middle" fill="#1B2430">'
-                    f'{d["lowest"]:g}</text>'
-                    f'<text x="{i*bw+bw/2:.1f}" y="{H-2}" {lab} '
+        low = min(days, key=lambda d: d["lowest"])
+        top, base = 40, 142
+        xs = [20 + i * (W - 40) / (len(days) - 1) for i in range(len(days))]
+        ys = [base - (base - top) * (d["lowest"] - 99) for d in days]
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+        out = (f'<line x1="0" x2="{W}" y1="{base}" y2="{base}" stroke="'
+               f'{FIG["red"]}" stroke-width="1.5" stroke-dasharray="5 3"/>'
+               f'<text x="0" y="{base-6}" font-size="11" font-weight="700" '
+               f'fill="{FIG["red"]}">99% limit</text>'
+               f'<polyline points="{pts}" fill="none" stroke="{FIG["blue"]}" '
+               f'stroke-width="5" stroke-linejoin="round"/>')
+        for d, x, y in zip(days, xs, ys):
+            worst = d is low
+            col = FIG["amber"] if worst else FIG["blue"]
+            below = worst or d is days[-1]  # clear of the falling line
+            ty = y + 21 if below else y - 12
+            out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="'
+                    f'{col if worst else "#fff"}" stroke="{col}" '
+                    f'stroke-width="3"/><text x="{x:.1f}" y="{ty:.1f}" '
+                    f'font-size="11" text-anchor="middle" font-weight="'
+                    f'{700 if worst else 400}" fill="#1B2430">'
+                    f'{d["lowest"]:g}</text><text x="{x:.1f}" y="162" {lab} '
                     f'text-anchor="middle">'
                     f'{e(d_short(d["date"]).split()[0])}</text>')
-        return (f'<svg viewBox="0 0 {W} {H}"><line x1="0" x2="{W}" '
-                f'y1="{H-14}" y2="{H-14}" stroke="#C9D0D6"/>{out}</svg>')
+        return svg(out + f'<text x="0" y="{H-4}" {lab}>lowest feed each day, '
+                   f'%, November</text>')
     if kind == "grid":
-        cells = "".join(
-            f'<rect x="{(k % 28)*7.14:.2f}" y="{(k // 28)*4.4:.1f}" '
-            f'width="5.9" height="3.6" fill="{col}"/>'
-            for k in range(672))
-        return (f'<svg viewBox="0 0 {W} {H}">{cells}<text x="0" y="{H-2}" '
-                f'{lab}>one square per table-hour, 11 feeds</text></svg>')
+        # 28 tables by 24 hours: 11 bronze (one per feed), 17 silver
+        x0, cw, rh = 74, 7.9, 5.1
+        out, y = "", 2
+        for name, rows, col in (("Bronze", 11, "bronze"),
+                                ("Silver", 17, "silver")):
+            mid = y + rows * rh / 2
+            out += (f'<text x="0" y="{mid:.1f}" font-size="13" '
+                    f'font-weight="700" fill="{FIG[col]}">{name}</text>'
+                    f'<text x="0" y="{mid+15:.1f}" {lab}>{rows} × 24 h'
+                    f'</text>')
+            out += "".join(
+                f'<rect x="{x0+c*cw:.1f}" y="{y+r*rh:.1f}" width="6.7" '
+                f'height="4" fill="{FIG[col]}"/>'
+                for r in range(rows) for c in range(24))
+            y += rows * rh + 8
+        return svg(out + f'<text x="{x0}" y="{y+8:.1f}" {lab}>00</text>'
+                   f'<text x="{W}" y="{y+8:.1f}" {lab} text-anchor="end">'
+                   f'24 h</text><text x="0" y="{H-4}" {lab}>one square per '
+                   f'table-hour, 28 tables</text>')
     if kind == "streak":
+        # one gold coin for each green day so far: the streak as it grew
         days = ["30", "1", "2", "3", "4", "5", "6"]
-        out = "".join(
-            f'<rect x="{i*28.6+2:.1f}" y="30" width="24" height="56" '
-            f'fill="{col}"/><text x="{i*28.6+14:.1f}" y="63" '
-            f'font-size="12" font-weight="700" fill="{txt}" '
-            f'text-anchor="middle">{d}</text>' for i, d in enumerate(days))
-        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="2" y="{H-2}" '
-                f'{lab}>Nov</text><text x="31" y="{H-2}" {lab}>Dec'
-                f'</text></svg>')
-    if kind == "checks":
-        out = "".join(
-            f'<rect x="{(k % 10)*20+1:.0f}" y="{(k // 10)*26+30}" '
-            f'width="16" height="20" fill="{col}"/><text '
-            f'x="{(k % 10)*20+9:.0f}" y="{(k // 10)*26+44}" font-size="10" '
-            f'fill="{txt}" text-anchor="middle">✓</text>' for k in range(20))
-        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
-                f'{lab}>one square per ghost trip checked by hand</text>'
-                f'</svg>')
-    if kind == "bench":
-        rows = [("Worker", 47, col),
-                ("Spark flat-out", 222, C["slate"])]
+        step, base = W / len(days), 138
         out = ""
-        for i, (name, m, col) in enumerate(rows):
-            w = 130 * m / 222
-            y = 22 + i * 44
-            t = f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
-            out += (f'<text x="0" y="{y+12}" font-size="11" fill="#1B2430">'
-                    f'{name}</text><rect x="0" y="{y+18}" width="{w:.1f}" '
-                    f'height="12" fill="{col}"/><text x="{w+5:.1f}" '
-                    f'y="{y+28}" font-size="11" fill="#1B2430">{t}</text>')
-        return (f'<svg viewBox="0 0 {W} {H}">{out}<text x="0" y="{H-2}" '
-                f'{lab}>Time to replay one day (2 Dec)</text></svg>')
+        for i, d in enumerate(days):
+            x = step * (i + .5)
+            for k in range(i + 1):
+                cy = base - 8 - k * 15
+                out += (f'<path d="M{x-15:.1f} {cy}v7a15 5 0 0 0 30 0v-7" '
+                        f'fill="{FIG["gold"]}"/><ellipse cx="{x:.1f}" '
+                        f'cy="{cy}" rx="15" ry="5" fill="{FIG["gold_f"]}" '
+                        f'stroke="{FIG["gold"]}"/>')
+            out += (f'<text x="{x:.1f}" y="{cy-10}" font-size="12" '
+                    f'font-weight="700" fill="#765718" text-anchor="middle">'
+                    f'{i+1}</text><text x="{x:.1f}" y="162" {lab} '
+                    f'text-anchor="middle">{d}{" Nov" if not i else ""}'
+                    f'{" Dec" if i == 1 else ""}</text>')
+        return svg(out + f'<text x="0" y="{H-4}" {lab}>one coin per green day '
+                   f'in a row</text>')
+    if kind == "checks":
+        # report handcheck-20261127-28.md: 17 vanished, 3 never appeared
+        v = FIG["violet"]
+        out = ""
+        for k in range(20):
+            x, y = (k % 5) * 54, 2 + (k // 5) * 35
+            gone = k >= 17
+            out += ghost(x, y, "#fff" if gone else v, v, v if gone else "#fff")
+            out += (f'<path d="M{x+27} {y+13}l4 4 7-8" fill="none" stroke="'
+                    f'{FIG["gold"]}" stroke-width="2.4"/>')
+        out += (f'<rect x="0" y="154" width="10" height="10" fill="{v}"/>'
+                f'<text x="15" y="163" {lab}>17 vanished mid-trip</text>'
+                f'<rect x="142.5" y="154.5" width="9" height="9" fill="#fff" '
+                f'stroke="{v}"/><text x="157" y="163" {lab}>3 never appeared'
+                f'</text>')
+        return svg(out + f'<text x="0" y="{H-4}" {lab}>one ghost per trip '
+                   f'checked by hand</text>')
     return ""
 
 
 def s_summary(p, inc):
     s = p["summary"]
-    # neutral figures; teal only on the status chip (Mike, 10 Dec)
     cards = "".join(
-        f'<div class="sc"><div class="scp">{e(c["phase"])} · '
+        f'<div class="sc" style="border-top-color:'
+        f'{FIG[CARD_COL[c["viz"]]]}"><div class="scp">{e(c["phase"])} · '
         f'{e(c["title"])}<span class="scok">Gate passed</span></div>'
         f'<div class="scv">{e(c["value"])}</div>'
         f'<div class="scl">{e(c["label"])}</div>'
-        f'<div class="scz">{mini_viz(c["viz"], p, "#CDD3D9", "#526174")}'
+        f'<div class="scz">{mini_viz(c["viz"], p)}'
         f'</div><div class="scr">{e(c["ref"])}</div></div>'
         for c in s["cards"])
     return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
@@ -448,7 +510,7 @@ MARK = "#B8452E"  # evidence marker red, as in the UTS kit
 def marker(n, x=None, y=None):
     pos = (f' style="position:absolute;left:{x}%;top:{y}%"'
            if x is not None else "")
-    return f'<span class="mk"{pos}>{n}</span>'
+    return f'<span class="mk"{pos}>{digit(n)}</span>'
 
 
 def with_takeaways(body, tk, fill):
@@ -1098,7 +1160,7 @@ def s_open(p, inc):
         f'</td><td class="fix">{md_inline(r["plan"])}</td></tr>'
         for r in inc["open"])
     steps = "".join(
-        f'<li><span class="sn">{i}</span><span>{md_inline(s)}</span></li>'
+        f'<li><span class="sn">{digit(i)}</span><span>{md_inline(s)}</span></li>'
         for i, s in enumerate(inc["playbook"], 1))
     return f"""<div class="two w64"><div><h3>Open problems</h3>
       <table class="tbl"><colgroup><col style="width:9%"><col style="width:27%">
@@ -1337,11 +1399,11 @@ def s_open_items(p, inc):
     return f"""<div class="two w64"><div><table class="tbl"><thead><tr>
       <th>Open item</th><th>Owner</th><th>When</th></tr></thead><tbody>{rows}
       </tbody></table></div><div class="box"><h3>How this deck updates</h3>
-      <ol class="steps small"><li><span class="sn">1</span><span>Problems:
+      <ol class="steps small"><li><span class="sn"><span class="dg one">1</span></span><span>Problems:
       add a row to <code>docs/10_incidents.md</code> in the repo.</span></li>
-      <li><span class="sn">2</span><span>Progress, gate days, decisions, PRs:
-      edit <code>decks/progress/progress.json</code>.</span></li><li><span class="sn">
-      3</span><span>Run <code>python build.py --repo &lt;repo&gt; --pdf
+      <li><span class="sn"><span class="dg">2</span></span><span>Progress, gate days, decisions, PRs:
+      edit <code>decks/progress/progress.json</code>.</span></li><li><span class="sn"><span
+      class="dg">3</span></span><span>Run <code>python build.py --repo &lt;repo&gt; --pdf
       </code> and republish.</span></li></ol><h3 class="mt">Change log</h3>
       <ul class="cl">{cl}</ul></div></div>"""
 
@@ -1424,7 +1486,8 @@ CSS = """
 @font-face{font-family:GS;src:url(%(r)s) format('truetype');font-weight:400}
 @font-face{font-family:GS;src:url(%(b)s) format('truetype');font-weight:700}
 @font-face{font-family:GSC;src:url(%(c)s) format('truetype')}
-:root{--ink:#1B2430;--body:#5A6370;--hair:#D8DEE3;--card:#F4F5F6;
+/* box padding, see DESIGN.md */
+:root{--pad:14px 16px;--ink:#1B2430;--body:#5A6370;--hair:#D8DEE3;--card:#F4F5F6;
  --ground:#E9ECEF;color-scheme:light}
 body{background:var(--ground);margin:0;font-family:GS,"Google Sans",
  system-ui,sans-serif;color:var(--ink);
@@ -1459,13 +1522,13 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .chip{display:inline-block;font-size:10.5px;font-weight:700;
  padding:2px 7px;border-radius:9px;white-space:nowrap;
  letter-spacing:.02em}
-.box{background:var(--card);padding:14px 16px}
+.box{background:var(--card);padding:var(--pad)}
 .note{font-size:12px;color:var(--body);margin:8px 0 0}
 .sum2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .sum2 p{margin:0;font-size:15px;line-height:1.45}
 .scards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
-.sc{border-top:3px solid #526174;padding:10px 2px 0;display:flex;
+.sc{border-top:3px solid #526174;padding:10px 0 0;display:flex;
  flex-direction:column;gap:4px}
 .scp{font-size:12.5px;font-weight:700;color:var(--body);display:flex;
  justify-content:space-between;align-items:center;gap:6px}
@@ -1476,7 +1539,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
 .scr{font-size:11.5px;color:var(--body);border-top:1px solid var(--hair);
  padding-top:5px}
-.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:10px 14px;
+.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:10px 16px;
  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
 .snext h3{margin:0;color:#32658A}
 .snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
@@ -1487,7 +1550,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .glance-k{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
-.chc{border-top:3px solid;background:var(--card);padding:10px 14px}
+.chc{border-top:3px solid;background:var(--card);padding:var(--pad)}
 .chc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
  gap:7px}
 .chc li{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:12.5px;
@@ -1503,7 +1566,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  justify-content:center;flex:none;z-index:2;
  box-shadow:0 0 0 2px #fff}
 .tka{display:flex;flex-direction:column;gap:18px}
-.tkb{background:#F6F1E5;border-left:3px solid #B89245;padding:12px 16px}
+.tkb{background:#F6F1E5;border-left:3px solid #B89245;padding:var(--pad)}
 .tkl{font-size:10.5px;font-weight:700;letter-spacing:.08em;
  text-transform:uppercase;color:#765718;margin-bottom:6px}
 .tkb p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
@@ -1547,15 +1610,24 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .agenda{display:grid;gap:12px;flex:1;align-items:start}
 .agstrip{display:flex;gap:3px;margin-top:12px}
 .agstrip .sq{flex:1;height:14px;border-radius:2px;opacity:.85}
-.hdr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.trk{display:flex;gap:4px}
-.ctk{width:20px;height:20px;border-radius:50%%;border:1px solid var(--hair);
- font-size:10.5px;font-weight:700;color:#8A96A0;display:flex;
- align-items:center;justify-content:center}
+.hdr{position:absolute;top:18px;right:48px;height:38px;display:flex;
+ align-items:center;gap:20px}
+.hdr .logos .tf{height:28px}.hdr .logos .uts{height:38px}
+.trk{display:flex;gap:5px}
+.ctk{width:32px;height:34px;position:relative;font-size:12px;
+ color:var(--body);display:flex;align-items:center;justify-content:center;
+ padding-top:4px;box-sizing:border-box}
+.ctk::before{content:"";position:absolute;left:2px;right:2px;top:2px;
+ height:3px;background:#D8DEE3}
+.ctk.on{font-weight:700}.ctk.on::before{height:5px;background:var(--bar)}
+/* digits are trimmed to their cap height, so flex centring is exact */
+.dg{display:block;line-height:1;text-box:trim-both cap alphabetic;
+ font-variant-numeric:lining-nums}
+.dg.one{transform:translateX(.058em)}
 .crumb{color:#6B7682;font-weight:400;margin-left:4px;padding-left:10px;
  text-transform:none;letter-spacing:0;font-size:12.5px;
  border-left:1px solid #C3CAD1}
-.ag{border-top:5px solid;background:var(--card);padding:12px 14px 14px;
+.ag{border-top:5px solid;background:var(--card);padding:var(--pad);
  align-self:stretch}
 .agn{font-size:30px;font-weight:700;line-height:1}
 .agt{font-size:17px;font-weight:700;margin:6px 0 2px}
@@ -1570,7 +1642,7 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .ag a:hover span{text-decoration:underline}
 /* glance */
 .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.ph{border-top:4px solid;padding:10px 12px;border:1px solid var(--hair);
+.ph{border-top:4px solid;padding:var(--pad);border:1px solid var(--hair);
  border-top-width:4px}
 .phn{font-size:11px;font-weight:700;text-transform:uppercase;
  letter-spacing:.08em}
@@ -1583,12 +1655,12 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .kpis.four{grid-template-columns:repeat(4,1fr)}
 .kpis.three{grid-template-columns:repeat(3,1fr)}
 .kpis.two-k{grid-template-columns:1fr 1fr;margin-bottom:12px}
-.kpi{border-top:2px solid #21918C;padding:7px 2px 0}
+.kpi{border-top:2px solid #21918C;padding:8px 0 0}
 .kpi.red{border-top-color:#B23A2E}
 .kv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .kl{font-size:12.5px;font-weight:700}
 .kd{font-size:11.5px;color:var(--body);margin-top:2px}
-.next{background:var(--card);padding:12px 14px}
+.next{background:var(--card);padding:var(--pad)}
 .next ul{list-style:none;padding:0;margin:0;display:flex;
  flex-direction:column;gap:9px}
 .next li{display:flex;flex-direction:column;font-size:13px}
@@ -1677,7 +1749,7 @@ ul.ipts li.gt::before{content:"✓";position:absolute;left:1px;top:0;
 .strip-cap{font-size:11px;color:var(--body)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .dl-flow{display:flex;align-items:stretch;gap:6px;margin:14px 0}
-.dl-card{flex:1;background:var(--card);padding:10px 12px;border-top:3px solid #2E6B66}
+.dl-card{flex:1;background:var(--card);padding:var(--pad);border-top:3px solid #2E6B66}
 .dl-name{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E6B66}
 .dl-n{font-size:26px;font-weight:700;margin:2px 0 4px}
 .dl-card ul{margin:0;padding-left:0;list-style:none;font-size:12.5px;line-height:1.35}
