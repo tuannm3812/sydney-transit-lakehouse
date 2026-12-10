@@ -27,6 +27,13 @@ Sizes are CSS pixels on a 1280 × 720 slide. Colours and takeaways follow the pr
 
 If text does not fit, shorten it or move it to another slide. Do not shrink the padding.
 
+## Text and cards
+
+- **Key terms:** bold two to four terms in a paragraph and one in a bullet. If more are bold, none stand out.
+- **Long passages:** three bullets a card; move references to the appendix.
+- **Cards side by side** share one grid, so the same row (status, gate, date, points) sits at the same height in each. A passed status carries a green tick.
+- **Headline numbers** answer the slide's question. Counts of work done (pull requests, tests) go in the Record chapter.
+
 ## Header
 
 Section name and slide topic on the left; on the right, in one row, the numbered section cells, then the Transport for NSW and UTS logos, as in the presentation deck. The current cell has a pale fill and a thick rule in its chapter colour.

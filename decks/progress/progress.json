@@ -9,7 +9,8 @@
     "as_of_label": "10 December 2026, 07:00 UTC (6 pm Sydney)",
     "version": "v40",
     "repo_commit": "a8a1608",
-    "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
+    "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
+    "launch_target": "2026-12-20"
   },
   "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087). Public dashboard live 10 Dec",
   "phases": [
@@ -17,87 +18,95 @@
       "id": "0",
       "name": "Collect first",
       "state": "passed",
-      "note": "Gate passed 28 Nov (D-058, R0-02): all 12 feeds for 21 to 28 Nov, lowest 99.84%. The collector keeps running.",
-      "gate": "7 days at 99% capture on every feed, quota confirmed",
-      "target": "~28 Nov"
+      "gate": "7 days at 99% capture",
+      "target": "~28 Nov",
+      "passed": "28 Nov",
+      "points": [
+        "**99.84%** on the lowest feed over the 7 days",
+        "**All 12 feeds** captured",
+        "Collector **still running**"
+      ]
     },
     {
       "id": "1",
       "name": "Build the lakehouse",
       "state": "passed",
-      "note": "Gate passed 29 Nov (D-064, R1-03): 672 of 672 table-hours identical, replay peak 562 MB, p95 at most 26.8 s. Monday peak p95 at most 29.2 s.",
       "gate": "Replay rebuilds silver identically",
-      "target": "~2 Dec"
+      "target": "~2 Dec",
+      "passed": "29 Nov",
+      "points": [
+        "**672 of 672** table-hours identical",
+        "Replay peaked at **562 MB**",
+        "Slowest feed stored in **29.2 s** at the Monday peak (p95)"
+      ]
     },
     {
       "id": "2",
       "name": "Reliability marts",
       "state": "passed",
-      "note": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 in a row. 6 Dec's TfNSW outage (I-34) allowed as in Phase 0 (D-081).",
-      "gate": "DQ page green 7 days",
-      "target": "~7 Dec"
+      "gate": "Quality page green for 7 days",
+      "target": "~9 Dec",
+      "passed": "7 Dec",
+      "points": [
+        "**7 green days**, 30 Nov to 6 Dec",
+        "**All 5 modes** met every check",
+        "6 Dec's **TfNSW outage allowed**, as in Phase 0"
+      ]
     },
     {
       "id": "3",
       "name": "Headline product",
       "state": "passed",
-      "note": "Gate passed 9 Dec (D-087, R3-02): 20 ghost trips from 27 and 28 Nov, all 20 hold, 0 pipeline misses. The first run found two judging bugs (I-41), fixed by D-085.",
-      "gate": "Ghost flags hand-checked",
-      "target": "~13 Dec"
+      "gate": "Ghost flags checked by hand",
+      "target": "~13 Dec",
+      "passed": "9 Dec",
+      "points": [
+        "**20 of 20** ghost trips hold",
+        "**0 pipeline misses**",
+        "First run found **2 judging bugs**, now fixed"
+      ]
     },
     {
       "id": "4",
       "name": "Analyst, launch",
       "state": "later",
-      "note": "Text-to-SQL analyst, eval set, write-up. Dashboard built with Evidence (D-044).",
-      "gate": "80% of a 30-question eval",
-      "target": "~20 Dec"
+      "gate": "80% on a 30-question test",
+      "target": "~20 Dec",
+      "points": [
+        "**Text-to-SQL** analyst",
+        "**Test set** and write-up",
+        "Dashboard **already public**"
+      ]
     }
   ],
   "kpis": [
     {
-      "value": "12",
-      "label": "feeds live",
-      "detail": "5 modes plus alerts and timetable (D-025)"
-    },
-    {
       "value": "70%",
-      "label": "of daily API quota",
-      "detail": "41,764 of 60,000 calls a day, 0 rejections in the 24 h report"
-    },
-    {
-      "value": "4.94 GB",
-      "label": "stored a day",
-      "detail": "gzipped raw; bus trip updates are 68%"
-    },
-    {
-      "value": "87",
-      "label": "decisions logged",
-      "detail": "D-001 to D-088 (no D-050)"
-    },
-    {
-      "value": "85",
-      "label": "pull requests merged",
-      "detail": "main with PR #86, 10 Dec"
-    },
-    {
-      "value": "281",
-      "label": "tests passing",
-      "detail": "pytest, 7 Dec"
+      "label": "of the daily API quota",
+      "detail": "41,764 of 60,000 calls, the limit to watch"
     }
   ],
   "next_steps": [
     {
-      "when": "Nightly",
-      "what": "Gold build and gate keep running at 23:30 UTC; live gate green 30 Nov to 8 Dec after D-088"
+      "when": "Every night",
+      "what": [
+        "**Gold build and gate** run at 23:30 UTC",
+        "Live gate **green 30 Nov to 8 Dec**"
+      ]
     },
     {
       "when": "Next",
-      "what": "Live bunching radar; portfolio link to the live dashboard"
+      "what": [
+        "**Live bunching radar**",
+        "Portfolio link to the **live dashboard**"
+      ]
     },
     {
-      "when": "~20 Dec",
-      "what": "Phase 4: text-to-SQL analyst and launch"
+      "when": "About 20 Dec",
+      "what": [
+        "Phase 4: **text-to-SQL analyst**",
+        "**Launch**"
+      ]
     }
   ],
   "timeline": [
@@ -542,11 +551,13 @@
       "items": [
         {
           "kind": "problem",
-          "text": "6 Dec red: a 6-minute TfNSW outage broke capture in every mode (I-34)"
+          "text": "6 Dec red: a 6-minute TfNSW outage broke capture in every mode (I-34)",
+          "key": "**6-minute TfNSW outage** broke capture in every mode"
         },
         {
           "kind": "decision",
-          "text": "Phase 2 gate allows short TfNSW outages, as Phase 0 (D-081, Mike)"
+          "text": "Phase 2 gate allows short TfNSW outages, as Phase 0 (D-081, Mike)",
+          "key": "**Short TfNSW outages are allowed** in the Phase 2 gate"
         },
         {
           "kind": "done",
@@ -554,7 +565,8 @@
         },
         {
           "kind": "done",
-          "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)"
+          "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)",
+          "key": "**Phase 2 gate passed:** 7 green days"
         },
         {
           "kind": "done",
@@ -562,7 +574,8 @@
         },
         {
           "kind": "done",
-          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)"
+          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)",
+          "key": "**Spark benchmark done:** the light worker stays"
         }
       ]
     },
@@ -579,7 +592,8 @@
         },
         {
           "kind": "decision",
-          "text": "Unchanged polls count as capture, as in Phase 0 (D-084)"
+          "text": "Unchanged polls count as capture, as in Phase 0 (D-084)",
+          "key": "**Unchanged polls count as capture,** as in Phase 0"
         },
         {
           "kind": "done",
@@ -591,7 +605,8 @@
         },
         {
           "kind": "problem",
-          "text": "First Phase 3 hand-check (28 Nov): 6 trains read as pipeline misses, 5 buses inside a frozen feed (I-41)"
+          "text": "First Phase 3 hand-check (28 Nov): 6 trains read as pipeline misses, 5 buses inside a frozen feed (I-41)",
+          "key": "**Ghost check misread 11 trips:** 6 trains and 5 buses"
         }
       ]
     },
@@ -600,7 +615,8 @@
       "items": [
         {
           "kind": "decision",
-          "text": "A ghost claim needs a live feed; a trip still listed did not vanish (D-085)"
+          "text": "A ghost claim needs a live feed; a trip still listed did not vanish (D-085)",
+          "key": "**A ghost needs a live feed;** a trip still listed has not vanished"
         },
         {
           "kind": "done",
@@ -612,15 +628,18 @@
         },
         {
           "kind": "done",
-          "text": "Phase 3 gate passed: 20 of 20 hold, 0 pipeline misses; Mike agreed with all 20 (D-087, R3-02)"
+          "text": "Phase 3 gate passed: 20 of 20 hold, 0 pipeline misses; Mike agreed with all 20 (D-087, R3-02)",
+          "key": "**Phase 3 gate passed:** all 20 ghost trips hold, 0 pipeline misses"
         },
         {
           "kind": "problem",
-          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)"
+          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)",
+          "key": "**Metro matched 0 trips:** the timetable lacked its new trip ids"
         },
         {
           "kind": "decision",
-          "text": "Each mode reads the timetable version that carries its trips (D-088)"
+          "text": "Each mode reads the timetable version that carries its trips (D-088)",
+          "key": "**Each mode picks the timetable** that carries its trips"
         },
         {
           "kind": "done",
@@ -628,7 +647,8 @@
         },
         {
           "kind": "problem",
-          "text": "S3 role edit blocked offload 7 h; caught up, nothing lost (I-43)"
+          "text": "S3 role edit blocked offload 7 h; caught up, nothing lost (I-43)",
+          "key": "**S3 uploads blocked for 7 h** by a role edit; nothing lost"
         }
       ]
     },
@@ -637,7 +657,8 @@
       "items": [
         {
           "kind": "done",
-          "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days"
+          "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days",
+          "key": "**Public dashboard live** with 7 replay days"
         }
       ]
     }
@@ -2392,7 +2413,7 @@
     {
       "version": "v40",
       "date": "10 Dec 2026",
-      "text": "Gates chapter: one evidence slide per gate (Phases 0 to 3); day-by-day log moves to Record; incident appendix as red-dot and green-tick points, 21 pages to 11. Summary figures redrawn in colour; section cells beside the logos; alignment and padding rules (DESIGN.md)."
+      "text": "Gates chapter: one evidence slide per gate (Phases 0 to 3); day-by-day log moves to Record; incident appendix as red-dot and green-tick points, 21 pages to 11. Summary figures redrawn in colour; section cells beside the logos; alignment and padding rules (DESIGN.md). Overview slides 3 to 5: key terms in bold, four items a block, phase cards on one grid."
     }
   ],
   "incident_source": {
@@ -2754,8 +2775,8 @@
     "status": "Done, on main (PR #54, 691dbe8): docs/14_data_dictionary.md."
   },
   "summary": {
-    "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed keeps no history. Nobody can check later whether a timetabled trip ran, or how often buses bunch.",
-    "approach": "A collector polls 12 GTFS-realtime feeds within the 60,000-call daily quota and keeps every raw snapshot. A light worker builds Iceberg tables; dbt on DuckDB builds the gold marts behind the ghost tracker and bunching radar.",
+    "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed **keeps no history**. Nobody can check later **whether a timetabled trip ran**, or **how often buses bunch**.",
+    "approach": "A collector polls **12 GTFS-realtime feeds** within the 60,000-call daily quota and **keeps every raw snapshot**. A light worker builds **Iceberg tables**; **dbt on DuckDB** builds the gold marts behind the **ghost tracker** and **bunching radar**.",
     "cards": [
       {
         "phase": "Phase 0",
@@ -3269,5 +3290,6 @@
         "pipeline_miss": 0
       }
     }
-  }
+  },
+  "phases_note": "all four on or before target"
 }

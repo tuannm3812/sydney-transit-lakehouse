@@ -147,6 +147,10 @@ def parse_playbook(md_text):
 
 
 # ---------------------------------------------------------------- frame
+TICK = ('<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.4l2.8 2.8L10 '
+        '3.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>')
+
+
 def digit(n):
     """A number centred by its ink: the flag on a 1 pulls it left."""
     return f'<span class="dg{" one" if str(n) == "1" else ""}">{n}</span>'
@@ -439,31 +443,36 @@ def s_summary(p, inc):
     cards = "".join(
         f'<div class="sc" style="border-top-color:'
         f'{FIG[CARD_COL[c["viz"]]]}"><div class="scp">{e(c["phase"])} · '
-        f'{e(c["title"])}<span class="scok">Gate passed</span></div>'
+        f'{e(c["title"])}<span class="scok">{TICK}Gate passed</span></div>'
         f'<div class="scv">{e(c["value"])}</div>'
         f'<div class="scl">{e(c["label"])}</div>'
         f'<div class="scz">{mini_viz(c["viz"], p)}'
         f'</div><div class="scr">{e(c["ref"])}</div></div>'
         for c in s["cards"])
     return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
-      <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
-      <p>{e(s['approach'])}</p></div></div>
+      <p>{md_inline(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
+      <p>{md_inline(s['approach'])}</p></div></div>
       <div class="scards">{cards}</div>
       <div class="tkb row"><div class="tkl">Takeaway</div>
       <p>{md_inline(s['takeaway'])}</p></div>"""
 
 
 def coming_up(p):
-    nx = "".join(f'<li><b>{e(x["when"])}</b> {e(x["what"])}</li>'
-                 for x in p["next_steps"])
-    tg = " · ".join(f'Phase {e(x["id"])} {e(x.get("target", ""))}'
-                    for x in p["phases"] if x["state"] != "passed")
-    return (f'<div class="snext"><h3>Coming up</h3><ul>{nx}</ul>'
-            f'<div class="sntg">Targets: {tg}</div></div>')
+    """One column per step: when, then what as bullets."""
+    cols = "".join(
+        f'<div class="cu"><div class="cuw">{e(x["when"])}</div><ul>'
+        + "".join(f"<li>{md_inline(w)}</li>" for w in x["what"])
+        + "</ul></div>" for x in p["next_steps"])
+    return (f'<div class="snext"><h3>Coming up</h3>'
+            f'<div class="cus">{cols}</div></div>')
 
 
-def s_changes(p, inc, days=7, per=5):
-    """What changed in the last week, from the timeline."""
+def s_changes(p, inc, days=7, per=4):
+    """The last week: the few items that matter, from the timeline.
+
+    A timeline item with a "key" (short text, **bold** terms) is picked;
+    with none in a block, its latest items are shown instead.
+    """
     end = date.fromisoformat(p["meta"]["as_of"])
     start = end - timedelta(days=days - 1)
     status = {r["#"]: r["status"] for r in inc["live"] + inc["ops"]}
@@ -472,36 +481,35 @@ def s_changes(p, inc, days=7, per=5):
         d = date.fromisoformat(t["date"])
         if start <= d <= end:
             for it in t["items"]:
-                cols[it["kind"]].append((d, it["text"]))
+                cols[it["kind"]].append((d, it))
     lab = d_short(start.isoformat()) + " to " + d_short(end.isoformat())
     prs = [x for x in p["prs"] if start <= datetime.strptime(
         f"{x['date']} {end.year}", "%d %b %Y").date() <= end]
-    counts = [(len(cols["done"]), "milestones"),
-              (len(cols["problem"]), "problems found"),
-              (len(cols["decision"]), "decisions"),
-              (len(prs), "pull requests merged")]
-    k = "".join(f'<div class="kpi"><div class="kv">{n}</div>'
-                f'<div class="kl">{e(t)}</div></div>' for n, t in counts)
 
-    def col(key, title, ink):
+    def col(key, title, one, many, ink):
+        items = cols[key]
+        pick = ([x for x in items if "key" in x[1]] or items)[-per:]
         rows = ""
-        for d, text in cols[key][-per:]:
-            ids = re.findall(r"I-\d+", text)
+        for d, it in pick:
+            ids = re.findall(r"I-\d+", it["text"])
             st = status.get(ids[0], "") if ids and key == "problem" else ""
-            ch = chip(st, st) if st else ""
+            ch = chip(st.capitalize(), st) if st else ""
             rows += (f'<li><span class="mut">{e(d_short(d.isoformat()))}'
-                     f'</span><p>{e(text)} {ch}</p></li>')
-        more = len(cols[key]) - per
-        extra = (f'<li class="mut">and {more} more in the timeline</li>'
-                 if more > 0 else "")
+                     f'</span><p>{md_inline(it.get("key", it["text"]))} {ch}'
+                     f'</p></li>')
+        n = len(items)
+        of = (f"{len(pick)} of {n} {one if n == 1 else many}"
+              if n > len(pick) else f"{n} {one if n == 1 else many}")
         return (f'<div class="chc" style="border-top-color:{C[ink]}">'
-                f'<h3 style="color:{C[ink]}">{title}</h3>'
-                f'<ul>{rows}{extra}</ul></div>')
-    return f"""<p class="note" style="margin:0">{e(lab)}</p>
-      <div class="kpis four">{k}</div>
-      <div class="chg">{col("done", "Done", "done")}
-      {col("problem", "Problems and their status", "risk")}
-      {col("decision", "Decisions", "cur")}</div>{coming_up(p)}"""
+                f'<h3 style="color:{C[ink]}">{title}<span>{of}</span></h3>'
+                f'<ul>{rows}</ul></div>')
+    return f"""<p class="note" style="margin:0"><b>{e(lab)}</b> ·
+      {len(prs)} pull requests merged</p>
+      <div class="chg">
+      {col("done", "Done", "milestone", "milestones", "done")}
+      {col("problem", "Problems", "problem", "problems", "risk")}
+      {col("decision", "Decisions", "decision", "decisions", "cur")}
+      </div>{coming_up(p)}"""
 
 
 MARK = "#B8452E"  # evidence marker red, as in the UTS kit
@@ -537,30 +545,40 @@ def modes_row():
 
 
 def s_glance(p, inc):
+    """Phase cards on one grid, so every row lines up across them."""
+    names = {"running": "Running", "passed": "Gate passed",
+             "built": "Built, waiting", "groundwork": "Groundwork started",
+             "later": "Not started"}
     ph = ""
     for x in p["phases"]:
         st = x["state"]
-        label = {"running": "Running", "passed": "Gate passed", "built": "Built, waiting",
-                 "groundwork": "Groundwork started",
-                 "later": "Not started"}[st]
-        ink, fill = STATUS[st]
-        ph += f"""<div class="ph" style="border-top-color:{C[ink]};
-          background:{C[fill] if st != 'later' else '#fff'}">
-          <div class="phn" style="color:{C[ink]}">Phase {e(x['id'])}</div>
+        ink = C[STATUS[st][0]]
+        tick = TICK if st == "passed" else ""
+        ch = (f'<span class="chip" style="color:{ink};background:'
+              f'{C[STATUS[st][1]]}">{tick}{names[st]}</span>')
+        when = (f'Passed <b>{e(x["passed"])}</b>, target {e(x["target"])}'
+                if x.get("passed") else f'Target <b>{e(x["target"])}</b>')
+        pts = "".join(f"<li>{md_inline(t)}</li>" for t in x["points"])
+        ph += f"""<div class="ph" style="border-top-color:{ink}">
+          <div class="phh"><span class="phn" style="color:{ink}">Phase
+          {e(x['id'])}</span>{ch}</div>
           <div class="pht">{e(x['name'])}</div>
-          {chip(label, st)}
-          <p>{e(x['note'])}</p>
-          <div class="gate"><b>Gate</b> {e(x['gate'])}<br><b>Target</b>
-          {e(x.get('target', ''))}</div></div>"""
-    k = "".join(
-        f'<div class="kpi"><div class="kv">{e(x["value"])}</div>'
-        f'<div class="kl">{e(x["label"])}</div>'
-        f'<div class="kd">{e(x["detail"])}</div></div>' for x in p["kpis"])
-    counts = inc["counts"]
-    k += (f'<div class="kpi"><div class="kv">{counts["total"]}</div>'
-          f'<div class="kl">incidents logged</div><div class="kd">'
-          f'{counts["fixed"]} fixed, {counts["handled"]} handled upstream, '
-          f'{counts["open"]} open problems</div></div>')
+          <div class="phg"><div class="phl">Gate</div>{e(x['gate'])}</div>
+          <div class="phg"><div class="phl">Date</div>{when}</div>
+          <ul class="php" style="--dot:{ink}">{pts}</ul></div>"""
+    passed = sum(x["state"] == "passed" for x in p["phases"])
+    left = (date.fromisoformat(p["meta"]["launch_target"])
+            - date.fromisoformat(p["meta"]["as_of"])).days
+    nums = [(f'{passed} of {len(p["phases"])}', "gates passed",
+             p["phases_note"]),
+            (f"~{left} days", "to launch",
+             f'target ~{d_short(p["meta"]["launch_target"])}'),
+            (str(inc["counts"]["open"]), "open problems",
+             "each with a plan"),
+            *[(x["value"], x["label"], x["detail"]) for x in p["kpis"]]]
+    k = "".join(f'<div class="kpi"><div class="kv">{e(v)}</div>'
+                f'<div class="kl">{e(t)}</div><div class="kd">{e(d)}</div>'
+                f'</div>' for v, t, d in nums)
     return f"""<div class="phases">{ph}</div>
       <div class="kpis glance-k">{k}</div>"""
 
@@ -689,7 +707,7 @@ def s_timeline(p, inc, per=5):
     future = f"""<div class="tcol future"><div class="tdate"><b>Next</b>
       coming up<br>&nbsp;</div><ul>{''.join(
         f'<li><span class="kd2" style="background:{C["grey"]}"></span>'
-        f'<span><b>{e(x["when"])}</b><br>{e(x["what"])}</span></li>'
+        f'<span><b>{e(x["when"])}</b><br>{"<br>".join(e(w.replace("**", "")) for w in x["what"])}</span></li>'
         for x in p["next_steps"])}</ul></div>"""
     legend = "".join(
         f'<span><i style="background:{C[v]}"></i>{k}</span>'
@@ -1539,22 +1557,34 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
 .scr{font-size:11.5px;color:var(--body);border-top:1px solid var(--hair);
  padding-top:5px}
-.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:10px 16px;
- display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
-.snext h3{margin:0;color:#32658A}
-.snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
- gap:2px}
-.sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
+.snext{background:#EAF0F5;border-left:3px solid #32658A;padding:var(--pad);
+ display:grid;grid-template-columns:100px 1fr;gap:16px}
+.snext h3{margin:0;color:#32658A;font-size:15px;line-height:1.35}
+.cus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cu{border-left:1px solid #BFD0DD;padding-left:16px}
+.cuw{font-size:15px;font-weight:700;line-height:1.35;margin-bottom:4px}
+.cu ul,.php{margin:0;padding:0;list-style:none;display:flex;
+ flex-direction:column;gap:4px}
+.cu li,.php li{position:relative;padding-left:14px;font-size:13.5px;
+ line-height:1.4}
+.cu li::before,.php li::before{content:"";position:absolute;left:0;top:.55em;
+ width:5px;height:5px;border-radius:50%%;background:var(--dot,#32658A)}
+.tick{width:11px;height:11px;margin-right:4px;vertical-align:-1px}
 .tkb.row{display:grid;grid-template-columns:110px 1fr;align-items:center;
  padding:10px 16px}.tkb.row .tkl{margin:0}
-.glance-k{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.glance-k{gap:16px}
 .chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
 .chc{border-top:3px solid;background:var(--card);padding:var(--pad)}
-.chc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
- gap:7px}
-.chc li{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:12.5px;
- line-height:1.35}
+.chc h3{display:flex;justify-content:space-between;align-items:baseline;
+ font-size:16px;margin-bottom:14px}
+.chc h3 span{font-size:12px;font-weight:400;color:var(--body)}
+.chc{display:flex;flex-direction:column}
+.chc ul{margin:0;padding:0;list-style:none;flex:1;display:grid;
+ grid-auto-rows:1fr}
+.chc li{display:grid;grid-template-columns:48px 1fr;gap:8px;font-size:16px;
+ line-height:1.4;padding:14px 0 0;border-top:1px solid var(--hair)}
+.chc li .mut{font-size:12.5px;line-height:22px}
 .chc li.mut{display:block}
 .chc li p{margin:0}
 .tkw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;
@@ -1641,14 +1671,21 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
  white-space:nowrap}
 .ag a:hover span{text-decoration:underline}
 /* glance */
-.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.ph{border-top:4px solid;padding:var(--pad);border:1px solid var(--hair);
- border-top-width:4px}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ grid-template-rows:repeat(4,auto) 1fr;column-gap:12px;min-height:400px;
+ margin-bottom:8px}
+.ph{border-top:4px solid;background:var(--card);padding:var(--pad);
+ display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+.phh{display:flex;justify-content:space-between;align-items:center}
 .phn{font-size:11px;font-weight:700;text-transform:uppercase;
  letter-spacing:.08em}
-.pht{font-weight:700;font-size:15px;margin:2px 0 6px}
-.ph p{font-size:12px;margin:8px 0 6px;color:var(--ink)}
-.gate{font-size:11px;color:var(--body)}
+.pht{font-weight:700;font-size:18px;margin:8px 0 12px}
+.phg{border-top:1px solid #D8DEE3;padding:8px 0 12px;font-size:13px;
+ line-height:1.4}
+.phl{font-size:11.5px;color:var(--body)}
+.php{border-top:1px solid #D8DEE3;padding-top:12px;gap:8px}
+.ph .chip{background:#fff!important}
+.ph .php li{font-size:14.5px}
 .glance2{display:grid;grid-template-columns:2.1fr 1fr;gap:16px;flex:1;align-items:start}
 .glance2 .kpis{row-gap:22px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}

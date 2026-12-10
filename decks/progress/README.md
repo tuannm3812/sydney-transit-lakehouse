@@ -20,7 +20,7 @@ Text alignment, cell padding, header and colour rules: [DESIGN.md](DESIGN.md).
 ## Update with each pull request
 
 1. A new problem: add a row to `docs/10_incidents.md` (I-nn, or O-nn while open). The deck picks it up.
-2. New progress: edit `progress.json`: `meta` (version, `as_of`, `repo_commit`), `kpis`, `phases`, `timeline` (one block per UTC day), `decisions`, `prs`, `evidence`, `open_items`, `next_steps`, and a `changelog` row. A number goes in only once it is committed in this repo.
+2. New progress: edit `progress.json`: `meta` (version, `as_of`, `repo_commit`), `kpis`, `phases`, `timeline` (one block per UTC day), `decisions`, `prs`, `evidence`, `open_items`, `next_steps`, and a `changelog` row. A number goes in only once it is committed in this repo. For slide 4, add a `key` (a short text with one **bold** term) to the week's most important timeline items, four a block at most; each phase carries `points`, three short bullets.
 3. Build from the repo root:
 
    ```bash
