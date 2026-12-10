@@ -454,3 +454,4 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Phase 3 tags built: ghost-trip tracker, bunching hot spots, map replay, public dashboard; live bunching radar planned (slide 30) | docs/12_phase3.md items 1, 2, 4, 8 (built or live) and item 7 (planned) at 665875f |
 | 86 decisions logged, to 10 December (slide 49) | docs/3_decisions.md at 665875f: D-001 to D-088, no D-050 or D-087 (`grep -c '^\| D-0'` = 86) |
 | Dashboard on Cloudflare Pages, free; decided 9 Dec (slide 49) | D-086 (2026-12-09) |
+| Phase 0 to 3 gates passed (summary subtitle) | D-087; R3-02 (PR 83, main a8a1608) |

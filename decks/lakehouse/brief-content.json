@@ -171,7 +171,7 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 10 December 2026:** Phase 0, 1 and 2 gates passed; the public dashboard is live; the Phase 3 gate is next",
+      "subtitle": "**Status 10 December 2026:** Phase 0 to 3 gates passed; the public dashboard is live",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10\u201315 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
       "findings": [
