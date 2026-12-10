@@ -22,6 +22,17 @@ Follow the master standard at `~/Documents/GitHub/coding-standards/` (package-fi
 
 The presentation and progress decks live in [decks/](decks/README.md), source and built PDF. **A pull request that changes a result, status, gate or decision also updates the decks in the same pull request** (Mike, 2026-12-03); if a deck cannot be rebuilt in that session, say so in the pull request description. A number goes on a slide only once it is committed here.
 
+## Working in parallel
+
+Several threads work on this repo at once (Mike, 2026-12-10). These rules keep them from undoing each other:
+
+- **Merge main in before you push a result, and again before merge.** If main moved, rebuild anything generated (deck PDFs, `docs/14_data_dictionary.md`) after the merge; never hand-merge a built file.
+- **Take a new `D-NNN` or `I-NN` only after checking main and every open pull request.** If another PR merges the same number first, renumber yours.
+- **Built PDFs conflict as binaries.** On a conflict in `decks/*/output/*.pdf` or `lakehouse-deck.pdf`, take either side, then rebuild from the merged source and commit the rebuild.
+- **`decks/progress/progress.json`:** on a conflict keep main's status fields (`meta.as_of`, phases, timeline, KPIs) and your own new fields, set `meta.version` one above main's, and put your changelog row last.
+- **Published decks have one owner.** Only the thread that owns a published deck republishes it. While a deck PR is open, build the republished copy from that PR's branch (merged with main), not from main, or the open PR's changes vanish from the live page.
+- **Keep deck design changes and result updates in separate PRs**, and merge design PRs quickly, so result PRs from other threads rebase onto them.
+
 ## Evidence locations
 
 - `docs/reports/`: generated capture and quota reports, and phase reports (`R<phase>-<nn>`). Any claim about capture rate, quota or volume traces to one of these. Phase reports follow [docs/reports/README.md](docs/reports/README.md) and render to PDF with `python -m transit_lakehouse.reports`.
