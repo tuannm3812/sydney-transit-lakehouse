@@ -118,5 +118,6 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [x] Gold builds one service day at a time and fits the host's 300 MB (I-23, D-060)
 - [ ] Live radar from the latest trip updates (after the worker is live)
 - [x] Dashboard host chosen: Cloudflare Pages, built nightly from a public S3 copy (D-086)
-- [ ] Dashboard live: Cloudflare and Stadia set up, first deploy, portfolio link
+- [x] Dashboard live at https://sydney-transit-lakehouse.pages.dev (10 Dec 2026): 29 Nov to 9 Dec, 7 replay days; rebuilt daily at 13:00 Sydney from the 01:00 UTC publish (D-086)
+- [ ] Portfolio link to the dashboard
 - [ ] Hand-check of 20 trips on backfilled history (the gate): pass at 18 of 20 with no pipeline miss (D-046)
