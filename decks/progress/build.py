@@ -374,16 +374,15 @@ def mini_viz(kind, p, col="#21918C", txt="#fff"):
 
 def s_summary(p, inc):
     s = p["summary"]
-    # one Viridis stop per card (data colours, as in the main deck)
-    vir = [("#46327E", "#fff"), ("#365C8D", "#fff"), ("#277F8E", "#fff"),
-           ("#4AC16D", "#1B2430")]
+    # neutral figures; teal only on the status chip (Mike, 10 Dec)
     cards = "".join(
-        f'<div class="sc" style="border-top-color:{col}"><div class="scp">'
-        f'{e(c["phase"])} · {e(c["title"])}</div><div class="scv">'
-        f'{e(c["value"])}</div><div class="scl">{e(c["label"])}</div>'
-        f'<div class="scz">{mini_viz(c["viz"], p, col, txt)}</div>'
-        f'<div class="scr">{e(c["ref"])}</div></div>'
-        for c, (col, txt) in zip(s["cards"], vir))
+        f'<div class="sc"><div class="scp">{e(c["phase"])} · '
+        f'{e(c["title"])}<span class="scok">Gate passed</span></div>'
+        f'<div class="scv">{e(c["value"])}</div>'
+        f'<div class="scl">{e(c["label"])}</div>'
+        f'<div class="scz">{mini_viz(c["viz"], p, "#CDD3D9", "#526174")}'
+        f'</div><div class="scr">{e(c["ref"])}</div></div>'
+        for c in s["cards"])
     return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
       <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
       <p>{e(s['approach'])}</p></div></div>
@@ -1466,9 +1465,12 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .sum2 p{margin:0;font-size:15px;line-height:1.45}
 .scards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
-.sc{border-top:3px solid #2E6B66;padding:10px 2px 0;display:flex;
+.sc{border-top:3px solid #526174;padding:10px 2px 0;display:flex;
  flex-direction:column;gap:4px}
-.scp{font-size:12.5px;font-weight:700;color:var(--body)}
+.scp{font-size:12.5px;font-weight:700;color:var(--body);display:flex;
+ justify-content:space-between;align-items:center;gap:6px}
+.scok{font-size:10.5px;font-weight:700;color:#2E6B66;background:#E8F2F0;
+ padding:2px 8px;border-radius:9px;white-space:nowrap}
 .scv{font-size:34px;font-weight:700;line-height:1.05;color:var(--ink)}
 .scl{font-size:13px;color:var(--ink)}
 .scz{margin-top:auto;padding-bottom:4px}.scz svg{width:100%%;height:auto;display:block}
