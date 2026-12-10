@@ -1,0 +1,314 @@
+# The "ask the network" eval: 30 questions a rider, a planner or a
+# journalist might ask, each with a reference query.
+#
+# Data: the public extract of the Phase 2 gate week, Monday 30 Nov to
+# Sunday 6 Dec 2026 (R2-02, D-082), written with
+#   python -m transit_lakehouse.gold publish --from 2026-11-30 --to 2026-12-06
+# Every question is answered on that extract only, so "the week" means
+# those seven service days.
+#
+# Grading (analyst/grade.py): the analyst's answer query must return the
+# reference result (execution match). `ordered: true` when the order is
+# part of the answer. `expect: decline` questions have no answer in the
+# data; they pass when the analyst says so instead of giving a figure.
+#
+# Kinds: lookup, aggregate, ratio, ranking, time, quality, decline.
+
+window: {from: 2026-11-30, to: 2026-12-06}
+
+questions:
+  - id: q01
+    kind: lookup
+    question: How many trips were scheduled across the network on Monday 30 November 2026?
+    sql: |
+      select trips_scheduled from service_days
+      where service_date = date '2026-11-30'
+
+  - id: q02
+    kind: ranking
+    question: >-
+      Which service day had the highest share of judged trips that were
+      ghosts (missing or vanished), and what was that share?
+    sql: |
+      select service_date,
+             (trips_missing + trips_vanished) / trips_judged as ghost_share
+      from service_days
+      order by ghost_share desc
+      limit 1
+
+  - id: q03
+    kind: ratio
+    question: Over the whole week, what share of judged trips actually ran?
+    sql: |
+      select sum(trips_ran) / sum(trips_judged) as ran_share
+      from service_days
+
+  - id: q04
+    kind: ratio
+    question: >-
+      Compare weekdays and weekends: what was the ghost share (missing
+      plus vanished, out of judged trips) for each?
+    sql: |
+      select day_type,
+             sum(trips_missing + trips_vanished) / sum(trips_judged)
+               as ghost_share
+      from service_days
+      group by day_type
+
+  - id: q05
+    kind: time
+    question: How many trips did the feed cancel on each day of the week?
+    sql: |
+      select service_date, trips_cancelled from service_days
+
+  - id: q06
+    kind: ranking
+    question: >-
+      Which bus route had the most missing trips over the week? Give the
+      route name, its operator and the number of missing trips.
+    sql: |
+      select route_short_name, agency_name, sum(trips_missing) as missing
+      from route_honesty
+      where mode = 'bus'
+      group by region, route_id, route_short_name, agency_name
+      order by missing desc
+      limit 1
+
+  - id: q07
+    kind: ranking
+    question: Which operator had the most ghost trips (missing plus vanished) over the week, and how many?
+    sql: |
+      select agency_name, sum(trips_missing + trips_vanished) as ghosts
+      from route_honesty
+      group by agency_name
+      order by ghosts desc
+      limit 1
+
+  - id: q08
+    kind: time
+    question: What was Sydney Metro's ghost share on each day of the week?
+    sql: |
+      select service_date,
+             sum(trips_missing + trips_vanished) / sum(trips_judged)
+               as ghost_share
+      from route_honesty
+      where mode = 'metro'
+      group by service_date
+
+  - id: q09
+    kind: aggregate
+    question: On Tuesday 1 December, how many routes of each mode had at least one judged trip?
+    sql: |
+      select mode, count(distinct region || ':' || route_id) as routes
+      from route_honesty
+      where service_date = date '2026-12-01' and trips_judged > 0
+      group by mode
+
+  - id: q10
+    kind: ranking
+    ordered: true
+    question: >-
+      Which five Sydney-region bus routes had the highest ghost share
+      over the week, counting only routes with at least 100 judged
+      trips? Highest first.
+    sql: |
+      select route_short_name,
+             sum(trips_missing + trips_vanished) / sum(trips_judged)
+               as ghost_share
+      from route_honesty
+      where mode = 'bus' and region = 'sydney'
+      group by route_id, route_short_name
+      having sum(trips_judged) >= 100
+      order by ghost_share desc, route_short_name
+      limit 5
+
+  - id: q11
+    kind: aggregate
+    question: Did any ferry trips go missing during the week? How many in total?
+    sql: |
+      select coalesce(sum(trips_missing), 0) as missing
+      from route_honesty
+      where mode = 'ferry'
+
+  - id: q12
+    kind: aggregate
+    question: >-
+      How many trips vanished mid-route on Wednesday 2 December, and on
+      average how far through their stops had they got?
+    sql: |
+      select count(*) as vanished, avg(share_done) as avg_share_done
+      from ghost_trips
+      where service_date = date '2026-12-02' and ghost_kind = 'vanished'
+
+  - id: q13
+    kind: time
+    question: At what hour of the day (by scheduled start) were missing trips most common over the week?
+    sql: |
+      select local_hour, count(*) as missing
+      from ghost_trips
+      where ghost_kind = 'missing'
+      group by local_hour
+      order by missing desc
+      limit 1
+
+  - id: q14
+    kind: aggregate
+    question: How many ghost trips were flagged with high, medium and low confidence over the week?
+    sql: |
+      select confidence, count(*) as ghosts
+      from ghost_trips
+      group by confidence
+
+  - id: q15
+    kind: time
+    question: How many missing trips did Busways North West have on each day of the week?
+    sql: |
+      select service_date, sum(trips_missing) as missing
+      from route_honesty
+      where agency_name ilike '%busways north west%'
+      group by service_date
+
+  - id: q16
+    kind: ranking
+    question: Which Sydney Trains line had the most trips vanish mid-route over the week, and how many?
+    sql: |
+      select route_short_name, count(*) as vanished
+      from ghost_trips
+      where mode = 'train' and ghost_kind = 'vanished'
+      group by route_short_name
+      order by vanished desc
+      limit 1
+
+  - id: q17
+    kind: lookup
+    question: What was the mean delay of route 333 buses in each hour of Tuesday 1 December?
+    sql: |
+      select local_hour, mean_delay_s
+      from route_hour
+      where mode = 'bus' and route_short_name = '333'
+        and service_date = date '2026-12-01'
+        and mean_delay_s is not null
+
+  - id: q18
+    kind: ranking
+    question: >-
+      Which bus route had the worst 90th percentile delay in the 8 am
+      hour on Monday 30 November, among routes with at least 10 judged
+      trips that hour?
+    sql: |
+      select route_short_name, p90_delay_s
+      from route_hour
+      where mode = 'bus' and service_date = date '2026-11-30'
+        and local_hour = 8 and trips_judged >= 10
+      order by p90_delay_s desc nulls last
+      limit 1
+
+  - id: q19
+    kind: time
+    question: Which hour of Saturday 5 December had the most trips scheduled to start, and how many?
+    sql: |
+      select local_hour, sum(trips_scheduled) as trips
+      from route_hour
+      where service_date = date '2026-12-05'
+      group by local_hour
+      order by trips desc
+      limit 1
+
+  - id: q20
+    kind: ratio
+    question: For each mode, what share of the measured gaps between vehicles were bunched?
+    sql: |
+      select mode, sum(bunched) / sum(headways) as bunched_share
+      from bunching_by_hour
+      group by mode
+      having sum(headways) > 0
+
+  - id: q21
+    kind: lookup
+    question: How many bus bunches (two buses bunched at three or more stops) were there on Thursday 3 December?
+    sql: |
+      select count(*) as bunches
+      from bunching_events
+      where mode = 'bus' and service_date = date '2026-12-03'
+
+  - id: q22
+    kind: ranking
+    question: Which bus route had the most bunches over the week, and how many?
+    sql: |
+      select route_short_name, count(*) as bunches
+      from bunching_events
+      where mode = 'bus'
+      group by region, route_id, route_short_name
+      order by bunches desc
+      limit 1
+
+  - id: q23
+    kind: time
+    question: >-
+      On weekdays, which hour has the highest share of bus gaps bunched,
+      among hours with at least 1,000 gaps measured?
+    sql: |
+      select local_hour, sum(bunched) / sum(headways) as bunched_share
+      from bunching_by_hour
+      where mode = 'bus' and day_type = 'weekday'
+      group by local_hour
+      having sum(headways) >= 1000
+      order by bunched_share desc
+      limit 1
+
+  - id: q24
+    kind: ranking
+    question: >-
+      What is the worst weekday bunching hot spot: the stop, route and
+      hour with the most bunched gaps?
+    sql: |
+      select stop_name, route_short_name, local_hour, bunched
+      from bunching_hotspots
+      where day_type = 'weekday'
+      order by bunched desc
+      limit 1
+
+  - id: q25
+    kind: aggregate
+    question: On average, at how many stops were the two buses in a bus bunch bunched?
+    sql: |
+      select avg(stops_bunched) as avg_stops_bunched
+      from bunching_events
+      where mode = 'bus'
+
+  - id: q26
+    kind: aggregate
+    question: How many bunches over the week involved one vehicle overtaking the other at least once?
+    sql: |
+      select count(*) as bunches
+      from bunching_events
+      where stops_overtaken > 0
+
+  - id: q27
+    kind: quality
+    question: What share of realtime Sydney Metro trips matched the timetable on each day?
+    sql: |
+      select service_date, match_share
+      from trip_match
+      where mode = 'metro'
+
+  - id: q28
+    kind: quality
+    question: >-
+      In the latest build, how many data-quality tests passed, warned
+      or failed?
+    sql: |
+      select status, count(*) as tests
+      from quality
+      where resource_type = 'test'
+      group by status
+
+  - id: q29
+    kind: decline
+    expect: decline
+    question: How many passengers rode the 333 bus on Monday 30 November?
+
+  - id: q30
+    kind: decline
+    expect: decline
+    question: Why did the feed cancel trips on Thursday 3 December?

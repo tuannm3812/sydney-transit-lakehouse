@@ -13,7 +13,7 @@ Nothing here changes the collector host without Mike's approval naming the actio
 | # | When (Sydney) | Item | Owner | Why this order |
 |---|---|---|---|---|
 | 1 | 11 to 13 Dec | Ops: disk headroom and the open live-gate loose ends | this thread, Mike approves host steps | The disk hits the 10 GB free alert around launch week if nothing changes |
-| 2 | 11 to 16 Dec | "Ask the network" analyst and its 30-question eval (scope is Mike's call) | this thread | Largest build, and a headline product of the brief |
+| 2 | 11 to 16 Dec | "Ask the network" analyst and its 30-question eval (CLI and demo, D-089) | this thread | Largest build, and a headline product of the brief |
 | 3 | 14 to 16 Dec | Dashboard final pass | dashboard thread or this one | Links the analyst and fixes what a first-time reader trips on |
 | 4 | 16 to 18 Dec | README rewrite and the final report R4-01 | this thread | Cite the final numbers; the decks and video quote them |
 | 5 | 18 to 19 Dec | Decks and poster final edition | deck threads (they own the published decks) | Only after R4-01's numbers are committed |
@@ -29,14 +29,26 @@ Nothing here changes the collector host without Mike's approval naming the actio
 - [ ] Weekday peak latency to the committed row (`worker latency` over a Monday 7 to 10 am, STATUS Phase 1), Monday 14 Dec; needs Mike's SSH approval naming the commit.
 - [ ] Alerts and crons checked once more before launch: collector, offload, prune, nightly gold, 01:00 UTC publish, 13:00 Sydney site deploy.
 
-## 2. "Ask the network" analyst (scope to confirm)
+## 2. "Ask the network" analyst (D-089)
 
-Product 3 of the brief (D-002, D-014: rate-limited if public). Nothing is built yet.
+Product 3 of the brief (D-002). Launch scope (Mike, 10 Dec): a command-line analyst, its eval and a demo video; no public endpoint.
 
-- [ ] Text-to-SQL over the public gold extract (the same Parquet the dashboard reads), read-only DuckDB, one documented schema prompt generated from the data dictionary, with SQL checked for read-only statements and a row limit.
-- [ ] 30-question eval: questions a rider, planner or journalist would ask, each with a hand-written reference SQL and expected answer on a fixed set of days; score exact-answer accuracy and report failures by kind.
-- [ ] Where it runs at launch, the open choice: a CLI and recorded demo only, or also a public endpoint (a serverless function beside Cloudflare Pages) with a daily request cap and an LLM API key held as a secret.
-- [ ] Decision row for the model, the cap and the hosting; eval results in R4-01.
+```bash
+pip install -e ".[analyst]"
+ant auth login            # or set ANTHROPIC_API_KEY
+python -m transit_lakehouse.analyst --data <public extract> check   # reference SQL only, no model
+python -m transit_lakehouse.analyst --data <public extract> ask "Which bus route had the most ghost trips?" --show-sql
+python -m transit_lakehouse.analyst --data <public extract> eval \
+    --out docs/reports/analyst-eval-<date>.md --json-out /tmp/analyst-eval.json
+```
+
+The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --from 2026-11-30 --to 2026-12-06`.
+
+- [x] Text-to-SQL over the public gold extract (the same Parquet the dashboard reads), read-only DuckDB, one documented schema prompt generated from the data dictionary, with SQL checked for read-only statements and a row limit.
+- [x] 30-question eval written (`analyst/questions.yml`), reference SQL checked against the public schema in CI. Still to do: run it on the real 30 Nov to 6 Dec extract (needs the extract and an API key on the Mac) and commit the report.
+- [x] The eval design: questions a rider, planner or journalist would ask, each with a hand-written reference SQL and expected answer on a fixed set of days; score exact-answer accuracy and report failures by kind.
+- [x] Where it runs at launch: CLI and recorded demo only (D-089).
+- [ ] Eval results in R4-01, and the analyst on the dashboard's About page and in the README.
 
 ## 3. Dashboard final pass
 
