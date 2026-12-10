@@ -2699,7 +2699,8 @@
         "ref": "Same tables; the worker stays (R1-04, D-083)",
         "viz": "bench"
       }
-    ]
+    ],
+    "takeaway": "Every raw poll is kept, so when a rule turns out wrong the fix is **a rebuild, not lost data**."
   },
   "takeaways": {
     "s_roadmap": {

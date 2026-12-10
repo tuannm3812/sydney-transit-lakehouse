@@ -15,7 +15,7 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -261,6 +261,7 @@ AGENDA_NOTE = {
 }
 AGENDA_LABEL = {
     "s_summary": "The project on one page",
+    "s_changes": "What changed this week",
     "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
     "s_timeline": "Day by day", "s_gate": "The 7-day capture gate",
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
@@ -367,16 +368,63 @@ def s_summary(p, inc):
         f'<div class="scl">{e(c["label"])}</div>'
         f'<div class="scz">{mini_viz(c["viz"], p)}</div>'
         f'<div class="scr">{e(c["ref"])}</div></div>' for c in s["cards"])
-    nx = "".join(f'<li><b>{e(x["when"])}</b> {e(x["what"])}</li>'
-                 for x in p["next_steps"])
-    tg = " · ".join(f'Phase {e(x["id"])} {e(x.get("target", ""))}'
-                    for x in p["phases"] if x["state"] != "passed")
     return f"""<div class="sum2"><div class="box"><h3>Problem</h3>
       <p>{e(s['problem'])}</p></div><div class="box"><h3>Approach</h3>
       <p>{e(s['approach'])}</p></div></div>
       <div class="scards">{cards}</div>
-      <div class="snext"><h3>Coming up</h3><ul>{nx}</ul>
-      <div class="sntg">Targets: {tg}</div></div>"""
+      <div class="tkb row"><div class="tkl">Takeaway</div>
+      <p>{md_inline(s['takeaway'])}</p></div>"""
+
+
+def coming_up(p):
+    nx = "".join(f'<li><b>{e(x["when"])}</b> {e(x["what"])}</li>'
+                 for x in p["next_steps"])
+    tg = " · ".join(f'Phase {e(x["id"])} {e(x.get("target", ""))}'
+                    for x in p["phases"] if x["state"] != "passed")
+    return (f'<div class="snext"><h3>Coming up</h3><ul>{nx}</ul>'
+            f'<div class="sntg">Targets: {tg}</div></div>')
+
+
+def s_changes(p, inc, days=7, per=5):
+    """What changed in the last week, from the timeline."""
+    end = date.fromisoformat(p["meta"]["as_of"])
+    start = end - timedelta(days=days - 1)
+    status = {r["#"]: r["status"] for r in inc["live"] + inc["ops"]}
+    cols = {"done": [], "problem": [], "decision": []}
+    for t in p["timeline"]:
+        d = date.fromisoformat(t["date"])
+        if start <= d <= end:
+            for it in t["items"]:
+                cols[it["kind"]].append((d, it["text"]))
+    lab = d_short(start.isoformat()) + " to " + d_short(end.isoformat())
+    prs = [x for x in p["prs"] if start <= datetime.strptime(
+        f"{x['date']} {end.year}", "%d %b %Y").date() <= end]
+    counts = [(len(cols["done"]), "milestones"),
+              (len(cols["problem"]), "problems found"),
+              (len(cols["decision"]), "decisions"),
+              (len(prs), "pull requests merged")]
+    k = "".join(f'<div class="kpi"><div class="kv">{n}</div>'
+                f'<div class="kl">{e(t)}</div></div>' for n, t in counts)
+
+    def col(key, title, ink):
+        rows = ""
+        for d, text in cols[key][-per:]:
+            ids = re.findall(r"I-\d+", text)
+            st = status.get(ids[0], "") if ids and key == "problem" else ""
+            ch = chip(st, st) if st else ""
+            rows += (f'<li><span class="mut">{e(d_short(d.isoformat()))}'
+                     f'</span><p>{e(text)} {ch}</p></li>')
+        more = len(cols[key]) - per
+        extra = (f'<li class="mut">and {more} more in the timeline</li>'
+                 if more > 0 else "")
+        return (f'<div class="chc" style="border-top-color:{C[ink]}">'
+                f'<h3 style="color:{C[ink]}">{title}</h3>'
+                f'<ul>{rows}{extra}</ul></div>')
+    return f"""<p class="note" style="margin:0">{e(lab)}</p>
+      <div class="kpis four">{k}</div>
+      <div class="chg">{col("done", "Done", "done")}
+      {col("problem", "Problems and their status", "risk")}
+      {col("decision", "Decisions", "cur")}</div>{coming_up(p)}"""
 
 
 MARK = "#B8452E"  # evidence marker red, as in the UTS kit
@@ -1131,6 +1179,9 @@ SLIDES = [
     ("Overview", "Three gates passed; the light worker stays",
      "The project on one page: the problem, the approach, four results "
      "and what comes next", s_summary),
+    ("Overview", "What changed this week",
+     "Milestones, problems and decisions from the last seven days, and "
+     "what comes next", s_changes),
     ("Overview", "Where the project stands",
      "Phase status, the numbers that matter and what comes next", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
@@ -1246,6 +1297,17 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .snext ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
  gap:2px}
 .sntg{font-size:12px;font-weight:700;color:#32658A;white-space:nowrap}
+.tkb.row{display:grid;grid-template-columns:110px 1fr;align-items:center;
+ padding:10px 16px}.tkb.row .tkl{margin:0}
+.chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+ flex:1;min-height:0}
+.chc{border-top:3px solid;background:var(--card);padding:10px 14px}
+.chc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+ gap:7px}
+.chc li{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:12.5px;
+ line-height:1.35}
+.chc li.mut{display:block}
+.chc li p{margin:0}
 .tkw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;
  flex:1;min-height:0}
 .tkm{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;
