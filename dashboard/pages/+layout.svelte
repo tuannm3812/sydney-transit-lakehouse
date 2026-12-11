@@ -67,6 +67,26 @@
 </EvidenceDefaultLayout>
 
 <style>
+	/* Google Sans Flex (SIL OFL, Google Fonts): the face of the Google
+	   research pages Mike pointed at (12 Dec). Latin subset, three weights. */
+	@font-face {
+		font-family: 'Google Sans Flex';
+		src: url('/fonts/GoogleSansFlex-400.woff2') format('woff2');
+		font-weight: 400;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: 'Google Sans Flex';
+		src: url('/fonts/GoogleSansFlex-500.woff2') format('woff2');
+		font-weight: 500;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: 'Google Sans Flex';
+		src: url('/fonts/GoogleSansFlex-700.woff2') format('woff2');
+		font-weight: 700;
+		font-display: swap;
+	}
 	@font-face {
 		font-family: 'Google Sans';
 		src: url('/fonts/GoogleSans-Regular.woff2') format('woff2');
@@ -98,7 +118,7 @@
 		--done-ground: #e8f2f0;
 		--watch: #896521;
 		--watch-ground: #f6efe0;
-		--font-ui: 'Google Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--font-ui: 'Google Sans Flex', 'Google Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 		/* Evidence's own controls read these */
 		--ui-font-family: var(--font-ui);
 		--ui-font-family-compact: var(--font-ui);
@@ -1289,5 +1309,113 @@
 		:global(.next a) {
 			transition: none;
 		}
+	}
+
+	/* Google research-page pass (Mike, 12 Dec; CROSSBOW base, SIMA 2
+	   type): medium weight text, calmer headings, narrow text and wide
+	   charts, a sticky pill menu, more air between sections. */
+	:global(.markdown),
+	:global(.markdown p),
+	:global(.markdown li) {
+		font-weight: 500;
+	}
+	:global(.markdown p),
+	:global(.markdown li) {
+		max-width: 720px;
+		line-height: 1.55;
+	}
+	:global(.markdown b),
+	:global(.markdown strong) {
+		font-weight: 700;
+	}
+	:global(.markdown h1),
+	:global(.markdown h2),
+	:global(.markdown h3),
+	:global(.hero h1),
+	:global(.lede .question),
+	:global(.tile h2),
+	:global(.tile h3) {
+		font-weight: 500 !important;
+		letter-spacing: -0.02em;
+	}
+	:global(.markdown h2) {
+		margin-top: 64px;
+		padding-top: 24px;
+		font-size: 1.6rem;
+	}
+	:global(.tracker) {
+		position: sticky;
+		top: 48px;
+		z-index: 30;
+		gap: 6px;
+		margin: -8px -4px 28px;
+		padding: 10px 4px;
+		border-bottom: 1px solid var(--line);
+		background: var(--base-100);
+	}
+	@media (max-width: 760px) {
+		:global(.tracker) {
+			margin-inline: -16px;
+			padding-inline: 16px;
+		}
+	}
+	:global(.tracker a) {
+		min-height: 34px;
+		padding: 0 14px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-weight: 500;
+	}
+	:global(.tracker a:hover) {
+		border-color: var(--c);
+	}
+	:global(.tracker a.on) {
+		border: 1px solid var(--c);
+		background: var(--p);
+		font-weight: 700;
+	}
+	:global(html[data-theme='dark'] .tracker a.on) {
+		background: transparent;
+	}
+	:global(.hero-actions) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 8px;
+	}
+	:global(.hero-actions a) {
+		display: inline-flex;
+		align-items: center;
+		min-height: 42px;
+		padding: 0 20px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-weight: 500;
+		text-decoration: none;
+		color: var(--ink);
+	}
+	:global(.hero-actions a:hover) {
+		border-color: var(--ink);
+	}
+	:global(.hero-actions a.primary) {
+		border-color: var(--ghost);
+		background: var(--ghost);
+		color: #fff;
+	}
+	:global(html[data-theme='dark'] .hero-actions a.primary) {
+		border-color: #b48fd9;
+		background: #b48fd9;
+		color: #16212a;
+	}
+	:global(.cite) {
+		max-width: 720px;
+		margin: 12px 0 0;
+		padding: 14px 16px;
+		overflow-x: auto;
+		border-radius: 16px;
+		background: var(--ground);
+		font-size: 0.8rem;
+		line-height: 1.5;
+		white-space: pre;
 	}
 </style>

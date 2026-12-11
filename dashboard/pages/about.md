@@ -5,6 +5,18 @@ sidebar_position: 6
 hide_toc: true
 ---
 
+<script>
+  // BibTeX shown as text: braces in markdown would be read as Svelte.
+  const bibtex = `@misc{sydney_timetable_honesty_2026,
+  title        = {Sydney timetable honesty: a live lakehouse on
+                  Transport for NSW GTFS-realtime feeds},
+  author       = {Sydney Transit Lakehouse project},
+  year         = {2026},
+  note         = {UTS capstone project},
+  howpublished = {\\url{https://sydney-transit-lakehouse.pages.dev}}
+}`;
+</script>
+
 ```sql totals
 select
     min(service_date) as first_day,
@@ -63,3 +75,7 @@ from transit.quality
 Raw snapshots land in object storage by feed and hour. A small worker decodes them into Apache Iceberg tables (vehicle positions, stop predictions, trip states, alerts and the timetable), and dbt on DuckDB builds the marts this site reads. The site itself is static: it reads a public extract of those marts and nothing else. The code, the decisions log and every report are in the [GitHub repository](https://github.com/tuannm3812/sydney-transit-lakehouse).
 
 </details>
+
+## Cite this project
+
+<pre class="cite"><code>{bibtex}</code></pre>

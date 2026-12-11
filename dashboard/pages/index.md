@@ -163,6 +163,11 @@ limit 2
     <h1>Did the bus turn up?</h1>
     <p class="hero-answer">We checked {totals[0].judged_label} timetabled trips in Sydney and beyond. <b>{totals[0].ran_label} ran.</b></p>
     <p class="hero-meta">{totals[0].first_label} to {totals[0].last_label}. <a href="/about#how-a-trip-is-judged">How we check</a></p>
+    <nav class="hero-actions" aria-label="Start here">
+      <a class="primary" href="/ghosts">See ghost trips</a>
+      <a href="/replay">Watch the replay</a>
+      <a href="/about">How it works</a>
+    </nav>
   </div>
   <figure class="hero-picture">
     <figcaption>Out of every 1,000 trips</figcaption>
