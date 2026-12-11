@@ -1343,6 +1343,14 @@
 		padding-top: 24px;
 		font-size: 1.6rem;
 	}
+	/* Evidence sets overflow-x: hidden on <main>, which makes <main> the
+	   sticky container, so the menu never stuck and sat over the title.
+	   clip keeps the no-sideways-scroll effect without that. min-width
+	   0 stops the phone page growing wider than the screen. */
+	:global(main) {
+		overflow-x: clip !important;
+		min-width: 0;
+	}
 	:global(.tracker) {
 		position: sticky;
 		top: 48px;
