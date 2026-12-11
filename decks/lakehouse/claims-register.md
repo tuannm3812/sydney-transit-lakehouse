@@ -468,3 +468,15 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Live bunching radar and portfolio link still to do (slide 26) | STATUS.md Phase 3 at 6c67d43: "Live radar from the latest trip updates" and "Portfolio link to the dashboard" unticked |
 | Hand-check sheet built (slide 30) | STATUS.md Phase 3 at 6c67d43 ("Hand-check sheet: seeded sample, raw snapshots searched for each trip id", ticked) |
 | 87 decisions logged (slide 49) | docs/3_decisions.md at 6c67d43: D-001 to D-088, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 87) |
+| Status 11 Dec; analyst built, eval next (slides 3, 9, 15, 25, 27, 31, 37) | PR 90 branch claude/project-thread-18hzf2 at b8677c8: `src/transit_lakehouse/analyst/` (CLI, read-only DuckDB, at most 200 rows and 20 s a query), `analyst/questions.yml` (30 questions), D-089, docs/15_phase4.md; eval score kept off the face until the rerun is committed on main |
+| Phase 4 order and dates: ops 11 to 13 Dec, analyst 11 to 16 Dec, launch about 20 Dec, host by end of Jan 2027 (slides 26, 37) | docs/15_phase4.md §Recommended order (PR 90) |
+| Phase 4 gate: one story across dashboard, README, report and demo; 30 days of disk on launch day (slides 15, 31, 37) | docs/15_phase4.md "Launch bar" (PR 90); replaces the plan's 80% eval bar, which D-089 does not set |
+| Dashboard live since 10 Dec, free plan, publish 01:00 UTC, rebuild 13:00 Sydney, 7 replay days (slide 22) | STATUS.md Phase 3 at 2f4453b; D-086; .github/workflows/dashboard-deploy.yml (02:00 UTC = 13:00 Sydney in summer time); dashboard/README.md §Deploy |
+| Train feed carries Sydney Trains and NSW TrainLink intercity lines (operator NSW Trains); TrainLink regional feed not collected (slide 6 note) | docs/7_data_model.md ("NSW TrainLink is configured but off"); O-03 docs/10_incidents.md; R3-02 and I-41 (Central Coast & Newcastle trains in the Sydney Trains feed); analyst eval q16 (PR 90) |
+| Analyst eval 18, then 28, then 30 of 30; tuned on these questions (slides 3, 9, 15, 23, 28, 32, 38) | main 57d37ea: docs/reports/analyst-eval-20261210.md (18, b42be3b), analyst-eval-20261210-rerun.md (28, b8677c8), analyst-eval-20261211.md (30, 772333a); docs/15_phase4.md §2 ("quote all three"; held-out set is the honest next measure) |
+| Run 1 misses: 10 top-5 lists, 3 reference bugs (slide 23) | docs/15_phase4.md §2 at 57d37ea |
+| 98.8%, 296,152 of 299,802, 3,650; passenger question declined (slide 23) | analyst-eval-20261211.md q03 and q29 answers |
+| Guardrails: read-only, public extract only, 200 rows, 20 s (slide 23) | D-089 at 57d37ea |
+| 88 decisions logged, to 11 Dec (slide 51) | docs/3_decisions.md at 57d37ea: D-001 to D-089, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 88) |
+| Disk 21 GB free of 77 GB on 11 Dec; 14 days of silver kept (slides 28, 38) | D-090 and docs/15_phase4.md §1 at e47adf6 |
+| 89 decisions logged (slide 51) | docs/3_decisions.md at e47adf6: D-001 to D-090, no D-050 |

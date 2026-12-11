@@ -18,7 +18,7 @@ def wrap(t,font,w):
 cards=[(1,'Ghost buses and timetable honesty','directions_bus','Scheduled trips that never appear or vanish mid-route, scored per route',['Stream-to-batch joins','Late data','Idempotent upserts'],'Phase 3','trip updates, positions, timetable'),
  (2,'Bunching radar','analytics','Two buses on one route closer than a headway threshold, as an event log and heatmap',['Stateful streaming','Windowing','Geospatial joins'],'Phase 3','vehicle positions, stops'),
  (8,'Replay and time travel','history','Scrub any past hour of the network on a map from Iceberg snapshots',['Table format internals','Snapshot reads'],'Phase 3','bronze and silver snapshots'),
- (4,'Ask the network','psychology','A text-to-SQL agent over the gold marts, reusing earlier agent work',['LLM tool use','Semantic layer','Guardrails','Evals'],'Phase 4','gold marts only')]
+ (4,'Ask the network','psychology','A command-line analyst: Claude writes read-only SQL over the public data, held to a 30-question eval',['LLM tool use','Semantic layer','Guardrails','Evals'],'Phase 4','the public gold extract only')]
 G=26; CW=(W-4-G)/2; CH=(H-4-G)/2
 for i,(n,t,ic,what,skills,ph,reads) in enumerate(cards):
     x=(i%2)*(CW+G); y=(i//2)*(CH+G)

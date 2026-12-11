@@ -13,7 +13,7 @@ W,H=2464,990; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 LX=262; x0,x1=LX,W-6; ww=(x1-x0)/5; X=lambda wk: x0+wk*ww
 for k in range(5):
     d.rectangle([X(k)+2,0,X(k+1)-2,36],fill=SOFT); t=f'Week {k+1}  ·  {(16+7*k-1)%30+1} {"Nov" if 16+7*k<=30 else "Dec"}'; w=d.textlength(t,font=f(25)); d.text((X(k)+(ww-w)/2,4),t,font=f(25),fill=BODY)
-ph=[('Phase 0  Collect',0,12/7,SLATE,'passed 28 Nov'),('Phase 1',12/7,16/7,SLATE,'passed 29 Nov'),('Phase 2  Marts',16/7,20/7,SLATE,'passed 7 Dec'),('Phase 3',20/7,23/7,SLATE,'passed 9 Dec'),('Phase 4  Analyst',23/7,34/7,BLUE,'80% of 30, launch ~20 Dec')]
+ph=[('Phase 0  Collect',0,12/7,SLATE,'passed 28 Nov'),('Phase 1',12/7,16/7,SLATE,'passed 29 Nov'),('Phase 2  Marts',16/7,20/7,SLATE,'passed 7 Dec'),('Phase 3',20/7,23/7,SLATE,'passed 9 Dec'),('Phase 4  Analyst',23/7,34/7,BLUE,'launch ~20 Dec')]
 for name,a_,b_,c,gate in ph:
     d.rounded_rectangle([X(a_)+4,42,X(b_)-4,80],radius=10,fill=c); d.text((X(a_)+16,47),name,font=f(25,True),fill='white')
     gx=X(b_)-4; d.polygon([(gx,86),(gx+11,97),(gx,108),(gx-11,97)],fill=c)
@@ -31,7 +31,7 @@ for nm,ic,c,rows in lanes:
 BOT=y-6
 for k in range(1,5):
     for yy in range(LT,BOT,14): d.line([(X(k),yy),(X(k),yy+6)],fill='#C5CCD3',width=2)
-hx=X(24/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
+hx=X(25/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
 def ms(lane,a,b,row,title,sub,tag,status,tools=()):
     c=lanes[lane][2]; y=LANE[lane]+8+row*P; xa,xb=X(a)+7,X(b)-7
     if status=='done': d.rounded_rectangle([xa,y,xb,y+100],radius=12,fill=c); tc,sc='white','#EEF2F5'
@@ -69,10 +69,10 @@ ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','pl
 # Products and AI
 ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
-ms(3,3,34/7,1,'Text-to-SQL analyst','30-question eval set','Applied AI','plan',('LLM','text-to-SQL','eval set'))
+ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','run',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Write-up, launch','demo, portfolio',None,'plan',('write-up','demo video'))
 d.rounded_rectangle([hx-8,BOT+8,hx+290,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx+2,BOT+13)
-d.text((hx+38,BOT+15),'We are here, 10 Dec',font=f(24,True),fill='white')
+d.text((hx+38,BOT+15),'We are here, 11 Dec',font=f(24,True),fill='white')
 # legend on top, right-aligned (kit: legends sit above the figure)
 LG=Image.new('RGB',(W,40),'white'); ld=ImageDraw.Draw(LG); ly=6; lx=0
 ld.text((lx,ly),'Status:',font=f(24,True),fill=INK); lx+=96
