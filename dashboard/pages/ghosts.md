@@ -129,7 +129,7 @@ from ${daily}
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Never seen live</span>
+    <span class="label"><svg class="ghost outline" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Never seen live</span>
     <span class="value"><Value data={sel} column=never_seen fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'never_seen')} /></svg>{/if}
@@ -249,25 +249,35 @@ with grouped as (
             when 'vanished' then trips_vanished
             else trips_missing + trips_vanished
         end) as flagged,
-        sum(trips_missing_high) as never_seen_high_confidence
+        sum(trips_missing_high) as never_seen_high_confidence,
+        count(distinct case when trips_missing + trips_vanished > 0
+            then service_date end) as days_flagged,
+        count(distinct service_date) as days_run
     from transit.route_honesty
     where mode_name like '${inputs.mode.value}'
         and service_date::varchar like '${inputs.day.value}'
     -- One route is mode, region and route id (D-035).
     group by mode_name, region, route_id
 )
-select *, flagged / nullif(trips_checked, 0) as flagged_share
+select
+    *,
+    flagged / nullif(trips_checked, 0) as flagged_share,
+    days_flagged::varchar || ' of ' || days_run::varchar as days_label,
+    '/modes/' || case mode_name when 'Bus' then 'bus' when 'Trains' then 'train'
+        when 'Metro' then 'metro' when 'Light rail' then 'lightrail'
+        when 'Ferries' then 'ferry' else 'bus' end || '.png' as mode_icon
 from grouped
 where trips_checked >= 10 and flagged > 0
 order by flagged desc, flagged_share desc
 ```
 
 <DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=10 search=true sortable=false>
+  <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=route title="Route" />
-  <Column id=flagged_share title="Share flagged" fmt=pct1 />
+  <Column id=flagged_share title="Share flagged" fmt=pct1 contentType=bar barColor="#d9c6d5" />
   <Column id=flagged title="Flagged" fmt=num0 />
   <Column id=trips_checked title="Checked" fmt=num0 />
-  <Column id=mode_name title="Mode" />
+  <Column id=days_label title="Days flagged" align=right />
   <Column id=operator title="Operator" wrap=true />
 </DataTable>
 
@@ -304,7 +314,10 @@ select
         when 'vanished' then trips_vanished
         else trips_missing + trips_vanished
     end) / nullif(sum(trips_judged), 0) as flagged_share,
-    sum(trips_ran) / nullif(sum(trips_judged), 0) as ran_share
+    sum(trips_ran) / nullif(sum(trips_judged), 0) as ran_share,
+    '/modes/' || case mode_name when 'Bus' then 'bus' when 'Trains' then 'train'
+        when 'Metro' then 'metro' when 'Light rail' then 'lightrail'
+        when 'Ferries' then 'ferry' else 'bus' end || '.png' as mode_icon
 from transit.route_honesty
 where mode_name like '${inputs.mode.value}'
     and service_date::varchar like '${inputs.day.value}'
@@ -313,6 +326,7 @@ order by trips_checked desc
 ```
 
 <DataTable data={operators} emptySet=pass emptyMessage="No operator has checked trips in this selection" rows=10 sortable=false>
+  <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=operator title="Operator" wrap=true />
   <Column id=flagged_share title="Share flagged" fmt=pct2 />
   <Column id=flagged title="Flagged" fmt=num0 />

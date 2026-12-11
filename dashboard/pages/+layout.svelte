@@ -68,7 +68,7 @@
 				{#each chapters as c}<a href={c.path}>{c.name}</a>{/each}
 				<a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a>
 			</nav>
-			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
+			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Mode symbols © State of New South Wales (Transport for NSW). Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
 		</footer>
 	</div>
 </EvidenceDefaultLayout>
@@ -98,6 +98,7 @@
 		--mark: #b8452e;
 		--tk-ground: #f6f1e5;
 		--tk-rule: #b89245;
+		--ghost: #482677;
 		--card: #ffffff;
 		--press: #32658a;
 		--done: #2e6b66;
@@ -126,6 +127,7 @@
 		--mark: #e0745f;
 		--tk-ground: #2a2416;
 		--tk-rule: #b89245;
+		--ghost: #5b3a8c;
 		color-scheme: dark;
 	}
 
@@ -951,6 +953,315 @@
 	:global(.markdown .table-container td) {
 		font-size: 14px;
 		padding: 5px 8px !important;
+	}
+
+	/* Home page (Sample D, Mike 12 Dec): a hero with the 1,000-dot
+	   picture, then a 12-column bento of tiles sized by importance.
+	   Rounded tiles, grey ground, colour only with a meaning: amber for
+	   the value to look at, purple for ghosts. */
+	:global(.hero) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 32px 56px;
+		align-items: center;
+		margin: 8px 0 56px;
+	}
+	:global(.hero-text) {
+		flex: 1 1 360px;
+		display: grid;
+		gap: 16px;
+	}
+	:global(.hero h1) {
+		margin: 0;
+		font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.25rem);
+		line-height: 1.02;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+	}
+	:global(.hero-answer) {
+		margin: 0;
+		font-size: 1.35rem;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+	:global(.hero-answer b) {
+		color: var(--ink);
+	}
+	:global(.hero-meta) {
+		margin: 0;
+		color: var(--muted);
+	}
+	:global(.hero-picture) {
+		flex: 1 1 480px;
+		display: grid;
+		gap: 16px;
+		margin: 0;
+	}
+	:global(.hero-picture figcaption) {
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	:global(.hero-picture > svg) {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+	:global(.dot-ran) { fill: #c9d4de; }
+	:global(.dot-cancelled) { fill: var(--amber); }
+	:global(.dot-ghost) { fill: var(--ghost); }
+	:global(html[data-theme='dark'] .dot-ran) { fill: #34424e; }
+	:global(.hero-key) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--ink-2);
+	}
+	:global(.hero-key li) {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		max-width: none;
+	}
+	:global(.hero-key b) {
+		color: var(--ink);
+	}
+	:global(.key-dot) {
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+	}
+	:global(.key-dot.ran) { background: #c9d4de; }
+	:global(.key-dot.cancelled) { background: var(--amber); }
+	:global(.hero-key .ghost) { color: var(--ghost); }
+
+	:global(.bento) {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 20px;
+		margin-bottom: 16px;
+	}
+	:global(.bento .span7) { grid-column: span 7; }
+	:global(.bento .span5) { grid-column: span 5; }
+	:global(.bento .span4) { grid-column: span 4; }
+	:global(.bento .span3) { grid-column: span 3; }
+	@media (max-width: 900px) {
+		:global(.bento) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		:global(.bento > *) {
+			grid-column: auto !important;
+		}
+	}
+	:global(.tile) {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-width: 0;
+		padding: 28px;
+		border-radius: 24px;
+		background: var(--ground);
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	:global(.tile h2),
+	:global(.tile .h2) {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-size: 1.75rem;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(.tile .tile-big) {
+		font-size: clamp(1.9rem, 1.2rem + 1.6vw, 2.25rem);
+	}
+	:global(.tile p) {
+		margin: 0;
+		max-width: 60ch;
+		color: var(--ink-2);
+	}
+	:global(.tile-eyebrow) {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	:global(.mode-icon) {
+		width: 22px;
+		height: 22px;
+		flex: none;
+	}
+	:global(.tile-bars) {
+		display: flex;
+		gap: 6px;
+		align-items: flex-end;
+		margin-top: auto;
+	}
+	:global(.tile-bars.hours) {
+		gap: 3px;
+	}
+	:global(.tb) {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+	}
+	:global(.tb-bar) {
+		display: block;
+		width: 100%;
+		max-width: 56px;
+		border-radius: 4px 4px 0 0;
+		background: #c9d4de;
+	}
+	:global(html[data-theme='dark'] .tb-bar) {
+		background: #3a4955;
+	}
+	:global(.tb.peak .tb-bar) {
+		background: var(--amber);
+	}
+	:global(.tb-value) {
+		min-height: 1.2em;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(.tb-label) {
+		min-height: 1.2em;
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+	:global(.tile.ghosts) {
+		background: var(--ghost);
+		color: #ede4f6;
+	}
+	:global(.tile.ghosts h2),
+	:global(.tile.ghosts .tile-eyebrow) {
+		color: #fff;
+	}
+	:global(.tile.ghosts .ghost) {
+		width: 20px;
+		height: 22px;
+		color: #fff;
+	}
+	:global(.ghost-row) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	:global(.ghost path) {
+		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+	}
+	:global(.ghost.outline path) {
+		fill: none;
+		stroke-width: 1.6;
+	}
+	:global(.tile-foot) {
+		display: grid;
+		gap: 6px;
+		margin-top: auto;
+		font-size: 0.95rem;
+	}
+	:global(.tile-foot span) {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	:global(.tile-foot .small) {
+		font-size: 0.85rem;
+	}
+	:global(.tile.ghosts a) {
+		color: #fff;
+		text-decoration: underline;
+	}
+	:global(.mode-list) {
+		display: flex;
+		flex-direction: column;
+		margin: auto 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	:global(.mode-list li) {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		max-width: none;
+		padding: 12px 0;
+		border-top: 1px solid var(--line);
+		font-size: 1.05rem;
+		color: var(--ink);
+	}
+	:global(.mode-list li:first-child) {
+		border-top: 0;
+	}
+	:global(.mode-list li b) {
+		margin-left: auto;
+		font-variant-numeric: tabular-nums;
+	}
+	:global(.mode-list li.worst b) {
+		color: var(--amber);
+	}
+	:global(.tile.route) {
+		background: var(--amber-ground);
+		justify-content: space-between;
+	}
+	:global(.tile .route-name) {
+		font-size: 4.5rem;
+		line-height: 1;
+	}
+	:global(.tile.dark) {
+		min-height: 300px;
+		justify-content: flex-end;
+		background:
+			radial-gradient(circle at 78% 30%, rgba(0, 181, 239, 0.35) 0 3px, transparent 4px) 0 0 / 46px 46px,
+			radial-gradient(circle at 30% 70%, rgba(246, 137, 31, 0.3) 0 2px, transparent 3px) 0 0 / 38px 38px,
+			#1b2430;
+		color: #d3dde4;
+	}
+	:global(.tile.dark .h2),
+	:global(.tile.dark .tile-eyebrow) {
+		color: #fff;
+	}
+	:global(.tile-button) {
+		align-self: flex-start;
+		padding: 10px 18px;
+		border-radius: 999px;
+		background: #fff;
+		color: #1b2430;
+		font-weight: 700;
+	}
+	:global(.tile.dark:hover .tile-button),
+	:global(.tile.dark:focus-visible .tile-button) {
+		background: #86b4d8;
+	}
+
+	/* The analysis pages match the home tiles: rounded cards, no rules. */
+	:global(.chapter .figure) {
+		border-top: 0;
+		border-radius: 20px;
+		padding: 20px;
+	}
+	:global(.takeaway) {
+		border-left: 0;
+		border-radius: 20px;
+		padding: 20px 24px;
+	}
+	:global(.toolbar),
+	:global(.markdown details) {
+		border-radius: 16px;
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */
