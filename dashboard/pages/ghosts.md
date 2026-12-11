@@ -129,13 +129,13 @@ from ${daily}
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg>Never seen live</span>
+    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Never seen live</span>
     <span class="value"><Value data={sel} column=never_seen fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'never_seen')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Vanished mid-route</span>
+    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg>Vanished mid-route</span>
     <span class="value"><Value data={sel} column=vanished fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'vanished')} /></svg>{/if}
@@ -165,7 +165,7 @@ limit 1
 <div class="takeaway">
   <span class="tk-label">Takeaway</span>
   <ol>
-    <li><span class="mk">1</span><span><b>Route {top_flagged[0].route} ({top_flagged[0].operator}) had the most flagged trips:</b> {top_flagged[0].share_label} of its {top_flagged[0].checked_label} checked trips.</span></li>
+    <li><span class="mk">1</span><span><b>Route {top_flagged[0].route} ({top_flagged[0].operator}) had the most flagged trips:</b> {Number(top_flagged[0].flagged).toLocaleString('en-AU')}, or {top_flagged[0].share_label} of its {top_flagged[0].checked_label} checked trips.</span></li>
     {#if sel[0].vanished > sel[0].never_seen}
     <li><span class="mk">2</span><span><b>Most flagged trips vanished mid-route</b> ({Number(sel[0].vanished).toLocaleString('en-AU')}) rather than never appearing at all ({Number(sel[0].never_seen).toLocaleString('en-AU')}).</span></li>
     {:else if sel[0].never_seen > 0}

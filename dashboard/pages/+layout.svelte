@@ -9,12 +9,12 @@
 	// shown as the section tracker and used for the page's eyebrow and
 	// card rules (decks/progress/DESIGN.md, Header).
 	const chapters = [
-		{ path: '/', name: 'Overview', ink: '#526174', pale: '#EDF0F3' },
-		{ path: '/ghosts', name: 'Ghost trips', ink: '#825578', pale: '#F3EDF3' },
-		{ path: '/bunching', name: 'Bunching radar', ink: '#32658A', pale: '#EAF0F6' },
-		{ path: '/replay', name: 'Map replay', ink: '#896521', pale: '#F6F1E5' },
-		{ path: '/quality', name: 'Data quality', ink: '#2E6B66', pale: '#E8F2F0' },
-		{ path: '/about', name: 'About', ink: '#7A858F', pale: '#F1F3F5' }
+		{ path: '/', name: 'Overview', dark: '#A9B6C6', ink: '#526174', pale: '#EDF0F3' },
+		{ path: '/ghosts', name: 'Ghost trips', dark: '#C9A2C0', ink: '#825578', pale: '#F3EDF3' },
+		{ path: '/bunching', name: 'Bunching radar', dark: '#86B4D8', ink: '#32658A', pale: '#EAF0F6' },
+		{ path: '/replay', name: 'Map replay', dark: '#D9B464', ink: '#896521', pale: '#F6F1E5' },
+		{ path: '/quality', name: 'Data quality', dark: '#7CC3BB', ink: '#2E6B66', pale: '#E8F2F0' },
+		{ path: '/about', name: 'About', dark: '#AEB7BF', ink: '#7A858F', pale: '#F1F3F5' }
 	];
 	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
 	$: current = chapters.find((c) => c.path === here) ?? chapters[0];
@@ -36,11 +36,11 @@
 	maxWidth={1180}
 	hideTOC={true}
 >
-	<div slot="content" class="chapter" style="--chapter: {current.ink}; --chapter-pale: {current.pale}">
+	<div slot="content" class="chapter" style="--chapter-light: {current.ink}; --chapter-dark: {current.dark}; --chapter-pale: {current.pale}">
 		<nav class="tracker" aria-label="Sections">
 			{#each chapters as c, i}
 				<a href={c.path} class:on={c === current} aria-current={c === current ? 'page' : undefined}
-					style="--c: {c.ink}; --p: {c.pale}" title={c.name}><span class="n">{i + 1}</span><span class="t">{c.name}</span></a>
+					style="--cl: {c.ink}; --cd: {c.dark}; --p: {c.pale}" title={c.name}><span class="n">{i + 1}</span><span class="t">{c.name}</span></a>
 			{/each}
 		</nav>
 		<slot />
@@ -282,11 +282,10 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
-	:global(.figure.lead) {
-		background: var(--done-ground);
-	}
+	/* Teal means passed (deck rule), so a lead figure is not teal: it is
+	   the same card, its value a little larger. */
 	:global(.figure.lead .value) {
-		color: var(--done);
+		font-size: 2.1rem;
 	}
 
 	/* Status chips: state in form as well as colour. */
@@ -737,6 +736,20 @@
 	/* Section tracker, as in the deck header: numbered cells with a rule
 	   above; the current page has a thick rule in its colour on a pale
 	   fill. Names show on wide screens only. */
+	/* Chapter colours: the deck ink on a light page, a lighter tint of
+	   it on a dark one, so the names stay readable. */
+	:global(.chapter) {
+		--chapter: var(--chapter-light);
+	}
+	:global(.tracker a) {
+		--c: var(--cl);
+	}
+	:global(html[data-theme='dark'] .chapter) {
+		--chapter: var(--chapter-dark);
+	}
+	:global(html[data-theme='dark'] .tracker a) {
+		--c: var(--cd);
+	}
 	:global(.tracker) {
 		display: flex;
 		flex-wrap: wrap;
