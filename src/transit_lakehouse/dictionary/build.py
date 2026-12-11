@@ -281,6 +281,20 @@ def public_tables(gold: list[TableDoc]) -> list[TableDoc]:
             )
         )
     con.close()
+    # The daily brief is written in Python from the files above, not by
+    # a query (gold/brief.py, D-091).
+    from transit_lakehouse.gold.brief import COLUMNS
+
+    s = spec["briefs"]
+    own = s.get("columns") or {}
+    out.append(
+        TableDoc(
+            "gold/public/briefs.parquet",
+            _clean(s.get("description")),
+            [Column(c, t, _clean(own.get(c))) for c, t in COLUMNS],
+            refresh="from the extract (gold/brief.py)",
+        )
+    )
     return out
 
 

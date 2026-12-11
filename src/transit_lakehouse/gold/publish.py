@@ -23,6 +23,8 @@ from pathlib import Path
 
 import duckdb
 
+from transit_lakehouse.gold import brief
+
 TABLES: dict[str, str] = {
     # One row per service day with judged trips, newest first.
     "service_days": """
@@ -224,7 +226,7 @@ def publish(
     date_from: date | None = None,
     date_to: date | None = None,
 ) -> dict[str, int]:
-    """Write every public table; returns rows per table.
+    """Write every public table and the daily brief; rows per table.
 
     ``date_from`` and ``date_to`` (inclusive Sydney service days) drop
     the partly captured days at the edges of a build from the dated
@@ -245,6 +247,8 @@ def publish(
             f"select count(*) from read_parquet({_lit(path)})"
         ).fetchall()
         rows[name] = n
+    # the written summary of each day, from the files just written
+    rows["briefs"] = brief.write(out)
     return rows
 
 
