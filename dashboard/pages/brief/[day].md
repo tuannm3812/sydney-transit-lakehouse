@@ -19,7 +19,6 @@ order by day desc
 ```
 
 <script>
-  import { page } from '$app/stores';
   $: days = Array.from(archive ?? []);
   $: at = days.findIndex((d) => d.day === $page.params.day);
 </script>
