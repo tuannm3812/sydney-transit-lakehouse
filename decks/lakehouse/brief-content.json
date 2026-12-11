@@ -1310,8 +1310,8 @@
         },
         {
           "figure": "dl",
-          "x": 0.45,
-          "y": 0.55,
+          "x": 0.565,
+          "y": 0.425,
           "title": "Rebuilt every day",
           "text": "The host publishes at **01:00 UTC**; the site rebuilds at **13:00 Sydney** with the newest complete day."
         },
