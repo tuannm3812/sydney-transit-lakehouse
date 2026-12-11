@@ -2238,7 +2238,7 @@
       "when": "Phase 2"
     },
     {
-      "what": "Verify NSW TrainLink and other light rail lines (O-03)",
+      "what": "Verify the NSW TrainLink regional feed and other light rail lines (O-03)",
       "owner": "Build",
       "when": "Unscheduled"
     }
@@ -3325,7 +3325,7 @@
       "plan": "Label each trip observed, cancelled, unobserved or unknown, and **leave out windows with missing polls**"
     },
     "O-03": {
-      "problem": "**NSW TrainLink** and the other light rail lines are untested",
+      "problem": "NSW TrainLink's **regional feed** and the other light rail lines are untested; its intercity trains are already in via the Sydney Trains feed",
       "why": "They may need **different feed paths**, as Inner West light rail did",
       "plan": "**Probe first**, then enable; log a decision if the feed set changes"
     },
