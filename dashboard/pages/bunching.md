@@ -55,12 +55,6 @@ from transit.service_days
 <p class="edition"><span>Edition: <b>{edition[0].first_label} to {edition[0].last_label}</b></span><a href="/about#how-a-trip-is-judged">How bunching is measured</a></p>
 {/if}
 
-<details>
-  <summary>The exact rule</summary>
-
-A gap between two consecutive vehicles on a route and direction at a stop is **bunched** when it is under a third of the gap the timetable planned between the same two trips. A **bunch** is a pair that stays bunched at three or more stops. A vehicle that overtakes the one ahead counts as bunched.
-
-</details>
 
 ```sql day_types
 select distinct day_type from transit.bunching_hotspots order by day_type desc
@@ -87,7 +81,7 @@ select distinct mode_name from transit.bunching_hotspots order by mode_name
 ```sql bunch_daily
 select
     service_date,
-    strftime(service_date, '%-d %b') as service_day,
+    strftime(service_date, '%-d/%-m') as service_day,
     count(*) as bunches
 from transit.bunching_events
 where day_type like '${inputs.day_type.value}'
@@ -239,6 +233,13 @@ order by bunched_gaps desc
   <Column id=mode title="Mode" />
   <Column id=region title="Region" />
 </DataTable>
+
+</details>
+
+<details>
+  <summary>The exact rule</summary>
+
+A gap between two consecutive vehicles on a route and direction at a stop is **bunched** when it is under a third of the gap the timetable planned between the same two trips. A **bunch** is a pair that stays bunched at three or more stops. A vehicle that overtakes the one ahead counts as bunched.
 
 </details>
 

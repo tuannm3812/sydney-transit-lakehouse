@@ -95,7 +95,7 @@ select
         when 'vanished' then trips_vanished
         else trips_missing + trips_vanished
     end) / nullif(sum(trips_judged), 0) as flagged_share,
-    strftime(service_date, '%-d %b') as service_day
+    strftime(service_date, '%-d/%-m') as service_day
 from transit.route_honesty
 where mode_name like '${inputs.mode.value}'
     and service_date::varchar like '${inputs.day.value}'

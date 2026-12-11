@@ -29,7 +29,7 @@ sidebar_position: 1
   // light to dark on a light page, dark to light on a dark one, so the
   // worst days always stand out). The thresholds are in by_mode below.
   const steps = [0, 1, 2, 3, 4, 5];
-  const stepLabels = ['under 2', '2 to 5', '5 to 10', '10 to 20', '20 to 50', '50 or more'];
+  const stepLabels = ['<2', '2–5', '5–10', '10–20', '20–50', '50+'];
 </script>
 
 ```sql totals

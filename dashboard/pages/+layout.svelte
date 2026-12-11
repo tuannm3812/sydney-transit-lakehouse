@@ -50,7 +50,7 @@
 		<footer class="site-footer">
 			<div>
 				<b>Sydney timetable honesty</b>
-				<span>A UTS capstone project with Transport for NSW. Every timetabled trip checked against the live feeds.</span>
+				<span>An independent UTS capstone project using Transport for NSW open data. Not an official Transport for NSW service.</span>
 			</div>
 			<nav aria-label="Footer">
 				{#each chapters as c}<a href={c.path}>{c.name}</a>{/each}
@@ -132,8 +132,9 @@
 	}
 	:global(.markdown h2) {
 		font-weight: 700;
-		margin-top: 2.75rem;
-		padding-top: 1.25rem;
+		margin-top: 32px;
+		margin-bottom: 8px;
+		padding-top: 16px;
 		border-top: 1px solid var(--line);
 		font-size: 1.35rem;
 		text-wrap: balance;
@@ -200,7 +201,6 @@
 	:global(.markdown details) {
 		margin: 1rem 0;
 		border: 1px solid var(--line);
-		border-radius: 10px;
 		padding: 0.25rem 1rem;
 	}
 	:global(.markdown details > summary) {
@@ -278,7 +278,7 @@
 		min-width: 0;
 		padding: 14px 16px;
 		background: var(--ground);
-		border-radius: 10px;
+		border-radius: 0;
 	}
 	:global(.figure .label) {
 		font-size: 0.8rem;
@@ -353,7 +353,7 @@
 		max-width: 72ch;
 		border-left: 3px solid var(--watch);
 		background: var(--watch-ground);
-		border-radius: 0 8px 8px 0;
+		border-radius: 0;
 		color: var(--ink-2);
 		line-height: 1.5;
 	}
@@ -419,6 +419,10 @@
 		border-color: var(--press);
 	}
 	:global(.next a b) {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 1.5rem;
 		color: var(--press);
 	}
 
@@ -543,9 +547,7 @@
 		background: var(--amber-ground);
 		box-shadow: inset 3px 0 0 var(--amber);
 	}
-	:global(table.modes tr.worst th) {
-		padding-left: 8px;
-	}
+
 	:global(.chip-dot) {
 		display: inline-block;
 		width: 0.7rem;
@@ -707,7 +709,6 @@
 		margin: 0 0 0.5rem;
 		padding: 0.6rem 0.75rem 0.75rem;
 		border: 1px solid var(--line);
-		border-radius: 10px;
 		background: var(--ground);
 	}
 	/* Evidence's dropdowns carry their own uneven margins. */
@@ -775,7 +776,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px;
-		margin: 0 0 1.25rem;
+		margin: -8px 0 24px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--line);
 	}
 	:global(.tracker a) {
 		display: inline-flex;
@@ -806,11 +809,16 @@
 		background: transparent;
 	}
 	@media (max-width: 760px) {
-		:global(.tracker a .t) {
-			display: none;
+		:global(.tracker) {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			margin-inline: -16px;
+			padding-inline: 16px;
 		}
-		:global(.tracker a.on .t) {
-			display: inline;
+		:global(.tracker a) {
+			flex: none;
+			white-space: nowrap;
 		}
 	}
 	/* The page's chapter colour on its eyebrow and card rules. */
@@ -828,7 +836,7 @@
 	/* Takeaway band (deck .tkb): pale yellow, a gold rule, red numbered
 	   markers on the points. */
 	:global(.takeaway) {
-		margin: 1rem 0 0.5rem;
+		margin: 16px 0 24px;
 		padding: 14px 16px;
 		background: var(--tk-ground);
 		border-left: 3px solid var(--tk-rule);
@@ -875,8 +883,8 @@
 	   outlined for vanished. */
 	:global(.ghost) {
 		display: inline-block;
-		width: 1.1em;
-		height: 1.2em;
+		width: 0.95em;
+		height: 1.05em;
 		vertical-align: -0.2em;
 		flex: none;
 	}
@@ -923,6 +931,14 @@
 		:global(.site-footer) {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+
+	/* Evidence's tables: body-size text and the deck's cell padding,
+	   so a right-aligned number never touches the next column's text. */
+	:global(.markdown .table-container th),
+	:global(.markdown .table-container td) {
+		font-size: 14px;
+		padding: 8px 12px 8px 8px !important;
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */

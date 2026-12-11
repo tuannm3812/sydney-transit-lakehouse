@@ -2,7 +2,7 @@
 title: About
 hide_title: true
 sidebar_position: 6
-hide_toc: false
+hide_toc: true
 ---
 
 ```sql totals
