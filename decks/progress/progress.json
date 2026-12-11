@@ -787,69 +787,69 @@
     "facts": [
       {
         "value": "662",
-        "label": "502 responses",
-        "detail": "\"Error collecting requested resource\""
+        "label": "failed requests (502)",
+        "detail": "plus 18 network errors"
       },
       {
-        "value": "18",
-        "label": "network errors",
-        "detail": "connection failures in the same window"
+        "value": "36 min",
+        "label": "of near-total outage",
+        "detail": "14:26 to 15:02 UTC"
       },
       {
-        "value": "2,648 s",
-        "label": "longest gap",
-        "detail": "gaps of 1,499 to 2,648 s, intermittent 502s until 15:58"
+        "value": "44 min",
+        "label": "longest gap in one feed",
+        "detail": "2,648 s"
       },
       {
         "value": "10 of 12",
-        "label": "feeds below 99%",
-        "detail": "93.82% to 98.11% for the day"
+        "label": "feeds below 99% that day",
+        "detail": "lowest 93.82%"
       }
     ],
     "what_held": [
-      "The collector kept polling through the outage and logged every failed attempt in the manifest (D-007).",
-      "It recovered on its own when the gateway came back. No restart, no lost configuration.",
-      "Service Alerts (99.93%) and the static timetable still passed the day."
+      "The collector **kept polling** and logged every failed attempt",
+      "It **recovered on its own**, with no restart",
+      "Service alerts (**99.93%**) and the timetable still passed the day"
     ],
-    "decision": "Mike chose a strict gate (D-033): no 7-day window that contains the outage passes. The incident stays in the daily log as an upstream outage.",
-    "lesson": "Outages are normal for a live public feed. The system has to record them honestly, not hide them.",
+    "decision": [
+      "**Strict gate:** a 7-day window with this outage cannot pass",
+      "The 7-day clock **restarts**",
+      "The outage **stays in the daily log** as upstream"
+    ],
+    "lesson": "Outages are normal for a live public feed. The system has to **record them honestly**, not hide them.",
     "response": [
       {
-        "when": "20 Nov 14:26 UTC",
-        "what": "Gateway starts answering 502 on almost every realtime request."
+        "when": "20 Nov, 14:26",
+        "what": "Gateway starts to fail"
       },
       {
-        "when": "15:02 UTC",
-        "what": "Most requests succeed again; intermittent 502s until 15:58."
+        "when": "20 Nov, 15:02",
+        "what": "Most requests succeed again"
       },
       {
-        "when": "21 Nov 00:05 UTC",
-        "what": "Daily capture cron flags day 3: 10 feeds below 99%. No live alert fired (O-01)."
-      },
-      {
-        "when": "21 Nov",
-        "what": "Logged as incident I-06 and in the STATUS daily log."
+        "when": "21 Nov, 00:05",
+        "what": "Daily check flags **10 feeds below 99%**"
       },
       {
         "when": "21 Nov",
-        "what": "Mike chooses a strict gate; 7-day clock restarts (D-033)."
+        "what": "Mike chooses the **strict gate**"
       }
     ]
   },
   "volume": {
     "quota_steps": [
       {
-        "label": "Plan (D-004)",
+        "label": "Plan",
         "calls": 25920,
         "feeds": 6
       },
       {
-        "label": "24 h report (D-024)",
+        "label": "First 24 hours",
         "calls": 27339,
         "feeds": 8
       },
       {
-        "label": "Now (D-025)",
+        "label": "Now",
         "calls": 41764,
         "feeds": 12
       }
@@ -861,18 +861,18 @@
     "offload": [
       {
         "value": "513",
-        "label": "objects, first offload",
-        "detail": "6.13 GB in 3 min 21 s, 18 Nov"
+        "label": "files in the first move",
+        "detail": "6.13 GB in 3 min 21 s"
       },
       {
-        "value": "801",
-        "label": "objects by day 2",
-        "detail": "36 hourly runs, 0 failed"
+        "value": "36 of 36",
+        "label": "hourly runs without a failure",
+        "detail": "801 files by day 2"
       },
       {
         "value": "12.76 GB",
-        "label": "freed by the daily prune",
-        "detail": "22 Nov 8.06 GB, 23 Nov 4.70 GB, 0 failed; 59 GB free (STATUS)"
+        "label": "freed on the server",
+        "detail": "in two daily prunes"
       }
     ]
   },
@@ -880,7 +880,11 @@
     {
       "item": "Light worker core: bronze snapshot index, silver positions, stop predictions, trip status in Iceberg",
       "result": "Done",
-      "ref": "D-027"
+      "ref": "D-027",
+      "key": [
+        "Light worker",
+        "Builds **bronze and silver** Iceberg tables"
+      ]
     },
     {
       "item": "Real-data dry run on a peak and an overnight hour",
@@ -895,7 +899,11 @@
     {
       "item": "Stop predictions relative to trip delay",
       "result": "29% smaller",
-      "ref": "D-028"
+      "ref": "D-028",
+      "key": [
+        "Compact stop predictions",
+        "**29% smaller**, stored against the trip delay"
+      ]
     },
     {
       "item": "Static timetable versions in silver",
@@ -905,17 +913,29 @@
     {
       "item": "Service Alerts history on two real hours",
       "result": "314 alerts, 360 rows, replay identical",
-      "ref": "D-030"
+      "ref": "D-030",
+      "key": [
+        "Service alerts history",
+        "**314 alerts**, identical on replay"
+      ]
     },
     {
       "item": "Compaction and snapshot expiry",
       "result": "282 files to 13, 426 MB peak; metadata capped at 21 files",
-      "ref": "D-032"
+      "ref": "D-032",
+      "key": [
+        "File compaction",
+        "**282 files to 13**, 426 MB peak"
+      ]
     },
     {
       "item": "Memory on Linux under a 900 MB cap",
       "result": "Realtime ~530 MB, timetable ~737 MB, no OOM",
-      "ref": "STATUS"
+      "ref": "STATUS",
+      "key": [
+        "Memory on the server",
+        "About **530 MB** live, 737 MB for a timetable, under the 900 MB cap"
+      ]
     },
     {
       "item": "Server rehearsal on a real S3 hour, read-only (Mike approved)",
@@ -930,12 +950,20 @@
     {
       "item": "Deploy the worker on the collector host",
       "result": "Live 29 Nov 9:23 am Sydney; backfill from 17 Nov done 4:14 am, no errors",
-      "ref": "D-056"
+      "ref": "D-056",
+      "key": [
+        "Live deployment",
+        "Running since **29 Nov**, all data from 17 Nov loaded"
+      ]
     },
     {
       "item": "Live lakehouse size after backfill",
       "result": "697 M stop predictions, 76 M positions, 47 M trip status, 7.7 GB; worker 318 of 900 MB",
-      "ref": "29 Nov"
+      "ref": "29 Nov",
+      "key": [
+        "Lakehouse size",
+        "**697 million** stop predictions in **7.7 GB**"
+      ]
     },
     {
       "item": "Phase 1 gate check, first try (29 Nov)",
@@ -945,23 +973,29 @@
     {
       "item": "Phase 1 gate check, second try (29 Nov)",
       "result": "Passed: 28 Nov replayed in 650 MB (peak 562 MB), 672 of 672 identical, p95 at most 26.8 s",
-      "ref": "R1-03"
+      "ref": "R1-03",
+      "key": [
+        "Phase 1 gate",
+        "**672 of 672** table-hours identical, on the second try"
+      ]
     },
     {
       "item": "Weekday peak (Mon 30 Nov, 7 to 10 am)",
       "result": "p95 at most 29.2 s; compaction split into parts (D-066), expiry no longer waits (D-068)",
-      "ref": "I-26"
-    },
-    {
-      "item": "Redpanda and Spark benchmark",
-      "result": "Built and rehearsed on the 25 Nov 8 am peak: 28 of 28 table-hours equal the worker (D-062). One on-demand day left",
-      "ref": "D-062",
-      "open": true
+      "ref": "I-26",
+      "key": [
+        "Monday morning peak",
+        "Slowest feed stored in **29.2 s** (95th percentile)"
+      ]
     },
     {
       "item": "Redpanda + Spark benchmark day on 2 Dec (D-041, D-062)",
       "result": "672 of 672 table-hours identical; Spark p95 8 to 19 s at 4.8 GB, worker replay 47 min at 789 MiB; worker stays",
-      "ref": "R1-04"
+      "ref": "R1-04",
+      "key": [
+        "Spark benchmark",
+        "Same tables with **4.8 GB** against the worker's **789 MiB**, so the worker stays"
+      ]
     }
   ],
   "decisions": [
@@ -2423,37 +2457,27 @@
   "phase2": {
     "kpis": [
       {
-        "value": "33 of 33",
-        "label": "dbt models and tests pass",
-        "detail": "two real bus hours, 17 Nov (3 am and 8 am Sydney)"
-      },
-      {
         "value": "99.7%",
-        "label": "realtime trips matched",
-        "detail": "9,639 bus trips joined to that day's timetable (bar: 95%)"
-      },
-      {
-        "value": "48 m",
-        "label": "median arrival to bus position",
-        "detail": "95.9% within 150 m, against 568 m at the timetabled time"
+        "label": "of realtime trips matched",
+        "detail": "9,639 bus trips; the bar is 95%"
       },
       {
         "value": "99.95%",
         "label": "timetable agreement",
-        "detail": "up from 98.4% after moving 129 after-midnight trips to their service day"
+        "detail": "98.4% before the after-midnight fix"
       },
       {
-        "value": "4,716",
-        "label": "last-stop arrivals added",
-        "detail": "from rows written when a trip leaves the feed (D-036)"
+        "value": "48 m",
+        "label": "from bus to stop at arrival",
+        "detail": "median; 568 m at the timetabled time"
       },
       {
-        "value": "714 MB",
-        "label": "peak memory, 24.2 s build",
-        "detail": "DuckDB held to 300 MB and one thread"
+        "value": "24.2 s",
+        "label": "to build everything",
+        "detail": "714 MB peak memory"
       }
     ],
-    "finding": "Without D-038, the first full-day run would have flagged every light rail trip outside Inner West and every private ferry trip as a ghost: those operators have no realtime feed yet.",
+    "finding": "Review stopped a **false alarm**: operators with no realtime feed would have been counted as ghosts.",
     "items": [
       {
         "item": "dbt on DuckDB over the silver Iceberg files, results in gold.dq_results",
@@ -2463,7 +2487,11 @@
       {
         "item": "Stop arrivals, headways, trip outcomes, route reliability mart",
         "result": "33 of 33 nodes pass",
-        "ref": "R2-01"
+        "ref": "R2-01",
+        "key": [
+          "Reliability marts",
+          "**33 of 33** models and tests pass"
+        ]
       },
       {
         "item": "Quality tests: trip match, arrival position, timetable agreement",
@@ -2473,22 +2501,38 @@
       {
         "item": "After-midnight trips moved to their service day",
         "result": "129 trips fixed",
-        "ref": "D-035"
+        "ref": "D-035",
+        "key": [
+          "After-midnight trips",
+          "**129 trips** moved to their service day"
+        ]
       },
       {
         "item": "Record when a trip leaves the feed (Mike)",
         "result": "4,716 last-stop arrivals",
-        "ref": "D-036"
+        "ref": "D-036",
+        "key": [
+          "Last-stop arrivals",
+          "**4,716** recovered when a trip leaves the feed"
+        ]
       },
       {
         "item": "Review of the merged gold models: 4 bugs found and fixed",
         "result": "Merged (PR #30)",
-        "ref": "D-038"
+        "ref": "D-038",
+        "key": [
+          "Code review",
+          "**4 bugs** found and fixed"
+        ]
       },
       {
         "item": "Incremental nightly builds, one service day at a time",
         "result": "Done (I-23 fix)",
-        "ref": "D-060"
+        "ref": "D-060",
+        "key": [
+          "Nightly builds",
+          "**One service day** at a time"
+        ]
       },
       {
         "item": "Judge Sydney Trains trips",
@@ -2498,7 +2542,11 @@
       {
         "item": "Phase 2 gate check: 7 green service days in a row",
         "result": "Passed 7 Dec: 30 Nov to 6 Dec green",
-        "ref": "D-082"
+        "ref": "D-082",
+        "key": [
+          "Phase 2 gate",
+          "**7 green days**, 30 Nov to 6 Dec"
+        ]
       },
       {
         "item": "Train timetable agreement: disagreements are the feed’s re-plans of altered runs; version and stop mapping ruled out",
@@ -2509,10 +2557,18 @@
         "item": "Volume test and public quality page",
         "result": "Wait for four weeks of silver and the dashboard host",
         "ref": "",
-        "open": true
+        "open": true,
+        "key": [
+          "Four-week volume test",
+          "**Still to come**"
+        ]
       }
     ],
-    "status": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 days in a row, every day rebuilt on the deployed fixes (D-077 to D-081). Warnings only: light rail has no arrivals yet (O-04), train agreement under 100 rows (D-080)."
+    "status": [
+      "Gate **passed 7 Dec**",
+      "Light rail has **no arrivals** yet, logged as a warning",
+      "Train agreement has **under 100 rows**, also a warning"
+    ]
   },
   "roadmap": {
     "start": "2026-11-16",
@@ -2569,23 +2625,23 @@
     "kpis": [
       {
         "value": "0.45%",
-        "label": "judged trips never seen",
-        "detail": "166 of 37,248 on Mon 23 Nov (D-053); trips around the I-18 slowdown are not judged"
+        "label": "of judged trips never seen",
+        "detail": "166 of 37,248 on Monday"
       },
       {
         "value": "161 of 166",
         "label": "ghosts on one operator",
-        "detail": "Busways North West: route 292 (66 of 98 judged), 293 (23 of 25), 524 (23 of 46), 523, 513"
+        "detail": "Busways North West"
       },
       {
         "value": "2,274",
         "label": "bus bunches on Monday",
-        "detail": "2.44% of 1.46 M bus gaps; 1,138 on Sunday. 48% include an overtake (D-051, D-054)"
+        "detail": "1,138 on Sunday"
       },
       {
         "value": "20 of 20",
-        "label": "gate hand-checks hold",
-        "detail": "27 and 28 Nov, 0 pipeline misses (D-087); bar is 18 of 20 (D-046)"
+        "label": "hand-checks hold",
+        "detail": "27 and 28 Nov; the bar is 18"
       }
     ],
     "routes": [
@@ -2616,15 +2672,15 @@
       }
     ],
     "findings": [
-      "Bunching peaks in the afternoon: 4.3% of bus gaps bunched at 4 pm, and 1,003 of Monday's bunches start 3 to 7 pm (504 at 7 to 9 am).",
-      "Top routes Monday: 333 (152), 309 (96), 390X (80), 100 (58), 423 (56). Worst spot: route 392 on Bunnerong Rd at 6 pm, 5 of 6 gaps. Ferries and metro: no bunches.",
-      "D-054 found stop times capped at one instant when a trip caught up in the feed; they made fake zero gaps, so Monday fell from 3,184 to 2,274 bunches."
+      "**1,003 bunches** start from 3 to 7 pm, against 504 from 7 to 9 am",
+      "Route **333** bunches most (152), then 309 (96) and 390X (80)",
+      "**No bunches** on ferries or metro"
     ],
     "data": "Replayed from S3: 102,864 snapshots, 126.7 M stop predictions, 14.2 M vehicle positions (Sydney service days 22 and 23 Nov).",
-    "caveat": "Two days are not a pattern, and hot spots rest on 6 to 13 gaps. R3-01 judged no trains; D-059 now judges them from 25 Nov.",
+    "caveat": "A strong first signal, but **two days are not a pattern**: some hot spots rest on 6 to 13 gaps, and trains were not judged yet.",
     "status": "Gate passed 9 Dec (D-087, R3-02) after D-085 fixed two judging bugs the first run caught (I-41). Next: the live radar and the public dashboard.",
     "by_hour": {
-      "title": "Monday 23 Nov: % of bus gaps bunched, by Sydney hour",
+      "title": "Share of bus gaps bunched by hour, Monday 23 Nov (%)",
       "labels": [
         "6a",
         "7a",
@@ -2666,16 +2722,34 @@
       "image": "assets/examples/fig_example_ghost.png",
       "alt": "Route 292 timetabled trips on 23 Nov, coloured ran, never appeared or not judged",
       "title": "Ghost trips: route 292, Busways North West",
-      "text": "66 of its 98 judged trips never appeared in the realtime feed. Nothing towards the City was tracked after the 8:58 am trip. Mike's hand-check agreed: those trips are absent from every raw snapshot."
+      "points": [
+        "**66 of 98** judged trips never appeared in the feed",
+        "Nothing towards the City was tracked **after 8:58 am**",
+        "Mike's hand-check agreed: the trips are **in no raw file**"
+      ],
+      "crop": [
+        1,
+        0.69
+      ],
+      "aspect": 1.806
     },
     {
       "image": "assets/examples/fig_example_bunching.png",
       "alt": "Route 309 towards Redfern, 3:50 to 5:15 pm, two buses running together",
-      "title": "Bunching: route 309 towards Redfern, 4 to 5 pm",
-      "text": "Two buses timetabled 20 minutes apart left Port Botany 3 minutes apart and stayed together for all 43 stops, the later one ahead at 26. Then 5 buses reached Redfern within 9 minutes, after 12 minutes with none."
+      "title": "Bunching: route 309 towards Redfern",
+      "points": [
+        "Timetabled **20 min** apart, they left **3 min** apart",
+        "They ran together for **all 43 stops**",
+        "**5 buses in 9 min** followed 12 min with none"
+      ],
+      "crop": [
+        0.684,
+        1
+      ],
+      "aspect": 1.806
     }
   ],
-  "examples_note": "Charts from fig_examples.py over the gold tables (CSVs beside them in the project's phase3/examples folder). One route and one hour each: examples, not the pattern.",
+  "examples_note": "The tracker's numbers come from **real, checkable trips**. These are one route and one hour each, not the pattern.",
   "dictionary": {
     "kpis": [
       {
@@ -2684,33 +2758,33 @@
         "detail": "landing to public extract"
       },
       {
-        "value": "537",
+        "value": "538",
         "label": "columns documented",
-        "detail": "type, unit, null rule, meaning, source field"
+        "detail": "type, unit, meaning and source"
       },
       {
         "value": "12",
         "label": "feeds covered",
-        "detail": "replaces the draft data model page, which showed 3 modes"
+        "detail": "every mode, alerts and timetable"
       },
       {
         "value": "0",
         "label": "undocumented columns allowed",
-        "detail": "a test fails on any column missing from the page"
+        "detail": "a test fails on any gap"
       }
     ],
     "layers": [
       {
         "name": "Landing",
-        "count": "2",
+        "count": "1",
         "parts": [
-          [
-            "Raw",
-            "protobuf snapshots, gzipped"
-          ],
           [
             "Manifest",
             "13 fields, every poll"
+          ],
+          [
+            "Raw",
+            "files beside it"
           ]
         ]
       },
@@ -2768,11 +2842,10 @@
       }
     ],
     "points": [
-      "The page is generated from the code (schemas and dbt models), so it cannot drift from what is built.",
-      "Every column has its type, unit, null rule, meaning and the source field it comes from.",
-      "A test fails if any column is not documented."
-    ],
-    "status": "Done, on main (PR #54, 691dbe8): docs/14_data_dictionary.md."
+      "**Generated from the code**, so it cannot drift from what is built",
+      "Every column has its **type, unit, null rule, meaning and source**",
+      "A **test fails** if any column is undocumented"
+    ]
   },
   "summary": {
     "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed **keeps no history**. Nobody can check later **whether a timetabled trip ran**, or **how often buses bunch**.",
@@ -2836,21 +2909,15 @@
       "points": [
         {
           "title": "{live} from TfNSW's feeds",
-          "text": "The collector kept polling through each one and **logged every failed attempt**.",
-          "x": 55,
-          "y": 20
+          "text": "The collector kept polling through each one and **logged every failed attempt**."
         },
         {
           "title": "{ops} from the platform",
-          "text": "Hosting, storage and tooling problems, each fixed by a change that **prevents a repeat**.",
-          "x": 51.5,
-          "y": 38.2
+          "text": "Hosting, storage and tooling problems; all but one fixed by a change that **prevents a repeat**."
         },
         {
           "title": "Real data finds rule bugs",
-          "text": "Since 1 Dec most new incidents are **gold rules meeting feed quirks**, caught by the nightly gate.",
-          "x": 77.7,
-          "y": 49
+          "text": "Since 1 Dec most new incidents are **gold rules meeting feed quirks**, caught by the nightly gate."
         }
       ]
     },
@@ -2859,21 +2926,15 @@
       "points": [
         {
           "title": "Room for retries",
-          "text": "At 70% of the quota the collector can **back off and retry** after an outage.",
-          "x": 44.5,
-          "y": 42.7
+          "text": "At 70% of the quota the collector can **back off and retry** after an outage."
         },
         {
           "title": "One feed dominates",
-          "text": "Bus trip updates are **68%** of stored bytes, so their retention sets the bill.",
-          "x": 67.8,
-          "y": 30.6
+          "text": "Bus trip updates are **68%** of stored bytes, so their retention sets the bill."
         },
         {
           "title": "Disk stays small",
-          "text": "Raw files move to S3 **every hour**; the server keeps only recent days.",
-          "x": 84.1,
-          "y": 60.4
+          "text": "Raw files move to S3 **every hour**; the server keeps only recent days."
         }
       ]
     },
@@ -3261,5 +3322,29 @@
       }
     }
   },
-  "phases_note": "all four on or before target"
+  "phases_note": "all four on or before target",
+  "open_short": {
+    "O-02": {
+      "problem": "Trip labels must **show data coverage**",
+      "why": "Without it, an outage would look like **cancelled trips**",
+      "plan": "Label each trip observed, cancelled, unobserved or unknown, and **leave out windows with missing polls**"
+    },
+    "O-03": {
+      "problem": "**NSW TrainLink** and the other light rail lines are untested",
+      "why": "They may need **different feed paths**, as Inner West light rail did",
+      "plan": "**Probe first**, then enable; log a decision if the feed set changes"
+    },
+    "O-04": {
+      "problem": "**Train and light rail** feeds leave out key fields",
+      "why": "Light rail has no arrivals, so it is **not in the bunching radar**",
+      "plan": "Trains: **fixed**, every check passed on 25 and 26 Nov. Light rail: **take arrivals** from the stop whose prediction passes"
+    }
+  },
+  "playbook_short": [
+    "**Keep polling** at the normal pace; never retry faster",
+    "**Log every attempt**, failures included",
+    "**Record the incident** with times, counts and feeds",
+    "**Decide with Mike** if it counts against the gate",
+    "Mark the window **unobserved**, not as missing service"
+  ]
 }

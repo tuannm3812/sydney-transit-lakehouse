@@ -521,6 +521,18 @@ def marker(n, x=None, y=None):
     return f'<span class="mk"{pos}>{digit(n)}</span>'
 
 
+def kpi_row(items, cls="four", mark=None):
+    """Headline numbers; mark = (index, n) puts a red marker on one."""
+    out = ""
+    for i, x in enumerate(items):
+        m = f" {marker(mark[1])}" if mark and mark[0] == i else ""
+        d = f'<div class="kd">{e(x["detail"])}</div>' if x.get(
+            "detail") else ""
+        out += (f'<div class="kpi"><div class="kv">{e(x["value"])}{m}</div>'
+                f'<div class="kl">{e(x["label"])}</div>{d}</div>')
+    return f'<div class="kpis {cls}">{out}</div>'
+
+
 def svg_marker(n, x, y):
     """The red evidence marker, centred on x, y inside an SVG figure."""
     return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10" fill="{MARK}" '
@@ -650,7 +662,7 @@ def s_roadmap(p, inc):
                 f'style="fill:{C[ink] if sub else "#1B2430"}">{lab}</text>'
                 f'<text x="{lx:.1f}" y="{y+29}" class="ax halo">{sub}</text>')
         if j == 0:
-            out += svg_marker(1, lx + 162, y + 16)
+            out += svg_marker(1, x0 - 18, y + 16)
         if bar["phase"] == "3":
             out += svg_marker(2, x0 - 18, y + 16)
     for k, ev in enumerate(r["events"]):
@@ -894,37 +906,48 @@ def s_gate3(p, inc):
 
 def s_outage(p, inc):
     o = p["outage"]
-    facts = "".join(
-        f'<div class="kpi red"><div class="kv">{e(f["value"])}</div>'
-        f'<div class="kl">{e(f["label"])}</div><div class="kd">'
-        f'{e(f["detail"])}</div></div>' for f in o["facts"])
-    # time strip 14:00 to 16:30 UTC
     t0, t1 = 14 * 60, 16 * 60 + 30
+    W, y, h = 1184, 26, 58
 
-    def pct(hm):
-        h, m = map(int, hm.split(":"))
-        return 100 * (h * 60 + m - t0) / (t1 - t0)
-    ticks = "".join(
-        f'<span class="tk" style="left:{pct(t):.2f}%">{t}</span>'
-        for t in ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"])
-    strip = f"""<div class="strip">
-      <div class="band hard" style="left:{pct(o['start_utc']):.2f}%;
-        width:{pct(o['end_utc'])-pct(o['start_utc']):.2f}%">502 on almost
-        every request</div>
-      <div class="band soft" style="left:{pct(o['end_utc']):.2f}%;
-        width:{pct('15:58')-pct(o['end_utc']):.2f}%">intermittent 502s</div>
-      {ticks}</div>
-      <div class="strip-cap">20 Nov 2026, UTC ({e(o['sydney'])})</div>"""
-    held = "".join(f"<li>{e(x)}</li>" for x in o["what_held"])
+    def x(hm):
+        a, b = map(int, hm.split(":"))
+        return W * (a * 60 + b - t0) / (t1 - t0)
+    xa, xb, xc = x(o["start_utc"]), x(o["end_utc"]), x("15:58")
+    out = f'<rect x="0" y="{y}" width="{W}" height="{h}" fill="#F1F3F5"/>'
+    for t in ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"]:
+        tx = x(t)
+        an = "start" if tx < 1 else "end" if tx > W - 1 else "middle"
+        out += (f'<line x1="{tx:.0f}" x2="{tx:.0f}" y1="{y-6}" y2="{y+h}" '
+                f'stroke="#C3CAD1"/><text x="{tx:.0f}" y="{y-11}" '
+                f'font-size="13" fill="#5A6370" text-anchor="{an}">{t}'
+                f'</text>')
+    for a, b, fill, ink, t, d in (
+            (xa, xb, FIG["red"], "#fff", "36 min down",
+             "502 on almost every request"),
+            (xb, xc, "#F3DCD8", "#7A2820", "56 min recovering",
+             "now and then a 502")):
+        out += (f'<rect x="{a:.0f}" y="{y}" width="{b-a:.0f}" height="{h}" '
+                f'fill="{fill}"/><text x="{a+14:.0f}" y="{y+25}" '
+                f'font-size="16" font-weight="700" fill="{ink}">{t}</text>'
+                f'<text x="{a+14:.0f}" y="{y+45}" font-size="13.5" '
+                f'fill="{ink}">{d}</text>')
+    held = "".join(f"<li>{md_inline(v)}</li>" for v in o["what_held"])
+    dec = "".join(f"<li>{md_inline(v)}</li>" for v in o["decision"])
     resp = "".join(
-        f'<li><b>{e(r["when"])}</b><span>{e(r["what"])}</span></li>'
-        for r in o.get("response", []))
-    return f"""<div class="kpis four">{facts}</div>{strip}
+        f'<li><b>{e(r["when"])}</b><span>{md_inline(r["what"])}</span></li>'
+        for r in o["response"])
+    facts = kpi_row(o["facts"]).replace('class="kpi"', 'class="kpi red"')
+    return f"""{facts}<svg viewBox="0 0 {W} {y+h}" style="width:100%"
+      role="img" aria-label="Outage timeline">{out}</svg>
+      <p class="note" style="margin:-6px 0 0">UTC on 20 Nov, which is
+      {e(o['sydney'])}</p>
       <div class="two"><div class="box"><h3>What held up</h3>
         <ul class="ticks">{held}</ul></div>
-      <div class="box"><h3>Decision</h3><p>{e(o['decision'])}</p>
-        <div class="take">{e(o['lesson'])}</div></div></div>
-      <div class="resp"><h3>How it unfolded</h3><ol>{resp}</ol></div>"""
+      <div class="box"><h3>What we decided</h3><ul class="ticks">{dec}</ul>
+      </div></div>
+      <div class="resp"><h3>How it unfolded</h3><ol>{resp}</ol></div>
+      <div class="tkb row" style="margin-top:auto"><div class="tkl">Takeaway
+      </div><p>{md_inline(o['lesson'])}</p></div>"""
 
 
 def bullets(text):
@@ -978,91 +1001,76 @@ def inc_table(rows):
       <tbody>{out}</tbody></table>"""
 
 
-def wrap(text, width, lines):
-    words, out, cur = text.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + (1 if cur else 0) <= width:
-            cur = f"{cur} {w}".strip()
-        else:
-            out.append(cur)
-            cur = w
-            if len(out) == lines:
-                break
-    if len(out) < lines and cur:
-        out.append(cur)
-    out = out[:lines]
-    if " ".join(out) != " ".join(words):
-        out[-1] = out[-1][:width - 1].rstrip(" ,;") + "…"
-    return out
-
-
 def s_incmap(p, inc):
-    lanes = [("Live data", "TfNSW feeds", inc["live"]),
-             ("Platform and ops", "hosting, storage, tools", inc["ops"])]
+    """One numbered square per incident, by day and source."""
+    lanes = [("From TfNSW", "the live feeds", inc["live"]),
+             ("From us", "hosting, storage, rules", inc["ops"])]
     first = date.fromisoformat(p["timeline"][0]["date"])
     last = date.fromisoformat(p["meta"]["as_of"])
-    ndays = (last - first).days + 1
-    W, L, R, T, CH, GAP = 1184, 150, 4, 30, 62, 5
-    cw = (W - L - R) / ndays
+    nd = (last - first).days + 1
+    W, L, T = 858, 150, 46
+    cw = (W - L) / nd
+    q = min(cw - 3, 27)
 
     def day_of(r):
         return (date.fromisoformat(r["date (utc)"][:10]) - first).days
-    heights = []
-    for _, _, rows in lanes:
+    out, y = "", T
+    for i in range(nd):
+        d = first + timedelta(days=i)
+        cx = L + (i + .5) * cw
+        out += (f'<text x="{cx:.1f}" y="{T-12}" font-size="12" '
+                f'fill="#5A6370" text-anchor="middle">{d.day}</text>')
+        if i == 0 or d.day == 1:
+            out += (f'<text x="{L+i*cw+3:.1f}" y="{T-30}" font-size="13" '
+                    f'font-weight="700" fill="#1B2430">{d.strftime("%b")}'
+                    f'</text>')
+    for n, (lane, sub, rows) in enumerate(lanes):
         per = {}
         for r in rows:
-            per[day_of(r)] = per.get(day_of(r), 0) + 1
-        heights.append(16 + max(per.values() or [1]) * (CH + GAP))
-    H = T + sum(heights) + 4
-    out = [f'<svg viewBox="0 0 {W} {H}" class="imap" role="img" '
-           f'aria-label="Incidents by date and status">']
-    for i in range(ndays):
-        d = first + timedelta(days=i)
-        x = L + i * cw
-        out.append(f'<rect x="{x:.1f}" y="{T}" width="{cw:.1f}" '
-                   f'height="{sum(heights)}" '
-                   f'fill="{"#F4F6F7" if i % 2 else "#fff"}"/>'
-                   f'<text x="{x+cw/2:.1f}" y="{T-10}" text-anchor="middle" '
-                   f'class="ax"><tspan font-weight="700" fill="#1B2430">'
-                   f'{d.day}</tspan> {d.strftime("%b")}</text>')
-    y0 = T
-    for (lane, sub, rows), lh in zip(lanes, heights):
-        out.append(f'<line x1="0" x2="{W}" y1="{y0}" y2="{y0}" '
-                   f'stroke="#C3CAD1"/><text x="0" y="{y0+24}" '
-                   f'class="lane">{lane}</text><text x="0" y="{y0+42}" '
-                   f'class="ax">{sub}</text>')
-        stack = {}
-        for r in rows:
-            i = day_of(r)
-            k = stack.get(i, 0)
-            stack[i] = k + 1
-            ink, fill = STATUS[r["status"].lower()]
-            x = L + i * cw + 5
-            y = y0 + 10 + k * (CH + GAP)
-            title = re.sub(r"[`*]", "", r["what happened"])
-            ln = wrap(title, int((cw - 22) / 5.6), 3)
-            t = "".join(f'<tspan x="{x+9:.1f}" dy="{13 if j else 0}">'
-                        f'{e(l)}</tspan>' for j, l in enumerate(ln))
-            out.append(f'<g><title>{e(r["#"])}: {e(title)}</title>'
-                       f'<rect x="{x:.1f}" y="{y}" width="{cw-10:.1f}" '
-                       f'height="{CH}" rx="4" fill="{C[fill]}"/>'
-                       f'<rect x="{x:.1f}" y="{y}" width="4" height="{CH}" '
-                       f'fill="{C[ink]}"/><text x="{x+9:.1f}" y="{y+15}" '
-                       f'class="pill" fill="{C[ink]}">{e(r["#"])}</text>'
-                       f'<text y="{y+29}" class="pilt">{t}</text></g>')
-        y0 += lh
-    out.append(f'<line x1="0" x2="{W}" y1="{y0}" y2="{y0}" '
-               f'stroke="#C3CAD1"/></svg>')
+            per.setdefault(day_of(r), []).append(r)
+        depth = max(map(len, per.values()))
+        lh = depth * (q + 5) + 24
+        out += (f'<rect x="0" y="{y}" width="{W}" height="{lh}" fill="'
+                f'{"#F4F5F6" if n == 0 else "#fff"}"/><text x="10" '
+                f'y="{y+lh/2:.0f}" font-size="15" font-weight="700" '
+                f'fill="#1B2430">{lane}</text><text x="10" '
+                f'y="{y+lh/2+19:.0f}" font-size="12.5" fill="#5A6370">{sub}'
+                f'</text>')
+        for i, rs in per.items():
+            for k, r in enumerate(rs):
+                ink = C[STATUS[r["status"].lower()][0]]
+                x = L + (i + .5) * cw - q / 2
+                yy = y + 14 + k * (q + 5)
+                t = re.sub(r"[`*]", "", r["what happened"])
+                out += (f'<g><title>{e(r["#"])}: {e(t)}</title><rect '
+                        f'x="{x:.1f}" y="{yy:.1f}" width="{q:.1f}" '
+                        f'height="{q:.1f}" rx="3" fill="{ink}"/><text '
+                        f'x="{x+q/2:.1f}" y="{yy+q/2+4.3:.1f}" '
+                        f'font-size="12" font-weight="700" fill="#fff" '
+                        f'text-anchor="middle">{int(r["#"][2:])}</text></g>')
+        out += svg_marker(n + 1, 126 if n == 0 else 92, y + lh / 2 - 5)
+        if n == 1:
+            dec = (date(2026, 12, 1) - first).days
+            xd = L + dec * cw
+            out += (f'<path d="M{xd:.1f} {y+lh+6}v8H{W}v-8" fill="none" '
+                    f'stroke="{MARK}" stroke-width="1.5"/>'
+                    + svg_marker(3, (xd + W) / 2, y + lh + 14))
+        y += lh
+    H = y + 28
     c = inc["counts"]
     tiles = "".join(
         f'<div class="ist" style="border-color:{C[STATUS[k][0]]}">'
-        f'<b style="color:{C[STATUS[k][0]]}">{v}</b><span>{lab}</span></div>'
+        f'<b style="color:{C[STATUS[k][0]]}">{v}</b><span><b>{k}</b><br>'
+        f'{lab}</span></div>'
         for k, v, lab in [
-            ("fixed", c["fixed"], "fixed: a change prevents a repeat"),
-            ("handled", c["handled"], "handled: upstream, response in place"),
-            ("open", c["open"], "open problems, each with a plan")])
-    return f"""<div class="istrip">{tiles}</div>
-      <div class="imap-wrap">{"".join(out)}</div>"""
+            ("fixed", c["fixed"], "a change prevents a repeat"),
+            ("handled", c["handled"], "upstream, response in place"),
+            ("open", c["open"], "known gaps, each with a plan")])
+    return (f'<div class="istrip">{tiles}</div><svg viewBox="0 0 {W} {H}" '
+            f'style="width:100%" role="img" aria-label="Incidents by date '
+            f'and status">{out}</svg><p class="note">The number is the '
+            f'incident\'s entry in the appendix (I-01 to I-'
+            f'{c["total"]:02d}).</p>')
 
 
 FONTS = {}
@@ -1146,105 +1154,112 @@ def s_inc_ops(p, inc):
 
 
 def s_open(p, inc):
-    rows = "".join(
-        f'<tr><td class="id"><b>{e(r["#"])}</b></td><td>'
-        f'{md_inline(r["problem"])}</td><td>{md_inline(r["why it matters"])}'
-        f'</td><td class="fix">{md_inline(r["plan"])}</td></tr>'
-        for r in inc["open"])
-    steps = "".join(
-        f'<li><span class="sn">{digit(i)}</span><span>{md_inline(s)}</span></li>'
-        for i, s in enumerate(inc["playbook"], 1))
-    return f"""<div class="two w64"><div><h3>Open problems</h3>
-      <table class="tbl"><colgroup><col style="width:9%"><col style="width:27%">
-      <col style="width:30%"><col style="width:34%"></colgroup><thead><tr>
-      <th>#</th><th>Problem</th><th>Why it matters</th><th>Plan</th></tr>
-      </thead><tbody>{rows}</tbody></table></div>
-      <div class="box"><h3>Standard response to an upstream outage</h3>
-      <ol class="steps">{steps}</ol></div></div>"""
+    """A card per open problem, then the playbook. The short wording is
+    in progress.json; a problem without it shows the repo's own text."""
+    short = p["open_short"]
+    cards = ""
+    for r in inc["open"]:
+        x = short.get(r["#"], {"problem": r["problem"], "plan": r["plan"],
+                               "why": r["why it matters"]})
+        cards += (f'<div class="ph op" style="border-top-color:{C["risk"]}">'
+                  f'<div class="phn" style="color:{C["risk"]}">{e(r["#"])}'
+                  f'</div><div class="pht">{md_inline(x["problem"])}</div>'
+                  f'<div class="phg"><div class="phl">Why it matters</div>'
+                  f'{md_inline(x["why"])}</div><div class="phg"><div '
+                  f'class="phl">Plan</div>{md_inline(x["plan"])}</div></div>')
+    steps = "".join(f'<li><span class="sn">{digit(i)}</span><span>'
+                    f'{md_inline(t)}</span></li>'
+                    for i, t in enumerate(p["playbook_short"], 1))
+    if len(p["playbook_short"]) != len(inc["playbook"]):
+        raise SystemExit("playbook_short is out of step with the incidents "
+                         "doc")
+    return f"""<div class="ops">{cards}</div>
+      <div class="box play"><h3>When TfNSW has an outage, we follow five
+      steps</h3><ol class="steps">{steps}</ol></div>"""
 
 
 def s_volume(p, inc):
     v = p["volume"]
     lim = v["quota_limit"]
+    W, H = 415, 250
     bars = ""
-    for s in v["quota_steps"]:
-        w = 100 * s["calls"] / lim
-        bars += f"""<div class="qrow"><div class="ql">{e(s['label'])}<br>
-          <span class="mut">{s['feeds']} feeds</span></div>
-          <div class="qt"><div class="qb" style="width:{w:.1f}%"></div>
-          <span class="qv" style="left:calc({w:.1f}% + 8px)">
-          {s['calls']:,} calls · {w:.0f}%</span></div></div>"""
-    bars += (f'<div class="qrow"><div class="ql"></div><div class="qt axis">'
-             f'<span style="left:0">0</span><span style="left:50%">30,000'
-             f'</span><span style="left:100%">60,000 a day limit</span></div>'
-             f'</div>')
-    off = "".join(
-        f'<div class="kpi"><div class="kv">{e(x["value"])}</div>'
-        f'<div class="kl">{e(x["label"])}</div><div class="kd">'
-        f'{e(x["detail"])}</div></div>' for x in v["offload"])
+    for i, q in enumerate(v["quota_steps"]):
+        y = 8 + i * 72
+        w = W * q["calls"] / lim
+        pct = f'{100*q["calls"]/lim:.0f}%'
+        last = i == len(v["quota_steps"]) - 1
+        bars += (f'<text x="0" y="{y+10}" font-size="13.5" fill="#1B2430">'
+                 f'<tspan font-weight="700">{e(q["label"])}</tspan>, '
+                 f'{q["feeds"]} feeds</text><text x="{W-12}" y="{y+10}" '
+                 f'font-size="13.5" text-anchor="end" fill="#1B2430">'
+                 f'{q["calls"]:,} calls</text><rect x="0" y="{y+18}" '
+                 f'width="{W}" height="32" fill="#E3E7EA"/><rect x="0" '
+                 f'y="{y+18}" width="{w:.1f}" height="32" fill="'
+                 f'{FIG["blue"]}"/><text x="12" y="{y+39}" font-size="15" '
+                 f'font-weight="700" fill="#fff">{pct}</text>')
+        if last:
+            bars += svg_marker(1, w + 20, y + 34)
+    bars += (f'<line x1="{W-1}" x2="{W-1}" y1="20" y2="216" stroke="'
+             f'{FIG["red"]}" stroke-width="2" stroke-dasharray="6 4"/><text '
+             f'x="{W}" y="236" font-size="13" font-weight="700" '
+             f'text-anchor="end" fill="{FIG["red"]}">{lim:,} a day limit'
+             f'</text>')
     bus = v["bus_tu_share"]
-    return f"""<div class="two"><div class="box"><h3>Daily API calls against
-      the 60,000 quota</h3>{bars}</div>
-      <div class="box"><h3>Storage a day (24 h report)</h3>
-      <div class="kpis two-k"><div class="kpi"><div class="kv">
-      {v['received_per_day_gb']} GB</div><div class="kl">received</div></div>
-      <div class="kpi"><div class="kv">{v['stored_per_day_gb']} GB</div>
-      <div class="kl">stored after gzip</div></div></div>
+    return f"""<div class="two"><div class="box"><h3>API calls a day</h3>
+      <svg viewBox="0 0 {W} {H}" style="width:100%;display:block">{bars}
+      </svg></div>
+      <div class="box vol"><h3>Data stored a day</h3>
+      {kpi_row([{"value": f"{v['received_per_day_gb']} GB",
+                 "label": "received"},
+                {"value": f"{v['stored_per_day_gb']} GB",
+                 "label": "stored after gzip"}], "two-k")}
       <div class="share"><div style="width:{bus}%">Bus trip updates {bus}%
-      </div><div style="width:{100-bus}%">other 11 feeds</div></div></div></div>
-      <h3 class="mt">Offload to S3 (D-026)</h3><div class="kpis three">{off}
-      </div>"""
+      {marker(2)}</div><div style="width:{100-bus}%">Other 11 feeds</div>
+      </div></div></div>
+      <h3 class="mt">Hourly move to S3</h3>
+      {kpi_row(v["offload"], "three", (2, 3))}"""
 
 
-def s_phase1(p, inc):
+def work_table(items):
+    """Key work items with a tick (or an empty box when still open)."""
     rows = ""
-    for x in p["phase1"]:
+    for x in items:
         op = x.get("open")
         mark = (f'<span class="box-mark" style="border-color:{C["pend"]}">'
                 f'</span>' if op else
                 f'<span class="box-mark on" style="background:{C["done"]};'
                 f'border-color:{C["done"]}">✓</span>')
-        rows += (f'<tr><td>{mark}</td><td>{e(x["item"])}</td><td>'
-                 f'{e(x["result"])}</td><td class="mut">{e(x["ref"])}</td>'
-                 f'</tr>')
-    dn = " dense" if len(p["phase1"]) > 10 else ""
-    dn += " tight" if len(p["phase1"]) > 12 else ""
-    return f"""<table class="tbl p1{dn}"><colgroup><col style="width:5%">
-      <col style="width:50%"><col style="width:35%"><col style="width:10%">
-      </colgroup><thead><tr><th></th><th>Work item</th><th>Result</th>
-      <th>Ref</th></tr></thead><tbody>{rows}</tbody></table>"""
+        rows += (f'<tr><td>{mark}</td><td><b>{e(x["key"][0])}</b></td><td>'
+                 f'{md_inline(x["key"][1])}</td></tr>')
+    return (f'<table class="tbl p1"><colgroup><col style="width:5%"><col '
+            f'style="width:36%"><col></colgroup><thead><tr><th></th>'
+            f'<th>What we built</th><th>Result</th></tr></thead><tbody>'
+            f'{rows}</tbody></table>')
+
+
+def s_phase1(p, inc):
+    items = p["phase1"]
+    key = [x for x in items if "key" in x]
+    return (work_table(key) + f'<p class="note">{len(key)} key results; the '
+            f'full work list is in docs/9_phase1.md.</p>')
 
 
 def s_phase2(p, inc):
     q = p["phase2"]
-    k = "".join(
-        f'<div class="kpi"><div class="kv">{e(x["value"])}</div>'
-        f'<div class="kl">{e(x["label"])}</div><div class="kd">'
-        f'{e(x["detail"])}</div></div>' for x in q["kpis"])
-    rows = ""
-    for x in q["items"]:
-        op = x.get("open")
-        mark = (f'<span class="box-mark" style="border-color:{C["pend"]}">'
-                f'</span>' if op else
-                f'<span class="box-mark on" style="background:{C["done"]};'
-                f'border-color:{C["done"]}">✓</span>')
-        rows += (f'<tr><td>{mark}</td><td>{e(x["item"])}</td><td>'
-                 f'{e(x["result"])}</td><td class="mut">{e(x["ref"])}</td>'
-                 f'</tr>')
-    return f"""<div class="kpis three">{k}</div>
-      <div class="two w64"><table class="tbl{' tight' if len(q['items']) > 8 else ''}"><colgroup><col style="width:6%">
-      <col style="width:56%"><col style="width:28%"><col style="width:10%">
-      </colgroup><thead><tr><th></th><th>Work item</th><th>Result</th>
-      <th>Ref</th></tr></thead><tbody>{rows}</tbody></table>
-      <div class="box"><h3>Status</h3><p>{e(q['status'])}</p>
-      <div class="take">{e(q['finding'])}</div></div></div>"""
+    key = [x for x in q["items"] if "key" in x]
+    st = "".join(f"<li>{md_inline(x)}</li>" for x in q["status"])
+    return f"""{kpi_row(q["kpis"])}
+      <div class="two w64">{work_table(key)}
+      <div><div class="box"><h3>Where it stands</h3><ul class="ticks">{st}
+      </ul></div><div class="tkb" style="margin-top:16px"><div class="tkl">
+      Takeaway</div><p>{md_inline(q['finding'])}</p></div></div></div>"""
 
 
 def hour_chart(h):
     """Small bar chart: share of bus gaps bunched by local hour."""
     if not h:
         return ""
-    W, H, top, base = 520, 100, 14, 80
+    W, H, top, base = 540, 124, 18, 102
     n = len(h["values"])
     bw = W / n
     vmax = max(h["values"])
@@ -1254,74 +1269,85 @@ def hour_chart(h):
         x = i * bw + 3
         pk = v == vmax
         out += (f'<rect x="{x:.1f}" y="{base-bh:.1f}" width="{bw-6:.1f}" '
-                f'height="{bh:.1f}" rx="2" fill="#00B5EF" '
-                f'opacity="{1 if pk else 0.75}"/>'
+                f'height="{bh:.1f}" rx="2" fill="'
+                f'{FIG["amber"] if pk else FIG["blue"]}"/>'
                 f'<text x="{x+(bw-6)/2:.1f}" y="{base-bh-3:.1f}" '
                 f'font-size="10" text-anchor="middle" fill="#1B2430"'
                 f'{" font-weight=\"700\"" if pk else ""}>{v:g}</text>'
                 f'<text x="{x+(bw-6)/2:.1f}" y="{base+13}" font-size="10" '
                 f'text-anchor="middle" fill="#5B6670">'
                 f'{e(h["labels"][i])}</text>')
-    return (f'<p class="note" style="margin:0 0 2px">{e(h["title"])}</p>'
-            f'<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto">'
+    return (f'<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto">'
             f'{out}</svg>')
 
 
 def s_phase3(p, inc):
     q = p["phase3"]
-    k = "".join(
-        f'<div class="kpi"><div class="kv">{e(x["value"])}</div>'
-        f'<div class="kl">{e(x["label"])}</div><div class="kd">'
-        f'{e(x["detail"])}</div></div>' for x in q["kpis"])
-    bars = "".join(
-        f'<div class="qrow"><div class="ql"><b>Route {e(r["route"])}</b>'
-        f'</div><div class="qt"><div class="qb" style="width:'
-        f'{100*r["share"]:.1f}%;background:#00B5EF"></div><span class="qv" '
-        f'style="left:8px;color:#1B2430">{e(r["label"])} missing</span></div></div>' for r in q["routes"])
-    f = "".join(f"<li>{e(x)}</li>" for x in q["findings"])
-    return f"""<div class="kpis four">{k}</div>
-      <div class="two"><div class="box"><h3>Busways North West, Monday
-      23 Nov: share of judged trips never seen</h3>{bars}
-      <p class="note">{e(q['data'])}</p></div>
-      <div class="box"><h3>What else the two days showed</h3>
-      {hour_chart(q.get("by_hour"))}
-      <ul class="ticks">{f}</ul><div class="take">{e(q['caveat'])}</div>
-      </div></div><p class="note"><b>Status</b> {e(q['status'])}</p>"""
+    W, row, lab = 540, 42, 84
+    bars = ""
+    for i, r in enumerate(q["routes"]):
+        y = i * row
+        w = (W - lab) * r["share"]
+        bars += (f'<text x="0" y="{y+21}" font-size="14" font-weight="700" '
+                 f'fill="#1B2430">Route {e(r["route"])}</text><rect '
+                 f'x="{lab}" y="{y}" width="{W-lab}" height="32" '
+                 f'fill="#E3E7EA"/><rect x="{lab}" y="{y}" width="{w:.1f}" '
+                 f'height="32" fill="{FIG["violet"]}"/><text x="{lab+12}" '
+                 f'y="{y+21}" font-size="14" font-weight="700" fill="#fff">'
+                 f'{e(r["label"])} trips</text>')
+    f = "".join(f"<li>{md_inline(x)}</li>" for x in q["findings"])
+    return f"""{kpi_row(q["kpis"])}
+      <div class="two"><div class="box"><h3>Busways North West, Monday 23
+      Nov: judged trips never seen</h3><svg viewBox="0 0 {W}
+      {row*len(q['routes'])}" style="width:100%;display:block;
+      margin-top:14px">{bars}</svg></div>
+      <div class="box"><h3>{e(q["by_hour"]["title"])}</h3>
+      {hour_chart(q["by_hour"])}
+      <ul class="ticks" style="margin-top:12px">{f}</ul></div></div>
+      <div class="tkb row" style="margin-top:auto"><div class="tkl">Takeaway
+      </div><p>{md_inline(q['caveat'])}</p></div>"""
 
 
 def s_examples(p, inc):
-    """Two worked examples from real data (images from phase3/examples)."""
+    """Two worked examples from real data (images from phase3/examples).
+
+    crop is the part of the image that holds the chart, as fractions of
+    its width and height; the rest repeats the text beside it.
+    """
     cards = ""
     for x in p.get("examples", []):
         src = b64(HERE / x["image"], "image/png")
-        cards += (f'<div class="ex"><img src="{src}" alt="{e(x["alt"])}">'
-                  f'<h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></div>')
-    note = e(p.get("examples_note", ""))
-    return (f'<div class="exs">{cards}</div>'
-            f'<p class="note">{note}</p>')
+        w, h = x["crop"]
+        pts = "".join(f"<li>{md_inline(t)}</li>" for t in x["points"])
+        cards += (f'<div class="ex"><h3>{e(x["title"])}</h3><div '
+                  f'class="exi" style="aspect-ratio:{x["aspect"]*w/h:.3f}">'
+                  f'<img src="{src}" style="width:{100/w:.1f}%" alt="'
+                  f'{e(x["alt"])}"></div><ul class="ticks">{pts}</ul></div>')
+    return (f'<div class="exs">{cards}</div><div class="tkb row" '
+            f'style="margin-top:auto"><div class="tkl">Takeaway</div><p>'
+            f'{md_inline(p["examples_note"])}</p></div>')
 
 
 def s_dictionary(p, inc):
     """Data dictionary summary: one card per layer, left to right."""
     d = p["dictionary"]
-    k = "".join(
-        f'<div class="kpi"><div class="kv">{e(x["value"])}</div>'
-        f'<div class="kl">{e(x["label"])}</div><div class="kd">'
-        f'{e(x["detail"])}</div></div>' for x in d["kpis"])
+    ink = {"Landing": C["slate"], "Bronze": FIG["bronze"],
+           "Silver": FIG["silver"], "Gold": FIG["gold"],
+           "Public": FIG["blue"]}
     cards = ""
     for i, L in enumerate(d["layers"]):
         arrow = '<div class="dl-arrow">&#8594;</div>' if i else ""
         parts = "".join(f'<li><b>{e(a)}</b> {e(b)}</li>'
                         for a, b in L["parts"])
-        cards += (f'{arrow}<div class="dl-card"><div class="dl-name">'
-                  f'{e(L["name"])}</div><div class="dl-n">{e(L["count"])}'
-                  f'</div><ul>{parts}</ul></div>')
-    pts = "".join(f"<li>{e(x)}</li>" for x in d["points"])
-    return (f'<div class="kpis four">{k}</div>'
-            f'<div class="dl-flow">{cards}</div>'
+        c = ink[L["name"]]
+        cards += (f'{arrow}<div class="dl-card" style="border-top-color:{c}">'
+                  f'<div class="dl-name" style="color:{c}">{e(L["name"])}'
+                  f'</div><div class="dl-n">{e(L["count"])}</div>'
+                  f'<ul>{parts}</ul></div>')
+    pts = "".join(f"<li>{md_inline(x)}</li>" for x in d["points"])
+    return (f'{kpi_row(d["kpis"])}<div class="dl-flow">{cards}</div>'
             f'<div class="box"><h3>Why it stays right</h3>'
-            f'<ul class="ticks">{pts}</ul></div>'
-            f'<p class="note"><b>Status</b> {e(d["status"])}</p>')
+            f'<ul class="ticks">{pts}</ul></div>')
 
 
 def s_decisions(p, inc, per=33):
@@ -1428,27 +1454,25 @@ SLIDES = [
      "The collector stayed up, kept polling and logged every failed "
      "attempt", s_outage),
     ("Incidents", "Every incident so far, and every one has a response",
-     "Incidents by the day they happened (UTC); colour is the status in "
-     "docs/10_incidents.md", s_incmap),
+     "One square per incident, on the day it happened (UTC)", s_incmap),
     ("Incidents", "Open problems, each with a plan",
-     "And the standard response when TfNSW has an outage", s_open),
+     "Three known gaps, and what we do when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
-     "Measured in the 24-hour report (D-024) and the offload runs (D-026)",
+     "Calls against the quota, data stored a day, and files moved to S3",
      s_volume),
     ("Build", "Phase 1: what the lakehouse build delivered",
-     "Work items from docs/9_phase1.md with their measured results",
+     "The main pieces of work and what each one measured",
      s_phase1),
-    ("Build", "Phase 2 groundwork: the first gold marts pass on real data",
-     "dbt on DuckDB over two real bus hours, report R2-01 (PR #22)",
+    ("Build", "Phase 2: gold marts that pass their quality checks",
+     "dbt on DuckDB; headline numbers from two real bus hours on 17 Nov",
      s_phase2),
-    ("Build", "Phase 3 first results: ghosts cluster on Busways routes, bunching peaks at 4 pm",
-     "Ghost tracker and bunching radar on two real service days, 22 and 23 "
-     "Nov 2026 (report R3-01)", s_phase3),
-    ("Build", "Two real examples behind the Phase 3 numbers",
-     "Monday 23 Nov 2026, from the replayed realtime feed (R3-01)",
+    ("Build", "Phase 3: ghosts cluster on five routes, bunching peaks at 4 pm",
+     "First results from two real service days, 22 and 23 Nov 2026", s_phase3),
+    ("Build", "Two real examples: a ghost route and a bunched pair",
+     "Monday 23 Nov 2026, from the replayed realtime feed",
      s_examples),
     ("Build", "Data dictionary: every column in every layer, from the code",
-     "39 tables and files, 530 columns (docs/14_data_dictionary.md)",
+     "Generated page: docs/14_data_dictionary.md",
      s_dictionary),
     ("Record", "What happened, day by day",
      "Every working day since the first poll on 16 November 2026 (UTC dates)", s_timeline),
@@ -1508,7 +1532,7 @@ h2{font-size:29px;line-height:1.15;margin:6px 0 4px;font-weight:700;
 .ft{display:flex;justify-content:space-between;border-top:1px solid
  var(--hair);padding:9px 0 13px;font-size:10.5px;color:var(--body)}
 .ft b{color:var(--ink)}
-h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
+h3{font-size:14px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .mt{margin-top:6px}
 .mut{color:var(--body);font-size:.9em}
 .chip{display:inline-block;font-size:10.5px;font-weight:700;
@@ -1670,8 +1694,8 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .kpi{border-top:2px solid #21918C;padding:8px 0 0}
 .kpi.red{border-top-color:#B23A2E}
 .kv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
-.kl{font-size:12.5px;font-weight:700}
-.kd{font-size:11.5px;color:var(--body);margin-top:2px}
+.kl{font-size:14px;font-weight:700}
+.kd{font-size:13px;color:var(--body);margin-top:2px}
 .next{background:var(--card);padding:var(--pad)}
 .next ul{list-style:none;padding:0;margin:0;display:flex;
  flex-direction:column;gap:9px}
@@ -1708,7 +1732,7 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .gt3 svg:first-child{width:26px;flex:none}
 .gt3 div{display:flex;flex-direction:column;min-width:0}
 .gt3 b{font-size:16px;line-height:1.2}
-.gt3 span{font-size:12px;color:var(--body);white-space:nowrap}
+.gt3 div span{font-size:12px;color:var(--body);white-space:nowrap}
 .gt3 > i{margin-left:auto;color:#2E6B66}
 .gt3{position:relative}.gt3 > .mk{position:absolute;left:-8px;top:-8px}
 .gate2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -1740,29 +1764,17 @@ ul.ipts li.gt::before{content:"✓";position:absolute;left:1px;top:0;
  color:#2E6B66;font-weight:700}
 .fix{background:#F7FAF9}
 /* outage */
-.strip{position:relative;height:46px;background:#F1F3F5;margin:22px 0 2px}
-.band{position:absolute;top:0;bottom:0;color:#fff;font-size:11px;
- font-weight:700;padding:6px;box-sizing:border-box;overflow:hidden}
-.band.hard{background:#B23A2E}
-.band.soft{background:repeating-linear-gradient(45deg,#E3B7B1 0 6px,
- #F3DCD8 6px 12px);color:#7A2820}
-.tk{position:absolute;top:-18px;font-size:10.5px;color:var(--body);
- transform:translateX(-50%%)}
-.tk::after{content:"";position:absolute;left:50%%;top:16px;height:50px;
- border-left:1px dashed #C3CAD1}
-.strip-cap{font-size:11px;color:var(--body)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .dl-flow{display:flex;align-items:stretch;gap:6px;margin:14px 0}
-.dl-card{flex:1;background:var(--card);padding:var(--pad);border-top:3px solid #2E6B66}
-.dl-name{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2E6B66}
-.dl-n{font-size:26px;font-weight:700;margin:2px 0 4px}
-.dl-card ul{margin:0;padding-left:0;list-style:none;font-size:12.5px;line-height:1.35}
+.dl-card{flex:1;background:var(--card);padding:var(--pad);border-top:4px solid;min-height:150px}
+.dl-name{font-size:15px;font-weight:700}
+.dl-n{font-size:30px;font-weight:700;margin:2px 0 8px}
+.dl-card ul{margin:0;padding-left:0;list-style:none;font-size:14.5px;line-height:1.45}
 .dl-arrow{align-self:center;color:#8A96A0;font-size:20px}
-.exs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.ex img{width:100%%;height:auto;display:block;border:1px solid var(--hair)}
-.ex h3{margin:12px 0 4px;font-size:16px}
-.ex p{margin:0;font-size:13.5px;color:#1B2430}
-.two.w64{grid-template-columns:1.75fr 1fr;flex:1}
+.exs{display:grid;grid-template-columns:1.62fr 1fr;gap:24px}
+.exi{overflow:hidden;background:#fff}.ex img{display:block}
+.ex h3{margin:0 0 10px;font-size:16px}.ex ul.ticks{margin-top:14px;font-size:15px}
+.two.w64{grid-template-columns:1.75fr 1fr;align-items:start}
 ul.ticks{margin:0;padding-left:18px;display:flex;flex-direction:column;
  gap:8px;font-size:14px}
 .box p{margin:0;font-size:14px}
@@ -1774,20 +1786,14 @@ ol.steps li{display:flex;gap:10px}
  align-items:center;justify-content:center}
 ol.steps.small .sn{background:#32658A}
 .resp ol{list-style:none;margin:0;padding:0;display:grid;
- grid-template-columns:repeat(5,1fr);gap:10px}
-.resp li{border-top:3px solid #825578;padding-top:6px;font-size:12.5px;
+ grid-template-columns:repeat(4,1fr);gap:16px}
+.resp li{border-top:3px solid #825578;padding-top:6px;font-size:14px;
  display:flex;flex-direction:column;gap:2px}
 .resp li b{color:#825578}
 .istrip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.ist{border-left:4px solid;padding:4px 12px;display:flex;
- align-items:center;gap:12px;font-size:13px;background:#F7F8F9}
-.ist b{font-size:30px}
-.imap{width:100%%;height:auto;display:block}
-.imap .ax{font-size:12px;fill:#5A6370;font-family:GS,sans-serif}
-.imap .lane{font-size:15px;font-weight:700;fill:#1B2430;font-family:GS,sans-serif}
-.imap .pill{font-size:12px;font-weight:700;font-family:GS,sans-serif}
-.imap .pilt{font-size:10.5px;fill:#1B2430;font-family:GS,sans-serif}
-.imap-wrap{flex:1;display:flex;align-items:flex-start}
+.ist{border-left:4px solid;padding:8px 14px;display:flex;
+ align-items:center;gap:14px;font-size:13px;line-height:1.35;background:var(--card)}
+.ist > b{font-size:32px}.ist span b{text-transform:capitalize;font-size:14px}
 .road{width:100%%;height:auto;display:block}
 .road .ax{font-size:13px;fill:#5A6370;font-family:GS,sans-serif}
 .road .axb{paint-order:stroke;stroke:#fff;stroke-width:4px;font-size:14px;fill:#1B2430;font-weight:700;font-family:GS,sans-serif}
@@ -1796,30 +1802,23 @@ ol.steps.small .sn{background:#32658A}
 .road .lane{font-size:15px;font-weight:700;fill:#1B2430;font-family:GS,sans-serif}
 .road .ev{font-size:13.5px;fill:#1B2430;font-family:GS,sans-serif}
 /* volume */
-.qrow{display:grid;grid-template-columns:130px 1fr;gap:10px;
- align-items:center;margin-bottom:18px;font-size:13.5px}
-.qt{position:relative;height:38px;background:#fff;border-right:2px solid
- #B23A2E}
-.qb{height:100%%;background:#3B528B}
-.qv{position:absolute;top:10px;font-size:13.5px;font-weight:700;
- white-space:nowrap}
-.qt.axis{height:14px;background:none;border:none;font-size:10.5px;
- color:var(--body)}
-.qt.axis span{position:absolute;transform:translateX(-50%%);
- white-space:nowrap}
-.qt.axis span:last-child{transform:translateX(-100%%)}
-.share{display:flex;height:40px;font-size:11.5px;font-weight:700;color:#fff}
+.share{display:flex;height:56px;font-size:13.5px;font-weight:700;color:#fff}
 .share div{display:flex;align-items:center;padding:0 8px;
  white-space:nowrap;overflow:hidden}
-.share div:first-child{background:#21918C}
-.share div:last-child{background:#5EC962;color:#1B2430}
+.share div:first-child{background:#33638D}
+.share div:last-child{background:#A9DB8B;color:#1B2430}
+.share .mk{margin-left:8px}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:auto auto auto auto;column-gap:16px}
+.ph.op{grid-row:span 4}.ph.op .pht{font-weight:400;font-size:17px;line-height:1.35}
+.ph.op .phg{font-size:15px}
+.play{margin-top:8px}.play ol.steps{display:grid;grid-template-columns:
+ repeat(5,minmax(0,1fr));gap:16px;font-size:14px;line-height:1.4}
 /* phase 1 */
 .box-mark{display:inline-flex;width:15px;height:15px;border:2px solid;
  align-items:center;justify-content:center;color:#fff;font-size:11px;
  font-weight:700}
-.tbl.p1{font-size:15px}.tbl.p1 td{padding:10px 8px}
-.tbl.p1.dense{font-size:13.5px}.tbl.p1.dense td{padding:6px 8px}
-.tbl.p1.tight{font-size:12.5px}.tbl.p1.tight td{padding:3px 8px}
+.tbl.p1{font-size:15px}.tbl.p1 td{padding:9px 8px;vertical-align:middle}
 /* decisions, prs */
 .decs{display:grid;grid-template-columns:repeat(3,1fr);
  grid-auto-flow:column;gap:2px 18px;

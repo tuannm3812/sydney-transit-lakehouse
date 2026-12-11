@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
       const issues = [];
       const scope = bd || s;
       scope.querySelectorAll('*').forEach(el => {
+        if (el.closest('.exi')) return; // a cropped picture, on purpose
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
         if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
