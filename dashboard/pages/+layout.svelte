@@ -463,6 +463,11 @@
 		color: var(--press);
 		font-variant-numeric: tabular-nums;
 	}
+	:global(.archive-list .what small) {
+		display: block;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
 	:global(.archive-list .flag) {
 		padding: 0.05rem 0.55rem;
 		border-radius: 999px;

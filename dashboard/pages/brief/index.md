@@ -18,6 +18,11 @@ select
     short_label,
     day_label,
     any_value(headline) filter (where section = 'summary') as headline,
+    -- one fact that tells the days apart: the route with most ghosts
+    any_value(headline) filter (
+        where section = 'ghosts' and item = 1
+        and headline <> 'No route stood out for ghost trips'
+    ) as ghost_lead,
     count(*) filter (
         where section = 'quality' and headline <> 'No data-quality flags'
     ) as flags
@@ -53,7 +58,7 @@ where day = (select max(day) from transit.briefs)
 <p class="caption">Every service day the site publishes keeps its brief. When a day is rebuilt with a fix, its brief is rewritten with the corrected numbers.</p>
 <ol class="archive-list">
 {#each days as d}
-<li><a href="/brief/{d.day}"><span class="when">{d.short_label}</span><span class="what">{d.headline}</span>{#if d.flags > 0}<span class="flag">{d.flags} {d.flags === 1 ? 'flag' : 'flags'}</span>{/if}</a></li>
+<li><a href="/brief/{d.day}"><span class="when">{d.short_label}</span><span class="what">{d.headline}{#if d.ghost_lead}<small>Most ghosts: {d.ghost_lead}</small>{/if}</span>{#if d.flags > 0}<span class="flag">{d.flags} {d.flags === 1 ? 'flag' : 'flags'}</span>{/if}</a></li>
 {/each}
 </ol>
 </section>

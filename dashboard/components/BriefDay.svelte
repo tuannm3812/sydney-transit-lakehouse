@@ -74,7 +74,7 @@
 				{/each}
 			</ol>
 		{/if}
-		<a class="brief-more" href="/quality">Every check of the latest build</a>
+		<a class="brief-more" href="/quality">{newer ? 'The data quality page' : 'Every check of the latest build'}</a>
 	</section>
 
 	{#if newer || older}
@@ -140,6 +140,10 @@
 	}
 	.brief-more {
 		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--press);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 	.brief-pager {
 		display: grid;
