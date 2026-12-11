@@ -9,12 +9,12 @@ appearance:
   switcher: true
 
 theme:
-  # Site colours follow the project decks (DESIGN.md here): a slate
-  # ink, the deck's blue for links and controls, its teal for "done"
-  # states, and a faint blue-grey ground. Data colours are below.
+  # Site colours (Mike, 12 Dec): the ghost violet for links, controls
+  # and the brand; Viridis for amounts; TfNSW colours for modes; amber
+  # only as a highlight. Teal stays for "done" states. Data colours below.
   colors:
-    primary: { light: "#32658A", dark: "#86B4D8" }
-    primary-content: { light: "#FFFFFF", dark: "#0E1A23" }
+    primary: { light: "#482677", dark: "#B48FD9" }
+    primary-content: { light: "#FFFFFF", dark: "#16212A" }
     accent: { light: "#2E6B66", dark: "#7CC3BB" }
     accent-content: { light: "#FFFFFF", dark: "#0E1A23" }
     base-100: { light: "#FFFFFF", dark: "#0F171E" }
@@ -23,7 +23,7 @@ theme:
     base-heading: { light: "#14222D", dark: "#EEF3F6" }
     base-content: { light: "#2A3843", dark: "#D3DDE4" }
     base-content-muted: { light: "#5B6A76", dark: "#94A4B0" }
-    info: { light: "#32658A", dark: "#86B4D8" }
+    info: { light: "#482677", dark: "#B48FD9" }
     info-content: { light: "#FFFFFF", dark: "#0E1A23" }
     positive: { light: "#2E6B66", dark: "#7CC3BB" }
     positive-content: { light: "#FFFFFF", dark: "#0E1A23" }
@@ -33,7 +33,7 @@ theme:
     negative-content: { light: "#FFFFFF", dark: "#0E1A23" }
   colorPalettes:
     default:
-      light: ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725",
+      light: ["#440154", "#3b528b", "#21918c", "#5ec962", "#b5de2b",
               "#482878", "#31688e", "#35b779"]
       dark: ["#fde725", "#5ec962", "#21918c", "#3b528b", "#b5de2b",
              "#6ece58", "#26828e", "#482878"]
@@ -44,7 +44,8 @@ theme:
       dark: ["#3b528b", "#21918c", "#5ec962", "#fde725"]
   colorScales:
     default:
-      light: ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"]
+      # Light mode stops at #b5de2b: Viridis's last yellow vanishes on white.
+      light: ["#440154", "#3b528b", "#21918c", "#5ec962", "#b5de2b"]
       dark: ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"]
 
 plugins:

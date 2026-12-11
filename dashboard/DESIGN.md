@@ -41,6 +41,24 @@ Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter a
 6. Every page with data carries an `.edition` line under the lede: the days covered and a link to how trips are classified (on Quality, the build time in Sydney time).
 7. Filters sit together under the lede with a `.caption` saying what they apply to. Supporting tables, exact rules and full audit lists go in `<details>`, so the page reads top-down without them.
 
+## Report card and analyst pages (11 Dec 2026)
+
+Mike chose a mix of two sample layouts: a report card for the home page and an analyst console for Ghost trips and Bunching.
+
+- **Home (report card):** the question with its answer as the heading (worked out from the data: "Almost always." at 98% or more, and the worst mode named when it ran under 97%), one teal verdict panel (the share that ran, the other trips broken down, the worst mode's finding), a mode table with one square per service day (reversed Viridis, six fixed steps of trips cancelled or flagged per 1,000 checked), then three findings whose headings state the result: the worst day, the weekday bus bunching peak, the route that bunched most. The fine print and definitions sit in one "How to read these numbers" disclosure.
+- **Analyst pages:** the filters in one `.toolbar`, a `.figures` row whose cards carry a trend line per service day (`.spark`, an inline SVG), and charts in a `.grid2` two-column grid that stacks below 860 px.
+- Charts drawn in HTML (`.columns`, `ol.bars`) are for small fixed sets (days in the edition, the top six routes); anything a reader filters stays an Evidence chart.
+
+## Progress deck alignment (12 Dec 2026, Sydney)
+
+Mike asked for the dashboard to follow the progress deck's design (`decks/progress/DESIGN.md`), the way large design systems keep one spacing grid, one type scale and colour that always means something.
+
+- **Chapters.** Each page is a chapter with a number and colour, as in the deck: Overview slate `#526174`, Ghost trips plum `#825578`, Bunching radar blue `#32658A`, Map replay ochre `#896521`, Data quality teal `#2E6B66`, About grey `#7A858F`. A section tracker (numbered cells with a rule above, the current one thick on a pale fill) opens every page; the colour also marks the eyebrow and the top rule of every figure card (`--chapter`, set in `+layout.svelte`).
+- **Ink and cards** use the deck values (`--ink #1B2430`, `--muted #5A6370`, `--line #D8DEE3`, `--ground #F4F5F6`); cards are square with a 3 px top rule.
+- **Colour with a meaning.** Amber `--amber` marks the one value to look at (the worst day's bar, the worst mode's row); teal stays for passed checks only; red is for markers and failures; data stays Viridis or TfNSW mode colours.
+- **Takeaway band** (deck `.tkb`): pale yellow with a gold left rule, a "Takeaway" label and red numbered markers, every sentence worked out from the data. One per page, under the headline figures.
+- **The ghost** from the deck (22 × 24, filled for never seen, outlined for vanished) marks the Ghost trips eyebrow, its figures and its page card.
+
 ## Tables and charts
 
 - Tables lead with the outcome: the thing being judged, then the share flagged, then counts, then context columns (mode, operator, ids). Plain-English column titles, no `colorScale` on shares.
@@ -54,3 +72,30 @@ Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter a
 - Status shows in form and words, not colour alone: the Quality page opens with one notice, ochre when checks need review (linking to them) and teal `.notice.ok` when all passed.
 - A skip link to the main article, a visible focus outline on everything you can press, and underlined links in running text.
 - The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-074), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.
+
+## Palette and type (12 Dec 2026, Sydney)
+
+Mike chose a violet + Viridis palette and a Google research-page pass
+(after DeepMind's SIMA 2 post and the CROSSBOW project page).
+
+- **Brand and anything you press: ghost violet**, #482677 light,
+  #B48FD9 dark, #EDE7F6 pale. It is Viridis's second step, so the brand
+  and the charts are one family. Every page uses it; the per-page
+  chapter colours are retired on the site (the progress deck keeps
+  them).
+- **Amounts: Viridis.** In light mode the scale stops at #B5DE2B,
+  because #FDE725 vanishes on white; dark mode keeps the full scale.
+- **Modes: TfNSW mode colours**, as before.
+- **Amber #D98E04 only as "look at this one"** on grey or violet
+  figures, never on a Viridis chart. Teal only for "passed".
+- **One meaning per chart:** violet means ghosts in a figure, so a ghost
+  chart doesn't also use Viridis's violet end for "low".
+- **Type: Google Sans Flex** (SIL OFL, latin subset 400/500/700 in
+  static/fonts). Body text 500, headings 500 with -0.02em tracking,
+  text column 720 px, figures full width.
+- **Menu:** a sticky row of pills under the top bar. Evidence's `<main>`
+  has `overflow-x: hidden`, which breaks sticky; the layout sets it to
+  `clip` with `min-width: 0`.
+- **Top bar is solid** (Evidence's default is 90% white with a blur,
+  which let content show through). Footer holds only the disclaimer,
+  source link and credits.
