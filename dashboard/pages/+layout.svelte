@@ -18,6 +18,18 @@
 	];
 	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
 	$: current = chapters.find((c) => c.path === here) ?? chapters[0];
+
+	// On a phone the tracker scrolls sideways: bring the current page's
+	// cell into view without moving the page itself.
+	function showIfCurrent(node, on) {
+		const show = (yes) => {
+			if (yes && node.parentElement) {
+				node.parentElement.scrollLeft = Math.max(0, node.offsetLeft - 16);
+			}
+		};
+		show(on);
+		return { update: show };
+	}
 </script>
 
 <!--
@@ -42,7 +54,7 @@
 	<div slot="content" class="chapter" style="--chapter-light: {current.ink}; --chapter-dark: {current.dark}; --chapter-pale: {current.pale}">
 		<nav class="tracker" aria-label="Sections">
 			{#each chapters as c, i}
-				<a href={c.path} class:on={c === current} aria-current={c === current ? 'page' : undefined}
+				<a href={c.path} class:on={c === current} use:showIfCurrent={c === current} aria-current={c === current ? 'page' : undefined}
 					style="--cl: {c.ink}; --cd: {c.dark}; --p: {c.pale}" title={c.name}><span class="n">{i + 1}</span><span class="t">{c.name}</span></a>
 			{/each}
 		</nav>
@@ -521,7 +533,7 @@
 	}
 	:global(table.modes th:first-child),
 	:global(table.modes td:first-child) {
-		padding-left: 0;
+		padding-left: 10px;
 	}
 	:global(table.modes th:last-child),
 	:global(table.modes td:last-child) {
@@ -938,7 +950,7 @@
 	:global(.markdown .table-container th),
 	:global(.markdown .table-container td) {
 		font-size: 14px;
-		padding: 8px 12px 8px 8px !important;
+		padding: 5px 8px !important;
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */

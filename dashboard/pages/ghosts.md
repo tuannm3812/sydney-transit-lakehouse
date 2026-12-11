@@ -274,7 +274,7 @@ order by flagged desc, flagged_share desc
 <details>
   <summary>Full route details</summary>
 
-<DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=25 search=true>
+<DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=10 search=true>
   <Column id=route title="Route" />
   <Column id=mode_name title="Mode" />
   <Column id=region title="Region" />
@@ -312,7 +312,7 @@ group by all
 order by trips_checked desc
 ```
 
-<DataTable data={operators} emptySet=pass emptyMessage="No operator has checked trips in this selection" rows=20 sortable=false>
+<DataTable data={operators} emptySet=pass emptyMessage="No operator has checked trips in this selection" rows=10 sortable=false>
   <Column id=operator title="Operator" wrap=true />
   <Column id=flagged_share title="Share flagged" fmt=pct2 />
   <Column id=flagged title="Flagged" fmt=num0 />
@@ -346,7 +346,7 @@ where mode_name like '${inputs.mode.value}'
 order by service_date desc, due
 ```
 
-<DataTable data={trips} emptySet=pass emptyMessage="No flagged trips for this selection" rows=25 search=true sortable=false>
+<DataTable data={trips} emptySet=pass emptyMessage="No flagged trips for this selection" rows=10 search=true sortable=false>
   <Column id=route title="Route" />
   <Column id=due title="Due" />
   <Column id=kind title="Kind" />

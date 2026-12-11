@@ -82,7 +82,8 @@ select distinct mode_name from transit.bunching_hotspots order by mode_name
 select
     service_date,
     strftime(service_date, '%-d/%-m') as service_day,
-    count(*) as bunches
+    count(*) as bunches,
+    count(distinct mode || ':' || region || ':' || route_id) as routes
 from transit.bunching_events
 where day_type like '${inputs.day_type.value}'
     and mode_name like '${inputs.mode.value}'
@@ -105,6 +106,18 @@ select
 from transit.bunching_by_hour
 where day_type like '${inputs.day_type.value}'
     and mode_name like '${inputs.mode.value}'
+```
+
+```sql bunch_hours
+select
+    local_hour,
+    case when sum(headways) >= 50
+        then sum(bunched) / sum(headways) else 0 end as bunched_share
+from transit.bunching_by_hour
+where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
+group by local_hour
+order by local_hour
 ```
 
 ```sql bunch_peak
@@ -131,7 +144,8 @@ limit 1
   <div class="figure">
     <span class="label">Routes with a bunch</span>
     <span class="value"><Value data={bunch_sel} column=routes fmt=num0 /></span>
-    <span class="note">in the selection</span>
+    <span class="note">routes bunching, by service day</span>
+    {#if bunch_sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(bunch_daily, 'routes')} /></svg>{/if}
   </div>
   <div class="figure">
     <span class="label">Gaps bunched</span>
@@ -142,7 +156,8 @@ limit 1
   <div class="figure">
     <span class="label">Worst hour</span>
     <span class="value">{bunch_peak[0].hour_label}</span>
-    <span class="note"><Value data={bunch_peak} column=bunched_share fmt=pct1 /> of its gaps bunched</span>
+    <span class="note"><Value data={bunch_peak} column=bunched_share fmt=pct1 /> of its gaps bunched, the most of any hour</span>
+    <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(bunch_hours, 'bunched_share')} /></svg>
   </div>
   {/if}
 </div>
@@ -224,7 +239,7 @@ order by bunched_gaps desc
 <details>
   <summary>The map as a table</summary>
 
-<DataTable data={spots} rows=15 search=true sortable=false emptySet=pass emptyMessage="No stop has ten gaps and three bunched in this selection">
+<DataTable data={spots} rows=10 search=true sortable=false emptySet=pass emptyMessage="No stop has ten gaps and three bunched in this selection">
   <Column id=stop_name title="Stop" wrap=true />
   <Column id=route title="Route" />
   <Column id="Bunched share" fmt=pct1 />
@@ -334,7 +349,7 @@ order by bunches desc
 
 Ranked by how many bunches were detected, so busy routes rank higher: a count of events, not a reliability league table. Search finds any route.
 
-<DataTable data={routes} emptySet=pass emptyMessage="No bunches for this selection" rows=15 search=true sortable=false>
+<DataTable data={routes} emptySet=pass emptyMessage="No bunches for this selection" rows=10 search=true sortable=false>
   <Column id=route title="Route" />
   <Column id=bunches title="Bunches" fmt=num0 />
   <Column id=median_stops_together title="Median stops bunched" fmt=num0 />
@@ -364,7 +379,7 @@ where day_type like '${inputs.day_type.value}'
 order by service_date desc, from_time
 ```
 
-<DataTable data={events} emptySet=pass emptyMessage="No bunches for this selection" rows=25 search=true sortable=false>
+<DataTable data={events} emptySet=pass emptyMessage="No bunches for this selection" rows=10 search=true sortable=false>
   <Column id=route title="Route" />
   <Column id=from_time title="From" />
   <Column id=stops_bunched title="Stops bunched" fmt=num0 />
