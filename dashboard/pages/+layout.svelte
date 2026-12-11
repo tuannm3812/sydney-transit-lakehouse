@@ -1038,6 +1038,7 @@
 	:global(.key-dot.ran) { background: #c9d4de; }
 	:global(.key-dot.cancelled) { background: var(--amber); }
 	:global(.hero-key .ghost) { color: var(--ghost); }
+	:global(html[data-theme='dark'] .hero-key .ghost) { color: #b48fd9; }
 
 	:global(.bento) {
 		display: grid;

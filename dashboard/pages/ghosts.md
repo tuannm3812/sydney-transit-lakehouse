@@ -278,7 +278,7 @@ order by flagged desc, flagged_share desc
   <Column id=flagged title="Flagged" fmt=num0 />
   <Column id=trips_checked title="Checked" fmt=num0 />
   <Column id=days_label title="Days flagged" align=right />
-  <Column id=operator title="Operator" wrap=true />
+  <Column id=operator title="Operator" />
 </DataTable>
 
 <details>

@@ -331,24 +331,48 @@ order by hour
 ## Routes that bunch most
 
 ```sql routes
+with ev as (
+    select
+        mode, mode_name,
+        upper(region[1]) || region[2:] as region_label,
+        region,
+        route_id,
+        route_short_name as route,
+        count(*) as bunches,
+        median(stops_bunched) as median_stops_together,
+        median(min_gap_s) / 60 as median_closest_gap_min,
+        median(scheduled_gap_s) / 60 as median_timetabled_gap_min
+    from transit.bunching_events
+    where day_type like '${inputs.day_type.value}'
+        and mode_name like '${inputs.mode.value}'
+    group by all
+),
+gaps as (
+    -- share of the route's measured gaps that were bunched (stops with
+    -- three or more gaps and a known position, as on the map)
+    select mode, region, route_id,
+        sum(bunched) / nullif(sum(headways), 0) as bunched_share
+    from transit.bunching_hotspots
+    where day_type like '${inputs.day_type.value}'
+        and mode_name like '${inputs.mode.value}'
+    group by all
+)
 select
-    mode_name,
-    upper(region[1]) || region[2:] as region,
-    route_id,
-    route_short_name as route,
-    count(*) as bunches,
-    median(stops_bunched) as median_stops_together,
-    median(min_gap_s) / 60 as median_closest_gap_min,
-    median(scheduled_gap_s) / 60 as median_timetabled_gap_min,
-    count(distinct service_date) as days_bunched,
-    '/modes/' || case mode_name when 'Bus' then 'bus' when 'Trains' then 'train'
+    ev.mode_name,
+    ev.region_label as region,
+    ev.route_id,
+    ev.route,
+    ev.bunches,
+    gaps.bunched_share,
+    ev.median_stops_together,
+    ev.median_closest_gap_min,
+    ev.median_timetabled_gap_min,
+    '/modes/' || case ev.mode_name when 'Bus' then 'bus' when 'Trains' then 'train'
         when 'Metro' then 'metro' when 'Light rail' then 'lightrail'
         when 'Ferries' then 'ferry' else 'bus' end || '.png' as mode_icon
-from transit.bunching_events
-where day_type like '${inputs.day_type.value}'
-    and mode_name like '${inputs.mode.value}'
-group by all
-order by bunches desc
+from ev
+left join gaps using (mode, region, route_id)
+order by ev.bunches desc
 ```
 
 Ranked by how many bunches were detected, so busy routes rank higher: a count of events, not a reliability league table. Search finds any route.
@@ -357,7 +381,7 @@ Ranked by how many bunches were detected, so busy routes rank higher: a count of
   <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=route title="Route" />
   <Column id=bunches title="Bunches" fmt=num0 contentType=bar barColor="#bcd0e2" />
-  <Column id=days_bunched title="Days with a bunch" fmt=num0 />
+  <Column id=bunched_share title="Gaps bunched" fmt=pct1 />
   <Column id=median_stops_together title="Median stops bunched" fmt=num0 />
   <Column id=median_closest_gap_min title="Median closest gap, min" fmt=num1 />
   <Column id=median_timetabled_gap_min title="Median planned gap, min" fmt=num1 />
