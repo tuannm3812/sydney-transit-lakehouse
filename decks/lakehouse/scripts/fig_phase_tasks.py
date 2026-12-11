@@ -22,7 +22,7 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Serving',['+Public dashboard, live 10 Dec','Gold marts by 04:00'])],
       'Ghost flags hand-checked on 20 trips'),
     ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',True,[
-      ('Analyst',['+Text-to-SQL CLI','+Guardrails','+30-question eval set','Eval on real data']),
+      ('Analyst',['+Text-to-SQL CLI','+Guardrails','+30-question eval set','+Eval on real data']),
       ('Launch',['README, final report','2-minute demo video','Portfolio card, post'])],
       'One story across every product; 30 days of disk')]
 TEAL='#2E6B66'

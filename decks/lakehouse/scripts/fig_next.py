@@ -20,7 +20,7 @@ STEPS=[
  ('Ops before launch','engineering','11 to 13 Dec',BLUE,'Disk headroom and the last live-gate checks',
   [('todo','Measure the host disk'),('todo','Weekday peak latency'),('todo','Alerts and crons checked')]),
  ('Ask the network','psychology','11 to 16 Dec',BLUE,'Claude answers in SQL over the public data',
-  [('done','CLI analyst, read-only'),('done','30-question eval written'),('todo','Eval scored on real data')]),
+  [('done','CLI analyst, read-only'),('done','30-question eval written'),('done','Eval: 18, 28, then 30 of 30')]),
  ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and demo tell one story',
   [('done','Dashboard live since 10 Dec'),('todo','README and final report'),('todo','Demo video, portfolio card')]),
  ('Pick the long-term host','cloud','By end of Jan 2027',GREY,'AWS credits end in early March 2027',

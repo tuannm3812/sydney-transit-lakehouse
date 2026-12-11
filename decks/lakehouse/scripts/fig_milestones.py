@@ -69,7 +69,7 @@ ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','pl
 # Products and AI
 ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
-ms(3,3,34/7,1,'Text-to-SQL analyst','CLI built; eval next','Applied AI','run',('LLM','text-to-SQL','eval set'))
+ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','run',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Write-up, launch','demo, portfolio',None,'plan',('write-up','demo video'))
 d.rounded_rectangle([hx-8,BOT+8,hx+290,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx+2,BOT+13)
 d.text((hx+38,BOT+15),'We are here, 11 Dec',font=f(24,True),fill='white')

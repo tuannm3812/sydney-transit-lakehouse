@@ -473,3 +473,8 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Phase 4 gate: one story across dashboard, README, report and demo; 30 days of disk on launch day (slides 15, 31, 37) | docs/15_phase4.md "Launch bar" (PR 90); replaces the plan's 80% eval bar, which D-089 does not set |
 | Dashboard live since 10 Dec, free plan, publish 01:00 UTC, rebuild 13:00 Sydney, 7 replay days (slide 22) | STATUS.md Phase 3 at 2f4453b; D-086; .github/workflows/dashboard-deploy.yml (02:00 UTC = 13:00 Sydney in summer time); dashboard/README.md §Deploy |
 | Train feed carries Sydney Trains and NSW TrainLink intercity lines (operator NSW Trains); TrainLink regional feed not collected (slide 6 note) | docs/7_data_model.md ("NSW TrainLink is configured but off"); O-03 docs/10_incidents.md; R3-02 and I-41 (Central Coast & Newcastle trains in the Sydney Trains feed); analyst eval q16 (PR 90) |
+| Analyst eval 18, then 28, then 30 of 30; tuned on these questions (slides 3, 9, 15, 23, 28, 32, 38) | main 57d37ea: docs/reports/analyst-eval-20261210.md (18, b42be3b), analyst-eval-20261210-rerun.md (28, b8677c8), analyst-eval-20261211.md (30, 772333a); docs/15_phase4.md §2 ("quote all three"; held-out set is the honest next measure) |
+| Run 1 misses: 10 top-5 lists, 3 reference bugs (slide 23) | docs/15_phase4.md §2 at 57d37ea |
+| 98.8%, 296,152 of 299,802, 3,650; passenger question declined (slide 23) | analyst-eval-20261211.md q03 and q29 answers |
+| Guardrails: read-only, public extract only, 200 rows, 20 s (slide 23) | D-089 at 57d37ea |
+| 88 decisions logged, to 11 Dec (slide 51) | docs/3_decisions.md at 57d37ea: D-001 to D-089, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 88) |

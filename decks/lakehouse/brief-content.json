@@ -133,7 +133,7 @@
             {
               "title": "Live findings",
               "from": "findings",
-              "through": "dashboard"
+              "through": "analyst"
             },
             {
               "title": "Risks",
@@ -171,7 +171,7 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 11 December 2026:** Phase 0 to 3 gates passed; the public dashboard is live; the analyst is built",
+      "subtitle": "**Status 11 December 2026:** Phase 0 to 3 gates passed; the dashboard is live; the analyst scored 18, 28, then 30 of 30",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
       "findings": [
@@ -212,7 +212,7 @@
           }
         }
       ],
-      "next": "Phase 4: score the text-to-SQL analyst on its 30-question eval, then launch (about 20 Dec).",
+      "next": "Phase 4: README, final report and demo, then launch (about 20 Dec).",
       "question": "What is the project, in one page?",
       "notes": {
         "purpose": "Give the whole project on one page.",
@@ -228,7 +228,8 @@
           "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture.",
           "10 Dec: branch claude/project-thread-7qieiv 867803c (main 2c7c236 with PRs 79 and 85): public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev on Cloudflare Pages' free plan (D-086), built daily from the public S3 copy after the 01:00 UTC publish; edition 29 Nov to 9 Dec with 7 replay days (STATUS.md, docs/12_phase3.md item 8).",
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md",
@@ -574,7 +575,7 @@
       "title": "What this project proves, milestone by milestone",
       "image": {
         "path": "assets/project/milestones.png",
-        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December with 20 ghosts hand-checked, Phase 4 and launch about 20 December, now current. Four lanes by work type and a We are here marker at 11 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November, Phase 1 gate passed; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages. Running: the text-to-SQL analyst, its command-line tool built and its eval next. Planned: the public quality page, the long-term host by March, and the write-up and launch. Each milestone lists its tools, ticked when in use."
+        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December with 20 ghosts hand-checked, Phase 4 and launch about 20 December, now current. Four lanes by work type and a We are here marker at 11 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November, Phase 1 gate passed; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages. Running: the text-to-SQL analyst, its eval at 18, then 28, then 30 of 30. Planned: the public quality page, the long-term host by March, and the write-up and launch. Each milestone lists its tools, ticked when in use."
       },
       "caption": "",
       "question": "What does the project prove to a hiring manager?",
@@ -590,7 +591,8 @@
           "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture.",
           "10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).",
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md",
@@ -914,7 +916,8 @@
           "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture.",
           "10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).",
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md",
@@ -928,7 +931,7 @@
       },
       "image": {
         "path": "assets/project/phased-plan-wide.png",
-        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work now runs in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 11 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval, report and demo; gate: one story across every product and 30 days of disk; the analyst is built, its eval is next, launch about 20 December."
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work now runs in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 11 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval, report and demo; gate: one story across every product and 30 days of disk; the analyst's eval scored 18, then 28, then 30 of 30, launch about 20 December."
       },
       "source_in_notes": true
     },
@@ -1338,6 +1341,60 @@
       }
     },
     {
+      "id": "analyst",
+      "layout": "figure_evidence",
+      "section": "Tracker",
+      "topic": "Live findings",
+      "accent": "ochre",
+      "source_in_notes": true,
+      "title": "Ask the network: the analyst went from 18 to 30 of 30 on its eval",
+      "subtitle": "Claude writes read-only DuckDB SQL over the public extract; graded by execution match on 30 Nov to 6 Dec data; no public endpoint at launch",
+      "question": "Can a reader ask the data a question in plain words and trust the answer?",
+      "figures": [
+        {
+          "id": "an",
+          "path": "assets/project/analyst-eval.png",
+          "title": "",
+          "alt": "Left: three eval runs on the same 30 questions over 30 November to 6 December data. Run 1, strict: 18 of 30; most misses were the right top row returned as a top-5 list (10), plus 3 reference bugs. Run 2: 28 of 30 after fixing the reference bugs and asking the answer query to return only the rows it states. Run 3: 30 of 30 after the Codex review fixes. A warning box: tuned on these 30 questions, so 30 of 30 is not a held-out score; a fresh question set is the honest next measure. Right: two real answers. Asked what share of judged trips ran over the week, the analyst answers about 98.8%, 296,152 of 299,802 trips over 7 service days, the other 3,650 cancelled or ghosts, with one query; guardrails read-only SQL, public data only, 200 rows and 20 s. Asked how many passengers rode the 333, it declines: the data has no passenger figures, and Opal tap-on data would be needed."
+        }
+      ],
+      "annotations": [
+        {
+          "figure": "an",
+          "x": 0.4,
+          "y": 0.03,
+          "title": "Three runs, same questions",
+          "text": "**18**, then **28**, then **30 of 30**: each run fixed what the last one exposed."
+        },
+        {
+          "figure": "an",
+          "x": 0.93,
+          "y": 0.3,
+          "title": "One query behind each answer",
+          "text": "The answer cites the **one query** that produced it, and that query must run."
+        },
+        {
+          "figure": "an",
+          "x": 0.93,
+          "y": 0.82,
+          "title": "Says when it can't answer",
+          "text": "The data has no ridership, so it **declines** instead of guessing."
+        }
+      ],
+      "caption": "",
+      "takeaway": "Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next.",
+      "notes": {
+        "purpose": "Show the third product, the analyst, with an honest reading of its score.",
+        "script": [
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
+          "Answers quoted, shortened, from analyst-eval-20261211.md q03 and q29. Model claude-opus-5-5, effort medium (D-089). q16 (NSW Trains vs Sydney Trains) is kept out of the demo. Drawn by scripts/fig_analyst.py."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
+    },
+    {
       "id": "risks",
       "layout": "figure_evidence",
       "section": "Tracker",
@@ -1538,7 +1595,7 @@
       "id": "next",
       "layout": "full_width_figure",
       "section": "Ideas",
-      "title": "Next: ops checks, the analyst's eval, then launch about 20 December",
+      "title": "Next: ops checks, the README and report, then launch about 20 December",
       "subtitle": "Order from the Phase 4 launch checklist; the long-term host can wait until January",
       "accent": "slate",
       "question": "What happens next?",
@@ -1558,7 +1615,8 @@
           "7 Dec: main 4343aac. Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02 docs/reports/phase2-gate-20261207.md, evidence docs/reports/gold-gate-20261206.json): service days Mon 30 Nov to Sun 6 Dec green, 7 in a row; 7 of 8 closed days green (29 Nov failed metro capture 83.16% before the streak); 5 modes checked every day; 49 warnings, none a failure; 6 Dec green with the 6 Dec TfNSW outage bridged under D-081 (D-037 allowance). Trains (D-080, PR 72; docs/reports/train-schedule-agree-20261206.md): 30 Nov to 5 Dec, 242 of the 244 train arrivals carrying the feed's own scheduled time came from runs the feed showed as REPLACEMENT or CANCELED, so timetable agreement is judged on never-altered runs only. Cancelled trains (I-35, PR 75 a2eba96): 4 cancelled train trips read as never seen (1 on 1 Dec, 3 on 3 Dec) from a stray 01:00 row; fixed, gold rebuilt. I-36 (PR 76): gate keeps each day's capture.",
           "10 Dec: branch claude/project-thread-7qieiv 867803c (main 2c7c236 with PRs 79 and 85): public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev on Cloudflare Pages' free plan (D-086), built daily from the public S3 copy after the 01:00 UTC publish; edition 29 Nov to 9 Dec with 7 replay days (STATUS.md, docs/12_phase3.md item 8). Step 2's cancelled-trains tick moved to the Phase 3 plan slide, which keeps it.",
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md). Step 1 (Phase 2 gate, passed 7 Dec) dropped from this slide; it stays on the phase slides. Step 3 items from STATUS.md Phase 3: live radar and portfolio link still open.",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md",
@@ -1576,7 +1634,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/next-steps.png",
-        "alt": "Four steps in order. 1, 11 to 13 December, now: ops before launch, disk headroom and the last live-gate checks; still to do: measure the host disk, weekday peak latency, and check alerts and crons. 2, 11 to 16 December, now: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst and the 30-question eval; still to do: score the eval on real data. 3, about 20 December, next: launch, with the dashboard, README, final report and demo telling one story; in hand: dashboard live since 10 December; still to do: README and final report, demo video and portfolio card. 4, by end of January 2027, later: pick the long-term host, as AWS credits end in early March 2027; in hand: the light worker stays in production; still to do: price AWS or Hetzner in January."
+        "alt": "Four steps in order. 1, 11 to 13 December, now: ops before launch, disk headroom and the last live-gate checks; still to do: measure the host disk, weekday peak latency, and check alerts and crons. 2, 11 to 16 December, now: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and demo telling one story; in hand: dashboard live since 10 December; still to do: README and final report, demo video and portfolio card. 4, by end of January 2027, later: pick the long-term host, as AWS credits end in early March 2027; in hand: the light worker stays in production; still to do: price AWS or Hetzner in January."
       }
     },
     {
@@ -1690,7 +1748,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase-tasks-draft.png",
-        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table built; public quality page planned); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails and the 30-question eval set built; eval on real data planned), launch (README and final report, 2-minute demo video, portfolio card and post, planned); gate: one story across every product, with 30 days of disk."
+        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table built; public quality page planned); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README and final report, 2-minute demo video, portfolio card and post, planned); gate: one story across every product, with 30 days of disk."
       },
       "notes": {
         "purpose": "Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.",
@@ -1699,7 +1757,8 @@
           "Source: project plan §Architecture and stack, §Data model, §Phased plan, §Portfolio deliverables; repo D-015 and D-020.",
           "10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).",
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md"
@@ -1897,20 +1956,21 @@
       "topic": "Later phases",
       "accent": "slate",
       "header_style": "appendix",
-      "title": "Phase 4 is under way: the analyst is built, launch about 20 December",
+      "title": "Phase 4 is under way: the analyst is scored, launch about 20 December",
       "subtitle": "Launch checklist by part, status at 11 December 2026; the gate is one consistent story, not a single score",
       "question": "What does this phase involve, task by task?",
       "caption": "",
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase4-plan.png",
-        "alt": "Phase 4 plan, building, launch about 20 December, status at 11 December. Ops: disk headroom, measuring the host and keeping recent silver on disk with the rest replayable from S3; weekday peak latency, a Monday 7 to 10 am check; alerts and crons checked once more; all still to do. Analyst: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract, built; the 30-question eval graded by execution match on the 30 November to 6 December week, built; the eval scored on real data with the result in the final report, still to do; a demo video with no public endpoint at launch, still to do. Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; a first-visitor pass on desktop and phone, light and dark, and links to the analyst demo, repo, final report and data dictionary, still to do. Launch: README rewrite, final report R4-01, decks and poster, demo and portfolio card about 20 December, all still to do. Gate: dashboard, README, report and demo tell one story, with 30 days of disk on launch day."
+        "alt": "Phase 4 plan, building, launch about 20 December, status at 11 December. Ops: disk headroom, measuring the host and keeping recent silver on disk with the rest replayable from S3; weekday peak latency, a Monday 7 to 10 am check; alerts and crons checked once more; all still to do. Analyst: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract, built; the 30-question eval graded by execution match on the 30 November to 6 December week, built; the eval on real data, 18, then 28, then 30 of 30 after fixes and tuned on these questions, done; a demo video with no public endpoint at launch, still to do. Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; a first-visitor pass on desktop and phone, light and dark, and links to the analyst demo, repo, final report and data dictionary, still to do. Launch: README rewrite, final report R4-01, decks and poster, demo and portfolio card about 20 December, all still to do. Gate: dashboard, README, report and demo tell one story, with 30 days of disk on launch day."
       },
       "notes": {
         "purpose": "Show what Phase 4 holds and what is already done.",
         "script": [
           "Status chips follow docs/15_phase4.md on PR 90: built and tested means merged code or passing CI on the PR branch.",
-          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar."
+          "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md"
@@ -2430,8 +2490,8 @@
       "section": "Appendix",
       "topic": "Decisions, risks",
       "accent": "ochre",
-      "title": "87 decisions logged; the long-term host is the one still open",
-      "subtitle": "Logged in the repo's docs/3_decisions.md, to 10 December 2026",
+      "title": "88 decisions logged; the long-term host is the one still open",
+      "subtitle": "Logged in the repo's docs/3_decisions.md, to 11 December 2026",
       "question": "What still needs deciding?",
       "notes": {
         "purpose": "Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.",
@@ -2445,7 +2505,8 @@
           "3 Dec: main 0c45b2c. D-069 to D-073: nightly gold build at 23:30 UTC with the Phase 2 gate check after it (D-069, D-072), 2 GB swap (D-070), radar medians (D-071), left_early stops (D-073). STATUS ticks the nightly build. Decisions D-001 to D-073, no D-050: 72.",
           "7 Dec: PR 73 (5006c9f): decisions D-001 to D-083, no D-050: 82.",
           "10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).",
-          "10 Dec: main 6c67d43 (PR 83 a8a1608): D-087 records the Phase 3 gate pass; decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md)."
+          "10 Dec: main 6c67d43 (PR 83 a8a1608): D-087 records the Phase 3 gate pass; decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
+          "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88."
         ],
         "references": [
           "sources.md",

@@ -38,7 +38,7 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+64),t2,font=f(28,True),fill='white'); d.text((x+34,sy+104),t3,font=f(28),fill='white')
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
-        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Analyst built; eval next',font=f(28,True),fill='white')
+        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Eval 18, 28, then 30 of 30',font=f(28,True),fill='white')
         d.text((x+34,sy+104),'Launch about 20 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
