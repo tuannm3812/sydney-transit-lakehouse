@@ -455,3 +455,16 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | 86 decisions logged, to 10 December (slide 49) | docs/3_decisions.md at 665875f: D-001 to D-088, no D-050 or D-087 (`grep -c '^\| D-0'` = 86) |
 | Dashboard on Cloudflare Pages, free; decided 9 Dec (slide 49) | D-086 (2026-12-09) |
 | Phase 0 to 3 gates passed (summary subtitle) | D-087; R3-02 (PR 83, main a8a1608) |
+
+## v107, 10 Dec 2026: Phase 3 gate passed (main 6c67d43, PR 83 a8a1608)
+
+| Claim | Source |
+|---|---|
+| Phase 3 gate passed 9 Dec (slides 9, 15, 26, 30, 35) | D-087; R3-02 docs/reports/phase3-gate-20261209.md (status Final, verdict Pass, date 2026-12-09); STATUS.md Phase 3 at 6c67d43 |
+| 20 of 20 hand-checked ghost trips held; none lost by the pipeline / none a pipeline miss (slides 15, 19, 26, 35) | R3-02 §The gate sheet (17 consistent vanish, 3 consistent ghost, 0 pipeline_miss, 0 no_raw; Mike agreed with all 20); docs/reports/handcheck-20261127-28.md |
+| Sampled from 27 and 28 Nov (slides 19, 26, 35) | R3-02 window (service days Fri 27 and Sat 28 Nov 2026); D-087 |
+| Two judging bugs found and fixed: trains still listed read as vanished; buses in a frozen feed (slides 26, 35) | I-41 docs/10_incidents.md; D-085; R3-02 §First run on 28 Nov (6 pipeline_miss, all Central Coast & Newcastle trains; 5 no_raw buses due 02:55 to 03:15 Sydney) |
+| Phase 3 bar 25 Nov to 9 Dec; Phase 4 now, launch about 20 Dec (slides 9, 15) | STATUS.md Phase 3 started 2026-11-24; D-087 (gate 9 Dec); launch date unchanged from v106 |
+| Live bunching radar and portfolio link still to do (slide 26) | STATUS.md Phase 3 at 6c67d43: "Live radar from the latest trip updates" and "Portfolio link to the dashboard" unticked |
+| Hand-check sheet built (slide 30) | STATUS.md Phase 3 at 6c67d43 ("Hand-check sheet: seeded sample, raw snapshots searched for each trip id", ticked) |
+| 87 decisions logged (slide 49) | docs/3_decisions.md at 6c67d43: D-001 to D-088, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 87) |
