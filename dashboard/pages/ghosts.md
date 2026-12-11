@@ -274,7 +274,7 @@ order by flagged desc, flagged_share desc
 <DataTable data={routes} emptySet=pass emptyMessage="No route with ten or more checked trips was flagged in this selection" rows=10 search=true sortable=false>
   <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=route title="Route" />
-  <Column id=flagged_share title="Share flagged" fmt=pct1 contentType=bar barColor="#d9c6d5" />
+  <Column id=flagged_share title="Share flagged" fmt=pct1 contentType=bar barColor="#c9b6e4" />
   <Column id=flagged title="Flagged" fmt=num0 />
   <Column id=trips_checked title="Checked" fmt=num0 />
   <Column id=days_label title="Days flagged" align=right />

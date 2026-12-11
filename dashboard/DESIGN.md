@@ -72,3 +72,30 @@ Mike asked for the dashboard to follow the progress deck's design (`decks/progre
 - Status shows in form and words, not colour alone: the Quality page opens with one notice, ochre when checks need review (linking to them) and teal `.notice.ok` when all passed.
 - A skip link to the main article, a visible focus outline on everything you can press, and underlined links in running text.
 - The map replay (`static/replay-map/`) uses the same tokens and face, follows the dashboard's light/dark switch (Stadia Alidade Smooth or Smooth Dark tiles, D-074), has 44 px controls, a status line for loading and errors, and a slider that reads its Sydney time to screen readers.
+
+## Palette and type (12 Dec 2026, Sydney)
+
+Mike chose a violet + Viridis palette and a Google research-page pass
+(after DeepMind's SIMA 2 post and the CROSSBOW project page).
+
+- **Brand and anything you press: ghost violet**, #482677 light,
+  #B48FD9 dark, #EDE7F6 pale. It is Viridis's second step, so the brand
+  and the charts are one family. Every page uses it; the per-page
+  chapter colours are retired on the site (the progress deck keeps
+  them).
+- **Amounts: Viridis.** In light mode the scale stops at #B5DE2B,
+  because #FDE725 vanishes on white; dark mode keeps the full scale.
+- **Modes: TfNSW mode colours**, as before.
+- **Amber #D98E04 only as "look at this one"** on grey or violet
+  figures, never on a Viridis chart. Teal only for "passed".
+- **One meaning per chart:** violet means ghosts in a figure, so a ghost
+  chart doesn't also use Viridis's violet end for "low".
+- **Type: Google Sans Flex** (SIL OFL, latin subset 400/500/700 in
+  static/fonts). Body text 500, headings 500 with -0.02em tracking,
+  text column 720 px, figures full width.
+- **Menu:** a sticky row of pills under the top bar. Evidence's `<main>`
+  has `overflow-x: hidden`, which breaks sticky; the layout sets it to
+  `clip` with `min-width: 0`.
+- **Top bar is solid** (Evidence's default is 90% white with a blur,
+  which let content show through). Footer holds only the disclaimer,
+  source link and credits.

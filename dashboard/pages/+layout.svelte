@@ -9,12 +9,15 @@
 	// shown as the section tracker and used for the page's eyebrow and
 	// card rules (decks/progress/DESIGN.md, Header).
 	const chapters = [
-		{ path: '/', name: 'Overview', dark: '#A9B6C6', ink: '#526174', pale: '#EDF0F3' },
-		{ path: '/ghosts', name: 'Ghost trips', dark: '#C9A2C0', ink: '#825578', pale: '#F3EDF3' },
-		{ path: '/bunching', name: 'Bunching radar', dark: '#86B4D8', ink: '#32658A', pale: '#EAF0F6' },
-		{ path: '/replay', name: 'Map replay', dark: '#D9B464', ink: '#896521', pale: '#F6F1E5' },
-		{ path: '/quality', name: 'Data quality', dark: '#7CC3BB', ink: '#2E6B66', pale: '#E8F2F0' },
-		{ path: '/about', name: 'About', dark: '#AEB7BF', ink: '#7A858F', pale: '#F1F3F5' }
+		// One colour for every page (Mike, 12 Dec): the ghost violet. The
+		// per-page section colours are retired; the pill's number and name
+		// tell the pages apart.
+		{ path: '/', name: 'Overview', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/ghosts', name: 'Ghost trips', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/bunching', name: 'Bunching radar', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/replay', name: 'Map replay', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/quality', name: 'Data quality', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/about', name: 'About', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' }
 	];
 	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
 	$: current = chapters.find((c) => c.path === here) ?? chapters[0];
@@ -113,7 +116,7 @@
 		--tk-rule: #b89245;
 		--ghost: #482677;
 		--card: #ffffff;
-		--press: #32658a;
+		--press: #482677;
 		--done: #2e6b66;
 		--done-ground: #e8f2f0;
 		--watch: #896521;
@@ -130,7 +133,7 @@
 		--line: #283642;
 		--ground: #16212a;
 		--card: #0f171e;
-		--press: #86b4d8;
+		--press: #b48fd9;
 		--done: #7cc3bb;
 		--done-ground: #17302d;
 		--watch: #d9b464;
@@ -595,7 +598,7 @@
 	}
 	/* Viridis steps, few to many: light to dark on a light page, dark to
 	   light on a dark one, so the worst days stand out in both. */
-	:global(.sq.s0) { background: #fde725; }
+	:global(.sq.s0) { background: #b5de2b; }
 	:global(.sq.s1) { background: #7ad151; }
 	:global(.sq.s2) { background: #22a884; }
 	:global(.sq.s3) { background: #2a788e; }
@@ -1273,7 +1276,7 @@
 	}
 	:global(.tile.dark:hover .tile-button),
 	:global(.tile.dark:focus-visible .tile-button) {
-		background: #86b4d8;
+		background: #b48fd9;
 	}
 
 	/* The analysis pages match the home tiles: rounded cards, no rules. */

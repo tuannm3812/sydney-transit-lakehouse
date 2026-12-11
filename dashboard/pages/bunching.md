@@ -380,7 +380,7 @@ Ranked by how many bunches were detected, so busy routes rank higher: a count of
 <DataTable data={routes} emptySet=pass emptyMessage="No bunches for this selection" rows=10 search=true sortable=false>
   <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=route title="Route" />
-  <Column id=bunches title="Bunches" fmt=num0 contentType=bar barColor="#bcd0e2" />
+  <Column id=bunches title="Bunches" fmt=num0 contentType=bar barColor="#a9d6d2" />
   <Column id=bunched_share title="Gaps bunched" fmt=pct1 />
   <Column id=median_stops_together title="Median stops bunched" fmt=num0 />
   <Column id=median_closest_gap_min title="Median closest gap, min" fmt=num1 />
