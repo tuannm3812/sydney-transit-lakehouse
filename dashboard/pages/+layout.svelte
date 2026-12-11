@@ -84,6 +84,7 @@
 		color: var(--ink);
 	}
 	:global(.markdown h2) {
+		font-weight: 700;
 		margin-top: 2.75rem;
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--line);
@@ -353,7 +354,7 @@
 	/* Page links on the overview. */
 	:global(.next) {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 0.75rem;
 		margin: 1rem 0;
 	}
@@ -507,7 +508,32 @@
 		width: 0.95rem;
 		height: 0.95rem;
 		border-radius: 3px;
-		background: var(--s);
+	}
+	/* Viridis steps, few to many: light to dark on a light page, dark to
+	   light on a dark one, so the worst days stand out in both. */
+	:global(.sq.s0) { background: #fde725; }
+	:global(.sq.s1) { background: #7ad151; }
+	:global(.sq.s2) { background: #22a884; }
+	:global(.sq.s3) { background: #2a788e; }
+	:global(.sq.s4) { background: #414487; }
+	:global(.sq.s5) { background: #440154; }
+	:global(html[data-theme='dark'] .sq.s0) { background: #3b2a55; }
+	:global(html[data-theme='dark'] .sq.s1) { background: #414487; }
+	:global(html[data-theme='dark'] .sq.s2) { background: #2a788e; }
+	:global(html[data-theme='dark'] .sq.s3) { background: #22a884; }
+	:global(html[data-theme='dark'] .sq.s4) { background: #7ad151; }
+	:global(html[data-theme='dark'] .sq.s5) { background: #fde725; }
+	@media (max-width: 600px) {
+		:global(table.modes .wide) {
+			display: none;
+		}
+		:global(.sq) {
+			width: 0.7rem;
+			height: 0.7rem;
+		}
+		:global(.squares) {
+			gap: 2px;
+		}
 	}
 	:global(.caption.key) {
 		display: flex;
@@ -566,6 +592,12 @@
 	}
 	:global(.col.worst .col-bar) {
 		background: #414487;
+	}
+	:global(html[data-theme='dark'] .col-bar) {
+		background: #46525d;
+	}
+	:global(html[data-theme='dark'] .col.worst .col-bar) {
+		background: #fde725;
 	}
 	:global(.col.worst .col-value) {
 		font-weight: 700;
@@ -626,6 +658,10 @@
 		border-radius: 10px;
 		background: var(--ground);
 	}
+	/* Evidence's dropdowns carry their own uneven margins. */
+	:global(.toolbar .inline-block) {
+		margin: 0.25rem 0.5rem 0.25rem 0;
+	}
 	:global(.figure .spark) {
 		display: block;
 		width: 100%;
@@ -651,6 +687,17 @@
 	}
 	@media (max-width: 860px) {
 		:global(.grid2) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 900px) {
+		:global(.next) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 480px) {
+		:global(.next) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

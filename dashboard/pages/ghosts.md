@@ -14,6 +14,12 @@ sidebar_position: 2
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
+  // Narrow charts: show every third hour label in full instead of
+  // truncating all 24, and short day labels.
+  const hourLabels = { ...chartFont,
+    xAxis: { axisLabel: { interval: 2, overflow: 'none', width: 48 } } };
+  const dayLabels = { ...chartFont,
+    xAxis: { axisLabel: { overflow: 'none', width: 56 } } };
   // A small trend line: one point per service day, scaled to 0..100 by
   // 0..28, drawn with a non-scaling stroke so it stays crisp at any width.
   const spark = (rows, key) => {
@@ -88,7 +94,7 @@ select
         when 'vanished' then trips_vanished
         else trips_missing + trips_vanished
     end) / nullif(sum(trips_judged), 0) as flagged_share,
-    strftime(service_date, '%a %-d %b') as service_day
+    strftime(service_date, '%-d %b') as service_day
 from transit.route_honesty
 where mode_name like '${inputs.mode.value}'
     and service_date::varchar like '${inputs.day.value}'
@@ -166,9 +172,9 @@ order by local_hour
   type=stacked
   xType=category
   sort=false
-  title="Flagged trips by scheduled start hour (Sydney time)"
-  subtitle="A count, not a rate: busy hours schedule more trips"
-  echartsOptions={chartFont}
+  title="Flagged trips by start hour"
+  subtitle="Sydney time; a count, so busy hours rank higher"
+  echartsOptions={hourLabels}
 />
 
 </div>
@@ -184,9 +190,9 @@ order by local_hour
   sort=false
   markers=true
   yFmt=pct2
-  title="Share of checked trips flagged, by service day"
+  title="Share flagged, by day"
   subtitle="Out of the checked trips in the selection"
-  echartsOptions={chartFont}
+  echartsOptions={dayLabels}
 />
 
 </div>

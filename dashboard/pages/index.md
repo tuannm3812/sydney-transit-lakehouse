@@ -15,16 +15,16 @@ sidebar_position: 1
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   const chipColour = (m) => (modeColours[m] ?? ['#B9C0C7'])[0];
-  // Integer hours on a 0 to 23 axis, labelled every three hours.
+  // Hour labels (00:00 to 23:00) on a category axis, every third shown.
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
-    xAxis: { min: -0.5, max: 23.5, interval: 3,
-      axisLabel: { formatter: (h) => String(h).padStart(2, '0') + ':00' } }
+    xAxis: { axisLabel: { interval: 2, overflow: 'none', width: 48 } }
   };
   // Day squares: the rate of trips cancelled or flagged per 1,000
-  // checked, in six steps of reversed Viridis (light = few, dark = many).
-  // The thresholds are in the mode_days query below.
-  const steps = ['#fde725', '#7ad151', '#22a884', '#2a788e', '#414487', '#440154'];
+  // checked, in six Viridis steps (classes .s0 to .s5 in +layout.svelte:
+  // light to dark on a light page, dark to light on a dark one, so the
+  // worst days always stand out). The thresholds are in by_mode below.
+  const steps = [0, 1, 2, 3, 4, 5];
   const stepLabels = ['under 2', '2 to 5', '5 to 10', '10 to 20', '20 to 50', '50 or more'];
 </script>
 
@@ -158,6 +158,7 @@ select day_label, per_1k_label from ${days} where worst limit 1
 -- Weekday bus gaps by hour; hours with fewer than 50 gaps stay blank.
 select
     local_hour as hour,
+    lpad(local_hour::varchar, 2, '0') || ':00' as hour_label,
     case when sum(headways) >= 50
         then sum(bunched) / sum(headways) end as bunched_share
 from transit.bunching_by_hour
@@ -195,7 +196,7 @@ limit 6
 
 <div class="lede report">
   <span class="eyebrow">Sydney timetable honesty</span>
-  <h1 class="question">Did the bus turn up? <span class="answer">{totals[0].answer}{#if worst_mode.length > 0 && worst_mode[0].stands_out} {worst_mode[0].mode_name}, less often.{/if}</span></h1>
+  <h1 class="question">Did the bus turn up? <span class="answer">{totals[0].answer}{#if worst_mode.length > 0 && worst_mode[0].stands_out}{' '}{worst_mode[0].mode_name}, less often.{/if}</span></h1>
   <p class="context">We checked {totals[0].judged_label} timetabled trips against Transport for NSW's live feeds, from {totals[0].first_label} to {totals[0].last_label}. <a href="/about#how-a-trip-is-judged">How we check</a></p>
 </div>
 
@@ -219,21 +220,21 @@ limit 6
 
 ## How each mode did
 
-<p class="caption">Each square is one service day. Darker means more trips were cancelled, vanished or never seen, per 1,000 checked.</p>
+<p class="caption">Each square is one service day, coloured by how many trips were cancelled, vanished or never seen per 1,000 checked (key below the table).</p>
 
 <div class="table-scroll">
 <table class="modes">
   <thead>
-    <tr><th scope="col">Mode</th><th scope="col" class="num">Ran</th><th scope="col">Day by day</th><th scope="col" class="num">Cancelled</th><th scope="col" class="num">Flagged</th><th scope="col" class="num">Checked</th></tr>
+    <tr><th scope="col">Mode</th><th scope="col" class="num">Ran</th><th scope="col">Day by day</th><th scope="col" class="num wide">Cancelled</th><th scope="col" class="num wide">Flagged</th><th scope="col" class="num">Checked</th></tr>
   </thead>
   <tbody>
     {#each by_mode as m}
     <tr class:worst={worst_mode.length > 0 && worst_mode[0].stands_out && m.mode_name === worst_mode[0].mode_name}>
       <th scope="row"><span class="chip-dot" style="--c: {chipColour(m.mode_name)}"></span>{m.mode_name}</th>
       <td class="num strong">{(100 * m.ran_share).toFixed(1)}%</td>
-      <td><span class="squares">{#each m.steps.split('') as s, i}<span class="sq" style="--s: {steps[+s]}" title={m.step_titles.split('|')[i]}></span>{/each}</span></td>
-      <td class="num">{Number(m.cancelled).toLocaleString('en-AU')}</td>
-      <td class="num">{Number(m.flagged).toLocaleString('en-AU')}</td>
+      <td><span class="squares">{#each m.steps.split('') as s, i}<span class="sq s{s}" title={m.step_titles.split('|')[i]}></span>{/each}</span></td>
+      <td class="num wide">{Number(m.cancelled).toLocaleString('en-AU')}</td>
+      <td class="num wide">{Number(m.flagged).toLocaleString('en-AU')}</td>
       <td class="num">{Number(m.checked).toLocaleString('en-AU')}</td>
     </tr>
     {/each}
@@ -241,7 +242,7 @@ limit 6
 </table>
 </div>
 
-<p class="caption key"><span>Per 1,000 checked:</span>{#each steps as c, i}<span class="key-item"><span class="sq" style="--s: {c}"></span>{stepLabels[i]}</span>{/each}</p>
+<p class="caption key"><span>Per 1,000 checked:</span>{#each steps as c, i}<span class="key-item"><span class="sq s{c}"></span>{stepLabels[i]}</span>{/each}</p>
 
 <div class="pair">
 <section>
@@ -275,9 +276,9 @@ limit 6
   emptySet=pass
   emptyMessage="No bus gaps in this edition"
   data={bus_hours}
-  x=hour
+  x=hour_label
   y=bunched_share
-  xType=value
+  xType=category
   sort=false
   fillColor="#00B5EF"
   yFmt=pct0

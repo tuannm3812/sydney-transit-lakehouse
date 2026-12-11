@@ -27,6 +27,8 @@ sidebar_position: 3
     return v.map((x, i) => `${(100 * i / (v.length - 1)).toFixed(1)},${(26 - 24 * x / max).toFixed(1)}`).join(' ');
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
+  const dayLabels = { ...chartFont,
+    xAxis: { axisLabel: { overflow: 'none', width: 56 } } };
   // Stadia Maps (D-074): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
   // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
@@ -86,7 +88,7 @@ select distinct mode_name from transit.bunching_hotspots order by mode_name
 ```sql bunch_daily
 select
     service_date,
-    strftime(service_date, '%a %-d %b') as service_day,
+    strftime(service_date, '%-d %b') as service_day,
     count(*) as bunches
 from transit.bunching_events
 where day_type like '${inputs.day_type.value}'
@@ -264,8 +266,8 @@ order by hour
   handleMissing=gap
   echartsOptions={hourAxis}
   yFmt=pct1
-  title="Share of gaps that were bunched, by hour (Sydney time)"
-  subtitle="Hours with fewer than 50 gaps are left blank; modes with no bunched gap are left out"
+  title="Gaps bunched, by hour"
+  subtitle="Sydney time; hours under 50 gaps left blank"
 />
 
 </div>
@@ -281,9 +283,9 @@ order by hour
   sort=false
   fillColor="#2a788e"
   yFmt=num0
-  title="Bunches spotted, by service day"
-  subtitle="A count: weekdays run more services, so they have more chances to bunch"
-  echartsOptions={chartFont}
+  title="Bunches, by day"
+  subtitle="A count: weekdays run more services"
+  echartsOptions={dayLabels}
 />
 
 </div>
