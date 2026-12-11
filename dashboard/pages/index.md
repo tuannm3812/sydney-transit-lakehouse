@@ -13,7 +13,7 @@ sidebar_position: 1
     'Light rail': 'lightrail', 'Ferries': 'ferry'
   };
   const icon = (m) => modeIcons[m] ? `/modes/${modeIcons[m]}.png` : null;
-  const fmt = (n) => Number(n ?? 0).toLocaleString('en-AU');
+  const num = (n) => Number(n ?? 0).toLocaleString('en-AU');
 
   // The 1,000-dot picture: 50 columns by 20 rows. Dots that did not run
   // are spread through the grid by a fixed stride, so the picture is the
@@ -189,15 +189,15 @@ limit 2
 
   <section class="tile ghosts span5">
     <span class="tile-eyebrow">Ghost trips</span>
-    <h2>{fmt(totals[0].ghosts)} trips went missing from the feed</h2>
+    <h2>{num(totals[0].ghosts)} trips went missing from the feed</h2>
     <div class="ghost-row" aria-hidden="true">
       {#each new Array(Math.min(60, Math.ceil(totals[0].ghosts / 25))) as _, i}
         <svg class="ghost" class:outline={i >= Math.round(Math.min(60, Math.ceil(totals[0].ghosts / 25)) * totals[0].trips_vanished / Math.max(1, totals[0].ghosts))} viewBox="0 0 22 24"><path d={ghostPath} /></svg>
       {/each}
     </div>
     <div class="tile-foot">
-      <span><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{fmt(totals[0].trips_vanished)} vanished mid-route</span>
-      <span><svg class="ghost outline" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{fmt(totals[0].trips_missing)} never seen</span>
+      <span><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{num(totals[0].trips_vanished)} vanished mid-route</span>
+      <span><svg class="ghost outline" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{num(totals[0].trips_missing)} never seen</span>
       <span class="small">One ghost is about 25 trips. <a href="/ghosts">Every flagged trip</a></span>
     </div>
   </section>
@@ -234,7 +234,7 @@ limit 2
   <section class="tile route span3">
     <span class="tile-eyebrow">Most bunched route</span>
     <h2 class="route-name">{top_routes[0].route}</h2>
-    <p>{fmt(top_routes[0].bunches)} bunches in {totals[0].service_days} days{#if top_routes.length > 1 && top_routes[0].bunches >= 2 * top_routes[1].bunches}, more than twice any other route{/if}. <a href="/bunching">Bunching radar</a></p>
+    <p>{num(top_routes[0].bunches)} bunches in {totals[0].service_days} days{#if top_routes.length > 1 && top_routes[0].bunches >= 2 * top_routes[1].bunches}, more than twice any other route{/if}. <a href="/bunching">Bunching radar</a></p>
   </section>
   {/if}
 
