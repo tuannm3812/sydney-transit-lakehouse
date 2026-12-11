@@ -35,6 +35,9 @@
 	homePageName="Overview"
 	maxWidth={1180}
 	hideTOC={true}
+	hideSidebar={true}
+	hideBreadcrumbs={true}
+	builtWithEvidence={false}
 >
 	<div slot="content" class="chapter" style="--chapter-light: {current.ink}; --chapter-dark: {current.dark}; --chapter-pale: {current.pale}">
 		<nav class="tracker" aria-label="Sections">
@@ -44,6 +47,17 @@
 			{/each}
 		</nav>
 		<slot />
+		<footer class="site-footer">
+			<div>
+				<b>Sydney timetable honesty</b>
+				<span>A UTS capstone project with Transport for NSW. Every timetabled trip checked against the live feeds.</span>
+			</div>
+			<nav aria-label="Footer">
+				{#each chapters as c}<a href={c.path}>{c.name}</a>{/each}
+				<a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a>
+			</nav>
+			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
+		</footer>
 	</div>
 </EvidenceDefaultLayout>
 
@@ -262,7 +276,7 @@
 		align-content: start;
 		gap: 0.3rem;
 		min-width: 0;
-		padding: 0.9rem 1rem 1rem;
+		padding: 14px 16px;
 		background: var(--ground);
 		border-radius: 10px;
 	}
@@ -393,9 +407,9 @@
 	:global(.next a) {
 		display: grid;
 		gap: 0.25rem;
-		padding: 0.9rem 1rem;
+		padding: 14px 16px;
 		border: 1px solid var(--line);
-		border-radius: 10px;
+		border-top: 3px solid var(--c, var(--line));
 		text-decoration: none;
 		color: var(--ink-2);
 		transition: border-color 0.15s ease;
@@ -422,7 +436,7 @@
 		gap: 1rem 2rem;
 		align-items: center;
 		margin: 0.5rem 0 1rem;
-		padding: 1.25rem 1.5rem;
+		padding: 14px 16px;
 		border-top: 3px solid var(--chapter, var(--ink));
 		background: var(--ground);
 	}
@@ -495,14 +509,22 @@
 	}
 	:global(table.modes th),
 	:global(table.modes td) {
-		padding: 0.6rem 0.75rem 0.6rem 0;
+		padding: 7px 8px;
 		border-bottom: 1px solid var(--line);
 		text-align: left;
 		white-space: nowrap;
 		color: var(--ink-2);
 	}
+	:global(table.modes th:first-child),
+	:global(table.modes td:first-child) {
+		padding-left: 0;
+	}
+	:global(table.modes th:last-child),
+	:global(table.modes td:last-child) {
+		padding-right: 0;
+	}
 	:global(table.modes thead th) {
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		font-weight: 400;
 		color: var(--muted);
 	}
@@ -522,7 +544,7 @@
 		box-shadow: inset 3px 0 0 var(--amber);
 	}
 	:global(table.modes tr.worst th) {
-		padding-left: 0.5rem;
+		padding-left: 8px;
 	}
 	:global(.chip-dot) {
 		display: inline-block;
@@ -588,7 +610,7 @@
 	:global(.pair) {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0 2rem;
+		gap: 0 32px;
 	}
 	@media (max-width: 860px) {
 		:global(.pair) {
@@ -648,11 +670,10 @@
 		margin: 0.75rem 0 1.5rem;
 		padding: 0;
 		list-style: none;
-		max-width: 760px;
 	}
 	:global(ol.bars li) {
 		display: grid;
-		grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+		grid-template-columns: 4rem minmax(0, 1fr) 4.5rem;
 		gap: 0.75rem;
 		align-items: center;
 		max-width: none;
@@ -864,6 +885,44 @@
 	}
 	:global(.figure .label .ghost) {
 		margin-right: 0.3rem;
+	}
+
+	/* Footer: what the site is, every page, and the data credit. */
+	:global(.site-footer) {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+		gap: 12px 32px;
+		margin-top: 48px;
+		padding: 24px 0 8px;
+		border-top: 3px solid var(--ink);
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	:global(.site-footer div) {
+		display: grid;
+		gap: 4px;
+	}
+	:global(.site-footer b) {
+		color: var(--ink);
+	}
+	:global(.site-footer nav) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		align-content: start;
+	}
+	:global(.site-footer a) {
+		color: var(--ink-2);
+	}
+	:global(.site-footer p) {
+		grid-column: 1 / -1;
+		margin: 0;
+		max-width: none;
+	}
+	@media (max-width: 640px) {
+		:global(.site-footer) {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */

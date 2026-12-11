@@ -264,10 +264,10 @@ limit 6
 <section>
 
 {#if worst_day.length > 0}
-<h2>{worst_day[0].day_label} was the worst day</h2>
+<h2>{worst_day[0].day_label} was worst</h2>
 {/if}
 
-<p class="caption">Trips cancelled, vanished or never seen, per 1,000 checked, all modes.</p>
+<p class="caption">Trips cancelled, vanished or never seen per 1,000 checked, all modes, by service day.</p>
 
 <div class="columns" role="img" aria-label="Trips cancelled or flagged per 1,000 checked, by service day">
   {#each days as d}
@@ -283,10 +283,10 @@ limit 6
 <section>
 
 {#if bus_peak.length > 0}
-<h2>Weekday buses bunch most around {bus_peak[0].hour_label}{#if bus_peak[0].evening}, on the trip home{:else if bus_peak[0].morning}, on the trip in{/if}</h2>
+<h2>Buses bunch most at {bus_peak[0].hour_label}</h2>
 {/if}
 
-<p class="caption">Share of weekday bus gaps under a third of the timetabled gap, by hour (Sydney time).</p>
+<p class="caption">Share of weekday bus gaps under a third of the timetabled gap, by hour (Sydney time){#if bus_peak.length > 0 && bus_peak[0].evening}: the trip home{:else if bus_peak.length > 0 && bus_peak[0].morning}: the trip in{/if}.</p>
 
 <BarChart
   emptySet=pass
@@ -348,8 +348,8 @@ A flag is a lead, not proof: a vehicle can run with a broken tracker. A trip is 
 {/if}
 
 <div class="next">
-  <a href="/ghosts"><b><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg> Ghost trips</b>Which routes and operators have flagged trips, and every flagged trip.</a>
-  <a href="/bunching"><b>Bunching radar</b>Where and when vehicles arrive in clumps.</a>
-  <a href="/replay"><b>Map replay</b>An hour of recorded vehicle positions, played back.</a>
-  <a href="/quality"><b>Data quality</b>Checks and limitations in the latest build.</a>
+  <a href="/ghosts" style="--c: #825578"><b><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg> Ghost trips</b>Which routes and operators have flagged trips, and every flagged trip.</a>
+  <a href="/bunching" style="--c: #32658A"><b>Bunching radar</b>Where and when vehicles arrive in clumps.</a>
+  <a href="/replay" style="--c: #896521"><b>Map replay</b>An hour of recorded vehicle positions, played back.</a>
+  <a href="/quality" style="--c: #2E6B66"><b>Data quality</b>Checks and limitations in the latest build.</a>
 </div>
