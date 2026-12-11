@@ -10,7 +10,7 @@ hide_toc: true
   const bibtex = `@misc{sydney_timetable_honesty_2026,
   title        = {Sydney timetable honesty: a live lakehouse on
                   Transport for NSW GTFS-realtime feeds},
-  author       = {Sydney Transit Lakehouse project},
+  author       = {Nguyen, Manh Tuan},
   year         = {2026},
   note         = {UTS capstone project},
   howpublished = {\\url{https://sydney-transit-lakehouse.pages.dev}}
