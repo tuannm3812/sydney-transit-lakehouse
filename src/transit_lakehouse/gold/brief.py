@@ -58,6 +58,9 @@ MIN_ROUTE_JUDGED = 10
 MIN_ROUTE_GHOSTS = 2
 # A mode needs this many checked trips to be called the worst mode.
 MIN_MODE_JUDGED = 500
+# ... and to run this far below the day's share, so a mode level with
+# the rest is not singled out.
+WORST_GAP = 0.005
 # Quality flags. The 95% match target is the dbt test's (dq_trip_match).
 MATCH_TARGET = 0.95
 MIN_MATCH_TRIPS = 100
@@ -73,6 +76,8 @@ GHOST_SPIKE_FLOOR = 0.02
 LOW_VOLUME = 0.8
 # A comparison needs at least this many earlier days.
 MIN_HISTORY = 3
+# A route that leads its list this many days running is said to.
+MIN_STREAK = 3
 
 
 @dataclass
@@ -83,6 +88,8 @@ class Item:
     headline: str
     body: str
     link: str
+    # the route an item names, to spot a route that leads day after day
+    key: tuple | None = None
 
 
 def write(out: Path) -> int:
@@ -147,7 +154,32 @@ def build(out: Path) -> list[Item]:
             items += ghosts(con, day)
             items += bunching(con, day)
             items += quality(con, day)
+    note_streaks(items)
     return items
+
+
+def note_streaks(items: list[Item]) -> None:
+    """Say when a ranked section's leader also led the days before.
+
+    Counts back over consecutive service days in the extract; a gap in
+    the days ends the streak.
+    """
+    leaders = {
+        (i.section, i.service_date): i
+        for i in items
+        if i.item == 1 and i.key is not None
+    }
+    for (section, day), lead in leaders.items():
+        n, start = 1, day
+        while True:
+            d = date.fromordinal(start.toordinal() - 1)
+            before = leaders.get((section, d))
+            if before is None or before.key != lead.key:
+                break
+            n, start = n + 1, d
+        if n >= MIN_STREAK:
+            since = day_label(start, year=False)
+            lead.body += f" It has led this list every day since {since}."
 
 
 # --- sections --------------------------------------------------------------
@@ -190,7 +222,7 @@ def summary(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
         " order by s, mode limit 1",
         [day, MIN_MODE_JUDGED],
     ).fetchone()
-    if worst and worst[1] < share:
+    if worst and worst[1] <= share - WORST_GAP:
         body += (
             f" {mode_name(worst[0])} ran least: {pct(worst[1])} of its"
             " checked trips ran."
@@ -255,6 +287,7 @@ def ghosts(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
                 f"{route_label(mode, route)}: {plural(g, 'ghost trip')}",
                 body,
                 "/ghosts",
+                (mode, route),
             )
         )
     return out
@@ -299,6 +332,7 @@ def bunching(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
                 f"{route_label(mode, route)}: {plural(bunches, 'bunch')}",
                 body,
                 "/bunching",
+                (mode, route),
             )
         )
     return out

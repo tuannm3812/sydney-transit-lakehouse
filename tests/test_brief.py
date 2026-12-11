@@ -188,6 +188,20 @@ def test_bunching_names_the_longest_bunch(tmp_path: Path) -> None:
     assert got[1].body.endswith("lasted 4 stops from 12:10 am.")
 
 
+def test_a_route_that_keeps_leading_is_noted(tmp_path: Path) -> None:
+    routes = _usual_week({DAY: [_route(DAY, "bus", "333", 1000)]})
+    events = [
+        _event("333", 5, "07:42", d=DAY - timedelta(days=i)) for i in range(4)
+    ] + [_event("370", 5, "07:42", d=DAY - timedelta(days=4))]
+    out = _extract(tmp_path, routes, events)
+    [b] = _items(out, section="bunching")
+    assert b.body.endswith(
+        "It has led this list every day since Monday 7 December."
+    )
+    [two_days] = _items(out, DAY - timedelta(days=2), "bunching")
+    assert "led this list" not in two_days.body
+
+
 def test_a_clean_day_says_so(tmp_path: Path) -> None:
     routes = _usual_week(
         {
