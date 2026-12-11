@@ -2223,14 +2223,9 @@
   ],
   "open_items": [
     {
-      "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
+      "what": "Restart the collector so the 304 backoff and review fixes take effect (D-067)",
       "owner": "Mike",
-      "when": "Before launch"
-    },
-    {
-      "what": "Restart the collector for the 304 backoff fix (review #5)",
-      "owner": "Mike",
-      "when": "Now (gate passed)"
+      "when": "When ready"
     },
     {
       "what": "Re-decide the long-term host before AWS credits run out",
