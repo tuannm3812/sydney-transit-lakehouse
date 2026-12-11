@@ -25,6 +25,20 @@
         "**99.84%** on the lowest feed over the 7 days",
         "**All 12 feeds** captured",
         "Collector **still running**"
+      ],
+      "tasks": [
+        {
+          "text": "**99.84%** on the lowest feed over the 7 days",
+          "done": true
+        },
+        {
+          "text": "**All 12 feeds** captured; collector **still running**",
+          "done": true
+        },
+        {
+          "text": "**Restart the collector** for the backoff fix",
+          "done": false
+        }
       ]
     },
     {
@@ -38,6 +52,20 @@
         "**672 of 672** table-hours identical",
         "Replay peaked at **562 MB**",
         "Slowest feed stored in **29.2 s** at the Monday peak (p95)"
+      ],
+      "tasks": [
+        {
+          "text": "**672 of 672** table-hours identical",
+          "done": true
+        },
+        {
+          "text": "Replay peaked at **562 MB**",
+          "done": true
+        },
+        {
+          "text": "**Monday peak latency** recheck, 14 Dec",
+          "done": false
+        }
       ]
     },
     {
@@ -51,6 +79,20 @@
         "**7 green days**, 30 Nov to 6 Dec",
         "**All 5 modes** met every check",
         "6 Dec's **TfNSW outage allowed**, as in Phase 0"
+      ],
+      "tasks": [
+        {
+          "text": "**7 green days**, 30 Nov to 6 Dec",
+          "done": true
+        },
+        {
+          "text": "**All 5 modes** met every check",
+          "done": true
+        },
+        {
+          "text": "**Light rail arrivals** for the radar (O-04)",
+          "done": false
+        }
       ]
     },
     {
@@ -64,6 +106,20 @@
         "**20 of 20** ghost trips hold",
         "**0 pipeline misses**",
         "First run found **2 judging bugs**, now fixed"
+      ],
+      "tasks": [
+        {
+          "text": "**20 of 20** ghost trips hold",
+          "done": true
+        },
+        {
+          "text": "**0 pipeline misses** on the rerun",
+          "done": true
+        },
+        {
+          "text": "**Live bunching radar**",
+          "done": false
+        }
       ]
     },
     {
@@ -76,6 +132,24 @@
         "**Analyst built**, command line only",
         "Test: **30 of 30** after fixes, 18 on the first run",
         "Dashboard **already public**"
+      ],
+      "tasks": [
+        {
+          "text": "**Analyst built**, command line only",
+          "done": true
+        },
+        {
+          "text": "Test: **30 of 30** after fixes, 18 on the first run",
+          "done": true
+        },
+        {
+          "text": "**Final report**, README and demo",
+          "done": false
+        },
+        {
+          "text": "**Launch** ~20 Dec",
+          "done": false
+        }
       ]
     }
   ],
@@ -3390,5 +3464,50 @@
     "**Record the incident** with times, counts and feeds",
     "**Decide with Mike** if it counts against the gate",
     "Mark the window **unobserved**, not as missing service"
-  ]
+  ],
+  "incident_types": {
+    "I-04": "outage",
+    "I-05": "outage",
+    "I-06": "outage",
+    "I-18": "outage",
+    "I-22": "outage",
+    "I-34": "outage",
+    "I-39": "outage",
+    "I-01": "feed",
+    "I-02": "feed",
+    "I-03": "feed",
+    "I-19": "memory",
+    "I-20": "memory",
+    "I-23": "memory",
+    "I-24": "memory",
+    "I-25": "memory",
+    "I-26": "memory",
+    "I-27": "memory",
+    "I-28": "memory",
+    "I-37": "memory",
+    "I-11": "rule",
+    "I-14": "rule",
+    "I-21": "rule",
+    "I-29": "rule",
+    "I-30": "rule",
+    "I-31": "rule",
+    "I-32": "rule",
+    "I-33": "rule",
+    "I-35": "rule",
+    "I-36": "rule",
+    "I-38": "rule",
+    "I-40": "rule",
+    "I-41": "rule",
+    "I-42": "rule",
+    "I-07": "hosting",
+    "I-08": "hosting",
+    "I-09": "hosting",
+    "I-10": "hosting",
+    "I-13": "hosting",
+    "I-15": "hosting",
+    "I-16": "hosting",
+    "I-43": "hosting",
+    "I-12": "secret",
+    "I-17": "secret"
+  }
 }

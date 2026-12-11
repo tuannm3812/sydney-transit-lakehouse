@@ -149,6 +149,10 @@ def parse_playbook(md_text):
 # ---------------------------------------------------------------- frame
 TICK = ('<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.4l2.8 2.8L10 '
         '3.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>')
+CLOCK = ('<svg class="tick" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" '
+         'fill="none" stroke="currentColor" stroke-width="1.6"/><path '
+         'd="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" '
+         'stroke-width="1.6" stroke-linecap="round"/></svg>')
 
 
 def digit(n):
@@ -585,14 +589,20 @@ def s_glance(p, inc):
               f'{C[STATUS[st][1]]}">{tick}{names[st]}</span>')
         when = (f'Passed <b>{e(x["passed"])}</b>, target {e(x["target"])}'
                 if x.get("passed") else f'Target <b>{e(x["target"])}</b>')
-        pts = "".join(f"<li>{md_inline(t)}</li>" for t in x["points"])
+        # done tasks get a tick, pending ones a clock (Mike, 11 Dec)
+        pts = "".join(
+            f'<li class="{"dn" if t["done"] else "pd"}">'
+            f'{TICK if t["done"] else CLOCK}{md_inline(t["text"])}</li>'
+            for t in x["tasks"]) if x.get("tasks") else "".join(
+            f"<li>{md_inline(t)}</li>" for t in x["points"])
         ph += f"""<div class="ph" style="border-top-color:{ink}">
           <div class="phh"><span class="phn" style="color:{ink}">Phase
           {e(x['id'])}</span>{ch}</div>
           <div class="pht">{e(x['name'])}</div>
           <div class="phg"><div class="phl">Gate</div>{e(x['gate'])}</div>
           <div class="phg"><div class="phl">Date</div>{when}</div>
-          <ul class="php" style="--dot:{ink}">{pts}</ul></div>"""
+          <ul class="php{" tk" if x.get("tasks") else ""}" style="--dot:{ink}">
+          {pts}</ul></div>"""
     passed = sum(x["state"] == "passed" for x in p["phases"])
     left = days_left(p)
     nums = [(f'{passed} of {len(p["phases"])}', "gates passed",
@@ -606,7 +616,9 @@ def s_glance(p, inc):
                 f'<div class="kl">{e(t)}</div><div class="kd">{e(d)}</div>'
                 f'</div>' for v, t, d in nums)
     return f"""<div class="kpis glance-k">{k}</div>
-      <div class="phases">{ph}</div>"""
+      <div class="phases">{ph}</div>
+      <div class="legend tkleg"><span class="dn">{TICK}done</span>
+      <span class="pd">{CLOCK}still to do</span></div>"""
 
 
 def s_roadmap(p, inc):
@@ -1018,6 +1030,45 @@ def inc_table(rows):
       <tbody>{out}</tbody></table>"""
 
 
+INC_TYPES = [("outage", "TfNSW outage"),
+             ("feed", "Feed format"),
+             ("memory", "Memory or speed"),
+             ("rule", "Rule bug"),
+             ("hosting", "Hosting and access"),
+             ("secret", "Secrets")]
+
+
+def inc_shape(kind, cx, cy, q, fill):
+    """One shape per incident type (Mike, 11 Dec); colour stays status."""
+    h = q / 2
+    if kind == "memory":
+        return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{h:.1f}" '
+                f'fill="{fill}"/>')
+    if kind == "rule":
+        d = h * 1.22
+        return (f'<path d="M{cx:.1f} {cy-d:.1f}L{cx+d:.1f} {cy:.1f}L{cx:.1f} '
+                f'{cy+d:.1f}L{cx-d:.1f} {cy:.1f}Z" fill="{fill}"/>')
+    if kind == "hosting":
+        a, b = h * 1.08, h * .94
+        pts = " ".join(f"{cx+a*dx:.1f},{cy+b*dy:.1f}" for dx, dy in
+                       [(-.5, -1), (.5, -1), (1, 0), (.5, 1), (-.5, 1),
+                        (-1, 0)])
+        return f'<polygon points="{pts}" fill="{fill}"/>'
+    if kind == "feed":
+        d = h * 1.3
+        return (f'<path d="M{cx-d:.1f} {cy-d*.75:.1f}H{cx+d:.1f}L{cx:.1f} '
+                f'{cy+d:.1f}Z" fill="{fill}" stroke="{fill}" '
+                f'stroke-linejoin="round" stroke-width="2"/>')
+    if kind == "secret":
+        return (f'<rect x="{cx-h:.1f}" y="{cy-h:.1f}" width="{q:.1f}" '
+                f'height="{q:.1f}" rx="2" fill="#fff" stroke="{fill}" '
+                f'stroke-width="2.5"/><rect x="{cx-h+3:.1f}" '
+                f'y="{cy-h+3:.1f}" width="{q-6:.1f}" height="{q-6:.1f}" '
+                f'rx="1" fill="{fill}"/>')
+    return (f'<rect x="{cx-h:.1f}" y="{cy-h:.1f}" width="{q:.1f}" '
+            f'height="{q:.1f}" rx="2" fill="{fill}"/>')
+
+
 def s_incmap(p, inc):
     """One numbered square per incident, by day and source."""
     lanes = [("From TfNSW", "the live feeds", inc["live"]),
@@ -1032,6 +1083,7 @@ def s_incmap(p, inc):
     def day_of(r):
         return (date.fromisoformat(r["date (utc)"][:10]) - first).days
     out, y = "", T
+    types = p.get("incident_types", {})
     for i in range(nd):
         d = first + timedelta(days=i)
         cx = L + (i + .5) * cw
@@ -1059,10 +1111,11 @@ def s_incmap(p, inc):
                 x = L + (i + .5) * cw - q / 2
                 yy = y + 20 + k * (q + 8)
                 t = re.sub(r"[`*]", "", r["what happened"])
-                out += (f'<g><title>{e(r["#"])}: {e(t)}</title><rect '
-                        f'x="{x:.1f}" y="{yy:.1f}" width="{q:.1f}" '
-                        f'height="{q:.1f}" rx="3" fill="{ink}"/><text '
-                        f'x="{x+q/2:.1f}" y="{yy+q/2+4.3:.1f}" '
+                kind = types.get(r["#"], "rule")
+                out += (f'<g><title>{e(r["#"])}: {e(t)}</title>'
+                        f'{inc_shape(kind, x + q / 2, yy + q / 2, q, ink)}'
+                        f'<text x="{x+q/2:.1f}" y="'
+                        f'{yy+q/2+(1.5 if kind == "feed" else 4.3):.1f}" '
                         f'font-size="12" font-weight="700" fill="#fff" '
                         f'text-anchor="middle">{int(r["#"][2:])}</text></g>')
         out += svg_marker(n + 1, 126 if n == 0 else 92, y + lh / 2 - 5)
@@ -1083,9 +1136,14 @@ def s_incmap(p, inc):
             ("fixed", c["fixed"], "a change prevents a repeat"),
             ("handled", c["handled"], "upstream, response in place"),
             ("open", c["open"], "known gaps, each with a plan")])
+    used = set(p.get("incident_types", {}).values())
+    legend = '<div class="legend shp">' + "".join(
+        f'<span><svg viewBox="0 0 22 22" width="18" height="18">'
+        f'{inc_shape(k, 11, 11, 14, "#526174")}</svg>{lab}</span>'
+        for k, lab in INC_TYPES if k in used) + "</div>"
     return (f'<div class="istrip">{tiles}</div><svg viewBox="0 0 {W} {H}" '
             f'style="width:100%" role="img" aria-label="Incidents by date '
-            f'and status">{out}</svg><p class="note">The number is the '
+            f'and status">{out}</svg>{legend}<p class="note">The number is the '
             f'incident\'s entry in the appendix (I-01 to I-'
             f'{c["total"]:02d}).</p>')
 
@@ -1344,7 +1402,12 @@ def s_examples(p, inc):
     for x in p.get("examples", []):
         src = b64(HERE / x["image"], "image/png")
         w, h = x["crop"]
-        pts = "".join(f"<li>{md_inline(t)}</li>" for t in x["points"])
+        # done tasks get a tick, pending ones a clock (Mike, 11 Dec)
+        pts = "".join(
+            f'<li class="{"dn" if t["done"] else "pd"}">'
+            f'{TICK if t["done"] else CLOCK}{md_inline(t["text"])}</li>'
+            for t in x["tasks"]) if x.get("tasks") else "".join(
+            f"<li>{md_inline(t)}</li>" for t in x["points"])
         cards += (f'<div class="ex"><h3>{e(x["title"])}</h3><div '
                   f'class="exi" style="aspect-ratio:{x["aspect"]*w/h:.3f}">'
                   f'<img src="{src}" style="width:{100/w:.1f}%" alt="'
@@ -1474,7 +1537,7 @@ SLIDES = [
      "The collector stayed up, kept polling and logged every failed "
      "attempt", s_outage),
     ("Incidents", "{inc} incidents so far: {fixed} fixed, {handled} handled",
-     "One square per incident, on the day it happened (UTC)", s_incmap),
+     "One mark per incident on its day (UTC): shape is the kind, colour the status", s_incmap),
     ("Incidents", "Open problems, each with a plan",
      "Three known gaps, and what we do when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
@@ -1702,7 +1765,13 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .phl{font-size:11.5px;color:var(--body)}
 .php{border-top:1px solid #D8DEE3;padding-top:12px;gap:8px}
 .ph .chip{background:#fff!important}
-.ph .php li{font-size:15px}.ph .phg{font-size:14px}
+.ph .php li{font-size:15px}
+.legend.shp{flex-wrap:wrap;gap:6px 18px}.legend.shp span{white-space:nowrap}
+.php.tk li{padding-left:20px}.php.tk li::before{display:none}
+.php.tk li .tick{position:absolute;left:0;top:.3em;width:13px;height:13px}
+.php.tk li.dn .tick,.tkleg .dn{color:#2E6B66}
+.php.tk li.pd,.tkleg .pd{color:#765718}.php.tk li.pd .tick{color:#896521}
+.tkleg{justify-content:flex-end;margin-top:-4px}.tkleg .tick{width:12px;height:12px}.ph .phg{font-size:14px}
 .glance2{display:grid;grid-template-columns:2.1fr 1fr;gap:16px;flex:1;align-items:start}
 .glance2 .kpis{row-gap:22px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -1831,12 +1900,12 @@ ol.steps.small .sn{background:#32658A}
 .share div:first-child{background:#33638D}
 .share div:last-child{background:#D3DAE0;color:#1B2430}
 .share .mk{margin-left:8px}
-.ops{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
- grid-template-rows:auto auto auto 1fr;column-gap:16px}
-.ph.op{grid-row:span 4}.ph.op .pht{font-weight:400;line-height:1.35}
-.ph.op .phg{font-size:16px;padding:14px 0}.ph.op .pht{font-size:20px;margin:10px 0 18px}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:auto auto auto auto;column-gap:16px}
+.ph.op{grid-row:span 4}.ph.op .pht{font-weight:400;font-size:17px;line-height:1.35}
+.ph.op .phg{font-size:15px}
 .play{margin-top:8px}.play ol.steps{display:grid;grid-template-columns:
- repeat(5,minmax(0,1fr));gap:16px;font-size:15px;line-height:1.4}
+ repeat(5,minmax(0,1fr));gap:16px;font-size:14px;line-height:1.4}
 /* phase 1 */
 .p2 .tbl.p1 td{padding:13px 8px}
 .box-mark{display:inline-flex;width:15px;height:15px;border:2px solid;
