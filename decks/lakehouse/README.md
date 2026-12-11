@@ -1,6 +1,6 @@
 # Presentation deck
 
-**Sydney Transport Live Lakehouse**, the project's presentation deck (51 slides: 27 main, 24 appendix).
+**Sydney Transport Live Lakehouse**, the project's presentation deck (53 slides: 28 main, 25 appendix).
 
 - Built PDF: [lakehouse-deck.pdf](lakehouse-deck.pdf) (compressed for git)
 - Live copy: published as a private Claude artifact; ask Mike for access

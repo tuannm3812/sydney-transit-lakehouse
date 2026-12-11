@@ -34,14 +34,16 @@ PLANS={
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
-'phase4-plan.png':('From about 7 Dec; launch about 20 Dec',GREY,[
-  ('AI analyst','psychology',[('Text-to-SQL agent','Over the gold marts; reuses earlier agent work'),('Semantic layer, guardrails','Grounded in the marts; refuses what they cannot answer'),('30-question eval set','Scored at each change; the gate is 80%')]),
-  ('Launch','newspaper',[('README and cost table','Architecture diagram and one-command local stack'),('Technical write-up','"Building the archive Sydney\'s transit data doesn\'t have"'),('2-minute demo video','Bunching radar and the AI analyst'),('Portfolio card, post','Linked card and a LinkedIn post at launch')])],
-  'At least 80% of the 30-question eval set')}
+'phase4-plan.png':('Launch about 20 Dec; status at 11 Dec',BLUE,[
+  ('Ops','dns',[('Disk headroom','Measure the host; keep recent silver on disk, the rest replays from S3'),('Weekday peak latency','A Monday 7 to 10 am check on the live worker'),('Alerts and crons','Collector, offload, nightly gold, publish and deploy, checked once more')]),
+  ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','Scored on the public extract; result goes in the final report'),('Demo video','No public endpoint at launch')]),
+  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('First-visitor pass','Desktop and phone, light and dark; every number checked'),('Links','Analyst demo, repo, final report and data dictionary')]),
+  ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost'),('Final report R4-01','Every gate with its evidence, the eval, incidents, cost'),('Decks and poster','Final edition once the report numbers are in'),('Demo, portfolio card','About 20 Dec')])],
+  'Dashboard, README, report and demo tell one story; 30 days of disk on launch day')}
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
     W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png','phase4-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
     d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
     if p1:
         lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30

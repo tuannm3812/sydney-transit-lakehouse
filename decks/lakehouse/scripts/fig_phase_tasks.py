@@ -21,10 +21,10 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Product',['+Ghost-trip tracker','+Hand-check sheet','+Bunching hot spots','Live bunching radar','+Map replay']),
       ('Serving',['+Public dashboard, live 10 Dec','Gold marts by 04:00'])],
       'Ghost flags hand-checked on 20 trips'),
-    ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',False,[
-      ('Analyst',['Text-to-SQL agent','30-question eval set','Guardrails']),
-      ('Launch',['Technical write-up','2-minute demo video','Portfolio card, post'])],
-      'At least 80% of the 30-question eval set')]
+    ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',True,[
+      ('Analyst',['+Text-to-SQL CLI','+Guardrails','+30-question eval set','Eval on real data']),
+      ('Launch',['README, final report','2-minute demo video','Portfolio card, post'])],
+      'One story across every product; 30 days of disk')]
 TEAL='#2E6B66'
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # legend
@@ -37,7 +37,7 @@ for i,(p,name,wk,ic,nxt,groups,gate) in enumerate(PH):
     d.rounded_rectangle([x0,top,x0+cw,H-4],radius=14,fill='white',outline=HAIR,width=3)
     d.rounded_rectangle([x0,top,x0+cw,top+100],radius=14,fill=c); d.rectangle([x0,top+74,x0+cw,top+100],fill=c)
     paste(im,ic,'white',40,x0+18,top+14); d.text((x0+70,top+12),f'{p}  {name}',font=f(32,True),fill='white')
-    d.text((x0+20,top+60),wk+(', gate passed' if nxt else ''),font=f(26),fill='white')
+    d.text((x0+20,top+60),wk+(', gate passed' if nxt and p!='Phase 4' else (', now' if nxt else '')),font=f(26),fill='white')
     y=top+120
     for g,tags in groups:
         d.text((x0+20,y),g,font=f(27,True),fill=INK); y+=40

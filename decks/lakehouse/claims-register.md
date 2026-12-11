@@ -468,3 +468,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Live bunching radar and portfolio link still to do (slide 26) | STATUS.md Phase 3 at 6c67d43: "Live radar from the latest trip updates" and "Portfolio link to the dashboard" unticked |
 | Hand-check sheet built (slide 30) | STATUS.md Phase 3 at 6c67d43 ("Hand-check sheet: seeded sample, raw snapshots searched for each trip id", ticked) |
 | 87 decisions logged (slide 49) | docs/3_decisions.md at 6c67d43: D-001 to D-088, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 87) |
+| Status 11 Dec; analyst built, eval next (slides 3, 9, 15, 25, 27, 31, 37) | PR 90 branch claude/project-thread-18hzf2 at b8677c8: `src/transit_lakehouse/analyst/` (CLI, read-only DuckDB, at most 200 rows and 20 s a query), `analyst/questions.yml` (30 questions), D-089, docs/15_phase4.md; eval score kept off the face until the rerun is committed on main |
+| Phase 4 order and dates: ops 11 to 13 Dec, analyst 11 to 16 Dec, launch about 20 Dec, host by end of Jan 2027 (slides 26, 37) | docs/15_phase4.md §Recommended order (PR 90) |
+| Phase 4 gate: one story across dashboard, README, report and demo; 30 days of disk on launch day (slides 15, 31, 37) | docs/15_phase4.md "Launch bar" (PR 90); replaces the plan's 80% eval bar, which D-089 does not set |
+| Dashboard live since 10 Dec, free plan, publish 01:00 UTC, rebuild 13:00 Sydney, 7 replay days (slide 22) | STATUS.md Phase 3 at 2f4453b; D-086; .github/workflows/dashboard-deploy.yml (02:00 UTC = 13:00 Sydney in summer time); dashboard/README.md §Deploy |

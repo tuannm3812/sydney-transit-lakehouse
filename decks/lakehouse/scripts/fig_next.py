@@ -17,14 +17,14 @@ def wrap(d,text,font,width):
         else: out.append(line); line=w
     return out+[line]
 STEPS=[
- ('Pass the Phase 3 gate','directions_bus','Passed 9 Dec',BLUE,'Ghost flags hand-checked against the raw snapshots',
-  [('done','20 of 20 ghost trips held on 27 and 28 Nov'),('done','None lost by the pipeline'),('done','Two judging bugs found and fixed')]),
- ('Analyst, then launch','psychology','About 20 Dec',BLUE,'Text-to-SQL analyst held to a 30-question eval',
-  [('todo','At least 80% of the eval set'),('todo','Write-up, demo and portfolio card')]),
- ('Products in public','public','Live since 10 Dec',GREY,'Ghost tracker and bunching on the public dashboard',
-  [('done','Dashboard live, rebuilt daily'),('todo','Live bunching radar'),('todo','Portfolio link to the dashboard')]),
- ('Pick the long-term host','dns','Before early March 2027',GREY,'Spark benchmarked; the host after the credits',
-  [('done','Benchmark day: same tables, 6x the memory'),('done','Light worker stays in production'),('todo','AWS or Hetzner, before credits end')]),
+ ('Ops before launch','engineering','11 to 13 Dec',BLUE,'Disk headroom and the last live-gate checks',
+  [('todo','Measure the host disk'),('todo','Weekday peak latency'),('todo','Alerts and crons checked')]),
+ ('Ask the network','psychology','11 to 16 Dec',BLUE,'Claude answers in SQL over the public data',
+  [('done','CLI analyst, read-only'),('done','30-question eval written'),('todo','Eval scored on real data')]),
+ ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and demo tell one story',
+  [('done','Dashboard live since 10 Dec'),('todo','README and final report'),('todo','Demo video, portfolio card')]),
+ ('Pick the long-term host','cloud','By end of Jan 2027',GREY,'AWS credits end in early March 2027',
+  [('done','Light worker stays in production'),('todo','AWS or Hetzner, priced in January')]),
 ]
 W,H=2464,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # key, one row on top
@@ -55,5 +55,5 @@ for i,(t,ic,when,c,what,items) in enumerate(STEPS):
         for j,l in enumerate(ls[:2]): d.text((x0+76,y+j*46),l,font=f(35),fill=INK if st=='done' else BODY)
         y+=46*len(ls[:2])+44
     if i<n-1:
-        ax=x1+gap/2; ay=top+100; d.polygon([(ax-16,ay-26),(ax+18,ay),(ax-16,ay+26)],fill=BLUE if i==0 else GREY)
+        ax=x1+gap/2; ay=top+100; d.polygon([(ax-16,ay-26),(ax+18,ay),(ax-16,ay+26)],fill=BLUE if i<2 else GREY)
 im.save(A+'project/next-steps.png'); print(W,H)
