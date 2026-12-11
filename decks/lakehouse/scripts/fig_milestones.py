@@ -13,7 +13,7 @@ W,H=2464,990; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 LX=262; x0,x1=LX,W-6; ww=(x1-x0)/5; X=lambda wk: x0+wk*ww
 for k in range(5):
     d.rectangle([X(k)+2,0,X(k+1)-2,36],fill=SOFT); t=f'Week {k+1}  ·  {(16+7*k-1)%30+1} {"Nov" if 16+7*k<=30 else "Dec"}'; w=d.textlength(t,font=f(25)); d.text((X(k)+(ww-w)/2,4),t,font=f(25),fill=BODY)
-ph=[('Phase 0  Collect',0,12/7,SLATE,'passed 28 Nov'),('Phase 1',12/7,16/7,SLATE,'passed 29 Nov'),('Phase 2  Marts',16/7,23/7,SLATE,'passed 7 Dec'),('Phase 3',23/7,27/7,BLUE,'20 ghosts, ~13 Dec'),('Phase 4  Analyst',27/7,34/7,SLATE,'80% of 30, launch ~20 Dec')]
+ph=[('Phase 0  Collect',0,12/7,SLATE,'passed 28 Nov'),('Phase 1',12/7,16/7,SLATE,'passed 29 Nov'),('Phase 2  Marts',16/7,20/7,SLATE,'passed 7 Dec'),('Phase 3',20/7,23/7,SLATE,'passed 9 Dec'),('Phase 4  Analyst',23/7,34/7,BLUE,'80% of 30, launch ~20 Dec')]
 for name,a_,b_,c,gate in ph:
     d.rounded_rectangle([X(a_)+4,42,X(b_)-4,80],radius=10,fill=c); d.text((X(a_)+16,47),name,font=f(25,True),fill='white')
     gx=X(b_)-4; d.polygon([(gx,86),(gx+11,97),(gx,108),(gx-11,97)],fill=c)
@@ -67,7 +67,7 @@ ms(2,0,12/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture
 ms(2,16/7,5,0,'Long-term host','AWS or Hetzner, by March','Cost','plan',('cost model',))
 ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','plan',('dbt tests','freshness','public page'))
 # Products and AI
-ms(3,9/7,23/7,0,'Ghost trips, bunching radar','built on real days','Analytics','done',('maps','GTFS joins','Evidence'))
+ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
 ms(3,3,34/7,1,'Text-to-SQL analyst','30-question eval set','Applied AI','plan',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Write-up, launch','demo, portfolio',None,'plan',('write-up','demo video'))

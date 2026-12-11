@@ -17,8 +17,8 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       ('Models',['+dbt on DuckDB','+Stop arrivals, headways','+Trip outcomes','+Route reliability mart']),
       ('Quality',['+Match rate above 95%','+Plausibility, delay sanity','+dq_results table','Public quality page'])],
       'DQ page green for 7 straight days'),
-    ('Phase 3','Headline product','Week 6','directions_bus',False,[
-      ('Product',['+Ghost-trip tracker','+Bunching hot spots','Live bunching radar','+Map replay']),
+    ('Phase 3','Headline product','Week 6','directions_bus',True,[
+      ('Product',['+Ghost-trip tracker','+Hand-check sheet','+Bunching hot spots','Live bunching radar','+Map replay']),
       ('Serving',['+Public dashboard, live 10 Dec','Gold marts by 04:00'])],
       'Ghost flags hand-checked on 20 trips'),
     ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',False,[

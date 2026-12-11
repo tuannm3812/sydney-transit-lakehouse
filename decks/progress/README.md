@@ -5,6 +5,8 @@ A living log of the whole project: phase status, the day-by-day timeline, the Ph
 - Built PDF: [output/progress-deck.pdf](output/progress-deck.pdf), 16:9, one slide per page.
 - Interactive HTML: published as a private Claude artifact, https://claude.ai/artifact/3D5YTpF2wYyxxU7y2UekMv (ask Mike for access). The HTML build is not committed.
 
+Text alignment, cell padding, header and colour rules: [DESIGN.md](DESIGN.md).
+
 ## Sources
 
 | What | Where |
@@ -18,7 +20,7 @@ A living log of the whole project: phase status, the day-by-day timeline, the Ph
 ## Update with each pull request
 
 1. A new problem: add a row to `docs/10_incidents.md` (I-nn, or O-nn while open). The deck picks it up.
-2. New progress: edit `progress.json`: `meta` (version, `as_of`, `repo_commit`), `kpis`, `phases`, `timeline` (one block per UTC day), `decisions`, `prs`, `evidence`, `open_items`, `next_steps`, and a `changelog` row. A number goes in only once it is committed in this repo.
+2. New progress: edit `progress.json`: `meta` (version, `as_of`, `repo_commit`), `kpis`, `phases`, `timeline` (one block per UTC day), `decisions`, `prs`, `evidence`, `open_items`, `next_steps`, and a `changelog` row. A number goes in only once it is committed in this repo. For slide 4, add a `key` (a short text with one **bold** term) to the week's most important timeline items, four a block at most; each phase carries `points`, three short bullets. A new open problem or playbook step also needs its short wording in `open_short` or `playbook_short` (slide 13); a Phase 1 or 2 work item shows on slides 15 and 16 only if it has a `key` pair (name, result).
 3. Build from the repo root:
 
    ```bash

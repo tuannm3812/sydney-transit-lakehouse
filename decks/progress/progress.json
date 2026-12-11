@@ -7,9 +7,10 @@
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-10",
     "as_of_label": "10 December 2026, 07:00 UTC (6 pm Sydney)",
-    "version": "v39",
+    "version": "v40",
     "repo_commit": "a8a1608",
-    "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
+    "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
+    "launch_target": "2026-12-20"
   },
   "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087). Public dashboard live 10 Dec",
   "phases": [
@@ -17,87 +18,95 @@
       "id": "0",
       "name": "Collect first",
       "state": "passed",
-      "note": "Gate passed 28 Nov (D-058, R0-02): all 12 feeds for 21 to 28 Nov, lowest 99.84%. The collector keeps running.",
-      "gate": "7 days at 99% capture on every feed, quota confirmed",
-      "target": "~28 Nov"
+      "gate": "7 days at 99% capture",
+      "target": "~28 Nov",
+      "passed": "28 Nov",
+      "points": [
+        "**99.84%** on the lowest feed over the 7 days",
+        "**All 12 feeds** captured",
+        "Collector **still running**"
+      ]
     },
     {
       "id": "1",
       "name": "Build the lakehouse",
       "state": "passed",
-      "note": "Gate passed 29 Nov (D-064, R1-03): 672 of 672 table-hours identical, replay peak 562 MB, p95 at most 26.8 s. Monday peak p95 at most 29.2 s.",
       "gate": "Replay rebuilds silver identically",
-      "target": "~2 Dec"
+      "target": "~2 Dec",
+      "passed": "29 Nov",
+      "points": [
+        "**672 of 672** table-hours identical",
+        "Replay peaked at **562 MB**",
+        "Slowest feed stored in **29.2 s** at the Monday peak (p95)"
+      ]
     },
     {
       "id": "2",
       "name": "Reliability marts",
       "state": "passed",
-      "note": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 in a row. 6 Dec's TfNSW outage (I-34) allowed as in Phase 0 (D-081).",
-      "gate": "DQ page green 7 days",
-      "target": "~7 Dec"
+      "gate": "Quality page green for 7 days",
+      "target": "~9 Dec",
+      "passed": "7 Dec",
+      "points": [
+        "**7 green days**, 30 Nov to 6 Dec",
+        "**All 5 modes** met every check",
+        "6 Dec's **TfNSW outage allowed**, as in Phase 0"
+      ]
     },
     {
       "id": "3",
       "name": "Headline product",
       "state": "passed",
-      "note": "Gate passed 9 Dec (D-087, R3-02): 20 ghost trips from 27 and 28 Nov, all 20 hold, 0 pipeline misses. The first run found two judging bugs (I-41), fixed by D-085.",
-      "gate": "Ghost flags hand-checked",
-      "target": "~13 Dec"
+      "gate": "Ghost flags checked by hand",
+      "target": "~13 Dec",
+      "passed": "9 Dec",
+      "points": [
+        "**20 of 20** ghost trips hold",
+        "**0 pipeline misses**",
+        "First run found **2 judging bugs**, now fixed"
+      ]
     },
     {
       "id": "4",
       "name": "Analyst, launch",
       "state": "later",
-      "note": "Text-to-SQL analyst, eval set, write-up. Dashboard built with Evidence (D-044).",
-      "gate": "80% of a 30-question eval",
-      "target": "~20 Dec"
+      "gate": "80% on a 30-question test",
+      "target": "~20 Dec",
+      "points": [
+        "**Text-to-SQL** analyst",
+        "**Test set** and write-up",
+        "Dashboard **already public**"
+      ]
     }
   ],
   "kpis": [
     {
-      "value": "12",
-      "label": "feeds live",
-      "detail": "5 modes plus alerts and timetable (D-025)"
-    },
-    {
       "value": "70%",
-      "label": "of daily API quota",
-      "detail": "41,764 of 60,000 calls a day, 0 rejections in the 24 h report"
-    },
-    {
-      "value": "4.94 GB",
-      "label": "stored a day",
-      "detail": "gzipped raw; bus trip updates are 68%"
-    },
-    {
-      "value": "87",
-      "label": "decisions logged",
-      "detail": "D-001 to D-088 (no D-050)"
-    },
-    {
-      "value": "85",
-      "label": "pull requests merged",
-      "detail": "main with PR #86, 10 Dec"
-    },
-    {
-      "value": "281",
-      "label": "tests passing",
-      "detail": "pytest, 7 Dec"
+      "label": "of the daily API quota",
+      "detail": "41,764 of 60,000 calls, the limit to watch"
     }
   ],
   "next_steps": [
     {
-      "when": "Nightly",
-      "what": "Gold build and gate keep running at 23:30 UTC; live gate green 30 Nov to 8 Dec after D-088"
+      "when": "Every night",
+      "what": [
+        "**Gold build and gate** run at 23:30 UTC",
+        "Live gate **green 30 Nov to 8 Dec**"
+      ]
     },
     {
       "when": "Next",
-      "what": "Live bunching radar; portfolio link to the live dashboard"
+      "what": [
+        "**Live bunching radar**",
+        "Portfolio link to the **live dashboard**"
+      ]
     },
     {
-      "when": "~20 Dec",
-      "what": "Phase 4: text-to-SQL analyst and launch"
+      "when": "About 20 Dec",
+      "what": [
+        "Phase 4: **text-to-SQL analyst**",
+        "**Launch**"
+      ]
     }
   ],
   "timeline": [
@@ -542,11 +551,13 @@
       "items": [
         {
           "kind": "problem",
-          "text": "6 Dec red: a 6-minute TfNSW outage broke capture in every mode (I-34)"
+          "text": "6 Dec red: a 6-minute TfNSW outage broke capture in every mode (I-34)",
+          "key": "**6-minute TfNSW outage** broke capture in every mode"
         },
         {
           "kind": "decision",
-          "text": "Phase 2 gate allows short TfNSW outages, as Phase 0 (D-081, Mike)"
+          "text": "Phase 2 gate allows short TfNSW outages, as Phase 0 (D-081, Mike)",
+          "key": "**Short TfNSW outages are allowed** in the Phase 2 gate"
         },
         {
           "kind": "done",
@@ -554,7 +565,8 @@
         },
         {
           "kind": "done",
-          "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)"
+          "text": "Phase 2 gate passed: 30 Nov to 6 Dec green (D-082, R2-02)",
+          "key": "**Phase 2 gate passed:** 7 green days"
         },
         {
           "kind": "done",
@@ -562,7 +574,8 @@
         },
         {
           "kind": "done",
-          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)"
+          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)",
+          "key": "**Spark benchmark done:** the light worker stays"
         }
       ]
     },
@@ -579,7 +592,8 @@
         },
         {
           "kind": "decision",
-          "text": "Unchanged polls count as capture, as in Phase 0 (D-084)"
+          "text": "Unchanged polls count as capture, as in Phase 0 (D-084)",
+          "key": "**Unchanged polls count as capture,** as in Phase 0"
         },
         {
           "kind": "done",
@@ -591,7 +605,8 @@
         },
         {
           "kind": "problem",
-          "text": "First Phase 3 hand-check (28 Nov): 6 trains read as pipeline misses, 5 buses inside a frozen feed (I-41)"
+          "text": "First Phase 3 hand-check (28 Nov): 6 trains read as pipeline misses, 5 buses inside a frozen feed (I-41)",
+          "key": "**Ghost check misread 11 trips:** 6 trains and 5 buses"
         }
       ]
     },
@@ -600,7 +615,8 @@
       "items": [
         {
           "kind": "decision",
-          "text": "A ghost claim needs a live feed; a trip still listed did not vanish (D-085)"
+          "text": "A ghost claim needs a live feed; a trip still listed did not vanish (D-085)",
+          "key": "**A ghost needs a live feed;** a trip still listed has not vanished"
         },
         {
           "kind": "done",
@@ -612,15 +628,18 @@
         },
         {
           "kind": "done",
-          "text": "Phase 3 gate passed: 20 of 20 hold, 0 pipeline misses; Mike agreed with all 20 (D-087, R3-02)"
+          "text": "Phase 3 gate passed: 20 of 20 hold, 0 pipeline misses; Mike agreed with all 20 (D-087, R3-02)",
+          "key": "**Phase 3 gate passed:** all 20 ghost trips hold, 0 pipeline misses"
         },
         {
           "kind": "problem",
-          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)"
+          "text": "8 Dec red: metro matched 0 trips; the day's timetable lacked the renumbered metro ids (I-42)",
+          "key": "**Metro matched 0 trips:** the timetable lacked its new trip ids"
         },
         {
           "kind": "decision",
-          "text": "Each mode reads the timetable version that carries its trips (D-088)"
+          "text": "Each mode reads the timetable version that carries its trips (D-088)",
+          "key": "**Each mode picks the timetable** that carries its trips"
         },
         {
           "kind": "done",
@@ -628,7 +647,8 @@
         },
         {
           "kind": "problem",
-          "text": "S3 role edit blocked offload 7 h; caught up, nothing lost (I-43)"
+          "text": "S3 role edit blocked offload 7 h; caught up, nothing lost (I-43)",
+          "key": "**S3 uploads blocked for 7 h** by a role edit; nothing lost"
         }
       ]
     },
@@ -637,13 +657,14 @@
       "items": [
         {
           "kind": "done",
-          "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days"
+          "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days",
+          "key": "**Public dashboard live** with 7 replay days"
         }
       ]
     }
   ],
   "gate": {
-    "rule": "7 consecutive days at 99% capture or more on every feed; a fully recorded TfNSW outage up to 30 min a day and 2 a week is allowed (D-037)",
+    "rule": "**7 days in a row** at 99% capture on every feed; a recorded TfNSW outage of up to 30 min a day, twice a week, is allowed",
     "earliest_pass": "Passed 28 Nov 00:28 UTC (11:28 am Sydney): 21 to 28 Nov, all 12 feeds, lowest 99.84% bus trip updates (R0-02, D-058)",
     "days": [
       {
@@ -766,69 +787,69 @@
     "facts": [
       {
         "value": "662",
-        "label": "502 responses",
-        "detail": "\"Error collecting requested resource\""
+        "label": "failed requests (502)",
+        "detail": "plus 18 network errors"
       },
       {
-        "value": "18",
-        "label": "network errors",
-        "detail": "connection failures in the same window"
+        "value": "36 min",
+        "label": "of near-total outage",
+        "detail": "14:26 to 15:02 UTC"
       },
       {
-        "value": "2,648 s",
-        "label": "longest gap",
-        "detail": "gaps of 1,499 to 2,648 s, intermittent 502s until 15:58"
+        "value": "44 min",
+        "label": "longest gap in one feed",
+        "detail": "2,648 s"
       },
       {
         "value": "10 of 12",
-        "label": "feeds below 99%",
-        "detail": "93.82% to 98.11% for the day"
+        "label": "feeds below 99% that day",
+        "detail": "lowest 93.82%"
       }
     ],
     "what_held": [
-      "The collector kept polling through the outage and logged every failed attempt in the manifest (D-007).",
-      "It recovered on its own when the gateway came back. No restart, no lost configuration.",
-      "Service Alerts (99.93%) and the static timetable still passed the day."
+      "The collector **kept polling** and logged every failed attempt",
+      "It **recovered on its own**, with no restart",
+      "Service alerts (**99.93%**) and the timetable still passed the day"
     ],
-    "decision": "Mike chose a strict gate (D-033): no 7-day window that contains the outage passes. The incident stays in the daily log as an upstream outage.",
-    "lesson": "Outages are normal for a live public feed. The system has to record them honestly, not hide them.",
+    "decision": [
+      "**Strict gate:** a 7-day window with this outage cannot pass",
+      "The 7-day clock **restarts**",
+      "The outage **stays in the daily log** as upstream"
+    ],
+    "lesson": "Outages are normal for a live public feed. The system has to **record them honestly**, not hide them.",
     "response": [
       {
-        "when": "20 Nov 14:26 UTC",
-        "what": "Gateway starts answering 502 on almost every realtime request."
+        "when": "20 Nov, 14:26",
+        "what": "Gateway starts to fail"
       },
       {
-        "when": "15:02 UTC",
-        "what": "Most requests succeed again; intermittent 502s until 15:58."
+        "when": "20 Nov, 15:02",
+        "what": "Most requests succeed again"
       },
       {
-        "when": "21 Nov 00:05 UTC",
-        "what": "Daily capture cron flags day 3: 10 feeds below 99%. No live alert fired (O-01)."
-      },
-      {
-        "when": "21 Nov",
-        "what": "Logged as incident I-06 and in the STATUS daily log."
+        "when": "21 Nov, 00:05",
+        "what": "Daily check flags **10 feeds below 99%**"
       },
       {
         "when": "21 Nov",
-        "what": "Mike chooses a strict gate; 7-day clock restarts (D-033)."
+        "what": "Mike chooses the **strict gate**"
       }
     ]
   },
   "volume": {
     "quota_steps": [
       {
-        "label": "Plan (D-004)",
+        "label": "Plan",
         "calls": 25920,
         "feeds": 6
       },
       {
-        "label": "24 h report (D-024)",
+        "label": "First 24 hours",
         "calls": 27339,
         "feeds": 8
       },
       {
-        "label": "Now (D-025)",
+        "label": "Now",
         "calls": 41764,
         "feeds": 12
       }
@@ -840,18 +861,18 @@
     "offload": [
       {
         "value": "513",
-        "label": "objects, first offload",
-        "detail": "6.13 GB in 3 min 21 s, 18 Nov"
+        "label": "files in the first move",
+        "detail": "6.13 GB in 3 min 21 s"
       },
       {
-        "value": "801",
-        "label": "objects by day 2",
-        "detail": "36 hourly runs, 0 failed"
+        "value": "36 of 36",
+        "label": "hourly runs without a failure",
+        "detail": "801 files by day 2"
       },
       {
         "value": "12.76 GB",
-        "label": "freed by the daily prune",
-        "detail": "22 Nov 8.06 GB, 23 Nov 4.70 GB, 0 failed; 59 GB free (STATUS)"
+        "label": "freed on the server",
+        "detail": "in two daily prunes"
       }
     ]
   },
@@ -859,7 +880,11 @@
     {
       "item": "Light worker core: bronze snapshot index, silver positions, stop predictions, trip status in Iceberg",
       "result": "Done",
-      "ref": "D-027"
+      "ref": "D-027",
+      "key": [
+        "Light worker",
+        "Builds **bronze and silver** Iceberg tables"
+      ]
     },
     {
       "item": "Real-data dry run on a peak and an overnight hour",
@@ -874,7 +899,11 @@
     {
       "item": "Stop predictions relative to trip delay",
       "result": "29% smaller",
-      "ref": "D-028"
+      "ref": "D-028",
+      "key": [
+        "Compact stop predictions",
+        "**29% smaller**, stored against the trip delay"
+      ]
     },
     {
       "item": "Static timetable versions in silver",
@@ -884,17 +913,29 @@
     {
       "item": "Service Alerts history on two real hours",
       "result": "314 alerts, 360 rows, replay identical",
-      "ref": "D-030"
+      "ref": "D-030",
+      "key": [
+        "Service alerts history",
+        "**314 alerts**, identical on replay"
+      ]
     },
     {
       "item": "Compaction and snapshot expiry",
       "result": "282 files to 13, 426 MB peak; metadata capped at 21 files",
-      "ref": "D-032"
+      "ref": "D-032",
+      "key": [
+        "File compaction",
+        "**282 files to 13**, 426 MB peak"
+      ]
     },
     {
       "item": "Memory on Linux under a 900 MB cap",
       "result": "Realtime ~530 MB, timetable ~737 MB, no OOM",
-      "ref": "STATUS"
+      "ref": "STATUS",
+      "key": [
+        "Memory on the server",
+        "About **530 MB** live, 737 MB for a timetable, under the 900 MB cap"
+      ]
     },
     {
       "item": "Server rehearsal on a real S3 hour, read-only (Mike approved)",
@@ -909,12 +950,20 @@
     {
       "item": "Deploy the worker on the collector host",
       "result": "Live 29 Nov 9:23 am Sydney; backfill from 17 Nov done 4:14 am, no errors",
-      "ref": "D-056"
+      "ref": "D-056",
+      "key": [
+        "Live deployment",
+        "Running since **29 Nov**, all data from 17 Nov loaded"
+      ]
     },
     {
       "item": "Live lakehouse size after backfill",
       "result": "697 M stop predictions, 76 M positions, 47 M trip status, 7.7 GB; worker 318 of 900 MB",
-      "ref": "29 Nov"
+      "ref": "29 Nov",
+      "key": [
+        "Lakehouse size",
+        "**697 million** stop predictions in **7.7 GB**"
+      ]
     },
     {
       "item": "Phase 1 gate check, first try (29 Nov)",
@@ -924,23 +973,29 @@
     {
       "item": "Phase 1 gate check, second try (29 Nov)",
       "result": "Passed: 28 Nov replayed in 650 MB (peak 562 MB), 672 of 672 identical, p95 at most 26.8 s",
-      "ref": "R1-03"
+      "ref": "R1-03",
+      "key": [
+        "Phase 1 gate",
+        "**672 of 672** table-hours identical, on the second try"
+      ]
     },
     {
       "item": "Weekday peak (Mon 30 Nov, 7 to 10 am)",
       "result": "p95 at most 29.2 s; compaction split into parts (D-066), expiry no longer waits (D-068)",
-      "ref": "I-26"
-    },
-    {
-      "item": "Redpanda and Spark benchmark",
-      "result": "Built and rehearsed on the 25 Nov 8 am peak: 28 of 28 table-hours equal the worker (D-062). One on-demand day left",
-      "ref": "D-062",
-      "open": true
+      "ref": "I-26",
+      "key": [
+        "Monday morning peak",
+        "Slowest feed stored in **29.2 s** (95th percentile)"
+      ]
     },
     {
       "item": "Redpanda + Spark benchmark day on 2 Dec (D-041, D-062)",
       "result": "672 of 672 table-hours identical; Spark p95 8 to 19 s at 4.8 GB, worker replay 47 min at 789 MiB; worker stays",
-      "ref": "R1-04"
+      "ref": "R1-04",
+      "key": [
+        "Spark benchmark",
+        "Same tables with **4.8 GB** against the worker's **789 MiB**, so the worker stays"
+      ]
     }
   ],
   "decisions": [
@@ -1471,7 +1526,7 @@
       "id": "D-084",
       "date": "8 Dec",
       "text": "Unchanged polls count as capture in gold (I-39)",
-      "state": "proposed"
+      "state": "active"
     },
     {
       "id": "D-085",
@@ -2076,7 +2131,7 @@
     },
     {
       "id": "dictionary",
-      "title": "Data dictionary: 39 tables and files, 530 columns",
+      "title": "Data dictionary: 40 tables and files, 538 columns",
       "date": "29 Nov",
       "kind": "Generated doc",
       "status": "Done, on main (PR #54)"
@@ -2168,19 +2223,9 @@
   ],
   "open_items": [
     {
-      "what": "Terminate the Spark benchmark instance (results copied off)",
+      "what": "Restart the collector so the 304 backoff and review fixes take effect (D-067)",
       "owner": "Mike",
-      "when": "Now"
-    },
-    {
-      "what": "Add the dashboard domain to the Stadia account before the site goes live (D-074)",
-      "owner": "Mike",
-      "when": "Before launch"
-    },
-    {
-      "what": "Restart the collector for the 304 backoff fix (review #5)",
-      "owner": "Mike",
-      "when": "Now (gate passed)"
+      "when": "When ready"
     },
     {
       "what": "Re-decide the long-term host before AWS credits run out",
@@ -2392,7 +2437,12 @@
     {
       "version": "v39",
       "date": "10 Dec 2026",
-      "text": "Design pass from the main deck: photo cover with no figures; contents without the appendix; one-page summary; 'What changed this week' slide; kit-style takeaways (yellow band, red markers on the figure) on the plan, incident map and volume slides; sentence-case section and chapter tracker in every header; full incident tables moved to an appendix."
+      "text": "Design pass: photo cover, contents, one-page summary, 'What changed this week', kit-style takeaways with markers, incident tables to an appendix."
+    },
+    {
+      "version": "v40",
+      "date": "10 Dec 2026",
+      "text": "One evidence slide per gate; log moved to Record; incident appendix cut to 11 pages; colour figures, section cells and spacing rules (DESIGN.md); overview and gate charts redrawn."
     }
   ],
   "incident_source": {
@@ -2402,37 +2452,27 @@
   "phase2": {
     "kpis": [
       {
-        "value": "33 of 33",
-        "label": "dbt models and tests pass",
-        "detail": "two real bus hours, 17 Nov (3 am and 8 am Sydney)"
-      },
-      {
         "value": "99.7%",
-        "label": "realtime trips matched",
-        "detail": "9,639 bus trips joined to that day's timetable (bar: 95%)"
-      },
-      {
-        "value": "48 m",
-        "label": "median arrival to bus position",
-        "detail": "95.9% within 150 m, against 568 m at the timetabled time"
+        "label": "of realtime trips matched",
+        "detail": "9,639 bus trips; the bar is 95%"
       },
       {
         "value": "99.95%",
         "label": "timetable agreement",
-        "detail": "up from 98.4% after moving 129 after-midnight trips to their service day"
+        "detail": "98.4% before the after-midnight fix"
       },
       {
-        "value": "4,716",
-        "label": "last-stop arrivals added",
-        "detail": "from rows written when a trip leaves the feed (D-036)"
+        "value": "48 m",
+        "label": "from bus to stop at arrival",
+        "detail": "median; 568 m at the timetabled time"
       },
       {
-        "value": "714 MB",
-        "label": "peak memory, 24.2 s build",
-        "detail": "DuckDB held to 300 MB and one thread"
+        "value": "24.2 s",
+        "label": "to build everything",
+        "detail": "714 MB peak memory"
       }
     ],
-    "finding": "Without D-038, the first full-day run would have flagged every light rail trip outside Inner West and every private ferry trip as a ghost: those operators have no realtime feed yet.",
+    "finding": "Review stopped a **false alarm**: operators with no realtime feed would have been counted as ghosts.",
     "items": [
       {
         "item": "dbt on DuckDB over the silver Iceberg files, results in gold.dq_results",
@@ -2442,7 +2482,11 @@
       {
         "item": "Stop arrivals, headways, trip outcomes, route reliability mart",
         "result": "33 of 33 nodes pass",
-        "ref": "R2-01"
+        "ref": "R2-01",
+        "key": [
+          "Reliability marts",
+          "**33 of 33** models and tests pass"
+        ]
       },
       {
         "item": "Quality tests: trip match, arrival position, timetable agreement",
@@ -2452,22 +2496,38 @@
       {
         "item": "After-midnight trips moved to their service day",
         "result": "129 trips fixed",
-        "ref": "D-035"
+        "ref": "D-035",
+        "key": [
+          "After-midnight trips",
+          "**129 trips** moved to their service day"
+        ]
       },
       {
         "item": "Record when a trip leaves the feed (Mike)",
         "result": "4,716 last-stop arrivals",
-        "ref": "D-036"
+        "ref": "D-036",
+        "key": [
+          "Last-stop arrivals",
+          "**4,716** recovered when a trip leaves the feed"
+        ]
       },
       {
         "item": "Review of the merged gold models: 4 bugs found and fixed",
         "result": "Merged (PR #30)",
-        "ref": "D-038"
+        "ref": "D-038",
+        "key": [
+          "Code review",
+          "**4 bugs** found and fixed"
+        ]
       },
       {
         "item": "Incremental nightly builds, one service day at a time",
         "result": "Done (I-23 fix)",
-        "ref": "D-060"
+        "ref": "D-060",
+        "key": [
+          "Nightly builds",
+          "**One service day** at a time"
+        ]
       },
       {
         "item": "Judge Sydney Trains trips",
@@ -2477,7 +2537,11 @@
       {
         "item": "Phase 2 gate check: 7 green service days in a row",
         "result": "Passed 7 Dec: 30 Nov to 6 Dec green",
-        "ref": "D-082"
+        "ref": "D-082",
+        "key": [
+          "Phase 2 gate",
+          "**7 green days**, 30 Nov to 6 Dec"
+        ]
       },
       {
         "item": "Train timetable agreement: disagreements are the feed’s re-plans of altered runs; version and stop mapping ruled out",
@@ -2488,10 +2552,18 @@
         "item": "Volume test and public quality page",
         "result": "Wait for four weeks of silver and the dashboard host",
         "ref": "",
-        "open": true
+        "open": true,
+        "key": [
+          "Four-week volume test",
+          "**Still to come**"
+        ]
       }
     ],
-    "status": "Gate passed 7 Dec (D-082, R2-02): 30 Nov to 6 Dec green, 7 days in a row, every day rebuilt on the deployed fixes (D-077 to D-081). Warnings only: light rail has no arrivals yet (O-04), train agreement under 100 rows (D-080)."
+    "status": [
+      "Gate **passed 7 Dec**",
+      "Light rail has **no arrivals** yet, logged as a warning",
+      "Train agreement has **under 100 rows**, also a warning"
+    ]
   },
   "roadmap": {
     "start": "2026-11-16",
@@ -2531,40 +2603,40 @@
     "events": [
       {
         "date": "2026-11-28",
-        "label": "Gate day: gate report R0-02, worker deploy, S3 backfill (D-043)"
+        "label": "Gate day: capture gate, worker deploy, S3 backfill"
       },
       {
         "date": "2026-12-03",
-        "label": "Spark benchmark, one day (D-041)"
+        "label": "Spark benchmark, one day"
       },
       {
         "date": "2026-12-20",
-        "label": "Launch (was ~10 Jan 2027)"
+        "label": "Launch, moved from about 10 Jan 2027"
       }
     ],
-    "note": "Targets from STATUS (D-039 to D-044); bar start dates from the approved plan document."
+    "note": "Targets set on 24 Nov 2026; bar start dates from the approved plan."
   },
   "phase3": {
     "kpis": [
       {
         "value": "0.45%",
-        "label": "judged trips never seen",
-        "detail": "166 of 37,248 on Mon 23 Nov (D-053); trips around the I-18 slowdown are not judged"
+        "label": "of judged trips never seen",
+        "detail": "166 of 37,248 on Monday"
       },
       {
         "value": "161 of 166",
         "label": "ghosts on one operator",
-        "detail": "Busways North West: route 292 (66 of 98 judged), 293 (23 of 25), 524 (23 of 46), 523, 513"
+        "detail": "Busways North West"
       },
       {
         "value": "2,274",
         "label": "bus bunches on Monday",
-        "detail": "2.44% of 1.46 M bus gaps; 1,138 on Sunday. 48% include an overtake (D-051, D-054)"
+        "detail": "1,138 on Sunday"
       },
       {
         "value": "20 of 20",
-        "label": "gate hand-checks hold",
-        "detail": "27 and 28 Nov, 0 pipeline misses (D-087); bar is 18 of 20 (D-046)"
+        "label": "hand-checks hold",
+        "detail": "27 and 28 Nov; the bar is 18"
       }
     ],
     "routes": [
@@ -2595,15 +2667,15 @@
       }
     ],
     "findings": [
-      "Bunching peaks in the afternoon: 4.3% of bus gaps bunched at 4 pm, and 1,003 of Monday's bunches start 3 to 7 pm (504 at 7 to 9 am).",
-      "Top routes Monday: 333 (152), 309 (96), 390X (80), 100 (58), 423 (56). Worst spot: route 392 on Bunnerong Rd at 6 pm, 5 of 6 gaps. Ferries and metro: no bunches.",
-      "D-054 found stop times capped at one instant when a trip caught up in the feed; they made fake zero gaps, so Monday fell from 3,184 to 2,274 bunches."
+      "**1,003 bunches** start from 3 to 7 pm, against 504 from 7 to 9 am",
+      "Route **333** bunches most (152), then 309 (96) and 390X (80)",
+      "**No bunches** on ferries or metro"
     ],
     "data": "Replayed from S3: 102,864 snapshots, 126.7 M stop predictions, 14.2 M vehicle positions (Sydney service days 22 and 23 Nov).",
-    "caveat": "Two days are not a pattern, and hot spots rest on 6 to 13 gaps. R3-01 judged no trains; D-059 now judges them from 25 Nov.",
+    "caveat": "A strong first signal, but **two days are not a pattern**: some hot spots rest on 6 to 13 gaps, and trains were not judged yet.",
     "status": "Gate passed 9 Dec (D-087, R3-02) after D-085 fixed two judging bugs the first run caught (I-41). Next: the live radar and the public dashboard.",
     "by_hour": {
-      "title": "Monday 23 Nov: % of bus gaps bunched, by Sydney hour",
+      "title": "Share of bus gaps bunched by hour, Monday 23 Nov (%)",
       "labels": [
         "6a",
         "7a",
@@ -2645,16 +2717,34 @@
       "image": "assets/examples/fig_example_ghost.png",
       "alt": "Route 292 timetabled trips on 23 Nov, coloured ran, never appeared or not judged",
       "title": "Ghost trips: route 292, Busways North West",
-      "text": "66 of its 98 judged trips never appeared in the realtime feed. Nothing towards the City was tracked after the 8:58 am trip. Mike's hand-check agreed: those trips are absent from every raw snapshot."
+      "points": [
+        "**66 of 98** judged trips never appeared in the feed",
+        "Nothing towards the City was tracked **after 8:58 am**",
+        "Mike's hand-check agreed: the trips are **in no raw file**"
+      ],
+      "crop": [
+        1,
+        0.69
+      ],
+      "aspect": 1.806
     },
     {
       "image": "assets/examples/fig_example_bunching.png",
       "alt": "Route 309 towards Redfern, 3:50 to 5:15 pm, two buses running together",
-      "title": "Bunching: route 309 towards Redfern, 4 to 5 pm",
-      "text": "Two buses timetabled 20 minutes apart left Port Botany 3 minutes apart and stayed together for all 43 stops, the later one ahead at 26. Then 5 buses reached Redfern within 9 minutes, after 12 minutes with none."
+      "title": "Bunching: route 309 towards Redfern",
+      "points": [
+        "Timetabled **20 min** apart, they left **3 min** apart",
+        "They ran together for **all 43 stops**",
+        "**5 buses in 9 min** followed 12 min with none"
+      ],
+      "crop": [
+        0.684,
+        1
+      ],
+      "aspect": 1.806
     }
   ],
-  "examples_note": "Charts from fig_examples.py over the gold tables (CSVs beside them in the project's phase3/examples folder). One route and one hour each: examples, not the pattern.",
+  "examples_note": "The tracker's numbers come from **real, checkable trips**. These are one route and one hour each, not the pattern.",
   "dictionary": {
     "kpis": [
       {
@@ -2663,33 +2753,33 @@
         "detail": "landing to public extract"
       },
       {
-        "value": "537",
+        "value": "538",
         "label": "columns documented",
-        "detail": "type, unit, null rule, meaning, source field"
+        "detail": "type, unit, meaning and source"
       },
       {
         "value": "12",
         "label": "feeds covered",
-        "detail": "replaces the draft data model page, which showed 3 modes"
+        "detail": "every mode, alerts and timetable"
       },
       {
         "value": "0",
         "label": "undocumented columns allowed",
-        "detail": "a test fails on any column missing from the page"
+        "detail": "a test fails on any gap"
       }
     ],
     "layers": [
       {
         "name": "Landing",
-        "count": "2",
+        "count": "1",
         "parts": [
-          [
-            "Raw",
-            "protobuf snapshots, gzipped"
-          ],
           [
             "Manifest",
             "13 fields, every poll"
+          ],
+          [
+            "Raw",
+            "files beside it"
           ]
         ]
       },
@@ -2747,21 +2837,20 @@
       }
     ],
     "points": [
-      "The page is generated from the code (schemas and dbt models), so it cannot drift from what is built.",
-      "Every column has its type, unit, null rule, meaning and the source field it comes from.",
-      "A test fails if any column is not documented."
-    ],
-    "status": "Done, on main (PR #54, 691dbe8): docs/14_data_dictionary.md."
+      "**Generated from the code**, so it cannot drift from what is built",
+      "Every column has its **type, unit, null rule, meaning and source**",
+      "A **test fails** if any column is undocumented"
+    ]
   },
   "summary": {
-    "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed keeps no history. Nobody can check later whether a timetabled trip ran, or how often buses bunch.",
-    "approach": "A collector polls 12 GTFS-realtime feeds within the 60,000-call daily quota and keeps every raw snapshot. A light worker builds Iceberg tables; dbt on DuckDB builds the gold marts behind the ghost tracker and bunching radar.",
+    "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed **keeps no history**. Nobody can check later **whether a timetabled trip ran**, or **how often buses bunch**.",
+    "approach": "A collector polls **12 GTFS-realtime feeds** within the 60,000-call daily quota and **keeps every raw snapshot**. A light worker builds **Iceberg tables**; **dbt on DuckDB** builds the gold marts behind the **ghost tracker** and **bunching radar**.",
     "cards": [
       {
         "phase": "Phase 0",
         "title": "Capture",
         "value": "99.84%",
-        "label": "lowest feed over the 7 gate days",
+        "label": "lowest feed over the 7 days combined; worst single day 99.31%",
         "ref": "Passed 28 Nov (R0-02, D-058)",
         "viz": "gate"
       },
@@ -2798,21 +2887,15 @@
       "points": [
         {
           "title": "Gates on time",
-          "text": "Phases 0, 1 and 2 each passed **on or before** their target.",
-          "x": 69.6,
-          "y": 24.3
+          "text": "Phases 0 to 3 each passed **on or before** their target."
         },
         {
           "title": "Products started early",
-          "text": "Ghost and bunching work began on **replayed data** before Phase 0 ended.",
-          "x": 30.3,
-          "y": 30.8
+          "text": "Ghost and bunching work began on **replayed data** before Phase 0 ended."
         },
         {
           "title": "Benchmark beside the plan",
-          "text": "Spark ran for **one day** and never held up a gate.",
-          "x": 46.2,
-          "y": 49.3
+          "text": "Spark ran for **one day** and never held up a gate."
         }
       ]
     },
@@ -2821,21 +2904,15 @@
       "points": [
         {
           "title": "{live} from TfNSW's feeds",
-          "text": "The collector kept polling through each one and **logged every failed attempt**.",
-          "x": 55,
-          "y": 20
+          "text": "The collector kept polling through each one and **logged every failed attempt**."
         },
         {
           "title": "{ops} from the platform",
-          "text": "Hosting, storage and tooling problems, each fixed by a change that **prevents a repeat**.",
-          "x": 51.5,
-          "y": 38.2
+          "text": "Hosting, storage and tooling problems; all but one fixed by a change that **prevents a repeat**."
         },
         {
           "title": "Real data finds rule bugs",
-          "text": "Since 1 Dec most new incidents are **gold rules meeting feed quirks**, caught by the nightly gate.",
-          "x": 77.7,
-          "y": 49
+          "text": "Since 1 Dec most new incidents are **gold rules meeting feed quirks**, caught by the nightly gate."
         }
       ]
     },
@@ -2844,23 +2921,425 @@
       "points": [
         {
           "title": "Room for retries",
-          "text": "At 70% of the quota the collector can **back off and retry** after an outage.",
-          "x": 44.5,
-          "y": 42.7
+          "text": "At 70% of the quota the collector can **back off and retry** after an outage."
         },
         {
           "title": "One feed dominates",
-          "text": "Bus trip updates are **68%** of stored bytes, so their retention sets the bill.",
-          "x": 67.8,
-          "y": 30.6
+          "text": "Bus trip updates are **68%** of stored bytes, so their retention sets the bill."
         },
         {
           "title": "Disk stays small",
-          "text": "Raw files move to S3 **every hour**; the server keeps only recent days.",
-          "x": 84.1,
-          "y": 60.4
+          "text": "Raw files move to S3 **every hour**; the server keeps only recent days."
+        }
+      ]
+    },
+    "s_gate": {
+      "takeaway": "The restart cost **a week** but made the pass hard to argue with: seven clean days on every feed.",
+      "points": [
+        {
+          "title": "Day 3 outage",
+          "text": "TfNSW's 502 outage cut one feed to **93.82%** and restarted the clock."
+        },
+        {
+          "title": "Short blips allowed",
+          "text": "A TfNSW slowdown on 23 Nov fell inside the **fixed short-outage allowance**, so it was tagged, not ignored."
+        },
+        {
+          "title": "A clean week",
+          "text": "Days 4 to 10 passed on **all 12 feeds**; the gate passed on 28 Nov."
+        }
+      ]
+    },
+    "s_gate1": {
+      "takeaway": "Latency is set by the worker's **30 s loop**, not by data volume, so the 60 s bar has room to spare.",
+      "points": [
+        {
+          "title": "Rebuilt from raw",
+          "text": "Every table-hour of 28 Nov replayed from object storage **matched** the live tables."
+        },
+        {
+          "title": "Slowest feed 26.8 s",
+          "text": "Light rail positions, **less than half** the 60 s bar."
+        },
+        {
+          "title": "Busiest feed 22.3 s",
+          "text": "Bus trip updates fell from **62 s** once the loop ran every 30 s."
+        }
+      ]
+    },
+    "s_gate2": {
+      "takeaway": "The only red day was **one metro capture gap**; after it every mode passed every check for a week.",
+      "points": [
+        {
+          "title": "29 Nov red",
+          "text": "Metro capture **83%**: 237 of 285 trips covered."
+        },
+        {
+          "title": "Seven green days",
+          "text": "30 Nov to 6 Dec, **all five modes**, every check."
+        },
+        {
+          "title": "Warnings stay visible",
+          "text": "**6 or 7 warnings** a day are logged for review but do not fail the day."
+        }
+      ]
+    },
+    "s_gate3": {
+      "takeaway": "Every ghost the tracker flagged held up against the raw feed, so its claims are **safe to publish**.",
+      "points": [
+        {
+          "title": "Left mid-trip",
+          "text": "Trips that dropped out of the feed and **never came back**."
+        },
+        {
+          "title": "Never in the feed",
+          "text": "Trips absent from **every raw file** while other trips on the route ran."
+        },
+        {
+          "title": "First run found two bugs",
+          "text": "6 pipeline misses on 28 Nov were **our own rules**; the rerun had none."
         }
       ]
     }
-  }
+  },
+  "gates": {
+    "g1": {
+      "sla": 60,
+      "identical": "672 of 672",
+      "peak": "562 MB",
+      "replay": "43 min",
+      "source": "R1-03",
+      "feeds": [
+        [
+          "Light rail positions",
+          26.8
+        ],
+        [
+          "Bus positions",
+          23.8
+        ],
+        [
+          "Bus trip updates",
+          22.3
+        ],
+        [
+          "Train positions",
+          20.8
+        ],
+        [
+          "Train trip updates",
+          19.3
+        ],
+        [
+          "Metro positions",
+          17.8
+        ],
+        [
+          "Metro trip updates",
+          16.4
+        ],
+        [
+          "Service alerts",
+          14.8
+        ],
+        [
+          "Light rail trip updates",
+          10.4
+        ],
+        [
+          "Ferry positions",
+          7.9
+        ],
+        [
+          "Ferry trip updates",
+          6.8
+        ]
+      ]
+    },
+    "g2": {
+      "source": "R2-02",
+      "modes": [
+        "bus",
+        "train",
+        "metro",
+        "lightrail",
+        "ferry"
+      ],
+      "days": [
+        {
+          "date": "2026-11-29",
+          "status": "red",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "fail",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-11-30",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-01",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-02",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-03",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-04",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-05",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 6
+        },
+        {
+          "date": "2026-12-06",
+          "status": "green",
+          "modes": {
+            "bus": "pass",
+            "ferry": "pass",
+            "lightrail": "pass",
+            "metro": "pass",
+            "train": "pass"
+          },
+          "warnings": 7
+        }
+      ]
+    },
+    "g3": {
+      "source": "R3-02",
+      "trips": [
+        {
+          "n": 1,
+          "route": "56BM",
+          "operator": "CDC Charter",
+          "start": "11-28 06:50",
+          "kind": "missing"
+        },
+        {
+          "n": 2,
+          "route": "SCO",
+          "operator": "NSW Trains",
+          "start": "11-27 20:31",
+          "kind": "missing"
+        },
+        {
+          "n": 3,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 14:55",
+          "kind": "vanished"
+        },
+        {
+          "n": 4,
+          "route": "854",
+          "operator": "Transit Systems NSW SW",
+          "start": "11-28 15:47",
+          "kind": "missing"
+        },
+        {
+          "n": 5,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 15:08",
+          "kind": "vanished"
+        },
+        {
+          "n": 6,
+          "route": "410",
+          "operator": "Transit Systems",
+          "start": "11-27 15:30",
+          "kind": "vanished"
+        },
+        {
+          "n": 7,
+          "route": "66T8",
+          "operator": "Punchbowl Bus Company",
+          "start": "11-28 08:36",
+          "kind": "vanished"
+        },
+        {
+          "n": 8,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-27 22:01",
+          "kind": "vanished"
+        },
+        {
+          "n": 9,
+          "route": "S949",
+          "operator": "Rover Coaches",
+          "start": "11-27 15:35",
+          "kind": "vanished"
+        },
+        {
+          "n": 10,
+          "route": "309",
+          "operator": "Transdev John Holland Buses",
+          "start": "11-27 16:48",
+          "kind": "vanished"
+        },
+        {
+          "n": 11,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-28 13:13",
+          "kind": "vanished"
+        },
+        {
+          "n": 12,
+          "route": "S908",
+          "operator": "Rover Coaches",
+          "start": "11-27 06:40",
+          "kind": "vanished"
+        },
+        {
+          "n": 13,
+          "route": "853",
+          "operator": "Transit Systems NSW SW",
+          "start": "11-27 17:28",
+          "kind": "vanished"
+        },
+        {
+          "n": 14,
+          "route": "9813",
+          "operator": "Transit Systems NSW",
+          "start": "11-27 15:10",
+          "kind": "vanished"
+        },
+        {
+          "n": 15,
+          "route": "6359",
+          "operator": "Hunter Valley Buses",
+          "start": "11-27 16:09",
+          "kind": "vanished"
+        },
+        {
+          "n": 16,
+          "route": "144",
+          "operator": "Keolis Downer Northern Beaches",
+          "start": "11-28 10:44",
+          "kind": "vanished"
+        },
+        {
+          "n": 17,
+          "route": "53BM",
+          "operator": "CDC Charter",
+          "start": "11-28 11:13",
+          "kind": "vanished"
+        },
+        {
+          "n": 18,
+          "route": "65T8",
+          "operator": "Punchbowl Bus Company",
+          "start": "11-28 11:45",
+          "kind": "vanished"
+        },
+        {
+          "n": 19,
+          "route": "431",
+          "operator": "Transit Systems",
+          "start": "11-28 15:55",
+          "kind": "vanished"
+        },
+        {
+          "n": 20,
+          "route": "2574",
+          "operator": "Hunter Valley Buses",
+          "start": "11-27 15:45",
+          "kind": "vanished"
+        }
+      ],
+      "first_run": {
+        "pipeline_miss": 6,
+        "no_raw": 5
+      },
+      "rerun": {
+        "pipeline_miss": 0
+      }
+    }
+  },
+  "phases_note": "all four on or before target",
+  "open_short": {
+    "O-02": {
+      "problem": "Trip labels must **show data coverage**",
+      "why": "Without it, an outage would look like **cancelled trips**",
+      "plan": "Label each trip observed, cancelled, unobserved or unknown, and **leave out windows with missing polls**"
+    },
+    "O-03": {
+      "problem": "**NSW TrainLink** and the other light rail lines are untested",
+      "why": "They may need **different feed paths**, as Inner West light rail did",
+      "plan": "**Probe first**, then enable; log a decision if the feed set changes"
+    },
+    "O-04": {
+      "problem": "**Train and light rail** feeds leave out key fields",
+      "why": "Light rail has no arrivals, so it is **not in the bunching radar**",
+      "plan": "Trains: **fixed**, every check passed on 25 and 26 Nov. Light rail: **take arrivals** from the stop whose prediction passes"
+    }
+  },
+  "playbook_short": [
+    "**Keep polling** at the normal pace; never retry faster",
+    "**Log every attempt**, failures included",
+    "**Record the incident** with times, counts and feeds",
+    "**Decide with Mike** if it counts against the gate",
+    "Mark the window **unobserved**, not as missing service"
+  ]
 }
