@@ -60,8 +60,10 @@ arrived first.
 stops (D-045).
 - Hot spot (bunching_hotspots): a route, direction, stop, day type and \
 local hour cell with 3 or more gaps.
-- Modes: bus, train (Sydney Trains), metro, lightrail, ferry. Region is \
-sydney or regional.
+- Modes: bus, train, metro, lightrail, ferry. Region is sydney or \
+regional. Mode train has two operators (agency_name): Sydney Trains \
+(the T lines) and NSW Trains (NSW TrainLink intercity lines such as \
+CCN, BMT, SCO), so "Sydney Trains" means that operator, not mode train.
 - On time: from 60 s early to 300 s late.
 - Light rail trip updates carry no stop arrivals, so light rail has no \
 delays or gaps (O-04). Trains judge few timetable agreements (D-080).

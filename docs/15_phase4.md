@@ -45,7 +45,7 @@ python -m transit_lakehouse.analyst --data <public extract> eval \
 The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --from 2026-11-30 --to 2026-12-06`.
 
 - [x] Text-to-SQL over the public gold extract (the same Parquet the dashboard reads), read-only DuckDB, one documented schema prompt generated from the data dictionary, with SQL checked for read-only statements and a row limit.
-- [x] 30-question eval written (`analyst/questions.yml`), reference SQL checked against the public schema in CI. Still to do: run it on the real 30 Nov to 6 Dec extract (needs the extract and an API key on the Mac) and commit the report.
+- [x] 30-question eval run on the real 30 Nov to 6 Dec extract, 11 Dec Sydney: **18 of 30** on the first, strict run (`docs/reports/analyst-eval-20261210.md`); 10 misses were correct top rows returned as top-5 lists, 3 were reference bugs (ties, a zero row, Sydney Trains vs NSW Trains), 1 a rounding miss. After fixing those and asking for answer queries with only the stated rows: **28 of 30** (`analyst-eval-20261210-rerun.md`), about USD 0.60 a run. Quote both: the second score follows changes made after seeing the first. Left: q16 answered with an NSW Trains line (glossary now names the two train operators), q28 right but one row instead of one per status.
 - [x] The eval design: questions a rider, planner or journalist would ask, each with a hand-written reference SQL and expected answer on a fixed set of days; score exact-answer accuracy and report failures by kind.
 - [x] Where it runs at launch: CLI and recorded demo only (D-089).
 - [ ] Eval results in R4-01, and the analyst on the dashboard's About page and in the README.
