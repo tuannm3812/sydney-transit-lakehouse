@@ -14,6 +14,14 @@ sidebar_position: 2
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
+  // A small trend line: one point per service day, scaled to 0..100 by
+  // 0..28, drawn with a non-scaling stroke so it stays crisp at any width.
+  const spark = (rows, key) => {
+    const v = Array.from(rows ?? []).map((r) => Number(r[key]) || 0);
+    if (v.length < 2) return '';
+    const max = Math.max(...v) || 1;
+    return v.map((x, i) => `${(100 * i / (v.length - 1)).toFixed(1)},${(26 - 24 * x / max).toFixed(1)}`).join(' ');
+  };
 </script>
 
 ```sql edition
@@ -42,6 +50,8 @@ select distinct mode_name from transit.route_honesty order by mode_name
 select distinct service_date::varchar as service_day from transit.service_days order by service_day desc
 ```
 
+<div class="toolbar">
+
 <Dropdown name=mode data={modes} value=mode_name title="Mode">
   <DropdownOption value="%" valueLabel="All modes" />
 </Dropdown>
@@ -56,7 +66,78 @@ select distinct service_date::varchar as service_day from transit.service_days o
   <DropdownOption value="vanished" valueLabel="Vanished" />
 </Dropdown>
 
+</div>
+
 <p class="caption">The three filters apply to everything on this page. Shares are out of all checked trips in the mode and day selected.</p>
+
+```sql daily
+-- One row per service day in the selection, for the figures and their
+-- trend lines.
+select
+    service_date,
+    sum(trips_judged) as checked,
+    sum(trips_missing) as never_seen,
+    sum(trips_vanished) as vanished,
+    sum(case '${inputs.kind.value}'
+        when 'missing' then trips_missing
+        when 'vanished' then trips_vanished
+        else trips_missing + trips_vanished
+    end) as flagged,
+    sum(case '${inputs.kind.value}'
+        when 'missing' then trips_missing
+        when 'vanished' then trips_vanished
+        else trips_missing + trips_vanished
+    end) / nullif(sum(trips_judged), 0) as flagged_share,
+    strftime(service_date, '%a %-d %b') as service_day
+from transit.route_honesty
+where mode_name like '${inputs.mode.value}'
+    and service_date::varchar like '${inputs.day.value}'
+group by service_date
+order by service_date
+```
+
+```sql sel
+select
+    sum(flagged) as flagged,
+    sum(flagged) / nullif(sum(checked), 0) as flagged_share,
+    sum(never_seen) as never_seen,
+    sum(vanished) as vanished,
+    format('{:,}', sum(checked)::bigint) as checked_label,
+    count(*) as days
+from ${daily}
+```
+
+{#if sel.length > 0 && sel[0].days > 0}
+<div class="figures">
+  <div class="figure lead">
+    <span class="label">Share of checked trips flagged</span>
+    <span class="value"><Value data={sel} column=flagged_share fmt=pct2 /></span>
+    <span class="note">of {sel[0].checked_label} checked</span>
+    {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged_share')} /></svg>{/if}
+  </div>
+  <div class="figure">
+    <span class="label">Flagged trips</span>
+    <span class="value"><Value data={sel} column=flagged fmt=num0 /></span>
+    <span class="note">by service day</span>
+    {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged')} /></svg>{/if}
+  </div>
+  <div class="figure">
+    <span class="label">Never seen live</span>
+    <span class="value"><Value data={sel} column=never_seen fmt=num0 /></span>
+    <span class="note">by service day</span>
+    {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'never_seen')} /></svg>{/if}
+  </div>
+  <div class="figure">
+    <span class="label">Vanished mid-route</span>
+    <span class="value"><Value data={sel} column=vanished fmt=num0 /></span>
+    <span class="note">by service day</span>
+    {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'vanished')} /></svg>{/if}
+  </div>
+</div>
+{/if}
+
+<div class="grid2">
+<div>
 
 ```sql by_hour
 select
@@ -89,6 +170,27 @@ order by local_hour
   subtitle="A count, not a rate: busy hours schedule more trips"
   echartsOptions={chartFont}
 />
+
+</div>
+<div>
+
+<LineChart
+  emptySet=pass
+  emptyMessage="No checked trips for this selection"
+  data={daily}
+  x=service_day
+  y=flagged_share
+  xType=category
+  sort=false
+  markers=true
+  yFmt=pct2
+  title="Share of checked trips flagged, by service day"
+  subtitle="Out of the checked trips in the selection"
+  echartsOptions={chartFont}
+/>
+
+</div>
+</div>
 
 ## Routes with the most flagged trips
 

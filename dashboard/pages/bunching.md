@@ -19,6 +19,14 @@ sidebar_position: 3
     xAxis: { min: 0, max: 23, interval: 3,
       axisLabel: { formatter: (h) => String(h).padStart(2, '0') + ':00' } }
   };
+  // A small trend line: one point per service day (see ghosts.md).
+  const spark = (rows, key) => {
+    const v = Array.from(rows ?? []).map((r) => Number(r[key]) || 0);
+    if (v.length < 2) return '';
+    const max = Math.max(...v) || 1;
+    return v.map((x, i) => `${(100 * i / (v.length - 1)).toFixed(1)},${(26 - 24 * x / max).toFixed(1)}`).join(' ');
+  };
+  const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
   // Stadia Maps (D-074): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
   // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
@@ -61,6 +69,8 @@ select distinct day_type from transit.bunching_hotspots order by day_type desc
 select distinct mode_name from transit.bunching_hotspots order by mode_name
 ```
 
+<div class="toolbar">
+
 <Dropdown name=day_type data={day_types} value=day_type title="Days">
   <DropdownOption value="%" valueLabel="Weekdays and weekends" />
 </Dropdown>
@@ -69,7 +79,79 @@ select distinct mode_name from transit.bunching_hotspots order by mode_name
   <DropdownOption value="%" valueLabel="All modes" />
 </Dropdown>
 
+</div>
+
 <p class="caption">Both filters apply to everything on this page.</p>
+
+```sql bunch_daily
+select
+    service_date,
+    strftime(service_date, '%a %-d %b') as service_day,
+    count(*) as bunches
+from transit.bunching_events
+where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
+group by service_date
+order by service_date
+```
+
+```sql bunch_sel
+select
+    (select count(*) from transit.bunching_events
+        where day_type like '${inputs.day_type.value}'
+            and mode_name like '${inputs.mode.value}') as bunches,
+    (select count(distinct mode || ':' || region || ':' || route_id)
+        from transit.bunching_events
+        where day_type like '${inputs.day_type.value}'
+            and mode_name like '${inputs.mode.value}') as routes,
+    sum(bunched) / nullif(sum(headways), 0) as bunched_share,
+    format('{:,}', sum(headways)::bigint) as gaps_label,
+    (select count(*) from ${bunch_daily}) as days
+from transit.bunching_by_hour
+where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
+```
+
+```sql bunch_peak
+select
+    lpad(local_hour::varchar, 2, '0') || ':00' as hour_label,
+    sum(bunched) / sum(headways) as bunched_share
+from transit.bunching_by_hour
+where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
+group by local_hour
+having sum(headways) >= 50
+order by bunched_share desc
+limit 1
+```
+
+{#if bunch_sel.length > 0 && bunch_sel[0].bunches > 0}
+<div class="figures">
+  <div class="figure lead">
+    <span class="label">Bunches spotted</span>
+    <span class="value"><Value data={bunch_sel} column=bunches fmt=num0 /></span>
+    <span class="note">by service day</span>
+    {#if bunch_sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(bunch_daily, 'bunches')} /></svg>{/if}
+  </div>
+  <div class="figure">
+    <span class="label">Routes with a bunch</span>
+    <span class="value"><Value data={bunch_sel} column=routes fmt=num0 /></span>
+    <span class="note">in the selection</span>
+  </div>
+  <div class="figure">
+    <span class="label">Gaps bunched</span>
+    <span class="value"><Value data={bunch_sel} column=bunched_share fmt=pct1 /></span>
+    <span class="note">of {bunch_sel[0].gaps_label} gaps measured</span>
+  </div>
+  {#if bunch_peak.length > 0}
+  <div class="figure">
+    <span class="label">Worst hour</span>
+    <span class="value">{bunch_peak[0].hour_label}</span>
+    <span class="note"><Value data={bunch_peak} column=bunched_share fmt=pct1 /> of its gaps bunched</span>
+  </div>
+  {/if}
+</div>
+{/if}
 
 <p class="caption">Circle size shows the number of bunched gaps; colour shows their share of the stop's gaps. Each circle is one route at one stop, both directions and all hours together, with at least ten gaps and three bunched. Stop-hours with fewer than three gaps are left out here; the by-hour chart counts every gap. Tap a circle for its numbers.</p>
 
@@ -140,6 +222,9 @@ order by bunched_gaps desc
 
 ## When it happens
 
+<div class="grid2">
+<div>
+
 ```sql by_hour
 -- Every hour, for each mode that bunched at all in the selection: a
 -- well-observed hour with no bunching stays on the chart at zero.
@@ -182,6 +267,27 @@ order by hour
   title="Share of gaps that were bunched, by hour (Sydney time)"
   subtitle="Hours with fewer than 50 gaps are left blank; modes with no bunched gap are left out"
 />
+
+</div>
+<div>
+
+<BarChart
+  emptySet=pass
+  emptyMessage="No bunches for this selection"
+  data={bunch_daily}
+  x=service_day
+  y=bunches
+  xType=category
+  sort=false
+  fillColor="#2a788e"
+  yFmt=num0
+  title="Bunches spotted, by service day"
+  subtitle="A count: weekdays run more services, so they have more chances to bunch"
+  echartsOptions={chartFont}
+/>
+
+</div>
+</div>
 
 ## Routes that bunch most
 

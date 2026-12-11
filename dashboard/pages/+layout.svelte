@@ -375,6 +375,286 @@
 		color: var(--press);
 	}
 
+	/* Report card (home page, sample A): the answer, then the evidence. */
+	:global(.lede .answer) {
+		display: block;
+		color: var(--press);
+	}
+	:global(.lede.report .context a) {
+		white-space: nowrap;
+	}
+	:global(.verdict) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+		gap: 1rem 2rem;
+		align-items: center;
+		margin: 0.5rem 0 1rem;
+		padding: 1.25rem 1.5rem;
+		border-radius: 12px;
+		background: var(--done-ground);
+	}
+	:global(.verdict .big) {
+		display: grid;
+		gap: 0.2rem;
+	}
+	:global(.verdict .big .value) {
+		font-size: clamp(3rem, 2rem + 4vw, 4.75rem);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		font-variant-numeric: tabular-nums;
+		color: var(--done);
+	}
+	:global(.verdict .big .label) {
+		font-size: 1rem;
+		color: var(--ink-2);
+	}
+	:global(.verdict .rest-title) {
+		margin: 0 0 0.4rem;
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(.verdict dl) {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0;
+	}
+	:global(.verdict dl div) {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 0.3rem;
+		border-bottom: 1px solid color-mix(in srgb, var(--done) 25%, transparent);
+	}
+	:global(.verdict dt) {
+		color: var(--ink-2);
+	}
+	:global(.verdict dd) {
+		margin: 0;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+	}
+	:global(.verdict .finding) {
+		grid-column: 1 / -1;
+		margin: 0;
+		max-width: none;
+		padding-top: 0.75rem;
+		border-top: 1px solid color-mix(in srgb, var(--done) 25%, transparent);
+		color: var(--ink);
+	}
+	@media (max-width: 640px) {
+		:global(.verdict) {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 1rem;
+		}
+	}
+
+	/* The mode table with one square per service day. */
+	:global(.table-scroll) {
+		overflow-x: auto;
+		max-width: 100%;
+	}
+	:global(table.modes) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+	}
+	:global(table.modes th),
+	:global(table.modes td) {
+		padding: 0.6rem 0.75rem 0.6rem 0;
+		border-bottom: 1px solid var(--line);
+		text-align: left;
+		white-space: nowrap;
+		color: var(--ink-2);
+	}
+	:global(table.modes thead th) {
+		font-size: 0.8rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	:global(table.modes tbody th) {
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(table.modes .num) {
+		text-align: right;
+	}
+	:global(table.modes .strong) {
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(table.modes tr.worst) {
+		background: var(--watch-ground);
+	}
+	:global(table.modes tr.worst th) {
+		padding-left: 0.5rem;
+	}
+	:global(.chip-dot) {
+		display: inline-block;
+		width: 0.7rem;
+		height: 0.7rem;
+		margin-right: 0.5rem;
+		border-radius: 50%;
+		background: var(--c);
+	}
+	:global(.squares) {
+		display: inline-flex;
+		gap: 3px;
+	}
+	:global(.sq) {
+		display: inline-block;
+		width: 0.95rem;
+		height: 0.95rem;
+		border-radius: 3px;
+		background: var(--s);
+	}
+	:global(.caption.key) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.9rem;
+		align-items: center;
+	}
+	:global(.key-item) {
+		display: inline-flex;
+		gap: 0.35rem;
+		align-items: center;
+	}
+	:global(.key-item .sq) {
+		width: 0.75rem;
+		height: 0.75rem;
+	}
+
+	/* Two findings side by side, stacked on a phone. */
+	:global(.pair) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 2rem;
+	}
+	@media (max-width: 860px) {
+		:global(.pair) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	/* A column chart drawn in HTML: one column per service day. */
+	:global(.columns) {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 4px;
+		height: 230px;
+		margin-top: 0.5rem;
+	}
+	:global(.col) {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		align-items: end;
+		min-width: 0;
+		text-align: center;
+	}
+	:global(.col-value) {
+		font-size: 0.7rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+	:global(.col-bar) {
+		display: block;
+		align-self: end;
+		border-radius: 3px 3px 0 0;
+		background: #b9c0c7;
+	}
+	:global(.col.worst .col-bar) {
+		background: #414487;
+	}
+	:global(.col.worst .col-value) {
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(.col-label) {
+		padding-top: 0.3rem;
+		font-size: 0.7rem;
+		line-height: 1.2;
+		color: var(--muted);
+	}
+
+	/* Ranked horizontal bars drawn in HTML. */
+	:global(ol.bars) {
+		display: grid;
+		gap: 0.4rem;
+		margin: 0.75rem 0 1.5rem;
+		padding: 0;
+		list-style: none;
+		max-width: 760px;
+	}
+	:global(ol.bars li) {
+		display: grid;
+		grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+		gap: 0.75rem;
+		align-items: center;
+		max-width: none;
+	}
+	:global(.bar-label) {
+		font-weight: 700;
+		color: var(--ink);
+	}
+	:global(.bar-track) {
+		height: 0.9rem;
+	}
+	:global(.bar) {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: var(--c, var(--press));
+	}
+	:global(.bar-value) {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink-2);
+	}
+
+	/* Analyst pages (sample B): the filters as one toolbar, figures with
+	   a trend line, and charts in a two-column grid. */
+	:global(.toolbar) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		align-items: end;
+		margin: 0 0 0.5rem;
+		padding: 0.6rem 0.75rem 0.75rem;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--ground);
+	}
+	:global(.figure .spark) {
+		display: block;
+		width: 100%;
+		height: 28px;
+		margin-top: 0.25rem;
+		overflow: visible;
+	}
+	:global(.figure .spark polyline) {
+		fill: none;
+		stroke: var(--press);
+		stroke-width: 1.75;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+		vector-effect: non-scaling-stroke;
+	}
+	:global(.figure .spark circle) {
+		fill: var(--press);
+	}
+	:global(.grid2) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem 2rem;
+	}
+	@media (max-width: 860px) {
+		:global(.grid2) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
 	/* Every table that could outgrow a phone scrolls in its own box. */
 	:global(.markdown .table-container) {
 		overflow-x: auto;

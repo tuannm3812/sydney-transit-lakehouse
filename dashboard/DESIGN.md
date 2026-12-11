@@ -41,6 +41,14 @@ Google Sans (OFL, `static/fonts/`, the decks' face) for everything, with Inter a
 6. Every page with data carries an `.edition` line under the lede: the days covered and a link to how trips are classified (on Quality, the build time in Sydney time).
 7. Filters sit together under the lede with a `.caption` saying what they apply to. Supporting tables, exact rules and full audit lists go in `<details>`, so the page reads top-down without them.
 
+## Report card and analyst pages (11 Dec 2026)
+
+Mike chose a mix of two sample layouts: a report card for the home page and an analyst console for Ghost trips and Bunching.
+
+- **Home (report card):** the question with its answer as the heading (worked out from the data: "Almost always." at 98% or more, and the worst mode named when it ran under 97%), one teal verdict panel (the share that ran, the other trips broken down, the worst mode's finding), a mode table with one square per service day (reversed Viridis, six fixed steps of trips cancelled or flagged per 1,000 checked), then three findings whose headings state the result: the worst day, the weekday bus bunching peak, the route that bunched most. The fine print and definitions sit in one "How to read these numbers" disclosure.
+- **Analyst pages:** the filters in one `.toolbar`, a `.figures` row whose cards carry a trend line per service day (`.spark`, an inline SVG), and charts in a `.grid2` two-column grid that stacks below 860 px.
+- Charts drawn in HTML (`.columns`, `ol.bars`) are for small fixed sets (days in the edition, the top six routes); anything a reader filters stays an Evidence chart.
+
 ## Tables and charts
 
 - Tables lead with the outcome: the thing being judged, then the share flagged, then counts, then context columns (mode, operator, ids). Plain-English column titles, no `colorScale` on shares.
