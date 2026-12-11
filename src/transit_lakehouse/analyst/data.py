@@ -11,8 +11,14 @@ model-written SQL runs:
 - ``lock_configuration = true``: the SQL cannot turn that back on;
 - one statement, and only a ``SELECT`` (``WITH`` and set operations are
   ``SELECT`` statements to DuckDB);
-- at most ``max_rows`` rows come back, and a query is interrupted after
-  ``timeout_s``.
+- at most ``max_rows`` rows and ``MAX_RESULT_CHARS`` characters come
+  back, and a query is interrupted after ``timeout_s``.
+
+These limits fit a command-line tool its owner runs (D-089). They do
+not bound memory: a query can still build huge values before the row
+cap applies, and DuckDB's memory limit does not cover query results
+(Codex review, 11 Dec 2026). A public endpoint would need each query in
+a separate process with a hard memory limit.
 """
 
 from __future__ import annotations
@@ -28,6 +34,7 @@ from transit_lakehouse.gold.publish import DATED, TABLES
 
 MAX_ROWS = 200
 TIMEOUT_S = 20.0
+MAX_RESULT_CHARS = 1_000_000
 
 
 class QueryError(Exception):
@@ -166,4 +173,10 @@ def run(
     finally:
         timer.cancel()
         cur.close()
+    size = sum(len(_fmt(v)) for row in rows for v in row)
+    if size > MAX_RESULT_CHARS:
+        raise QueryError(
+            f"result is over {MAX_RESULT_CHARS:,} characters; select "
+            "fewer or shorter columns"
+        )
     return Result(columns, rows[:max_rows], len(rows) > max_rows)

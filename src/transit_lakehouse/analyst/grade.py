@@ -12,7 +12,9 @@ strictly where the answer would change:
   question says so (``ordered: true``, for "top 5" questions);
 - whole numbers must be equal; other numbers may differ by 1% or by
   0.0006 (a share rounded to 0.1%), or be the reference rounded to 1
-  to 3 decimals, and a share may be given as a percentage (x100);
+  to 3 decimals; a share (a fraction from 0 to 1) may be given as a
+  percentage (x100), nothing else may;
+- unordered rows are paired as multisets under these tolerances;
 - dates and text compare as text, so 2026-11-30 matches '2026-11-30'.
 """
 
@@ -22,7 +24,6 @@ import datetime as dt
 import decimal
 from collections.abc import Sequence
 
-SCALES = (1.0, 100.0, 0.01)
 REL_TOL = 0.01
 ABS_TOL = 0.0006
 
@@ -69,33 +70,65 @@ def _rounded_from(r: float, g: float) -> bool:
     return 1 <= places <= 3 and abs(round(r, places) - g) < 1e-9
 
 
-def _sort_key(v: object) -> tuple:
+def _sort_key(v: object, scale: float = 1.0) -> tuple:
     n = _num(v)
     if v is None:
         return (0, 0.0, "")
     if n is not None:
-        return (1, round(n, 6), "")
+        return (1, round(n / scale, 6), "")
     return (2, 0.0, _text(v))
+
+
+def _scales(ref: list[object]) -> tuple[float, ...]:
+    """A column may be read as a percentage only if it is a share: every
+    value a non-integer number from 0 to 1. Delays, counts and averages
+    get no x100 (Codex review, 11 Dec)."""
+    values = [v for v in ref if v is not None]
+    if values and all(
+        isinstance(v, (float, decimal.Decimal)) and 0 <= v <= 1 for v in values
+    ):
+        return (1.0, 100.0)
+    return (1.0,)
+
+
+def _pair_up(ref: list, got: list, equal, key_ref, key_got) -> bool:
+    """Match two equal-length lists as multisets under a tolerant
+    ``equal``. Both are sorted, then each reference item takes the first
+    free item near its own position that it equals, so values within
+    tolerance that sort in a different order still pair up."""
+    ref = sorted(ref, key=key_ref)
+    got = sorted(got, key=key_got)
+    free = [True] * len(got)
+    window = 8
+    for i, r in enumerate(ref):
+        lo, hi = max(0, i - window), min(len(got), i + window + 1)
+        for k in range(lo, hi):
+            if free[k] and equal(r, got[k]):
+                free[k] = False
+                break
+        else:
+            return False
+    return True
 
 
 def _column_match(
     ref: list[object], got: list[object], ordered: bool
 ) -> float | None:
     """The scale at which a got column matches a ref column, or None."""
-    if not ordered:
-        ref = sorted(ref, key=_sort_key)
-    for scale in SCALES:
-        g = (
-            got
-            if ordered
-            else sorted(
-                got,
-                key=lambda v: _sort_key(
-                    v / scale if _num(v) is not None else v
-                ),
+    for scale in _scales(ref):
+        if ordered:
+            ok = all(
+                value_equal(r, g, scale) for r, g in zip(ref, got, strict=True)
             )
-        )
-        if all(value_equal(r, x, scale) for r, x in zip(ref, g, strict=True)):
+        else:
+            ok = _pair_up(
+                ref,
+                got,
+                lambda r, g, s=scale: value_equal(r, g, s),
+                _sort_key,
+                lambda v, s=scale: _sort_key(v, s),
+            )
+        if ok:
             return scale
     return None
 
@@ -129,19 +162,25 @@ def compare(
         ref_t = [tuple(r) for r in ref_rows]
         got_t = [tuple(r[k] for k, _ in mapping) for r in got_rows]
         scales = [s for _, s in mapping]
-        if not ordered:
-            ref_t = sorted(ref_t, key=lambda t: [_sort_key(v) for v in t])
-            got_t = sorted(
-                got_t,
-                key=lambda t: [
-                    _sort_key(v / s if _num(v) is not None else v)
-                    for v, s in zip(t, scales, strict=True)
-                ],
+
+        def equal(rt: tuple, gt: tuple) -> bool:
+            return all(
+                value_equal(r, g, s)
+                for r, g, s in zip(rt, gt, scales, strict=True)
             )
-        return all(
-            value_equal(r, g, s)
-            for rt, gt in zip(ref_t, got_t, strict=True)
-            for r, g, s in zip(rt, gt, scales, strict=True)
+
+        if ordered:
+            return all(
+                equal(rt, gt) for rt, gt in zip(ref_t, got_t, strict=True)
+            )
+        return _pair_up(
+            ref_t,
+            got_t,
+            equal,
+            lambda t: [_sort_key(v) for v in t],
+            lambda t: [
+                _sort_key(v, s) for v, s in zip(t, scales, strict=True)
+            ],
         )
 
     def search(j: int, used: set[int], mapping: list) -> bool:

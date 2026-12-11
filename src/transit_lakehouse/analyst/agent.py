@@ -54,15 +54,21 @@ TOOLS = [
             "Give the final answer. Call once, at the end. `answer` is "
             "a short plain-English answer for a rider or a journalist; "
             "`sql` is the single SELECT whose result shows the figures "
-            "the answer states."
+            "the answer states. `status` is answered, or not_in_data "
+            "when these tables cannot answer the question (then `sql` "
+            "shows what the data does hold)."
         ),
         "input_schema": {
             "type": "object",
             "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": ["answered", "not_in_data"],
+                },
                 "answer": {"type": "string"},
                 "sql": {"type": "string"},
             },
-            "required": ["answer", "sql"],
+            "required": ["status", "answer", "sql"],
             "additionalProperties": False,
         },
         "strict": True,
@@ -86,6 +92,7 @@ class Step:
 class Answer:
     question: str
     text: str = ""
+    status: str = ""  # answered or not_in_data, from the answer tool
     sql: str = ""
     result: data.Result | None = None
     stop: str = ""  # answer, no_answer, turn_limit, refusal
@@ -198,8 +205,11 @@ class Analyst:
             text = args.get("answer")
             if not isinstance(text, str) or not text.strip():
                 return "missing `answer`", True
+            status = args.get("status")
+            if status not in ("answered", "not_in_data"):
+                return "`status` must be answered or not_in_data", True
             out.text, out.sql, out.result = text.strip(), sql, result
-            out.stop = "answer"
+            out.status, out.stop = status, "answer"
             return "Answer recorded.", False
         if call.name != "run_sql":
             return f"unknown tool {call.name}", True
@@ -220,6 +230,7 @@ def answer_json(a: Answer) -> str:
     return json.dumps(
         {
             "question": a.question,
+            "status": a.status,
             "answer": a.text,
             "sql": a.sql,
             "stop": a.stop,

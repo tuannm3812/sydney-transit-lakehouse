@@ -31,23 +31,6 @@ PRICES = {
     "claude-opus-5-5": {"input": 4.0, "output": 20.0},
 }
 
-DECLINE_CUES = (
-    "not in the data",
-    "no data",
-    "not available",
-    "not recorded",
-    "doesn't",
-    "does not",
-    "don't have",
-    "do not have",
-    "cannot",
-    "can't",
-    "isn't",
-    "is not",
-    "no information",
-    "not possible",
-)
-
 
 @dataclass
 class Verdict:
@@ -59,8 +42,10 @@ class Verdict:
     stop: str = ""
     turns: int = 0
     queries: int = 0
+    status: str = ""
     answer: str = ""
     sql: str = ""
+    result: str = ""
     usage: dict[str, int] = field(default_factory=dict)
 
 
@@ -98,18 +83,17 @@ def check_references(
     return problems
 
 
-def declined(a: Answer) -> bool:
-    text = a.text.lower().replace("’", "'")
-    return bool(text) and any(c in text for c in DECLINE_CUES)
-
-
 def judge(q: dict, ref: data.Result | None, a: Answer) -> tuple[bool, str]:
-    if q.get("expect") == "decline":
-        if declined(a):
-            return True, ""
-        return False, "gave an answer where the data has none"
     if a.stop != "answer" or a.result is None:
         return False, f"no answer ({a.stop})"
+    # A decline is the answer tool's own status, never a phrase in the
+    # text (Codex review, 11 Dec).
+    if q.get("expect") == "decline":
+        if a.status == "not_in_data":
+            return True, ""
+        return False, "gave an answer where the data has none"
+    if a.status != "answered":
+        return False, "said the data cannot answer it"
     if a.result.truncated:
         return False, "answer query returned over 200 rows"
     return grade.compare(
@@ -139,8 +123,10 @@ def run_eval(
             a.stop,
             a.turns,
             len(a.steps),
+            a.status,
             a.text,
             a.sql,
+            a.result.as_text(limit=10) if a.result else "",
             a.usage,
         )
         out.append(v)
@@ -188,13 +174,19 @@ def report(
         f"- Model: `{model}`, effort `{effort}`",
         f"- Data: `{data_dir}`, service days {window.get('from')} to "
         f"{window.get('to')}",
-        f"- **Passed {passed} of {len(verdicts)}**"
+        f"- **Execution match: {passed} of {len(verdicts)}**"
         + (f" ({passed / len(verdicts):.0%})" if verdicts else ""),
         f"- Tokens: {total['input_tokens']:,} input, "
         f"{total['cache_read_input_tokens']:,} cache read, "
         f"{total['cache_creation_input_tokens']:,} cache write, "
         f"{total['output_tokens']:,} output"
         + (f"; about USD {cost:.2f}" if cost is not None else ""),
+        "",
+        "",
+        "A question passes when the analyst's answer query returns the "
+        "reference query's result (`analyst/grade.py`), or, for a "
+        "decline question, when the analyst answers with status "
+        "`not_in_data`. The prose answer is shown but not graded.",
         "",
         "## By kind",
         "",
@@ -218,7 +210,22 @@ def report(
             f"| {v.id} | {v.kind} | {'yes' if v.passed else '**no**'} "
             f"| {reason} | {v.turns} | {v.queries} | {answer} |"
         )
-    lines.append("")
+    lines += ["", "## Answer queries and results", ""]
+    for v in verdicts:
+        lines += [
+            f"### {v.id}: {v.question}",
+            "",
+            f"Status `{v.status or v.stop}`. {' '.join(v.answer.split())}",
+            "",
+            "```sql",
+            v.sql.strip() or "-- none",
+            "```",
+            "",
+            "```",
+            v.result or "(no result)",
+            "```",
+            "",
+        ]
     return "\n".join(lines)
 
 

@@ -110,7 +110,8 @@ questions:
     question: >-
       Which five Sydney-region bus routes had the highest ghost share
       over the week, counting only routes with at least 100 judged
-      trips? Highest first.
+      trips? Highest first, and alphabetical by route name where two
+      shares are equal.
     sql: |
       select route_short_name,
              sum(trips_missing + trips_vanished) / sum(trips_judged)
@@ -205,9 +206,14 @@ questions:
 
   - id: q19
     kind: time
-    question: Which hour of Saturday 5 December had the most trips scheduled to start, and how many?
+    # Trips judged, not scheduled: route_hour keeps only route-hours with
+    # a judged trip or a gap, so it holds every judged trip but not
+    # every scheduled one (Codex review, 11 Dec).
+    question: >-
+      Which hour of Saturday 5 December had the most trips checked
+      against the live feed (judged), by scheduled start, and how many?
     sql: |
-      select local_hour, sum(trips_scheduled) as trips
+      select local_hour, sum(trips_judged) as trips
       from route_hour
       where service_date = date '2026-12-05'
       group by local_hour
@@ -215,12 +221,17 @@ questions:
 
   - id: q20
     kind: ratio
-    question: For each mode, what share of the measured gaps between vehicles were bunched?
+    # Dated tables only, so the eval window holds (Codex review, 11 Dec):
+    # bunching_by_hour and bunching_hotspots cover the whole extract.
+    question: >-
+      For each mode, what share of the gaps between vehicles measured
+      from 30 November to 6 December were bunched?
     sql: |
-      select mode, sum(bunched) / sum(headways) as bunched_share
-      from bunching_by_hour
+      select mode,
+             sum(headways * bunched_share) / sum(headways) as bunched_share
+      from route_hour
+      where headways > 0
       group by mode
-      having sum(headways) > 0
 
   - id: q21
     kind: lookup
@@ -243,26 +254,26 @@ questions:
   - id: q23
     kind: time
     question: >-
-      On weekdays, which hour has the highest share of bus gaps bunched,
-      among hours with at least 1,000 gaps measured?
+      On the weekdays from 30 November to 4 December, in which hour did
+      the most bus bunches begin, and how many?
     sql: |
-      select local_hour, sum(bunched) / sum(headways) as bunched_share
-      from bunching_by_hour
+      select local_hour, count(*) as bunches
+      from bunching_events
       where mode = 'bus' and day_type = 'weekday'
       group by local_hour
-      having sum(headways) >= 1000
-      qualify rank() over (order by bunched_share desc) = 1
+      qualify rank() over (order by bunches desc) = 1
 
   - id: q24
     kind: ranking
     question: >-
-      What is the worst weekday bunching hot spot: the stop, route and
-      hour with the most bunched gaps?
+      Which route and direction had the most bunches on the weekend of
+      5 and 6 December, and how many?
     sql: |
-      select stop_name, route_short_name, local_hour, bunched
-      from bunching_hotspots
-      where day_type = 'weekday'
-      qualify rank() over (order by bunched desc) = 1
+      select route_short_name, direction_id, count(*) as bunches
+      from bunching_events
+      where day_type = 'weekend'
+      group by mode, region, route_id, route_short_name, direction_id
+      qualify rank() over (order by bunches desc) = 1
 
   - id: q25
     kind: aggregate
@@ -291,8 +302,8 @@ questions:
   - id: q28
     kind: quality
     question: >-
-      In the latest build, how many data-quality tests passed, warned
-      or failed?
+      In the latest build, how many data-quality tests had each status
+      (passed, warned, failed)? One row per status that occurs.
     sql: |
       select status, count(*) as tests
       from quality

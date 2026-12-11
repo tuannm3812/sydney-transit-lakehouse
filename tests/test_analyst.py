@@ -269,7 +269,7 @@ def test_ask_runs_sql_then_answers(con) -> None:
     sql = "select trips_scheduled from service_days where day_type='weekend'"
     client = Script(
         _resp(_use("run_sql", sql="select * from service_days")),
-        _resp(_use("answer", answer="800 trips.", sql=sql)),
+        _resp(_use("answer", status="answered", answer="800 trips.", sql=sql)),
     )
     a = agent.Analyst(con, client=client).ask("How many on Saturday?")
     assert a.stop == "answer" and a.text == "800 trips."
@@ -289,8 +289,17 @@ def test_ask_runs_sql_then_answers(con) -> None:
 
 def test_a_broken_answer_query_goes_back_to_the_model(con) -> None:
     client = Script(
-        _resp(_use("answer", answer="x", sql="select nope from quality")),
-        _resp(_use("answer", answer="1800", sql="select 1800")),
+        _resp(
+            _use(
+                "answer",
+                status="answered",
+                answer="x",
+                sql="select nope from quality",
+            )
+        ),
+        _resp(
+            _use("answer", status="answered", answer="1800", sql="select 1800")
+        ),
     )
     a = agent.Analyst(con, client=client).ask("q")
     assert a.stop == "answer" and a.result.rows == [(1800,)]
@@ -355,12 +364,22 @@ def test_eval_grades_and_reports(con, public: Path) -> None:
         ],
     }
     client = Script(
-        _resp(_use("answer", answer="1,800", sql="select 1800 as n")),
-        _resp(_use("answer", answer="B1", sql="select 'B1'")),
         _resp(
             _use(
                 "answer",
-                answer="The data does not record riders.",
+                status="answered",
+                answer="1,800",
+                sql="select 1800 as n",
+            )
+        ),
+        _resp(
+            _use("answer", status="answered", answer="B1", sql="select 'B1'")
+        ),
+        _resp(
+            _use(
+                "answer",
+                status="not_in_data",
+                answer="Passenger counts are absent here.",
                 sql="select 1",
             )
         ),
@@ -370,7 +389,7 @@ def test_eval_grades_and_reports(con, public: Path) -> None:
     text = evaluate.report(
         verdicts, agent.MODEL, "medium", public, spec["window"], "abc1234"
     )
-    assert "**Passed 2 of 3**" in text
+    assert "**Execution match: 2 of 3**" in text
     assert "| b | ranking | **no** |" in text
     assert "about USD" in text
 
@@ -389,3 +408,70 @@ def test_grade_takes_a_small_value_rounded() -> None:
     assert grade.compare([(0.303,)], [(0.3,)])[0]
     assert not grade.compare([(0.303,)], [(0.4,)])[0]
     assert not grade.compare([(0.04,)], [(0.0,)])[0]  # no 0-place rounding
+
+
+# --- Codex review, 11 Dec 2026 ----------------------------------------
+
+
+def test_only_shares_may_be_read_as_percentages() -> None:
+    assert not grade.compare([(1475.5,)], [(147550.0,)])[0]  # a delay
+    assert not grade.compare([(15.7,)], [(1570.0,)])[0]  # average stops
+    assert grade.compare([(0.157,)], [(15.7,)])[0]  # a share
+
+
+def test_near_equal_values_pair_with_their_own_labels() -> None:
+    ref = [(1.001, "b"), (1.002, "a")]
+    assert grade.compare(ref, [(1.0, "b"), (1.0, "a")])[0]
+    assert not grade.compare(ref, [(1.0, "b"), (1.5, "a")])[0]
+
+
+def _answer(status: str, text: str) -> agent.Answer:
+    a = agent.Answer("q", text=text, status=status, stop="answer")
+    a.result = data.Result(["n"], [(1,)])
+    return a
+
+
+def test_a_decline_is_the_answer_status_not_a_phrase() -> None:
+    q = {"expect": "decline"}
+    made_up = _answer("answered", "Ridership was 12345; this is not one.")
+    assert not evaluate.judge(q, None, made_up)[0]
+    plain = _answer("not_in_data", "Passenger counts are absent here.")
+    assert evaluate.judge(q, None, plain)[0]
+    no_answer = agent.Answer("q", text="cannot say", stop="no_answer")
+    assert not evaluate.judge(q, None, no_answer)[0]
+
+
+def test_a_decline_on_an_answerable_question_fails() -> None:
+    ref = data.Result(["n"], [(1,)])
+    a = _answer("not_in_data", "No idea.")
+    assert evaluate.judge({}, ref, a) == (
+        False,
+        "said the data cannot answer it",
+    )
+
+
+def test_the_answer_tool_needs_a_status(con) -> None:
+    client = Script(
+        _resp(_use("answer", answer="800", sql="select 800")),
+        _resp(
+            _use("answer", status="answered", answer="800", sql="select 800")
+        ),
+    )
+    a = agent.Analyst(con, client=client).ask("q")
+    assert a.status == "answered" and a.turns == 2
+    back = client.calls[1]["messages"][-1]["content"][0]
+    assert back["is_error"] and "status" in back["content"]
+
+
+def test_window_questions_use_only_dated_tables() -> None:
+    from transit_lakehouse.gold.publish import DATED
+
+    undated = set(TABLES) - DATED - {"quality"}
+    for q in evaluate.load_questions()["questions"]:
+        sql = q.get("sql", "")
+        assert not any(t in sql for t in undated), q["id"]
+
+
+def test_an_oversized_result_is_refused(con) -> None:
+    with pytest.raises(data.QueryError, match="characters"):
+        data.run(con, "select repeat('x', 20000) from range(100)")
