@@ -49,6 +49,16 @@ Mike chose a mix of two sample layouts: a report card for the home page and an a
 - **Analyst pages:** the filters in one `.toolbar`, a `.figures` row whose cards carry a trend line per service day (`.spark`, an inline SVG), and charts in a `.grid2` two-column grid that stacks below 860 px.
 - Charts drawn in HTML (`.columns`, `ol.bars`) are for small fixed sets (days in the edition, the top six routes); anything a reader filters stays an Evidence chart.
 
+## Progress deck alignment (12 Dec 2026, Sydney)
+
+Mike asked for the dashboard to follow the progress deck's design (`decks/progress/DESIGN.md`), the way large design systems keep one spacing grid, one type scale and colour that always means something.
+
+- **Chapters.** Each page is a chapter with a number and colour, as in the deck: Overview slate `#526174`, Ghost trips plum `#825578`, Bunching radar blue `#32658A`, Map replay ochre `#896521`, Data quality teal `#2E6B66`, About grey `#7A858F`. A section tracker (numbered cells with a rule above, the current one thick on a pale fill) opens every page; the colour also marks the eyebrow and the top rule of every figure card (`--chapter`, set in `+layout.svelte`).
+- **Ink and cards** use the deck values (`--ink #1B2430`, `--muted #5A6370`, `--line #D8DEE3`, `--ground #F4F5F6`); cards are square with a 3 px top rule.
+- **Colour with a meaning.** Amber `--amber` marks the one value to look at (the worst day's bar, the worst mode's row); teal stays for passed checks only; red is for markers and failures; data stays Viridis or TfNSW mode colours.
+- **Takeaway band** (deck `.tkb`): pale yellow with a gold left rule, a "Takeaway" label and red numbered markers, every sentence worked out from the data. One per page, under the headline figures.
+- **The ghost** from the deck (22 × 24, filled for never seen, outlined for vanished) marks the Ghost trips eyebrow, its figures and its page card.
+
 ## Tables and charts
 
 - Tables lead with the outcome: the thing being judged, then the share flagged, then counts, then context columns (mode, operator, ids). Plain-English column titles, no `colorScale` on shares.

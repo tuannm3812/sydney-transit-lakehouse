@@ -19,7 +19,8 @@ sidebar_position: 2
   // category axes); days on a date axis, which thins its own labels.
   const hourLabels = { ...chartFont,
     xAxis: { min: -1, max: 24, interval: 3,
-      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } } };
+      axisLabel: { showMinLabel: false, showMaxLabel: false,
+        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } } };
   // A small trend line: one point per service day, scaled to 0..100 by
   // 0..28, drawn with a non-scaling stroke so it stays crisp at any width.
   const spark = (rows, key) => {
@@ -39,7 +40,7 @@ from transit.service_days
 ```
 
 <div class="lede">
-  <span class="eyebrow">Ghost trips</span>
+  <span class="eyebrow"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg>Ghost trips</span>
   <h1 class="question">Which timetabled trips were missing from the live feed?</h1>
   <p class="context">A trip is flagged when it was in the timetable but never appeared in the live feed (<b>never seen</b>), or appeared and left it well before the end of the route (<b>vanished</b>). A flag is a lead, not proof: a vehicle can run with a broken tracker.</p>
 </div>
@@ -128,17 +129,49 @@ from ${daily}
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label">Never seen live</span>
+    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg>Never seen live</span>
     <span class="value"><Value data={sel} column=never_seen fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'never_seen')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label">Vanished mid-route</span>
+    <span class="label"><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Vanished mid-route</span>
     <span class="value"><Value data={sel} column=vanished fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'vanished')} /></svg>{/if}
   </div>
+</div>
+{/if}
+
+
+```sql top_flagged
+select
+    any_value(route_short_name) as route,
+    any_value(agency_name) as operator,
+    sum(trips_missing + trips_vanished) as flagged,
+    format('{:.1f}%', 100 * sum(trips_missing + trips_vanished)
+        / nullif(sum(trips_judged), 0)) as share_label,
+    format('{:,}', sum(trips_judged)::bigint) as checked_label
+from transit.route_honesty
+where mode_name like '${inputs.mode.value}'
+    and service_date::varchar like '${inputs.day.value}'
+group by mode, region, route_id
+having sum(trips_judged) >= 10
+order by flagged desc
+limit 1
+```
+
+{#if sel.length > 0 && sel[0].days > 0 && top_flagged.length > 0 && top_flagged[0].flagged > 0}
+<div class="takeaway">
+  <span class="tk-label">Takeaway</span>
+  <ol>
+    <li><span class="mk">1</span><span><b>Route {top_flagged[0].route} ({top_flagged[0].operator}) had the most flagged trips:</b> {top_flagged[0].share_label} of its {top_flagged[0].checked_label} checked trips.</span></li>
+    {#if sel[0].vanished > sel[0].never_seen}
+    <li><span class="mk">2</span><span><b>Most flagged trips vanished mid-route</b> ({Number(sel[0].vanished).toLocaleString('en-AU')}) rather than never appearing at all ({Number(sel[0].never_seen).toLocaleString('en-AU')}).</span></li>
+    {:else if sel[0].never_seen > 0}
+    <li><span class="mk">2</span><span><b>Most flagged trips never appeared at all</b> ({Number(sel[0].never_seen).toLocaleString('en-AU')}), rather than vanishing mid-route ({Number(sel[0].vanished).toLocaleString('en-AU')}).</span></li>
+    {/if}
+  </ol>
 </div>
 {/if}
 
@@ -184,8 +217,10 @@ order by local_hour
   emptySet=pass
   emptyMessage="No checked trips for this selection"
   data={daily}
-  x=service_date
+  x=service_day
   y=flagged_share
+  xType=category
+  xLabelWrap=true
   sort=false
   markers=true
   yFmt=pct2

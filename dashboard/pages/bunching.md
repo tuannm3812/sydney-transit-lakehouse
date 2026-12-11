@@ -17,7 +17,8 @@ sidebar_position: 3
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
     xAxis: { min: -1, max: 24, interval: 3,
-      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
+      axisLabel: { showMinLabel: false, showMaxLabel: false,
+        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
   };
   // A small trend line: one point per service day (see ghosts.md).
   const spark = (rows, key) => {
@@ -153,6 +154,27 @@ limit 1
 </div>
 {/if}
 
+```sql bunch_top
+select route_short_name as route, mode_name, count(*) as bunches,
+    format('{:,}', count(*)) as bunches_label
+from transit.bunching_events
+where day_type like '${inputs.day_type.value}'
+    and mode_name like '${inputs.mode.value}'
+group by mode_name, region, route_id, route_short_name
+order by bunches desc
+limit 1
+```
+
+{#if bunch_peak.length > 0 && bunch_top.length > 0}
+<div class="takeaway">
+  <span class="tk-label">Takeaway</span>
+  <ol>
+    <li><span class="mk">1</span><span><b>Bunching peaks around {bunch_peak[0].hour_label},</b> when <Value data={bunch_peak} column=bunched_share fmt=pct1 /> of gaps were bunched.</span></li>
+    <li><span class="mk">2</span><span><b>Route {bunch_top[0].route} bunched most often:</b> {bunch_top[0].bunches_label} bunches. A count, so busy routes rank higher.</span></li>
+  </ol>
+</div>
+{/if}
+
 <p class="caption">Circle size shows the number of bunched gaps; colour shows their share of the stop's gaps. Each circle is one route at one stop, both directions and all hours together, with at least ten gaps and three bunched. Stop-hours with fewer than three gaps are left out here; the by-hour chart counts every gap. Tap a circle for its numbers.</p>
 
 ```sql spots
@@ -275,8 +297,10 @@ order by hour
   emptySet=pass
   emptyMessage="No bunches for this selection"
   data={bunch_daily}
-  x=service_date
+  x=service_day
   y=bunches
+  xType=category
+  xLabelWrap=true
   sort=false
   fillColor="#2a788e"
   yFmt=num0

@@ -2,7 +2,22 @@
 	import '@evidence-dev/tailwind/fonts.css';
 	import '../app.css';
 	import { EvidenceDefaultLayout } from '@evidence-dev/core-components';
+	import { page } from '$app/stores';
 	export let data;
+
+	// Pages as the progress deck's chapters: a number and a colour each,
+	// shown as the section tracker and used for the page's eyebrow and
+	// card rules (decks/progress/DESIGN.md, Header).
+	const chapters = [
+		{ path: '/', name: 'Overview', ink: '#526174', pale: '#EDF0F3' },
+		{ path: '/ghosts', name: 'Ghost trips', ink: '#825578', pale: '#F3EDF3' },
+		{ path: '/bunching', name: 'Bunching radar', ink: '#32658A', pale: '#EAF0F6' },
+		{ path: '/replay', name: 'Map replay', ink: '#896521', pale: '#F6F1E5' },
+		{ path: '/quality', name: 'Data quality', ink: '#2E6B66', pale: '#E8F2F0' },
+		{ path: '/about', name: 'About', ink: '#7A858F', pale: '#F1F3F5' }
+	];
+	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
+	$: current = chapters.find((c) => c.path === here) ?? chapters[0];
 </script>
 
 <!--
@@ -21,7 +36,15 @@
 	maxWidth={1180}
 	hideTOC={true}
 >
-	<slot slot="content" />
+	<div slot="content" class="chapter" style="--chapter: {current.ink}; --chapter-pale: {current.pale}">
+		<nav class="tracker" aria-label="Sections">
+			{#each chapters as c, i}
+				<a href={c.path} class:on={c === current} aria-current={c === current ? 'page' : undefined}
+					style="--c: {c.ink}; --p: {c.pale}" title={c.name}><span class="n">{i + 1}</span><span class="t">{c.name}</span></a>
+			{/each}
+		</nav>
+		<slot />
+	</div>
 </EvidenceDefaultLayout>
 
 <style>
@@ -39,11 +62,16 @@
 	}
 
 	:global(:root) {
-		--ink: #14222d;
-		--ink-2: #2a3843;
-		--muted: #5b6a76;
-		--line: #dce3e8;
-		--ground: #f3f6f8;
+		--ink: #1b2430;
+		--ink-2: #2a3540;
+		--muted: #5a6370;
+		--line: #d8dee3;
+		--ground: #f4f5f6;
+		--amber: #d98e04;
+		--amber-ground: #fbf1dc;
+		--mark: #b8452e;
+		--tk-ground: #f6f1e5;
+		--tk-rule: #b89245;
 		--card: #ffffff;
 		--press: #32658a;
 		--done: #2e6b66;
@@ -67,6 +95,11 @@
 		--done-ground: #17302d;
 		--watch: #d9b464;
 		--watch-ground: #2c2617;
+		--amber: #f0a92a;
+		--amber-ground: #33270f;
+		--mark: #e0745f;
+		--tk-ground: #2a2416;
+		--tk-rule: #b89245;
 		color-scheme: dark;
 	}
 
@@ -391,8 +424,8 @@
 		align-items: center;
 		margin: 0.5rem 0 1rem;
 		padding: 1.25rem 1.5rem;
-		border-radius: 12px;
-		background: var(--done-ground);
+		border-top: 3px solid var(--chapter, var(--ink));
+		background: var(--ground);
 	}
 	:global(.verdict .big) {
 		display: grid;
@@ -404,7 +437,7 @@
 		line-height: 1;
 		letter-spacing: -0.03em;
 		font-variant-numeric: tabular-nums;
-		color: var(--done);
+		color: var(--ink);
 	}
 	:global(.verdict .big .label) {
 		font-size: 1rem;
@@ -425,7 +458,7 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding-bottom: 0.3rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--done) 25%, transparent);
+		border-bottom: 1px solid var(--line);
 	}
 	:global(.verdict dt) {
 		color: var(--ink-2);
@@ -441,7 +474,7 @@
 		margin: 0;
 		max-width: none;
 		padding-top: 0.75rem;
-		border-top: 1px solid color-mix(in srgb, var(--done) 25%, transparent);
+		border-top: 1px solid var(--line);
 		color: var(--ink);
 	}
 	@media (max-width: 640px) {
@@ -486,7 +519,8 @@
 		color: var(--ink);
 	}
 	:global(table.modes tr.worst) {
-		background: var(--watch-ground);
+		background: var(--amber-ground);
+		box-shadow: inset 3px 0 0 var(--amber);
 	}
 	:global(table.modes tr.worst th) {
 		padding-left: 0.5rem;
@@ -591,14 +625,12 @@
 		background: #b9c0c7;
 	}
 	:global(.col.worst .col-bar) {
-		background: #414487;
+		background: var(--amber);
 	}
 	:global(html[data-theme='dark'] .col-bar) {
 		background: #46525d;
 	}
-	:global(html[data-theme='dark'] .col.worst .col-bar) {
-		background: #fde725;
-	}
+
 	:global(.col.worst .col-value) {
 		font-weight: 700;
 		color: var(--ink);
@@ -700,6 +732,125 @@
 		:global(.next) {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+
+	/* Section tracker, as in the deck header: numbered cells with a rule
+	   above; the current page has a thick rule in its colour on a pale
+	   fill. Names show on wide screens only. */
+	:global(.tracker) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin: 0 0 1.25rem;
+	}
+	:global(.tracker a) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 36px;
+		padding: 0 0.6rem;
+		border-top: 2px solid var(--line);
+		font-size: 0.8rem;
+		text-decoration: none;
+		color: var(--muted);
+	}
+	:global(.tracker a .n) {
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	:global(.tracker a:hover) {
+		border-top-color: var(--c);
+		color: var(--ink);
+	}
+	:global(.tracker a.on) {
+		border-top: 4px solid var(--c);
+		background: var(--p);
+		color: var(--c);
+		font-weight: 700;
+	}
+	:global(html[data-theme='dark'] .tracker a.on) {
+		background: transparent;
+	}
+	@media (max-width: 760px) {
+		:global(.tracker a .t) {
+			display: none;
+		}
+		:global(.tracker a.on .t) {
+			display: inline;
+		}
+	}
+	/* The page's chapter colour on its eyebrow and card rules. */
+	:global(.chapter .lede .eyebrow) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--chapter);
+	}
+	:global(.chapter .figure) {
+		border-top: 3px solid var(--chapter);
+		border-radius: 0;
+	}
+
+	/* Takeaway band (deck .tkb): pale yellow, a gold rule, red numbered
+	   markers on the points. */
+	:global(.takeaway) {
+		margin: 1rem 0 0.5rem;
+		padding: 14px 16px;
+		background: var(--tk-ground);
+		border-left: 3px solid var(--tk-rule);
+	}
+	:global(.takeaway .tk-label) {
+		display: block;
+		margin-bottom: 0.4rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--tk-rule);
+	}
+	:global(.takeaway ol) {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	:global(.takeaway li) {
+		display: grid;
+		grid-template-columns: 1.5rem minmax(0, 1fr);
+		gap: 0.5rem;
+		align-items: start;
+		max-width: none;
+		color: var(--ink);
+	}
+	:global(.takeaway .mk) {
+		display: inline-grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-top: 0.1rem;
+		border-radius: 50%;
+		background: var(--mark);
+		color: #fff;
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	/* The ghost, as drawn in the progress deck: filled for never seen,
+	   outlined for vanished. */
+	:global(.ghost) {
+		display: inline-block;
+		width: 1.1em;
+		height: 1.2em;
+		vertical-align: -0.2em;
+		flex: none;
+	}
+	:global(.chapter .ghost) {
+		color: var(--chapter);
+	}
+	:global(.figure .label .ghost) {
+		margin-right: 0.3rem;
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */

@@ -21,7 +21,8 @@ sidebar_position: 1
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
     xAxis: { min: -1, max: 24, interval: 3,
-      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
+      axisLabel: { showMinLabel: false, showMaxLabel: false,
+        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
   };
   // Day squares: the rate of trips cancelled or flagged per 1,000
   // checked, in six Viridis steps (classes .s0 to .s5 in +layout.svelte:
@@ -216,9 +217,21 @@ limit 6
       <div><dt>Never seen live</dt><dd><Value data={totals} column=trips_missing fmt=num0 /></dd></div>
     </dl>
   </div>
-  {#if worst_mode.length > 0 && worst_mode[0].stands_out}
-  <p class="finding"><b>{worst_mode[0].mode_name} did worst:</b> {worst_mode[0].ran_label} of its checked trips ran{#if worst_mode[0].mostly_cancelled}, and most of the rest were cancelled in the feed{/if}.</p>
-  {/if}
+</div>
+
+<div class="takeaway">
+  <span class="tk-label">Takeaway</span>
+  <ol>
+    {#if worst_mode.length > 0 && worst_mode[0].stands_out}
+    <li><span class="mk">1</span><span><b>{worst_mode[0].mode_name} did worst:</b> {worst_mode[0].ran_label} of its checked trips ran{#if worst_mode[0].mostly_cancelled}, and most of the rest were cancelled in the feed{/if}.</span></li>
+    {/if}
+    {#if worst_day.length > 0}
+    <li><span class="mk">{worst_mode.length > 0 && worst_mode[0].stands_out ? 2 : 1}</span><span><b>{worst_day[0].day_label} was the worst day,</b> with {worst_day[0].per_1k_label} trips per 1,000 cancelled or flagged.</span></li>
+    {/if}
+    {#if bus_peak.length > 0 && top_routes.length > 0}
+    <li><span class="mk">{worst_mode.length > 0 && worst_mode[0].stands_out ? 3 : 2}</span><span><b>Buses bunch most around {bus_peak[0].hour_label} on weekdays;</b> route {top_routes[0].route} bunched most often.</span></li>
+    {/if}
+  </ol>
 </div>
 
 ## How each mode did
@@ -335,7 +348,7 @@ A flag is a lead, not proof: a vehicle can run with a broken tracker. A trip is 
 {/if}
 
 <div class="next">
-  <a href="/ghosts"><b>Ghost trips</b>Which routes and operators have flagged trips, and every flagged trip.</a>
+  <a href="/ghosts"><b><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="var(--ground)"/><circle cx="14.4" cy="10.5" r="2" fill="var(--ground)"/></svg> Ghost trips</b>Which routes and operators have flagged trips, and every flagged trip.</a>
   <a href="/bunching"><b>Bunching radar</b>Where and when vehicles arrive in clumps.</a>
   <a href="/replay"><b>Map replay</b>An hour of recorded vehicle positions, played back.</a>
   <a href="/quality"><b>Data quality</b>Checks and limitations in the latest build.</a>
