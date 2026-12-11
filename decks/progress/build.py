@@ -1227,7 +1227,12 @@ def s_volume(p, inc):
       {marker(2)}</div><div style="width:{100-bus}%">Other 11 feeds</div>
       </div></div></div>
       <h3 class="mt">Hourly move to S3</h3>
-      {kpi_row(v["offload"], "three", (2, 3))}"""
+      {kpi_row(v["offload"], "three", (2, 3))}
+      <p class="note"><b>Trains are two operators.</b> Sydney Trains runs
+      the suburban T1 to T9 lines; NSW TrainLink (operator NSW Trains in
+      GTFS) runs the intercity CCN, BMT, SCO, SHL and Hunter lines, which
+      come in the Sydney Trains feed. NSW TrainLink's separate regional
+      feed is not collected (O-03).</p>"""
 
 
 def work_table(items):
