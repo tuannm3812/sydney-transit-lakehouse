@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-10",
-    "as_of_label": "10 December 2026, 07:00 UTC (6 pm Sydney)",
-    "version": "v40",
-    "repo_commit": "a8a1608",
+    "as_of": "2026-12-11",
+    "as_of_label": "11 December 2026, 07:00 UTC (6 pm Sydney)",
+    "version": "v41",
+    "repo_commit": "57d37ea",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -25,6 +25,20 @@
         "**99.84%** on the lowest feed over the 7 days",
         "**All 12 feeds** captured",
         "Collector **still running**"
+      ],
+      "tasks": [
+        {
+          "text": "**99.84%** on the lowest feed over the 7 days",
+          "done": true
+        },
+        {
+          "text": "**All 12 feeds** captured; collector **still running**",
+          "done": true
+        },
+        {
+          "text": "**Restart the collector** for the backoff fix",
+          "done": false
+        }
       ]
     },
     {
@@ -38,6 +52,20 @@
         "**672 of 672** table-hours identical",
         "Replay peaked at **562 MB**",
         "Slowest feed stored in **29.2 s** at the Monday peak (p95)"
+      ],
+      "tasks": [
+        {
+          "text": "**672 of 672** table-hours identical",
+          "done": true
+        },
+        {
+          "text": "Replay peaked at **562 MB**",
+          "done": true
+        },
+        {
+          "text": "**Monday peak latency** recheck, 14 Dec",
+          "done": false
+        }
       ]
     },
     {
@@ -51,6 +79,20 @@
         "**7 green days**, 30 Nov to 6 Dec",
         "**All 5 modes** met every check",
         "6 Dec's **TfNSW outage allowed**, as in Phase 0"
+      ],
+      "tasks": [
+        {
+          "text": "**7 green days**, 30 Nov to 6 Dec",
+          "done": true
+        },
+        {
+          "text": "**All 5 modes** met every check",
+          "done": true
+        },
+        {
+          "text": "**Light rail arrivals** for the radar (O-04)",
+          "done": false
+        }
       ]
     },
     {
@@ -64,18 +106,50 @@
         "**20 of 20** ghost trips hold",
         "**0 pipeline misses**",
         "First run found **2 judging bugs**, now fixed"
+      ],
+      "tasks": [
+        {
+          "text": "**20 of 20** ghost trips hold",
+          "done": true
+        },
+        {
+          "text": "**0 pipeline misses** on the rerun",
+          "done": true
+        },
+        {
+          "text": "**Live bunching radar**",
+          "done": false
+        }
       ]
     },
     {
       "id": "4",
       "name": "Analyst, launch",
-      "state": "later",
+      "state": "groundwork",
       "gate": "80% on a 30-question test",
       "target": "~20 Dec",
       "points": [
-        "**Text-to-SQL** analyst",
-        "**Test set** and write-up",
+        "**Analyst built**, command line only",
+        "Test: **30 of 30** after fixes, 18 on the first run",
         "Dashboard **already public**"
+      ],
+      "tasks": [
+        {
+          "text": "**Analyst built**, command line only",
+          "done": true
+        },
+        {
+          "text": "Test: **30 of 30** after fixes, 18 on the first run",
+          "done": true
+        },
+        {
+          "text": "**Final report**, README and demo",
+          "done": false
+        },
+        {
+          "text": "**Launch** ~20 Dec",
+          "done": false
+        }
       ]
     }
   ],
@@ -104,7 +178,7 @@
     {
       "when": "About 20 Dec",
       "what": [
-        "Phase 4: **text-to-SQL analyst**",
+        "**Final report**, README and demo",
         "**Launch**"
       ]
     }
@@ -574,8 +648,7 @@
         },
         {
           "kind": "done",
-          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)",
-          "key": "**Spark benchmark done:** the light worker stays"
+          "text": "Spark benchmark done: tables identical to the worker; worker stays (R1-04, D-083)"
         }
       ]
     },
@@ -659,6 +732,21 @@
           "kind": "done",
           "text": "Public dashboard live at sydney-transit-lakehouse.pages.dev: 29 Nov to 9 Dec, 7 replay days",
           "key": "**Public dashboard live** with 7 replay days"
+        },
+        {
+          "kind": "decision",
+          "text": "Analyst ships at launch as a command-line tool, no public endpoint (D-089)",
+          "key": "**Analyst stays command-line**, with no public endpoint"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Analyst merged; 30 test questions: 18, then 28, then 30 right as bugs were fixed (PR #90)",
+          "key": "**Analyst built:** 30 of 30 test answers after fixes, 18 at first"
         }
       ]
     }
@@ -1551,6 +1639,12 @@
       "date": "9 Dec",
       "text": "Timetable version chosen per mode (I-42)",
       "state": "active"
+    },
+    {
+      "id": "D-089",
+      "date": "10 Dec",
+      "text": "Analyst ships as a command-line tool with a 30-question test",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2063,6 +2157,30 @@
       "date": "10 Dec",
       "title": "Dashboard live: STATUS, I-43 and both decks",
       "area": "docs"
+    },
+    {
+      "n": 87,
+      "date": "10 Dec",
+      "title": "Progress deck: new cover, contents and summary slide",
+      "area": "deck"
+    },
+    {
+      "n": 88,
+      "date": "11 Dec",
+      "title": "Presentation deck v107: Phase 3 gate passed",
+      "area": "deck"
+    },
+    {
+      "n": 89,
+      "date": "11 Dec",
+      "title": "Progress deck v40: Gates chapter, incident appendix",
+      "area": "deck"
+    },
+    {
+      "n": 90,
+      "date": "11 Dec",
+      "title": "Phase 4: launch checklist and the analyst (D-089)",
+      "area": "analyst"
     }
   ],
   "evidence": [
@@ -2238,7 +2356,7 @@
       "when": "Phase 2"
     },
     {
-      "what": "Verify NSW TrainLink and other light rail lines (O-03)",
+      "what": "Verify the NSW TrainLink regional feed and other light rail lines (O-03)",
       "owner": "Build",
       "when": "Unscheduled"
     }
@@ -2443,6 +2561,11 @@
       "version": "v40",
       "date": "10 Dec 2026",
       "text": "One evidence slide per gate; log moved to Record; incident appendix cut to 11 pages; colour figures, section cells and spacing rules (DESIGN.md); overview and gate charts redrawn."
+    },
+    {
+      "version": "v41",
+      "date": "11 Dec 2026",
+      "text": "Second design pass: titles that state the finding, fuller slides, larger text; Phase 4 under way."
     }
   ],
   "incident_source": {
@@ -2850,8 +2973,8 @@
         "phase": "Phase 0",
         "title": "Capture",
         "value": "99.84%",
-        "label": "lowest feed over the 7 days combined; worst single day 99.31%",
-        "ref": "Passed 28 Nov (R0-02, D-058)",
+        "label": "lowest feed over the 7 gate days",
+        "ref": "Passed 28 Nov; worst single day 99.31%",
         "viz": "gate"
       },
       {
@@ -2859,23 +2982,23 @@
         "title": "Lakehouse",
         "value": "672 / 672",
         "label": "table-hours identical after a full replay",
-        "ref": "Passed 29 Nov, p95 at most 26.8 s (R1-03)",
+        "ref": "Passed 29 Nov; every feed stored within 26.8 s",
         "viz": "grid"
       },
       {
         "phase": "Phase 2",
         "title": "Gold marts",
         "value": "7 green days",
-        "label": "30 Nov to 6 Dec, every quality bar met",
-        "ref": "Passed 7 Dec (R2-02, D-082)",
+        "label": "in a row, every quality bar met",
+        "ref": "Passed 7 Dec; 30 Nov to 6 Dec",
         "viz": "streak"
       },
       {
         "phase": "Phase 3",
         "title": "Ghost tracker",
         "value": "20 of 20",
-        "label": "hand-checked ghost trips hold, 0 pipeline misses",
-        "ref": "Passed 9 Dec on 27 and 28 Nov (R3-02, D-087)",
+        "label": "ghost trips held up when checked by hand",
+        "ref": "Passed 9 Dec; trips from 27 and 28 Nov",
         "viz": "checks"
       }
     ],
@@ -3325,7 +3448,7 @@
       "plan": "Label each trip observed, cancelled, unobserved or unknown, and **leave out windows with missing polls**"
     },
     "O-03": {
-      "problem": "**NSW TrainLink** and the other light rail lines are untested",
+      "problem": "NSW TrainLink's **regional feed** and the other light rail lines are untested; its intercity trains are already in via the Sydney Trains feed",
       "why": "They may need **different feed paths**, as Inner West light rail did",
       "plan": "**Probe first**, then enable; log a decision if the feed set changes"
     },
@@ -3341,5 +3464,50 @@
     "**Record the incident** with times, counts and feeds",
     "**Decide with Mike** if it counts against the gate",
     "Mark the window **unobserved**, not as missing service"
-  ]
+  ],
+  "incident_types": {
+    "I-04": "outage",
+    "I-05": "outage",
+    "I-06": "outage",
+    "I-18": "outage",
+    "I-22": "outage",
+    "I-34": "outage",
+    "I-39": "outage",
+    "I-01": "feed",
+    "I-02": "feed",
+    "I-03": "feed",
+    "I-19": "memory",
+    "I-20": "memory",
+    "I-23": "memory",
+    "I-24": "memory",
+    "I-25": "memory",
+    "I-26": "memory",
+    "I-27": "memory",
+    "I-28": "memory",
+    "I-37": "memory",
+    "I-11": "rule",
+    "I-14": "rule",
+    "I-21": "rule",
+    "I-29": "rule",
+    "I-30": "rule",
+    "I-31": "rule",
+    "I-32": "rule",
+    "I-33": "rule",
+    "I-35": "rule",
+    "I-36": "rule",
+    "I-38": "rule",
+    "I-40": "rule",
+    "I-41": "rule",
+    "I-42": "rule",
+    "I-07": "hosting",
+    "I-08": "hosting",
+    "I-09": "hosting",
+    "I-10": "hosting",
+    "I-13": "hosting",
+    "I-15": "hosting",
+    "I-16": "hosting",
+    "I-43": "hosting",
+    "I-12": "secret",
+    "I-17": "secret"
+  }
 }
