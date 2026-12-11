@@ -35,7 +35,7 @@ PLANS={
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
 'phase4-plan.png':('Launch about 20 Dec; status at 11 Dec',BLUE,[
-  ('Ops','dns',[('Disk headroom','Measure the host; keep recent silver on disk, the rest replays from S3'),('Weekday peak latency','A Monday 7 to 10 am check on the live worker'),('Alerts and crons','Collector, offload, nightly gold, publish and deploy, checked once more')]),
+  ('Ops','dns',[('Disk headroom','21 GB free of 77 GB on 11 Dec; keep 14 days of silver, older days replay from S3',1),('Weekday peak latency','A Monday 7 to 10 am check on the live worker'),('Alerts and crons','Collector, offload, nightly gold, publish and deploy, checked once more')]),
   ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','18, then 28, then 30 of 30 after fixes; tuned on these questions',1),('Demo video','No public endpoint at launch')]),
   ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('First-visitor pass','Desktop and phone, light and dark; every number checked'),('Links','Analyst demo, repo, final report and data dictionary')]),
   ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost'),('Final report R4-01','Every gate with its evidence, the eval, incidents, cost'),('Decks and poster','Final edition once the report numbers are in'),('Demo, portfolio card','About 20 Dec')])],

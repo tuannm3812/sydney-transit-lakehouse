@@ -478,3 +478,5 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | 98.8%, 296,152 of 299,802, 3,650; passenger question declined (slide 23) | analyst-eval-20261211.md q03 and q29 answers |
 | Guardrails: read-only, public extract only, 200 rows, 20 s (slide 23) | D-089 at 57d37ea |
 | 88 decisions logged, to 11 Dec (slide 51) | docs/3_decisions.md at 57d37ea: D-001 to D-089, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 88) |
+| Disk 21 GB free of 77 GB on 11 Dec; 14 days of silver kept (slides 28, 38) | D-090 and docs/15_phase4.md §1 at e47adf6 |
+| 89 decisions logged (slide 51) | docs/3_decisions.md at e47adf6: D-001 to D-090, no D-050 |
