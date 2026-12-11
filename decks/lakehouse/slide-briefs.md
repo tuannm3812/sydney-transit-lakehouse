@@ -1452,7 +1452,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 50
 
-## 51. 88 decisions logged; the long-term host is the one still open
+## 51. 89 decisions logged; the long-term host is the one still open
 
 Layout: full_width_figure
 
@@ -1464,7 +1464,7 @@ Exact face text:
 
 - APPENDIX
 - Decisions, risks
-- 88 decisions logged; the long-term host is the one still open
+- 89 decisions logged; the long-term host is the one still open
 - Logged in the repo's docs/3_decisions.md, to 11 December 2026
 - Sydney Transport Live Lakehouse
 - 51
