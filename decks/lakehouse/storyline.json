@@ -21382,8 +21382,8 @@
         },
         {
           "figure": "dl",
-          "x": 0.45,
-          "y": 0.55,
+          "x": 0.565,
+          "y": 0.425,
           "title": "Rebuilt every day",
           "text": "The host publishes at **01:00 UTC**; the site rebuilds at **13:00 Sydney** with the newest complete day."
         },
@@ -21470,8 +21470,8 @@
         },
         {
           "number": 2,
-          "cx": 316.425,
-          "cy": 316.7912513842747
+          "cx": 386.17249999999996,
+          "cy": 274.813122923588
         },
         {
           "number": 3,
@@ -22132,8 +22132,8 @@
           "slide": "dashboard",
           "id": "r39",
           "shape_type": "ELLIPSE",
-          "x": 309.425,
-          "y": 309.7912513842747,
+          "x": 379.17249999999996,
+          "y": 267.813122923588,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -22143,8 +22143,8 @@
           "slide": "dashboard",
           "id": "r40",
           "shape_type": "ELLIPSE",
-          "x": 310.425,
-          "y": 310.7912513842747,
+          "x": 380.17249999999996,
+          "y": 268.813122923588,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -22154,8 +22154,8 @@
           "slide": "dashboard",
           "id": "t41",
           "text": "2",
-          "x": 303.225,
-          "y": 303.5912513842747,
+          "x": 372.97249999999997,
+          "y": 261.61312292358804,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
