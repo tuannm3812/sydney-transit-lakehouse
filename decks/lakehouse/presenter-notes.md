@@ -34,6 +34,7 @@ Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day p
 10 Dec: branch claude/project-thread-7qieiv 867803c (main 2c7c236 with PRs 79 and 85): public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev on Cloudflare Pages' free plan (D-086), built daily from the public S3 copy after the 01:00 UTC publish; edition 29 Nov to 9 Dec with 7 replay days (STATUS.md, docs/12_phase3.md item 8).
 10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
@@ -122,6 +123,7 @@ Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day p
 10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).
 10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
@@ -207,6 +209,7 @@ Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h
 10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).
 10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
@@ -314,7 +317,17 @@ Screenshots of the live site, taken on Mike's Mac (the cloud build cannot reach 
 References:
 - sources.md
 
-## 23. Scope is now the top risk; the bus timetable join held
+## 23. Ask the network: the analyst went from 18 to 30 of 30 on its eval
+
+Show the third product, the analyst, with an honest reading of its score.
+
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
+Answers quoted, shortened, from analyst-eval-20261211.md q03 and q29. Model claude-opus-5-5, effort medium (D-089). q16 (NSW Trains vs Sydney Trains) is kept out of the demo. Drawn by scripts/fig_analyst.py.
+
+References:
+- sources.md
+
+## 24. Scope is now the top risk; the bus timetable join held
 
 Keep the risk register visible.
 
@@ -325,7 +338,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 24. Eight product angles, mapped by effort and archive needed
+## 25. Eight product angles, mapped by effort and archive needed
 
 Brainstorm map of all angles.
 
@@ -336,7 +349,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 25. The MVP is three angles plus the AI analyst
+## 26. The MVP is three angles plus the AI analyst
 
 Fix the MVP scope.
 
@@ -347,7 +360,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 26. Four questions answered with evidence; five stay open
+## 27. Four questions answered with evidence; five stay open
 
 Keep a running list of questions; move answered ones into the tracker with evidence.
 
@@ -363,7 +376,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 27. Next: ops checks, the analyst's eval, then launch about 20 December
+## 28. Next: ops checks, the README and report, then launch about 20 December
 
 Close on the next concrete action.
 
@@ -381,6 +394,7 @@ Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day p
 10 Dec: branch claude/project-thread-7qieiv 867803c (main 2c7c236 with PRs 79 and 85): public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev on Cloudflare Pages' free plan (D-086), built daily from the public S3 copy after the 01:00 UTC publish; edition 29 Nov to 9 Dec with 7 replay days (STATUS.md, docs/12_phase3.md item 8). Step 2's cancelled-trains tick moved to the Phase 3 plan slide, which keeps it.
 10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md). Step 1 (Phase 2 gate, passed 7 Dec) dropped from this slide; it stays on the phase slides. Step 3 items from STATUS.md Phase 3: live radar and portfolio link still open.
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
@@ -392,7 +406,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 28. Thank you
+## 29. Thank you
 
 Close the main deck and point to the repo.
 
@@ -401,7 +415,7 @@ The appendix follows: cost, deploy, decisions and borrowed ideas.
 References:
 - sources.md
 
-## 29. Appendix: the detail behind the story
+## 30. Appendix: the detail behind the story
 
 Signpost the appendix after the close.
 
@@ -410,7 +424,7 @@ Point to the group that answers the question asked.
 References:
 - sources.md
 
-## 30. Phase 0: all 19 tasks done; the gate passed on 28 Nov
+## 31. Phase 0: all 19 tasks done; the gate passed on 28 Nov
 
 Detailed Phase 0 tracking: the STATUS.md checklist, pending tasks and what each needs.
 
@@ -430,7 +444,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 
-## 31. Phases 1 to 4: task tags, with the built ones marked
+## 32. Phases 1 to 4: task tags, with the built ones marked
 
 Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.
 
@@ -439,11 +453,12 @@ Source: project plan §Architecture and stack, §Data model, §Phased plan, §Po
 10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).
 10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
 
-## 32. Phase 1 passed its gate: a replayed day matched the live tables
+## 33. Phase 1 passed its gate: a replayed day matched the live tables
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -467,7 +482,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 33. Spark matched the worker's tables, at 6 times the memory
+## 34. Spark matched the worker's tables, at 6 times the memory
 
 Show the architecture choice was tested, not assumed.
 
@@ -478,7 +493,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/pull/73
 
-## 34. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
+## 35. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -490,7 +505,7 @@ Source: project plan §Architecture and stack, §Data model and data quality, §
 References:
 - sources.md
 
-## 35. Phase 2 groundwork: the first gold marts pass on real bus data
+## 36. Phase 2 groundwork: the first gold marts pass on real bus data
 
 Show that Phase 2's gold layer already works on real data, and what it cannot claim yet.
 
@@ -500,7 +515,7 @@ Review, 23 Nov: four correctness bugs found in the merged gold models and fixed 
 References:
 - sources.md
 
-## 36. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
+## 37. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -514,17 +529,18 @@ Source: project plan §Architecture and stack, §Data model and data quality, §
 References:
 - sources.md
 
-## 37. Phase 4 is under way: the analyst is built, launch about 20 December
+## 38. Phase 4 is under way: the analyst is scored, launch about 20 December
 
 Show what Phase 4 holds and what is already done.
 
 Status chips follow docs/15_phase4.md on PR 90: built and tested means merged code or passing CI on the PR branch.
 11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
 
-## 38. The full lakehouse: from TfNSW feeds to public products
+## 39. The full lakehouse: from TfNSW feeds to public products
 
 Show the whole target system in one picture, without phase labels.
 
@@ -541,7 +557,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md
 
-## 39. Medallion architecture: how raw snapshots become answers
+## 40. Medallion architecture: how raw snapshots become answers
 
 Explain the medallion ETL and the gold model.
 
@@ -559,7 +575,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md
 
-## 40. Bronze: keep every byte exactly as it arrived
+## 41. Bronze: keep every byte exactly as it arrived
 
 Bronze in detail: what the collector writes today and what the light worker registers.
 
@@ -570,7 +586,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/src/transit_lakehouse/collector/landing.py
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 
-## 41. Silver: one row per fact, written only when it changes
+## 42. Silver: one row per fact, written only when it changes
 
 Silver in detail: how the light worker turns snapshots into change-only facts.
 
@@ -583,7 +599,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/34ec863/docs/reports/profile-20261118.md
 
-## 42. Gold: small answer tables the products read
+## 43. Gold: small answer tables the products read
 
 Gold in detail: the answer tables and the rules that keep them honest.
 
@@ -593,7 +609,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 
-## 43. SCD Type 2: keep every version so past days stay true
+## 44. SCD Type 2: keep every version so past days stay true
 
 Explain SCD Type 2 with one example and show where the project uses it.
 
@@ -605,7 +621,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 
-## 44. Phase 0 runs on AWS credits at about USD 28 a month, plus S3
+## 45. Phase 0 runs on AWS credits at about USD 28 a month, plus S3
 
 State the cost model and the scale story.
 
@@ -615,7 +631,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 45. Paid platforms would cost about 4 to 8 times our stack today
+## 46. Paid platforms would cost about 4 to 8 times our stack today
 
 Answer 'why not Databricks or Snowflake?' with numbers, marked as estimates.
 
@@ -636,7 +652,7 @@ References:
 - https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6
 - https://www.databricks.com/product/pricing
 
-## 46. Each paid platform fits a different next step, not today's size
+## 47. Each paid platform fits a different next step, not today's size
 
 Show tool judgement: the budget stack now, and the trigger for each paid option.
 
@@ -653,7 +669,7 @@ References:
 - https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6
 - https://www.databricks.com/product/pricing
 
-## 47. Free credits can pay for every comparison; only the host costs money
+## 48. Free credits can pay for every comparison; only the host costs money
 
 Show how to try the paid platforms without paying, and the one free offer that extends our own runway.
 
@@ -673,7 +689,7 @@ References:
 - https://docs.cloud.google.com/free
 - https://education.github.com/pack
 
-## 48. Deploying new feeds safely: gated rollout on the EC2 collector
+## 49. Deploying new feeds safely: gated rollout on the EC2 collector
 
 Show the gated rollout.
 
@@ -684,7 +700,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/commit/1b25b97
 
-## 49. What the deploy adds: the timetable, alerts and a stuck-feed warning
+## 50. What the deploy adds: the timetable, alerts and a stuck-feed warning
 
 Explain D-019.
 
@@ -695,7 +711,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 50. 87 decisions logged; the long-term host is the one still open
+## 51. 88 decisions logged; the long-term host is the one still open
 
 Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.
 
@@ -709,6 +725,7 @@ Source: Repo docs/3_decisions.md, D-001 to D-020, 17 Nov 2026.
 7 Dec: PR 73 (5006c9f): decisions D-001 to D-083, no D-050: 82.
 10 Dec: branch claude/project-thread-7qieiv 665875f: public dashboard live 10 Dec 2026 at https://sydney-transit-lakehouse.pages.dev (D-086, STATUS.md, docs/12_phase3.md item 8; item 7 live radar still planned); Spark benchmark done 7 Dec (R1-04, D-083); decisions D-001 to D-088, no D-050 or D-087: 86 (docs/3_decisions.md).
 10 Dec: main 6c67d43 (PR 83 a8a1608): D-087 records the Phase 3 gate pass; decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).
+11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.
 
 References:
 - sources.md
@@ -718,7 +735,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 51. Practices worth carrying over from earlier projects
+## 52. Practices worth carrying over from earlier projects
 
 Brainstorm: reuse proven working methods.
 
@@ -729,7 +746,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/AGENTS.md
 
-## 52. Sources
+## 53. Sources
 
 Source list.
 
@@ -737,7 +754,7 @@ Source list.
 References:
 - sources.md
 
-## 53. Image credits
+## 54. Image credits
 
 
 

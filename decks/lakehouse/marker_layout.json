@@ -1,5 +1,5 @@
 {
-  "source_html_sha256": "7602737b7d5e150f995ed528fd4a354f8555b002f39480774460c91751dc92b2",
+  "source_html_sha256": "b1f237d0593ce7b772d604e7f6105bb256cd59bee75628ec8c191ea974adb085",
   "adjustments": {
     "street": [
       {
@@ -284,6 +284,23 @@
       }
     ],
     "dashboard": [
+      {
+        "x": 668,
+        "number": 1,
+        "dy": 1.6399999999999864
+      },
+      {
+        "x": 668,
+        "number": 2,
+        "dy": 1.6399999999999864
+      },
+      {
+        "x": 668,
+        "number": 3,
+        "dy": 1.6399999999999864
+      }
+    ],
+    "analyst": [
       {
         "x": 668,
         "number": 1,

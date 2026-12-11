@@ -57,15 +57,15 @@ Exact face text:
 - Tracker
 - 15–16
 - Plan and status
-- 17–22
+- 17–23
 - Live findings
-- 23
+- 24
 - Risks
 - 5
 - Ideas
-- 24–25
+- 25–26
 - Product angles
-- 26–27
+- 27–28
 - Questions, next step
 
 ## 3. Build the archive Sydney's realtime transit data doesn't have
@@ -86,7 +86,7 @@ Exact face text:
 - OVERVIEW
 - Project summary
 - Build the archive Sydney's realtime transit data doesn't have
-- Status 11 December 2026: Phase 0 to 3 gates passed; the public dashboard is live; the analyst is built
+- Status 11 December 2026: Phase 0 to 3 gates passed; the dashboard is live; the analyst scored 18, 28, then 30 of 30
 - Sydney Transport Live Lakehouse
 - 3
 - The problem
@@ -102,7 +102,7 @@ Exact face text:
 - Two headline products
 - A ghost-bus honesty tracker and a live bunching / radar, plus a text-to-SQL analyst.
 - NEXT STEP
-- Phase 4: score the text-to-SQL analyst on its 30-question eval, then launch (about 20 Dec).
+- Phase 4: README, final report and demo, then launch (about 20 Dec).
 
 ## 4. Riders see the problem every day, but nobody keeps the record
 
@@ -799,7 +799,44 @@ Exact face text:
 - Built for a phone too
 - Every page has a phone layout; the map replay / keeps the newest 7 days.
 
-## 23. Scope is now the top risk; the bus timetable join held
+## 23. Ask the network: the analyst went from 18 to 30 of 30 on its eval
+
+Layout: figure_evidence
+
+Reader question: Can a reader ask the data a question in plain words and trust the answer?
+
+Message: Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next.
+
+Exact face text:
+
+- 1
+- 2
+- 3
+- 4
+- 5
+- TRACKER
+- Live findings
+- Ask the network: the analyst went from 18 to 30 of 30 on its eval
+- Claude writes read-only DuckDB SQL over the public extract; graded by execution match on 30 Nov to 6 Dec data; no public endpoint at launch
+- Sydney Transport Live Lakehouse
+- 23
+- 
+- TAKEAWAY
+- Answers come in plain words with the / SQL behind them; 30 of 30 is on tuned / questions, so a held-out set comes next.
+- 1
+- 1
+- Three runs, same questions
+- 18, then 28, then 30 of 30: each run fixed what the / last one exposed.
+- 2
+- 2
+- One query behind each answer
+- The answer cites the one query that produced it, / and that query must run.
+- 3
+- 3
+- Says when it can't answer
+- The data has no ridership, so it declines instead of / guessing.
+
+## 24. Scope is now the top risk; the bus timetable join held
 
 Layout: figure_evidence
 
@@ -819,7 +856,7 @@ Exact face text:
 - Scope is now the top risk; the bus timetable join held
 - Quota and disk risks are retired: 70% of the quota with 0 limit hits, and raw goes to S3 every hour
 - Sydney Transport Live Lakehouse
-- 23
+- 24
 - 
 - TAKEAWAY
 - Scope creep is the one High risk left; / collector downtime already bit once, / through TfNSW's outage.
@@ -836,7 +873,7 @@ Exact face text:
 - History can't be refetched
 - Every lost poll is gone for good; a 36-minute / TfNSW outage on 20 Nov restarted the gate.
 
-## 24. Eight product angles, mapped by effort and archive needed
+## 25. Eight product angles, mapped by effort and archive needed
 
 Layout: full_width_figure
 
@@ -856,9 +893,9 @@ Exact face text:
 - Eight product angles, mapped by effort and archive needed
 - Effort from the plan; archive need from its notes on which angles come almost free once the lakehouse exists
 - Sydney Transport Live Lakehouse
-- 24
+- 25
 
-## 25. The MVP is three angles plus the AI analyst
+## 26. The MVP is three angles plus the AI analyst
 
 Layout: figure_evidence
 
@@ -878,7 +915,7 @@ Exact face text:
 - The MVP is three angles plus the AI analyst
 - Angles that come almost free once the lakehouse exists
 - Sydney Transport Live Lakehouse
-- 25
+- 26
 - 
 - TAKEAWAY
 - Anything not on this slide is stretch until / the MVP ships.
@@ -895,7 +932,7 @@ Exact face text:
 - The analyst reads public data only
 - It queries the same extract as the dashboard, / read-only, so it can show nothing the site does not.
 
-## 26. Four questions answered with evidence; five stay open
+## 27. Four questions answered with evidence; five stay open
 
 Layout: figure_evidence
 
@@ -915,7 +952,7 @@ Exact face text:
 - Four questions answered with evidence; five stay open
 - Brainstorm list, updated 23 November 2026; answered items keep their evidence
 - Sydney Transport Live Lakehouse
-- 26
+- 27
 - 
 - TAKEAWAY
 - Move a question to Answered only with / its evidence; add new ones freely.
@@ -932,7 +969,7 @@ Exact face text:
 - The next analytics question
 - Ghost rates count only operators that publish / realtime, or regional NSW looks 45% unreliable.
 
-## 27. Next: ops checks, the analyst's eval, then launch about 20 December
+## 28. Next: ops checks, the README and report, then launch about 20 December
 
 Layout: full_width_figure
 
@@ -949,12 +986,12 @@ Exact face text:
 - 5
 - IDEAS
 - Next step
-- Next: ops checks, the analyst's eval, then launch about 20 December
+- Next: ops checks, the README and report, then launch about 20 December
 - Order from the Phase 4 launch checklist; the long-term host can wait until January
 - Sydney Transport Live Lakehouse
-- 27
+- 28
 
-## 28. Thank you
+## 29. Thank you
 
 Layout: ending_story
 
@@ -968,9 +1005,9 @@ Exact face text:
 - Questions, ideas and code reviews welcome
 - Manh Tuan Nguyen
 - github.com/tuannm3812/sydney-transit-lakehouse
-- 28
+- 29
 
-## 29. Appendix: the detail behind the story
+## 30. Appendix: the detail behind the story
 
 Layout: full_width_figure
 
@@ -985,9 +1022,9 @@ Exact face text:
 - Appendix: the detail behind the story
 - Supporting slides for progress, target design, cost, decisions and sources
 - Sydney Transport Live Lakehouse
-- 29
+- 30
 
-## 30. Phase 0: all 19 tasks done; the gate passed on 28 Nov
+## 31. Phase 0: all 19 tasks done; the gate passed on 28 Nov
 
 Layout: full_width_figure
 
@@ -1002,9 +1039,9 @@ Exact face text:
 - Phase 0: all 19 tasks done; the gate passed on 28 Nov
 - STATUS.md checklist grouped by part of Phase 0, as of 28 November 2026
 - Sydney Transport Live Lakehouse
-- 30
+- 31
 
-## 31. Phases 1 to 4: task tags, with the built ones marked
+## 32. Phases 1 to 4: task tags, with the built ones marked
 
 Layout: full_width_figure
 
@@ -1019,9 +1056,9 @@ Exact face text:
 - Phases 1 to 4: task tags, with the built ones marked
 - The same grouping as Phase 0, drafted from the project plan; teal tags are built and tested ahead of their phase
 - Sydney Transport Live Lakehouse
-- 31
+- 32
 
-## 32. Phase 1 passed its gate: a replayed day matched the live tables
+## 33. Phase 1 passed its gate: a replayed day matched the live tables
 
 Layout: full_width_figure
 
@@ -1036,9 +1073,9 @@ Exact face text:
 - Phase 1 passed its gate: a replayed day matched the live tables
 - Live since 29 November with history back to 17 November; gate passed 29 November
 - Sydney Transport Live Lakehouse
-- 32
+- 33
 
-## 33. Spark matched the worker's tables, at 6 times the memory
+## 34. Spark matched the worker's tables, at 6 times the memory
 
 Layout: full_width_figure
 
@@ -1053,9 +1090,9 @@ Exact face text:
 - Spark matched the worker's tables, at 6 times the memory
 - Benchmark day: Tuesday 2 December replayed from S3 on an 8 GB instance, Spark against the light worker
 - Sydney Transport Live Lakehouse
-- 33
+- 34
 
-## 34. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
+## 35. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
 
 Layout: full_width_figure
 
@@ -1070,9 +1107,9 @@ Exact face text:
 - Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
 - Nightly gold for buses, trains, metro, light rail and ferries; gate passed 7 December (R2-02)
 - Sydney Transport Live Lakehouse
-- 34
+- 35
 
-## 35. Phase 2 groundwork: the first gold marts pass on real bus data
+## 36. Phase 2 groundwork: the first gold marts pass on real bus data
 
 Layout: figure_evidence
 
@@ -1087,7 +1124,7 @@ Exact face text:
 - Phase 2 groundwork: the first gold marts pass on real bus data
 - dbt on DuckDB over silver, built from two real bus hours on 17 November (3 am and 8 am Sydney)
 - Sydney Transport Live Lakehouse
-- 35
+- 36
 - 
 - TAKEAWAY
 - Gold works on two bus hours; a review / then caught 4 bugs before the first full / day, all now fixed.
@@ -1104,7 +1141,7 @@ Exact face text:
 - Why record a trip leaving?
 - Without it the last stop of every trip had no arrival.
 
-## 36. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
+## 37. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
 
 Layout: full_width_figure
 
@@ -1119,9 +1156,9 @@ Exact face text:
 - Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
 - Ghost trips sampled from 27 and 28 November; the first run caught two judging bugs, fixed before the gate
 - Sydney Transport Live Lakehouse
-- 36
+- 37
 
-## 37. Phase 4 is under way: the analyst is built, launch about 20 December
+## 38. Phase 4 is under way: the analyst is scored, launch about 20 December
 
 Layout: full_width_figure
 
@@ -1133,12 +1170,12 @@ Exact face text:
 
 - APPENDIX
 - Later phases
-- Phase 4 is under way: the analyst is built, launch about 20 December
+- Phase 4 is under way: the analyst is scored, launch about 20 December
 - Launch checklist by part, status at 11 December 2026; the gate is one consistent story, not a single score
 - Sydney Transport Live Lakehouse
-- 37
+- 38
 
-## 38. The full lakehouse: from TfNSW feeds to public products
+## 39. The full lakehouse: from TfNSW feeds to public products
 
 Layout: full_width_figure
 
@@ -1153,9 +1190,9 @@ Exact face text:
 - The full lakehouse: from TfNSW feeds to public products
 - 
 - Sydney Transport Live Lakehouse
-- 38
+- 39
 
-## 39. Medallion architecture: how raw snapshots become answers
+## 40. Medallion architecture: how raw snapshots become answers
 
 Layout: full_width_figure
 
@@ -1170,9 +1207,9 @@ Exact face text:
 - Medallion architecture: how raw snapshots become answers
 - 
 - Sydney Transport Live Lakehouse
-- 39
+- 40
 
-## 40. Bronze: keep every byte exactly as it arrived
+## 41. Bronze: keep every byte exactly as it arrived
 
 Layout: figure_evidence
 
@@ -1187,7 +1224,7 @@ Exact face text:
 - Bronze: keep every byte exactly as it arrived
 - What lands from TfNSW, how it is written, and the tables it becomes
 - Sydney Transport Live Lakehouse
-- 40
+- 41
 - 
 - TAKEAWAY
 - Bronze is append only: partitioned by / feed, date and hour in UTC, every file / kept in S3.
@@ -1204,7 +1241,7 @@ Exact face text:
 - Why hash each snapshot?
 - A repeat is not stored twice; bus trip updates still / land 3.4 GB a day, two thirds of the disk.
 
-## 41. Silver: one row per fact, written only when it changes
+## 42. Silver: one row per fact, written only when it changes
 
 Layout: figure_evidence
 
@@ -1219,7 +1256,7 @@ Exact face text:
 - Silver: one row per fact, written only when it changes
 - How snapshots become change-only facts, table by table
 - Sydney Transport Live Lakehouse
-- 41
+- 42
 - 
 - TAKEAWAY
 - Silver is trusted and rebuildable; bus / predictions are the next thing to slim.
@@ -1236,7 +1273,7 @@ Exact face text:
 - Why keep every timetable?
 - Trips join on (trip_id, start_date) to the timetable / live that day; trip_id alone repeats daily.
 
-## 42. Gold: small answer tables the products read
+## 43. Gold: small answer tables the products read
 
 Layout: figure_evidence
 
@@ -1251,7 +1288,7 @@ Exact face text:
 - Gold: small answer tables the products read
 - The answer tables the products read, and the rules that keep them honest
 - Sydney Transport Live Lakehouse
-- 42
+- 43
 - 
 - TAKEAWAY
 - Facts keep events at their natural grain; / marts roll them up by route, hour and day / for the products.
@@ -1268,7 +1305,7 @@ Exact face text:
 - Why separate dimensions?
 - Routes and stops change; as SCD2 each fact joins / the version true that day (slide 41).
 
-## 43. SCD Type 2: keep every version so past days stay true
+## 44. SCD Type 2: keep every version so past days stay true
 
 Layout: full_width_figure
 
@@ -1283,9 +1320,9 @@ Exact face text:
 - SCD Type 2: keep every version so past days stay true
 - 
 - Sydney Transport Live Lakehouse
-- 43
+- 44
 
-## 44. Phase 0 runs on AWS credits at about USD 28 a month, plus S3
+## 45. Phase 0 runs on AWS credits at about USD 28 a month, plus S3
 
 Layout: figure_evidence
 
@@ -1300,7 +1337,7 @@ Exact face text:
 - Phase 0 runs on AWS credits at about USD 28 a month, plus S3
 - Actual Phase 0 hosting (EC2 since 17 November) and the S3 raw archive (since 18 November); the plan's single-VM target was under AUD 30
 - Sydney Transport Live Lakehouse
-- 44
+- 45
 - Monthly cost, credit runway and the Phase 1 host¹
 - Note: ¹ Paid from AWS new-account Free plan credits. S3 is the D-026 estimate; Phase 1 prices are estimates from the direction notes.
 - TAKEAWAY
@@ -1318,7 +1355,7 @@ Exact face text:
 - The host decision is due
 - Spark needs 8 to 16 GB, so it runs on demand as a / benchmark; the always-on light worker fits the 2 / GB host.
 
-## 45. Paid platforms would cost about 4 to 8 times our stack today
+## 46. Paid platforms would cost about 4 to 8 times our stack today
 
 Layout: figure_evidence
 
@@ -1333,7 +1370,7 @@ Exact face text:
 - Paid platforms would cost about 4 to 8 times our stack today
 - Estimated monthly cost for the same workload, from list prices read 24 November 2026
 - Sydney Transport Live Lakehouse
-- 45
+- 46
 - Estimated monthly cost, same workload, USD¹
 - Note: ¹ Estimates from list prices read 24 Nov 2026; Databricks rates from secondary sources.
 - TAKEAWAY
@@ -1347,7 +1384,7 @@ Exact face text:
 - Minimums drive the bill
 - Snowflake bills 60 s per resume; hourly small loads / pay for idle time.
 
-## 46. Each paid platform fits a different next step, not today's size
+## 47. Each paid platform fits a different next step, not today's size
 
 Layout: full_width_figure
 
@@ -1362,9 +1399,9 @@ Exact face text:
 - Each paid platform fits a different next step, not today's size
 - Strengths, weaknesses at about 5 GB a day, and when each would be worth it
 - Sydney Transport Live Lakehouse
-- 46
+- 47
 
-## 47. Free credits can pay for every comparison; only the host costs money
+## 48. Free credits can pay for every comparison; only the host costs money
 
 Layout: full_width_figure
 
@@ -1379,9 +1416,9 @@ Exact face text:
 - Free credits can pay for every comparison; only the host costs money
 - Free tiers, trials and credits per tool, read from official pages on 25 November 2026, and how we would use each
 - Sydney Transport Live Lakehouse
-- 47
+- 48
 
-## 48. Deploying new feeds safely: gated rollout on the EC2 collector
+## 49. Deploying new feeds safely: gated rollout on the EC2 collector
 
 Layout: full_width_figure
 
@@ -1396,9 +1433,9 @@ Exact face text:
 - Deploying new feeds safely: gated rollout on the EC2 collector
 - Runbook for commit 1b25b97, deployed 17 November 2026; capture never pauses during a deploy
 - Sydney Transport Live Lakehouse
-- 48
+- 49
 
-## 49. What the deploy adds: the timetable, alerts and a stuck-feed warning
+## 50. What the deploy adds: the timetable, alerts and a stuck-feed warning
 
 Layout: full_width_figure
 
@@ -1413,9 +1450,9 @@ Exact face text:
 - What the deploy adds: the timetable, alerts and a stuck-feed warning
 - Deployed 17 November 2026; the two new feeds reach a full 7-day window one day after the original six
 - Sydney Transport Live Lakehouse
-- 49
+- 50
 
-## 50. 87 decisions logged; the long-term host is the one still open
+## 51. 88 decisions logged; the long-term host is the one still open
 
 Layout: full_width_figure
 
@@ -1427,12 +1464,12 @@ Exact face text:
 
 - APPENDIX
 - Decisions, risks
-- 87 decisions logged; the long-term host is the one still open
-- Logged in the repo's docs/3_decisions.md, to 10 December 2026
+- 88 decisions logged; the long-term host is the one still open
+- Logged in the repo's docs/3_decisions.md, to 11 December 2026
 - Sydney Transport Live Lakehouse
-- 50
+- 51
 
-## 51. Practices worth carrying over from earlier projects
+## 52. Practices worth carrying over from earlier projects
 
 Layout: full_width_figure
 
@@ -1447,9 +1484,9 @@ Exact face text:
 - Practices worth carrying over from earlier projects
 - Treat each gate like a frozen experiment: evidence first, then the claim
 - Sydney Transport Live Lakehouse
-- 51
+- 52
 
-## 52. Sources
+## 53. Sources
 
 Layout: references
 
@@ -1464,7 +1501,7 @@ Exact face text:
 - Sources
 - Public sources and the project repository; provenance in sources.md
 - Sydney Transport Live Lakehouse
-- 52
+- 53
 - sydney-transit-lakehouse repository: brief, architecture, decisions and status (commit c37969f)
 - TfNSW Open Data Hub FAQ
 - TfNSW GTFS and GTFS-R Implementation Specification v2, June 2025
@@ -1474,7 +1511,7 @@ Exact face text:
 - Moreira-Matias et al., Operational Planning and Control using Streaming Data
 - Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture
 
-## 53. Image credits
+## 54. Image credits
 
 Layout: references
 
@@ -1489,7 +1526,7 @@ Exact face text:
 - Image credits
 - Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo © State of New South Wales (Transport for NSW).
 - Sydney Transport Live Lakehouse
-- 53
+- 54
 - Cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped
 - Bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped
 - Waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped
