@@ -34,6 +34,7 @@ from transit_lakehouse.worker.decode import (
     last_readable,
     read_snapshot,
 )
+from transit_lakehouse.worker.retain import RETAIN_DAYS, retain, summary
 from transit_lakehouse.worker.silver import FeedDiffer, Rows
 from transit_lakehouse.worker.tables import commit, ensure_tables, watermarks
 from transit_lakehouse.worker.timetable import (
@@ -198,6 +199,8 @@ def run_loop(
     feeds: list[Feed],
     interval_s: float,
     should_stop: Callable[[], bool],
+    *,
+    retain_days: int = RETAIN_DAYS,
     **kwargs,
 ) -> None:
     """Run every ``interval_s`` seconds until ``should_stop()``.
@@ -206,10 +209,12 @@ def run_loop(
     (compact.py), at most ``COMPACT_BUDGET_S`` per pass, so an hour's
     compaction spreads over passes and new files keep landing; then old
     snapshots expire. A backlog that runs into the next hour expires
-    once an hour anyway (D-068). Metadata is swept once a day (D-063)."""
+    once an hour anyway (D-068). Metadata is swept once a day (D-063).
+    The first expiry of each UTC day first drops realtime silver days
+    older than ``retain_days`` (D-090; 0 keeps everything)."""
     from transit_lakehouse.worker.compact import compact
 
-    compacted_hour = expired_hour = behind_since = None
+    compacted_hour = expired_hour = behind_since = retained_on = None
     swept_at = time.monotonic()
     while not should_stop():
         tick = time.monotonic()
@@ -238,6 +243,7 @@ def run_loop(
             # commit slows, and the backlog clears ever slower (D-068).
             behind = behind_since is not None and behind_since != hour
             if (done or failed or behind) and expired_hour != hour:
+                retained_on = _retain(catalog, retain_days, retained_on)
                 swept_at = _expire(catalog, swept_at)
                 expired_hour = hour
             if done or failed:
@@ -245,6 +251,23 @@ def run_loop(
         deadline = tick + interval_s
         while not should_stop() and time.monotonic() < deadline:
             time.sleep(min(1.0, deadline - time.monotonic()))
+
+
+def _retain(catalog: Catalog, days: int, retained_on):
+    """Drop old silver days once a UTC day; return the day it last ran.
+
+    It runs just before an expiry, so the dropped files leave the disk
+    once that expiry's successors pass ``EXPIRE_AFTER``. A failure is
+    logged and retried at the next hour's expiry."""
+    today = datetime.now(UTC).date()
+    if days <= 0 or retained_on == today:
+        return retained_on
+    try:
+        log.info("retain: %s", summary(retain(catalog, days, today=today)))
+    except Exception:
+        log.exception("retain failed")
+        return retained_on
+    return today
 
 
 def _expire(catalog: Catalog, swept_at: float) -> float:

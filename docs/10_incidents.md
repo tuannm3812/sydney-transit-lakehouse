@@ -62,7 +62,7 @@ Status: **fixed** (a change in the repo or on the server prevents a repeat), **h
 | # | Problem | Why it matters | Plan |
 |---|---|---|---|
 | O-02 | Outcome labels must reflect coverage | Without it, an outage like I-06 would look like cancelled trips | Gold uses observed / cancelled / unobserved despite coverage / unknown, and excludes windows with missing polls (Codex review, Phase 1) |
-| O-03 | NSW TrainLink and the other light rail lines are unverified | They may need different paths, as I-03 did | Probe before enabling; a decision row if the feed set changes |
+| O-03 | The separate NSW TrainLink regional feed and the other light rail lines are unverified (NSW TrainLink intercity trips, operator NSW Trains, already arrive in the Sydney Trains feed and are judged) | They may need different paths, as I-03 did | Probe before enabling; a decision row if the feed set changes |
 | O-04 | Sydney Trains trip updates carry no `start_date`, and light rail trip updates give no stop arrivals | Gold judged no train trip (5,144 scheduled on 22 and 23 Nov, all `not_judged`), and light rail has no headways, so neither mode is in the ghost tracker's trip judgements or the bunching radar (R3-01) | Trains: fixed by D-059 (runs dated from the timetable, stops placed by stop id, hidden-early and origin arrivals carry no time); every train bar passes on 25 and 26 Nov. Light rail: take arrivals from the stop whose prediction passes, as for metro |
 
 ## How we respond to an upstream outage
