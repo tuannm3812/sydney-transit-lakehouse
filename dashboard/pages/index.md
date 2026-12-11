@@ -20,9 +20,24 @@ sidebar_position: 1
   // same on every load.
   function dots(cancelled, ghost) {
     const kind = new Array(1000).fill('ran');
-    const others = [...new Array(cancelled).fill('cancelled'), ...new Array(ghost).fill('ghost')];
-    others.forEach((k, i) => { kind[(97 + i * 389) % 1000] = k; });
-    return kind.map((k, i) => ({ k, x: 6 + (i % 50) * 13, y: 6 + Math.floor(i / 50) * 13 }));
+    // ghosts in the middle rows, spaced apart; the dots under each one
+    // (a 3 by 3 block) are left out so the ghost reads clearly
+    const ghostAt = new Array(ghost).fill(0).map((_, i) => 474 + 6 * i - 3 * (ghost - 1));
+    const hidden = new Set();
+    ghostAt.forEach((g) => {
+      for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) hidden.add(g + dr * 50 + dc);
+    });
+    let placed = 0;
+    for (let i = 0; placed < cancelled && i < 4000; i++) {
+      const j = (97 + i * 389) % 1000;
+      if (!hidden.has(j) && kind[j] === 'ran') { kind[j] = 'cancelled'; placed++; }
+    }
+    const out = [];
+    kind.forEach((k, i) => {
+      if (!hidden.has(i)) out.push({ k, x: 6 + (i % 50) * 13, y: 6 + Math.floor(i / 50) * 13 });
+    });
+    ghostAt.forEach((g) => out.push({ k: 'ghost', x: 6 + (g % 50) * 13, y: 6 + Math.floor(g / 50) * 13 }));
+    return out;
   }
   const ghostPath = 'M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z';
 </script>
@@ -121,8 +136,8 @@ select
     case
         when hour = 0 then 'midnight'
         when hour = 12 then 'noon'
-        when hour < 12 then hour::varchar || ' am'
-        else (hour - 12)::varchar || ' pm'
+        when hour < 12 then hour::int::varchar || ' am'
+        else (hour - 12)::int::varchar || ' pm'
     end as hour_label,
     share,
     format('{:.1f}%', 100 * share) as share_label
@@ -154,7 +169,7 @@ limit 2
     <svg viewBox="0 0 650 262" role="img" aria-label="Of every 1,000 checked trips, about {totals[0].per_k_ran} ran, {1000 - totals[0].per_k_ran - totals[0].per_k_ghost} were cancelled and {totals[0].per_k_ghost} {totals[0].per_k_ghost === 1 ? 'was a ghost' : 'were ghosts'}">
       {#each dots(Math.max(0, 1000 - totals[0].per_k_ran - totals[0].per_k_ghost), totals[0].per_k_ghost) as d}
         {#if d.k === 'ghost'}
-          <path class="dot-ghost" d={ghostPath} transform="translate({d.x - 8} {d.y - 9}) scale(0.72)" />
+          <g class="dot-ghost" transform="translate({d.x - 14} {d.y - 15}) scale(1.27)"><path d={ghostPath} /><circle class="eye" cx="7.6" cy="10.5" r="2" /><circle class="eye" cx="14.4" cy="10.5" r="2" /></g>
         {:else}
           <circle class="dot-{d.k}" cx={d.x} cy={d.y} r="4.6" />
         {/if}
@@ -163,7 +178,7 @@ limit 2
     <ul class="hero-key">
       <li><span class="key-dot ran"></span><b>{totals[0].per_k_ran}</b> ran</li>
       <li><span class="key-dot cancelled"></span><b>{1000 - totals[0].per_k_ran - totals[0].per_k_ghost}</b> cancelled</li>
-      <li><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg><b>{totals[0].per_k_ghost}</b> {totals[0].per_k_ghost === 1 ? 'ghost' : 'ghosts'}</li>
+      <li><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /><circle class="eye" cx="7.6" cy="10.5" r="2" /><circle class="eye" cx="14.4" cy="10.5" r="2" /></svg><b>{totals[0].per_k_ghost}</b> {totals[0].per_k_ghost === 1 ? 'ghost' : 'ghosts'}</li>
     </ul>
   </figure>
 </section>
@@ -192,12 +207,12 @@ limit 2
     <h2>{num(totals[0].ghosts)} trips went missing from the feed</h2>
     <div class="ghost-row" aria-hidden="true">
       {#each new Array(Math.min(60, Math.ceil(totals[0].ghosts / 25))) as _, i}
-        <svg class="ghost" class:outline={i >= Math.round(Math.min(60, Math.ceil(totals[0].ghosts / 25)) * totals[0].trips_vanished / Math.max(1, totals[0].ghosts))} viewBox="0 0 22 24"><path d={ghostPath} /></svg>
+        <svg class="ghost" class:ghost-line={i >= Math.round(Math.min(60, Math.ceil(totals[0].ghosts / 25)) * totals[0].trips_vanished / Math.max(1, totals[0].ghosts))} viewBox="0 0 22 24"><path d={ghostPath} /><circle class="eye" cx="7.6" cy="10.5" r="2" /><circle class="eye" cx="14.4" cy="10.5" r="2" /></svg>
       {/each}
     </div>
     <div class="tile-foot">
-      <span><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{num(totals[0].trips_vanished)} vanished mid-route</span>
-      <span><svg class="ghost outline" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /></svg>{num(totals[0].trips_missing)} never seen</span>
+      <span><svg class="ghost" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /><circle class="eye" cx="7.6" cy="10.5" r="2" /><circle class="eye" cx="14.4" cy="10.5" r="2" /></svg>{num(totals[0].trips_vanished)} vanished mid-route</span>
+      <span><svg class="ghost ghost-line" viewBox="0 0 22 24" aria-hidden="true"><path d={ghostPath} /><circle class="eye" cx="7.6" cy="10.5" r="2" /><circle class="eye" cx="14.4" cy="10.5" r="2" /></svg>{num(totals[0].trips_missing)} never seen</span>
       <span class="small">One ghost is about 25 trips. <a href="/ghosts">Every flagged trip</a></span>
     </div>
   </section>
@@ -249,7 +264,7 @@ limit 2
     <span class="tile-eyebrow">Data quality</span>
     <h2>How sure are we?</h2>
     <p>A flag is a lead, not proof: a vehicle can run with a broken tracker. Another {totals[0].unjudged_label} timetabled trips could not be judged, because the feed was not captured for their whole run or their operator published no live data that day.</p>
-    <a href="/quality">See the checks</a>
+    <a class="tile-pill" href="/quality">See the checks</a>
   </section>
 
 </div>

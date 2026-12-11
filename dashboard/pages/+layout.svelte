@@ -68,7 +68,7 @@
 				{#each chapters as c}<a href={c.path}>{c.name}</a>{/each}
 				<a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a>
 			</nav>
-			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Mode symbols © State of New South Wales (Transport for NSW). Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
+			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Mode symbols © State of New South Wales (Transport for NSW), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
 		</footer>
 	</div>
 </EvidenceDefaultLayout>
@@ -973,6 +973,7 @@
 	}
 	:global(.hero h1) {
 		margin: 0;
+		font-weight: 700;
 		font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.25rem);
 		line-height: 1.02;
 		letter-spacing: -0.03em;
@@ -1008,7 +1009,8 @@
 	}
 	:global(.dot-ran) { fill: #c9d4de; }
 	:global(.dot-cancelled) { fill: var(--amber); }
-	:global(.dot-ghost) { fill: var(--ghost); }
+	:global(.dot-ghost path) { fill: var(--ghost); stroke: var(--ghost); stroke-width: 1.4; stroke-linejoin: round; }
+	:global(html[data-theme='dark'] .dot-ghost path) { fill: #b48fd9; stroke: #b48fd9; }
 	:global(html[data-theme='dark'] .dot-ran) { fill: #34424e; }
 	:global(.hero-key) {
 		display: flex;
@@ -1149,6 +1151,9 @@
 	:global(.tile.ghosts .tile-eyebrow) {
 		color: #fff;
 	}
+	:global(.tile.ghosts) {
+		--eye: var(--ghost);
+	}
 	:global(.tile.ghosts .ghost) {
 		width: 20px;
 		height: 22px;
@@ -1165,7 +1170,14 @@
 		stroke-width: 1.4;
 		stroke-linejoin: round;
 	}
-	:global(.ghost.outline path) {
+	:global(.ghost .eye),
+	:global(.dot-ghost .eye) {
+		fill: var(--eye, var(--card));
+	}
+	:global(.ghost.ghost-line .eye) {
+		fill: currentColor;
+	}
+	:global(.ghost.ghost-line path) {
 		fill: none;
 		stroke-width: 1.6;
 	}
@@ -1226,6 +1238,7 @@
 		min-height: 300px;
 		justify-content: flex-end;
 		background:
+			linear-gradient(90deg, #1b2430 40%, rgba(27, 36, 48, 0) 80%),
 			radial-gradient(circle at 78% 30%, rgba(0, 181, 239, 0.35) 0 3px, transparent 4px) 0 0 / 46px 46px,
 			radial-gradient(circle at 30% 70%, rgba(246, 137, 31, 0.3) 0 2px, transparent 3px) 0 0 / 38px 38px,
 			#1b2430;
@@ -1234,6 +1247,16 @@
 	:global(.tile.dark .h2),
 	:global(.tile.dark .tile-eyebrow) {
 		color: #fff;
+	}
+	:global(.tile-pill) {
+		align-self: flex-start;
+		margin-top: auto;
+		padding: 10px 18px;
+		border-radius: 999px;
+		background: var(--ink);
+		color: var(--card) !important;
+		font-weight: 700;
+		text-decoration: none !important;
 	}
 	:global(.tile-button) {
 		align-self: flex-start;
@@ -1262,6 +1285,13 @@
 	:global(.toolbar),
 	:global(.markdown details) {
 		border-radius: 16px;
+	}
+
+	/* Mode symbols in Evidence tables: icon size, not image size. */
+	:global(.markdown .table-container td img) {
+		width: 20px !important;
+		height: 20px !important;
+		max-width: none;
 	}
 
 	/* Every table that could outgrow a phone scrolls in its own box. */

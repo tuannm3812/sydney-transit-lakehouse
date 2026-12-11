@@ -129,7 +129,7 @@ from ${daily}
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'flagged')} /></svg>{/if}
   </div>
   <div class="figure">
-    <span class="label"><svg class="ghost outline" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Never seen live</span>
+    <span class="label"><svg class="ghost ghost-line" viewBox="0 0 22 24" aria-hidden="true"><path d="M1 23V11a10 10 0 0 1 20 0v12l-3.4-3-3.3 3-3.3-3-3.3 3-3.3-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="10.5" r="2" fill="currentColor"/><circle cx="14.4" cy="10.5" r="2" fill="currentColor"/></svg>Never seen live</span>
     <span class="value"><Value data={sel} column=never_seen fmt=num0 /></span>
     <span class="note">by service day</span>
     {#if sel[0].days > 1}<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(daily, 'never_seen')} /></svg>{/if}
