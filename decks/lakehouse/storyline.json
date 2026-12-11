@@ -5612,14 +5612,15 @@
         }
       ],
       "caption": "The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.",
-      "note": "\u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.",
+      "note": "\u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
       "takeaway": "The quota now holds **12 feeds at 70%**; other light rail lines need their paths and quota checked first.",
       "notes": {
         "purpose": "Show the quota is not the bottleneck and what it allows next.",
         "script": [
           "Eight feeds use 46% of the daily quota; the per-second limit is what shapes the collector.",
           "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
-          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC."
+          "Source: repo 82e200b decisions D-025 (light rail and ferries, 41,764 calls/day projected, 70%) and D-026 (raw offload to S3), docs/8_offload.md, STATUS.md; first-upload figures from the collector thread report, 18 Nov 15:01 UTC.",
+          "11 Dec (Mike asked how Sydney Trains and NSW TrainLink differ): the train mode carries two operators. Sydney Trains runs the suburban T lines; NSW TrainLink, operator NSW Trains in the GTFS timetable, runs the intercity lines (for example Central Coast & Newcastle, CCN, whose trains appear in R3-02 and I-41), and those intercity trips arrive in the Sydney Trains realtime feed the collector polls. NSW TrainLink's separate regional feed is configured but off (docs/7_data_model.md) and unverified (O-03, docs/10_incidents.md). The analyst eval question q16 (PR 90) counted an intercity line as Sydney Trains, which is why this matters for queries."
         ],
         "references": [
           "sources.md",
@@ -5689,7 +5690,7 @@
         "x": 43.5,
         "y": 451,
         "width": 606.5,
-        "bottom": 461.8
+        "bottom": 472.6
       },
       "figure_marks": [
         {
@@ -6178,7 +6179,7 @@
           "op": "add-textbox",
           "slide": "quota",
           "id": "t28",
-          "text": "Note: \u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.",
+          "text": "Note: \u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban\nT lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
           "x": 36.3,
           "y": 443.8,
           "width": 620.9,
@@ -6192,7 +6193,7 @@
           "op": "style-paragraph",
           "element": "t28",
           "start": 0,
-          "end": 125,
+          "end": 290,
           "line_spacing": 135
         },
         {

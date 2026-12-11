@@ -213,7 +213,7 @@ Exact face text:
 - 6
 - Daily budget and per-second limit¹
 - The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.
-- Note: ¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.
+- Note: ¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban / T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.
 - TAKEAWAY
 - The quota now holds 12 feeds at 70%; / other light rail lines need their paths and / quota checked first.
 - 1
