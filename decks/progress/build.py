@@ -291,7 +291,7 @@ AGENDA_LABEL = {
 }
 
 
-def s_agenda(groups, total):
+def s_agenda(groups, total, facts):
     chap = {}
     groups = [g for g in groups if g[0] != "Appendix"]
     for ch, items in groups:
@@ -314,7 +314,8 @@ def s_agenda(groups, total):
             f'<div class="agn" style="color:{C[ink]}">{n:02d}</div>'
             f'<div class="agt">{e(ch)}</div>'
             f'<div class="agd">{e(AGENDA_NOTE.get(ch, ""))}</div>'
-            f'<ul>{rows}</ul></div>')
+            f'<ul>{rows}</ul><div class="agf"><b style="color:{C[ink]}">'
+            f'{e(facts[ch][0])}</b>{e(facts[ch][1])}</div></div>')
     return (f'<div class="agenda" style="grid-template-columns:repeat('
             f'{len(groups)},minmax(0,1fr))">{"".join(cards)}</div>'
             f'<div class="agstrip">{strip}</div>')
@@ -564,10 +565,16 @@ def modes_row():
         f'</figcaption></figure>' for k, n in names) + "</div>"
 
 
+def days_left(p):
+    m = p["meta"]
+    return (date.fromisoformat(m["launch_target"])
+            - date.fromisoformat(m["as_of"])).days
+
+
 def s_glance(p, inc):
     """Phase cards on one grid, so every row lines up across them."""
     names = {"running": "Running", "passed": "Gate passed",
-             "built": "Built, waiting", "groundwork": "Groundwork started",
+             "built": "Built, waiting", "groundwork": "Under way",
              "later": "Not started"}
     ph = ""
     for x in p["phases"]:
@@ -587,8 +594,7 @@ def s_glance(p, inc):
           <div class="phg"><div class="phl">Date</div>{when}</div>
           <ul class="php" style="--dot:{ink}">{pts}</ul></div>"""
     passed = sum(x["state"] == "passed" for x in p["phases"])
-    left = (date.fromisoformat(p["meta"]["launch_target"])
-            - date.fromisoformat(p["meta"]["as_of"])).days
+    left = days_left(p)
     nums = [(f'{passed} of {len(p["phases"])}', "gates passed",
              p["phases_note"]),
             (f"~{left} days", "to launch",
@@ -599,8 +605,8 @@ def s_glance(p, inc):
     k = "".join(f'<div class="kpi"><div class="kv">{e(v)}</div>'
                 f'<div class="kl">{e(t)}</div><div class="kd">{e(d)}</div>'
                 f'</div>' for v, t, d in nums)
-    return f"""<div class="phases">{ph}</div>
-      <div class="kpis glance-k">{k}</div>"""
+    return f"""<div class="kpis glance-k">{k}</div>
+      <div class="phases">{ph}</div>"""
 
 
 def s_roadmap(p, inc):
@@ -608,7 +614,7 @@ def s_roadmap(p, inc):
     a = date.fromisoformat(r["start"])
     b = date.fromisoformat(r["end"])
     today = date.fromisoformat(p["meta"]["as_of"])
-    W, L, T, RH = 858, 176, 46, 66
+    W, L, T, RH = 858, 176, 46, 65
     cw = (W - L) / ((b - a).days + 1)
     yb = T + RH * len(r["bars"])
     H = yb + 20 + 30 * len(r["events"])
@@ -655,7 +661,7 @@ def s_roadmap(p, inc):
             out += (f'<rect x="{x0:.1f}" y="{y}" width="'
                     f'{min(max(x(today)+cw, x0), x1)-x0:.1f}" height="32" '
                     f'rx="4" fill="{C[ink]}"/>')
-        lx = max(x1 + 10, tx + 8 if x1 < tx + 8 and x1 > tx - 120 else 0)
+        lx = max(x1 + 10, tx + 8 if x1 < tx + 8 and x1 > tx - 170 else 0)
         ly = y + (13 if sub else 21)
         out += (f'<text x="{lx:.1f}" y="{ly}" class="axb" '
                 f'style="fill:{C[ink] if sub else "#1B2430"}">{lab}</text>'
@@ -711,21 +717,19 @@ def s_timeline(p, inc, per=5):
         return f"""<div class="tcol"><div class="tdate"><b>{dt.day}
           {dt.strftime('%b')}</b>{dt.strftime('%A')}</div>
           <ul>{items}</ul></div>"""
-    future = f"""<div class="tcol future"><div class="tdate"><b>Next</b>
-      Coming up</div><ul>{''.join(
-        f'<li><span class="kd2" style="background:{C["grey"]}"></span>'
-        f'<span><b>{e(x["when"])}</b><br>{"<br>".join(e(w.replace("**", "")) for w in x["what"])}</span></li>'
-        for x in p["next_steps"])}</ul></div>"""
     legend = "".join(
         f'<span><i style="background:{C[v]}"></i>{k}</span>'
         for k, v in [("Done", "done"), ("Problem", "risk"),
-                     ("Decision", "cur"), ("Planned", "grey")])
-    days = p["timeline"] + [None]
+                     ("Decision", "cur")])
+    days = p["timeline"]
     pages = balanced(days, per)
     out = []
     for n, pg in enumerate(pages):
-        cols = "".join(future if d is None else col(d) for d in pg)
-        out.append(f'<div class="legend">{legend}</div><div class="tl">'
+        cols = "".join(col(d) for d in pg)
+        busy = max(sum(len(i["text"]) + 35 for i in d["items"])
+                   for d in pg)
+        size = " sm" if busy > 750 else ""
+        out.append(f'<div class="legend">{legend}</div><div class="tl{size}">'
                    f'{cols}</div>')
     return out
 
@@ -735,7 +739,7 @@ def s_gate(p, inc):
     g = p["gate"]
     days = g["days"]
     a = date.fromisoformat(days[0]["date"])
-    W, H, L, T, yb = 858, 452, 44, 34, 320
+    W, H, L, T, yb = 858, 490, 44, 34, 358
     cw = (W - L) / (len(days) + 1)   # the last slot is gate day
 
     def x(d):
@@ -802,7 +806,7 @@ def s_gate_days(p, inc):
         f'<td class="num">{d["lowest"]:.2f}%</td><td>{e(d["lowest_feed"])}'
         f'</td><td>{chip(d["result"])}</td><td>{e(d["note"])}</td></tr>'
         for d in g["days"])
-    return f"""<table class="tbl"><colgroup><col style="width:6%">
+    return f"""<table class="tbl ev"><colgroup><col style="width:6%">
       <col style="width:8%"><col style="width:9%"><col style="width:15%">
       <col style="width:9%"><col style="width:53%"></colgroup>
       <thead><tr><th>Day</th><th>Date</th>
@@ -812,7 +816,7 @@ def s_gate_days(p, inc):
 
 def s_gate1(p, inc):
     q = p["gates"]["g1"]
-    W, row, lab = 826, 31, 168
+    W, row, lab = 826, 33, 168
     sc = (W - lab - 50) / q["sla"]
     H = len(q["feeds"]) * row + 26
     out = ""
@@ -850,12 +854,14 @@ def s_gate2(p, inc):
     q = p["gates"]["g2"]
     names = {"bus": "Bus", "train": "Trains", "metro": "Metro",
              "lightrail": "Light rail", "ferry": "Ferries"}
+    good = f'background:{C["done_f"]};color:{C["done"]}'
+    bad = f'background:{C["risk"]};color:#fff'
     head = "".join(f'<th>{e(d_short(d["date"]))}</th>' for d in q["days"])
     body = ""
     for m in q["modes"]:
         cells = "".join(
-            f'<td><span class="hm" style="background:'
-            f'{C["done"] if d["modes"].get(m) == "pass" else C["risk"]}">'
+            f'<td><span class="hm" style="'
+            f'{good if d["modes"].get(m) == "pass" else bad}">'
             f'{"✓" if d["modes"].get(m) == "pass" else "✕"}</span></td>'
             for d in q["days"])
         mk = " " + marker(1) if "✕" in cells else ""
@@ -864,7 +870,7 @@ def s_gate2(p, inc):
         f'<td>{chip("pass" if d["status"] == "green" else "fail")}</td>'
         for d in q["days"])
     body += f'<tr class="hmd"><th class="hml">Day {marker(2)}</th>{day}</tr>'
-    return f"""<div class="box"><h3>Quality checks by mode and service
+    return f"""<div class="box" style="background:none;padding:0"><h3>Quality checks by mode and service
       day</h3><table class="hmap"><thead><tr><th></th>
       {head}</tr></thead><tbody>{body}</tbody></table></div>
       <p class="note">Each square is every check for that mode that day:
@@ -913,7 +919,7 @@ def s_gate3(p, inc):
 def s_outage(p, inc):
     o = p["outage"]
     t0, t1 = 14 * 60, 16 * 60 + 30
-    W, y, h = 1184, 26, 58
+    W, y, h = 1184, 26, 74
 
     def x(hm):
         a, b = map(int, hm.split(":"))
@@ -933,9 +939,9 @@ def s_outage(p, inc):
             (xb, xc, "#F3DCD8", "#7A2820", "56 min recovering",
              "now and then a 502")):
         out += (f'<rect x="{a:.0f}" y="{y}" width="{b-a:.0f}" height="{h}" '
-                f'fill="{fill}"/><text x="{a+14:.0f}" y="{y+25}" '
+                f'fill="{fill}"/><text x="{a+14:.0f}" y="{y+33}" '
                 f'font-size="16" font-weight="700" fill="{ink}">{t}</text>'
-                f'<text x="{a+14:.0f}" y="{y+45}" font-size="13.5" '
+                f'<text x="{a+14:.0f}" y="{y+54}" font-size="14" '
                 f'fill="{ink}">{d}</text>')
     held = "".join(f"<li>{md_inline(v)}</li>" for v in o["what_held"])
     dec = "".join(f"<li>{md_inline(v)}</li>" for v in o["decision"])
@@ -985,6 +991,11 @@ def bullets(text):
         ("tests/", "gold.", "stg_")) else x for x in pts]
 
 
+def when(t):
+    """2026-11-29 21:00 reads as 29 Nov 21:00, as on the other slides."""
+    return re.sub(r"\d{4}-\d\d-\d\d", lambda m: d_short(m[0]), t)
+
+
 def inc_table(rows):
     """Incident rows as the main deck's evidence lists: red dots for
     what went wrong, green ticks for the response."""
@@ -996,7 +1007,7 @@ def inc_table(rows):
         good = "".join(f'<li class="gt">{md_inline(x)}</li>'
                        for x in bullets(r["response"]))
         out += f"""<tr><td class="id"><b>{e(r['#'])}</b>
-          <div class="mut">{md_inline(r['date (utc)'])}</div>
+          <div class="mut">{e(when(r['date (utc)']))}</div>
           <div class="st">{chip(st)}</div></td>
           <td><div class="what">{md_inline(r['what happened'])}</div>
           <ul class="ipts">{bad}</ul></td>
@@ -1035,7 +1046,7 @@ def s_incmap(p, inc):
         for r in rows:
             per.setdefault(day_of(r), []).append(r)
         depth = max(map(len, per.values()))
-        lh = depth * (q + 5) + 24
+        lh = depth * (q + 8) + 34
         out += (f'<rect x="0" y="{y}" width="{W}" height="{lh}" fill="'
                 f'{"#F4F5F6" if n == 0 else "#fff"}"/><text x="10" '
                 f'y="{y+lh/2:.0f}" font-size="15" font-weight="700" '
@@ -1046,7 +1057,7 @@ def s_incmap(p, inc):
             for k, r in enumerate(rs):
                 ink = C[STATUS[r["status"].lower()][0]]
                 x = L + (i + .5) * cw - q / 2
-                yy = y + 14 + k * (q + 5)
+                yy = y + 20 + k * (q + 8)
                 t = re.sub(r"[`*]", "", r["what happened"])
                 out += (f'<g><title>{e(r["#"])}: {e(t)}</title><rect '
                         f'x="{x:.1f}" y="{yy:.1f}" width="{q:.1f}" '
@@ -1228,7 +1239,7 @@ def s_volume(p, inc):
       </div></div></div>
       <h3 class="mt">Hourly move to S3</h3>
       {kpi_row(v["offload"], "three", (2, 3))}
-      <p class="note"><b>Trains are two operators.</b> Sydney Trains runs
+      <p class="box" style="margin:auto 0 0"><b>Trains are two operators.</b> Sydney Trains runs
       the suburban T1 to T9 lines; NSW TrainLink (operator NSW Trains in
       GTFS) runs the intercity CCN, BMT, SCO, SHL and Hunter lines, which
       come in the Sydney Trains feed. NSW TrainLink's separate regional
@@ -1264,7 +1275,7 @@ def s_phase2(p, inc):
     key = [x for x in q["items"] if "key" in x]
     st = "".join(f"<li>{md_inline(x)}</li>" for x in q["status"])
     return f"""{kpi_row(q["kpis"])}
-      <div class="two w64">{work_table(key)}
+      <div class="two w64 p2">{work_table(key)}
       <div><div class="box"><h3>Where it stands</h3><ul class="ticks">{st}
       </ul></div><div class="tkb" style="margin-top:16px"><div class="tkl">
       Takeaway</div><p>{md_inline(q['finding'])}</p></div></div></div>"""
@@ -1274,7 +1285,7 @@ def hour_chart(h):
     """Small bar chart: share of bus gaps bunched by local hour."""
     if not h:
         return ""
-    W, H, top, base = 540, 124, 18, 102
+    W, H, top, base = 540, 184, 18, 162
     n = len(h["values"])
     bw = W / n
     vmax = max(h["values"])
@@ -1298,17 +1309,17 @@ def hour_chart(h):
 
 def s_phase3(p, inc):
     q = p["phase3"]
-    W, row, lab = 540, 42, 84
+    W, row, lab = 540, 56, 84
     bars = ""
     for i, r in enumerate(q["routes"]):
         y = i * row
         w = (W - lab) * r["share"]
-        bars += (f'<text x="0" y="{y+21}" font-size="14" font-weight="700" '
+        bars += (f'<text x="0" y="{y+25}" font-size="14" font-weight="700" '
                  f'fill="#1B2430">Route {e(r["route"])}</text><rect '
-                 f'x="{lab}" y="{y}" width="{W-lab}" height="32" '
+                 f'x="{lab}" y="{y}" width="{W-lab}" height="40" '
                  f'fill="#E3E7EA"/><rect x="{lab}" y="{y}" width="{w:.1f}" '
-                 f'height="32" fill="{FIG["violet"]}"/><text x="{lab+12}" '
-                 f'y="{y+21}" font-size="14" font-weight="700" fill="#fff">'
+                 f'height="40" fill="{FIG["violet"]}"/><text x="{lab+12}" '
+                 f'y="{y+25}" font-size="14" font-weight="700" fill="#fff">'
                  f'{e(r["label"])} trips</text>')
     f = "".join(f"<li>{md_inline(x)}</li>" for x in q["findings"])
     return f"""{kpi_row(q["kpis"])}
@@ -1407,7 +1418,7 @@ def s_evidence(p, inc):
             f'</td><td>{e(x["kind"])}</td><td>{e(x["date"])}</td><td>'
             f'{e(x["status"])}</td></tr>' for x in pg)
         dn = " dense" if len(pg) > 12 else ""
-        out.append(f"""<table class="tbl{dn}"><thead><tr><th>Id</th>
+        out.append(f"""<table class="tbl ev{dn}"><thead><tr><th>Id</th>
       <th>What</th><th>Kind</th><th>Date</th><th>Status</th></tr></thead>
       <tbody>{rows}</tbody></table><p class="note">Reports live in
       <code>docs/reports/</code>, PDFs in the project's reports folder; the
@@ -1436,14 +1447,14 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
-    ("Overview", "Four gates passed on live data; Phase 4 is next",
+    ("Overview", "Four gates passed on live data; Phase 4 is under way",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "What changed this week",
-     "Milestones, problems and decisions from the last seven days, and "
-     "what comes next", s_changes),
-    ("Overview", "Where the project stands",
-     "Each phase and its gate, and the numbers that matter", s_glance),
+    ("Overview", "This week: two gates passed and the dashboard went live",
+     "The items that mattered most in the last seven days, and what comes "
+     "next", s_changes),
+    ("Overview", "Four of five gates passed, about {days} days to launch",
+     "Where each phase stands against its gate", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
      "Planned window and pass date of each phase gate",
      s_roadmap),
@@ -1462,17 +1473,17 @@ SLIDES = [
     ("Incidents", "Day 3: TfNSW's gateway went down for 36 minutes",
      "The collector stayed up, kept polling and logged every failed "
      "attempt", s_outage),
-    ("Incidents", "Every incident so far, and every one has a response",
+    ("Incidents", "{inc} incidents so far: {fixed} fixed, {handled} handled",
      "One square per incident, on the day it happened (UTC)", s_incmap),
     ("Incidents", "Open problems, each with a plan",
      "Three known gaps, and what we do when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
      "Calls against the quota, data stored a day, and files moved to S3",
      s_volume),
-    ("Build", "Phase 1: what the lakehouse build delivered",
+    ("Build", "Phase 1: 697 million stop predictions stored in 7.7 GB",
      "The main pieces of work and what each one measured",
      s_phase1),
-    ("Build", "Phase 2: gold marts that pass their quality checks",
+    ("Build", "Phase 2: 99.7% of realtime trips match the timetable",
      "dbt on DuckDB; headline numbers from two real bus hours on 17 Nov",
      s_phase2),
     ("Build", "Phase 3: ghosts cluster on five routes, bunching peaks at 4 pm",
@@ -1575,7 +1586,7 @@ h3{font-size:14px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .tick{width:11px;height:11px;margin-right:4px;vertical-align:-1px}
 .tkb.row{display:grid;grid-template-columns:110px 1fr;align-items:center;
  padding:10px 16px}.tkb.row .tkl{margin:0}
-.glance-k{gap:16px}
+.glance-k{gap:12px}
 .chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
  flex:1;min-height:0}
 .chc{border-top:3px solid;background:var(--card);padding:var(--pad)}
@@ -1662,13 +1673,16 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
  text-transform:none;letter-spacing:0;font-size:12.5px;
  border-left:1px solid #C3CAD1}
 .ag{border-top:5px solid;background:var(--card);padding:var(--pad);
- align-self:stretch}
+ align-self:stretch;display:flex;flex-direction:column}
+.agf{margin-top:auto;border-top:1px solid var(--hair);padding-top:12px;
+ font-size:14px;color:var(--body)}
+.agf b{display:block;font-size:26px;line-height:1.15}
 .agn{font-size:30px;font-weight:700;line-height:1}
 .agt{font-size:20px;font-weight:700;margin:6px 0 2px}
 .agd{font-size:13.5px;color:var(--body);min-height:40px;margin-bottom:12px}
 .ag ul{list-style:none;margin:0;padding:0}
 .ag li{border-top:1px solid var(--hair)}
-.ag a{display:flex;align-items:baseline;gap:6px;padding:13px 0;
+.ag a{display:flex;align-items:baseline;gap:6px;padding:11px 0;
  font-size:14px;color:var(--ink);text-decoration:none;line-height:1.3}
 .ag a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
 .ag a b{color:var(--body);font-variant-numeric:tabular-nums;
@@ -1676,8 +1690,7 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .ag a:hover span{text-decoration:underline}
 /* glance */
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
- grid-template-rows:repeat(4,auto) 1fr;column-gap:12px;min-height:400px;
- margin-bottom:8px}
+ grid-template-rows:repeat(4,auto) 1fr;column-gap:12px;flex:1;margin-top:6px}
 .ph{border-top:4px solid;background:var(--card);padding:var(--pad);
  display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
 .phh{display:flex;justify-content:space-between;align-items:center}
@@ -1689,14 +1702,14 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .phl{font-size:11.5px;color:var(--body)}
 .php{border-top:1px solid #D8DEE3;padding-top:12px;gap:8px}
 .ph .chip{background:#fff!important}
-.ph .php li{font-size:14.5px}
+.ph .php li{font-size:15px}.ph .phg{font-size:14px}
 .glance2{display:grid;grid-template-columns:2.1fr 1fr;gap:16px;flex:1;align-items:start}
 .glance2 .kpis{row-gap:22px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kpis.four{grid-template-columns:repeat(4,1fr)}
 .kpis.three{grid-template-columns:repeat(3,1fr)}
 .kpis.two-k{grid-template-columns:1fr 1fr;margin-bottom:12px}
-.kpi{border-top:2px solid #21918C;padding:8px 0 0}
+.kpi{border-top:2px solid #526174;padding:8px 0 0}
 .kpi.red{border-top-color:#B23A2E}
 .kv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .kl{font-size:14px;font-weight:700}
@@ -1711,7 +1724,7 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%%;display:inline-block}
 .legend i.ring{background:#fff;border:2px solid;width:7px;height:7px}
-.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:1}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1}
 .tcol{border-top:3px solid #526174;padding-top:8px}
 .tcol.future{border-top-style:dashed;border-top-color:#9AA3AC;
  color:var(--body)}
@@ -1719,9 +1732,10 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tdate b{font-size:24px;color:var(--ink);display:block}
 .tcol.future .tdate b{color:#89949D}
 .tcol ul{list-style:none;padding:0;margin:0;display:flex;
- flex-direction:column;gap:9px}
-.tcol li{font-size:13.5px;display:flex;gap:8px;line-height:1.3}
-.ref{color:var(--body);font-size:.88em;white-space:nowrap}
+ flex-direction:column;gap:11px}
+.tl.sm .tcol li{font-size:13.5px}
+.tl.sm ul{gap:8px}.tcol li{font-size:14.5px;display:flex;gap:8px;line-height:1.3}
+.ref{color:var(--body);font-size:.88em;white-space:nowrap}.tcol .ref{white-space:normal}
 .kd2{width:8px;height:8px;border-radius:50%%;flex:none;margin-top:5px}
 /* gate */
 .hmap{border-collapse:separate;border-spacing:6px 5px;width:100%%}
@@ -1729,11 +1743,11 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .hmap th.hml{text-align:left;color:var(--ink);font-size:14.5px}
 .hmap .mk,.kv .mk{vertical-align:middle;margin-left:6px}
 .hmap td{text-align:center}
-.hm{display:flex;height:52px;align-items:center;justify-content:center;
- color:#fff;font-weight:700;font-size:15px;border-radius:3px}
+.hm{display:flex;height:64px;align-items:center;justify-content:center;
+ font-weight:700;font-size:18px;border-radius:3px}
 .hmd td{padding-top:4px}
 .gt3s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.gt3{background:var(--card);padding:20px 12px;display:flex;
+.gt3{background:var(--card);padding:28px 12px;display:flex;
  align-items:center;gap:10px}
 .gt3 svg:first-child{width:26px;flex:none}
 .gt3 div{display:flex;flex-direction:column;min-width:0}
@@ -1749,14 +1763,15 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tbl td{border-bottom:1px solid var(--hair);padding:7px 8px;
  vertical-align:top}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
-.tbl.inc{font-size:12.6px;line-height:1.32}
+.tbl.ev{font-size:14.5px}.tbl.ev td{padding:8.5px 8px}
+.tbl.inc{table-layout:fixed;font-size:12.6px;line-height:1.32}
 .tbl.inc td{padding:7px 7px}
 .tbl.dense{font-size:12px}.tbl.dense td{padding:4px 8px}
 .tbl.tight{font-size:11px;line-height:1.2}.tbl.tight td{padding:1px 8px}
 .tbl.tight th{padding-top:2px;padding-bottom:2px}
 .tbl.inc.dense{font-size:11.6px;line-height:1.25}
 .tbl.inc.dense td{padding:4px 6px}
-.tbl .id{white-space:nowrap}
+.tbl .id{white-space:nowrap}.tbl .id .mut{white-space:normal}
 .cause{color:var(--body);font-size:.92em;margin-top:2px}
 .tbl.inc .what{font-weight:700;margin-bottom:4px}
 .tbl.inc .st{margin-top:6px}
@@ -1771,11 +1786,11 @@ ul.ipts li.gt::before{content:"✓";position:absolute;left:1px;top:0;
 .fix{background:#F7FAF9}
 /* outage */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.dl-flow{display:flex;align-items:stretch;gap:6px;margin:14px 0}
+.dl-flow{flex:1;display:flex;align-items:stretch;gap:6px;margin:14px 0}
 .dl-card{flex:1;background:var(--card);padding:var(--pad);border-top:4px solid;min-height:150px}
 .dl-name{font-size:15px;font-weight:700}
-.dl-n{font-size:30px;font-weight:700;margin:2px 0 8px}
-.dl-card ul{margin:0;padding-left:0;list-style:none;font-size:14.5px;line-height:1.45}
+.dl-n{font-size:44px;font-weight:700;margin:2px 0 8px}
+.dl-card ul{margin:0;padding-left:0;list-style:none;font-size:16px;line-height:1.5}
 .dl-arrow{align-self:center;color:#8A96A0;font-size:20px}
 .exs{display:grid;grid-template-columns:1.62fr 1fr;gap:24px}
 .exi{overflow:hidden;background:#fff}.ex img{display:block}
@@ -1797,7 +1812,7 @@ ol.steps.small .sn{background:#32658A}
  display:flex;flex-direction:column;gap:2px}
 .resp li b{color:#825578}
 .istrip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.ist{border-left:4px solid;padding:8px 14px;display:flex;
+.ist{border-left:4px solid;padding:14px 16px;display:flex;
  align-items:center;gap:14px;font-size:13px;line-height:1.35;background:var(--card)}
 .ist > b{font-size:32px}.ist span b{text-transform:capitalize;font-size:14px}
 .road{width:100%%;height:auto;display:block}
@@ -1806,33 +1821,36 @@ ol.steps.small .sn{background:#32658A}
 .road .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
 .road .axr{font-size:13px;fill:#B23A2E;font-weight:700;font-family:GS,sans-serif}
 .road .lane{font-size:15px;font-weight:700;fill:#1B2430;font-family:GS,sans-serif}
+.road .ev.halo{stroke-width:6px}
 .road .ev{font-size:13.5px;fill:#1B2430;font-family:GS,sans-serif}
 /* volume */
-.share{display:flex;height:56px;font-size:13.5px;font-weight:700;color:#fff}
+.vol{display:flex;flex-direction:column}
+.share{display:flex;flex:1;min-height:56px;font-size:13.5px;font-weight:700;color:#fff}
 .share div{display:flex;align-items:center;padding:0 8px;
  white-space:nowrap;overflow:hidden}
 .share div:first-child{background:#33638D}
-.share div:last-child{background:#A9DB8B;color:#1B2430}
+.share div:last-child{background:#D3DAE0;color:#1B2430}
 .share .mk{margin-left:8px}
-.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
- grid-template-rows:auto auto auto auto;column-gap:16px}
-.ph.op{grid-row:span 4}.ph.op .pht{font-weight:400;font-size:17px;line-height:1.35}
-.ph.op .phg{font-size:15px}
+.ops{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:auto auto auto 1fr;column-gap:16px}
+.ph.op{grid-row:span 4}.ph.op .pht{font-weight:400;line-height:1.35}
+.ph.op .phg{font-size:16px;padding:14px 0}.ph.op .pht{font-size:20px;margin:10px 0 18px}
 .play{margin-top:8px}.play ol.steps{display:grid;grid-template-columns:
- repeat(5,minmax(0,1fr));gap:16px;font-size:14px;line-height:1.4}
+ repeat(5,minmax(0,1fr));gap:16px;font-size:15px;line-height:1.4}
 /* phase 1 */
+.p2 .tbl.p1 td{padding:13px 8px}
 .box-mark{display:inline-flex;width:15px;height:15px;border:2px solid;
  align-items:center;justify-content:center;color:#fff;font-size:11px;
  font-weight:700}
-.tbl.p1{font-size:15px}.tbl.p1 td{padding:9px 8px;vertical-align:middle}
+.tbl.p1{font-size:15px}.tbl.p1 td{padding:11px 8px;vertical-align:middle}
 /* decisions, prs */
-.decs{display:grid;grid-template-columns:repeat(3,1fr);
+.decs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
  grid-auto-flow:column;gap:2px 18px;
  font-size:12.2px}
 .dec{display:grid;grid-template-columns:46px 44px 1fr auto;gap:6px;
  align-items:baseline;border-bottom:1px solid var(--hair);padding:3px 0}
 .dec > .mut:last-child{grid-column:3/5;font-size:11.5px;margin-top:-2px}
-.prs{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;
+.prs{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;
  gap:6px 24px;font-size:13.5px}
 .pr{display:grid;grid-template-columns:34px 1fr 118px 56px;gap:8px;
  align-items:baseline;border-bottom:1px solid var(--hair);padding:5px 0}
@@ -1840,7 +1858,7 @@ ol.steps.small .sn{background:#32658A}
 .prs.dense .pr{padding:5px 0}
 ul.cl{margin:0;padding-left:16px;font-size:13.5px;line-height:1.4;color:#1B2430;
  display:flex;flex-direction:column;gap:10px}
-.tbl.big{font-size:15px}.tbl.big td{padding:11px 8px}
+.tbl.big{font-size:17px}.tbl.big td{padding:20px 8px}
 @media print{body{padding:0;background:#fff}.deck{gap:0;max-width:none}
  .frame{width:1280px;height:720px;box-shadow:none;aspect-ratio:auto;
  break-after:page}.slide{transform:none!important}}
@@ -1890,7 +1908,9 @@ def build(repo, pdf):
     pages = []
     for ch, title, sub, fn in SLIDES:
         title = title.format(n_dec=sum(
-            d.get("state") != "proposed" for d in p["decisions"]))
+            d.get("state") != "proposed" for d in p["decisions"]),
+            days=days_left(p), inc=inc["counts"]["total"],
+            fixed=inc["counts"]["fixed"], handled=inc["counts"]["handled"])
         body = fn(p, inc)
         tk = p.get("takeaways", {}).get(fn.__name__)
         if tk and isinstance(body, str):
@@ -1914,11 +1934,18 @@ def build(repo, pdf):
         else:
             items.append((lab, i, i))
     total = len(pages) + 2
+    done = sum(x["state"] == "passed" for x in p["phases"])
+    facts = {"Overview": (f"~{days_left(p)} days", "to launch"),
+             "Gates": (f'{done} of {len(p["phases"])}', "gates passed"),
+             "Incidents": (f'{inc["counts"]["fixed"]} of '
+                           f'{inc["counts"]["total"]}', "incidents fixed"),
+             "Build": (p["dictionary"]["kpis"][0]["value"],
+                       "tables and files"),
+             "Record": (str(len(p["prs"])), "pull requests logged")}
     parts = [s_cover(p, inc),
              slide("Overview", "Contents",
-                   "Status first, then what broke and how it was fixed, "
-                   "then the full record; click a line or square to jump",
-                   s_agenda(groups, total), 2, total, p["meta"])]
+                   "Click a line or a square to jump to its slide",
+                   s_agenda(groups, total, facts), 2, total, p["meta"])]
     for i, (ch, title, sub, body, fn) in enumerate(pages, first):
         parts.append(slide(ch, title, sub, body, i, total, p["meta"],
                            section=AGENDA_LABEL.get(fn, "")))
