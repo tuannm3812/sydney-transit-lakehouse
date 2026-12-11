@@ -11,8 +11,8 @@ W,H=2400,1011; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 phases=[('Phase 0','Collect first','stream',['Collector on EC2','Raw snapshots','SLA checks'],['7 days at 99%','capture; quota','confirmed'],'done',0,12,0),
  ('Phase 1','Build the lakehouse','storage',['Light worker','Bronze and silver','Backfill from S3'],['Replay of bronze','rebuilds silver','identically'],'done',12,16,0),
  ('Phase 2','Reliability marts','hub',['dbt gold marts','DQ tests','Public quality page'],['DQ page green','for 7 straight','days'],'done',14,23,1),
- ('Phase 3','Headline product','directions_bus',['Ghost trips','Bunching radar','Map replay'],['Ghost flags','hand-checked','on 20 trips'],'run',9,27,2),
- ('Phase 4','Analyst, launch','psychology',['Text-to-SQL','Eval set, write-up','Portfolio card'],['At least 80% of','a 30-question','eval set'],'plan',21,34,0)]
+ ('Phase 3','Headline product','directions_bus',['Ghost trips','Bunching radar','Map replay'],['Ghost flags','hand-checked','on 20 trips'],'done',9,23,2),
+ ('Phase 4','Analyst, launch','psychology',['Text-to-SQL','Eval set, write-up','Portfolio card'],['At least 80% of','a 30-question','eval set'],'run',21,34,0)]
 x0=0; ND=35; dw=(W-6)/ND; ww=7*dw
 for wk in range(5):
     x=x0+wk*ww; d.rectangle([x+2,0,x+ww-2,52],fill=SOFT); t=f'Week {wk+1}  ·  {(16+7*wk-1)%30+1} {"Nov" if 16+7*wk<=30 else "Dec"}'; w=d.textlength(t,font=f(30)); d.text((x+(ww-w)/2,8),t,font=f(30),fill=BODY)
@@ -32,14 +32,14 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
     for l in gate: d.text((x+28,y),l,font=f(37),fill=BODY); y+=54
     sy=CB-196
     if st=='done':
-        t1,t2,t3={0:('Passed 28 Nov','All 12 feeds above 99%','lowest 99.84%'),1:('Passed 29 Nov','672 of 672 table-hours','identical on replay'),2:('Passed 7 Dec','7 green days in a row','30 Nov to 6 Dec')}[i]
+        t1,t2,t3={0:('Passed 28 Nov','All 12 feeds above 99%','lowest 99.84%'),1:('Passed 29 Nov','672 of 672 table-hours','identical on replay'),2:('Passed 7 Dec','7 green days in a row','30 Nov to 6 Dec'),3:('Passed 9 Dec','20 of 20 ghost trips held','Dashboard live 10 Dec')}[i]
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=TEAL)
         paste(im,'check_circle','white',34,x+34,sy+16); d.text((x+78,sy+14),t1,font=f(32,True),fill='white')
         d.text((x+34,sy+64),t2,font=f(28,True),fill='white'); d.text((x+34,sy+104),t3,font=f(28),fill='white')
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
-        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Dashboard live 10 Dec',font=f(28,True),fill='white')
-        d.text((x+34,sy+104),'Gate: 20 ghosts, ~13 Dec',font=f(26),fill='white')
+        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Analyst and eval set',font=f(28,True),fill='white')
+        d.text((x+34,sy+104),'Launch about 20 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
         hot=i==3
