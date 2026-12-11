@@ -1252,7 +1252,7 @@ def s_open(p, inc):
     if len(p["playbook_short"]) != len(inc["playbook"]):
         raise SystemExit("playbook_short is out of step with the incidents "
                          "doc")
-    return f"""<div class="ops">{cards}</div>
+    return f"""<div class="ops" style="grid-template-columns:repeat({len(inc["open"])},minmax(0,1fr))">{cards}</div>
       <div class="box play"><h3>When TfNSW has an outage, we follow five
       steps</h3><ol class="steps">{steps}</ol></div>"""
 
@@ -1539,7 +1539,7 @@ SLIDES = [
     ("Incidents", "{inc} incidents so far: {fixed} fixed, {handled} handled",
      "One mark per incident on its day (UTC): shape is the kind, colour the status", s_incmap),
     ("Incidents", "Open problems, each with a plan",
-     "Three known gaps, and what we do when TfNSW has an outage", s_open),
+     "Two known gaps, and what we do when TfNSW has an outage", s_open),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
      "Calls against the quota, data stored a day, and files moved to S3",
      s_volume),

@@ -12,7 +12,7 @@ phases=[('Phase 0','Collect first','stream',['Collector on EC2','Raw snapshots',
  ('Phase 1','Build the lakehouse','storage',['Light worker','Bronze and silver','Backfill from S3'],['Replay of bronze','rebuilds silver','identically'],'done',12,16,0),
  ('Phase 2','Reliability marts','hub',['dbt gold marts','DQ tests','Public quality page'],['DQ page green','for 7 straight','days'],'done',14,23,1),
  ('Phase 3','Headline product','directions_bus',['Ghost trips','Bunching radar','Map replay'],['Ghost flags','hand-checked','on 20 trips'],'done',9,23,2),
- ('Phase 4','Analyst, launch','psychology',['Text-to-SQL','Eval set, write-up','Portfolio card'],['At least 80% of','a 30-question','eval set'],'run',21,34,0)]
+ ('Phase 4','Analyst, launch','psychology',['Text-to-SQL CLI','30-question eval','Report, demo'],['One story across','every product;','30 days of disk'],'run',21,34,0)]
 x0=0; ND=35; dw=(W-6)/ND; ww=7*dw
 for wk in range(5):
     x=x0+wk*ww; d.rectangle([x+2,0,x+ww-2,52],fill=SOFT); t=f'Week {wk+1}  ·  {(16+7*wk-1)%30+1} {"Nov" if 16+7*wk<=30 else "Dec"}'; w=d.textlength(t,font=f(30)); d.text((x+(ww-w)/2,8),t,font=f(30),fill=BODY)
@@ -38,7 +38,7 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+64),t2,font=f(28,True),fill='white'); d.text((x+34,sy+104),t3,font=f(28),fill='white')
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
-        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Analyst and eval set',font=f(28,True),fill='white')
+        d.text((x+34,sy+14),'Now',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Eval 18, 28, then 30 of 30',font=f(28,True),fill='white')
         d.text((x+34,sy+104),'Launch about 20 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
@@ -47,6 +47,6 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+14),lines[0],font=f(32,True),fill=OCHRE if hot else BODY)
         d.text((x+34,sy+64),lines[1],font=f(28,True),fill=INK); d.text((x+34,sy+104),lines[2],font=f(28),fill=BODY)
 # we are here pin on the week bar
-hx=x0+dw*24.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
-d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 10 Dec',font=f(26,True),fill='white')
+hx=x0+dw*25.5; d.line([(hx,56),(hx,196)],fill=RED,width=4)
+d.rounded_rectangle([hx+10,150,hx+330,192],radius=21,fill=RED); paste(im,'location_on','white',30,hx+20,156); d.text((hx+56,156),'We are here, 11 Dec',font=f(26,True),fill='white')
 im.save(A+'project/phased-plan-wide.png'); print(W,H)
