@@ -60,14 +60,7 @@
 		</nav>
 		<slot />
 		<footer class="site-footer">
-			<div>
-				<b>Sydney timetable honesty</b>
-				<span>An independent UTS capstone project using Transport for NSW open data. Not an official Transport for NSW service.</span>
-			</div>
-			<nav aria-label="Footer">
-				{#each chapters as c}<a href={c.path}>{c.name}</a>{/each}
-				<a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a>
-			</nav>
+			<p>An independent UTS capstone project using Transport for NSW open data. Not an official Transport for NSW service. <a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a></p>
 			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Mode symbols © State of New South Wales (Transport for NSW), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
 		</footer>
 	</div>
@@ -909,42 +902,25 @@
 		margin-right: 0.3rem;
 	}
 
-	/* Footer: what the site is, every page, and the data credit. */
+	/* Footer holds only what the header and the chapter tracker do not:
+	   the disclaimer, the source link and the credits. The site name,
+	   page links and GitHub icon already sit at the top (Mike, 12 Dec:
+	   header and footer overlapped). */
 	:global(.site-footer) {
 		display: grid;
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-		gap: 12px 32px;
+		gap: 6px;
 		margin-top: 48px;
-		padding: 24px 0 8px;
-		border-top: 3px solid var(--ink);
-		font-size: 0.85rem;
+		padding: 16px 0 8px;
+		border-top: 1px solid var(--line);
+		font-size: 0.8rem;
 		color: var(--muted);
-	}
-	:global(.site-footer div) {
-		display: grid;
-		gap: 4px;
-	}
-	:global(.site-footer b) {
-		color: var(--ink);
-	}
-	:global(.site-footer nav) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 16px;
-		align-content: start;
 	}
 	:global(.site-footer a) {
 		color: var(--ink-2);
 	}
 	:global(.site-footer p) {
-		grid-column: 1 / -1;
 		margin: 0;
 		max-width: none;
-	}
-	@media (max-width: 640px) {
-		:global(.site-footer) {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 
 	/* Evidence's tables: body-size text and the deck's cell padding,
