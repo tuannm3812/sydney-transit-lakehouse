@@ -280,8 +280,7 @@ AGENDA_LABEL = {
     "s_gate2": "Phase 2: gold quality", "s_gate3": "Phase 3: ghost hand-check",
     "s_gate_days": "Phase 0 gate days, in full",
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
-    "s_inc_live": "Live data incidents, in full",
-    "s_inc_ops": "Platform incidents, in full",
+    "s_incidents": "Every incident, in full",
     "s_open": "Open problems and the outage playbook",
     "s_volume": "Quota, volume and storage",
     "s_phase1": "Phase 1: the lakehouse", "s_phase2": "Phase 2: gold marts",
@@ -696,17 +695,24 @@ def balanced(items, per):
     return [items[i:i + size] for i in range(0, len(items), size)]
 
 
+def faint_refs(s):
+    """Text with its trailing (D-NNN, I-NN) references in grey."""
+    return re.sub(r" (\([^()]*(?:[DRI]-\d|PR #)[^()]*\))",
+                  r' <span class="ref">\1</span>', md_inline(s))
+
+
 def s_timeline(p, inc, per=5):
     def col(d):
         items = "".join(
             f'<li><span class="kd2" style="background:{C[KIND[i["kind"]]]}">'
-            f'</span>{e(i["text"])}</li>' for i in d["items"])
+            f'</span><span>{faint_refs(i["text"])}</span></li>'
+            for i in d["items"])
         dt = date.fromisoformat(d["date"])
-        return f"""<div class="tcol"><div class="tdate"><b>{dt.day}</b>
-          {dt.strftime('%a')}<br>{dt.strftime('%b')}</div>
+        return f"""<div class="tcol"><div class="tdate"><b>{dt.day}
+          {dt.strftime('%b')}</b>{dt.strftime('%A')}</div>
           <ul>{items}</ul></div>"""
     future = f"""<div class="tcol future"><div class="tdate"><b>Next</b>
-      coming up<br>&nbsp;</div><ul>{''.join(
+      Coming up</div><ul>{''.join(
         f'<li><span class="kd2" style="background:{C["grey"]}"></span>'
         f'<span><b>{e(x["when"])}</b><br>{"<br>".join(e(w.replace("**", "")) for w in x["what"])}</span></li>'
         for x in p["next_steps"])}</ul></div>"""
@@ -1144,13 +1150,17 @@ def paged(rows, size=None):
     return [inc_table([rows[i] for i in pg]) for pg in pages]
 
 
-def s_inc_live(p, inc):
-    return paged(inc["live"], (inc.get("size") or {}).get("live"))
-
-
-def s_inc_ops(p, inc):
-    # ops rows run long (code spans, multi-line causes), so page at 6
-    return paged(inc["ops"], (inc.get("size") or {}).get("ops"))
+def s_incidents(p, inc):
+    """Every incident in number order, as on the incident map."""
+    z = inc["size"]
+    rows = []
+    for k in ("live", "ops"):
+        h = z[k]["rows"] if z else [None] * len(inc[k])
+        rows += list(zip(inc[k], h))
+    rows.sort(key=lambda x: x[0]["#"])
+    size = z and {"room": min(z[k]["room"] for k in ("live", "ops")),
+                  "rows": [h for _r, h in rows]}
+    return paged([r for r, _h in rows], size)
 
 
 def s_open(p, inc):
@@ -1404,25 +1414,19 @@ def s_evidence(p, inc):
 def s_open_items(p, inc):
     owners = {"Mike": "pend", "System": "cur", "Build": "done"}
     rows = "".join(
-        f'<tr><td>{e(x["what"])}</td><td><span class="chip" style="color:'
+        f'<tr><td>{faint_refs(x["what"])}</td><td><span class="chip" style="color:'
         f'{C[owners[x["owner"]]]};background:{C[owners[x["owner"]]+"_f"]}">'
         f'{e(x["owner"])}</span></td><td>{e(x["when"])}</td></tr>'
         for x in p["open_items"])
-    recent = p["changelog"][-4:][::-1]
+    recent = p["changelog"][-3:][::-1]
     cl = "".join(f'<li><b>{e(x["version"])}</b> {e(x["date"])}: '
                  f'{e(x["text"])}</li>' for x in recent)
     if len(p["changelog"]) > len(recent):
         cl += ('<li class="mut">Earlier versions: see changelog in '
                '<code>progress.json</code>.</li>')
-    return f"""<div class="two w64"><div><table class="tbl"><thead><tr>
+    return f"""<div class="two w64"><table class="tbl big"><thead><tr>
       <th>Open item</th><th>Owner</th><th>When</th></tr></thead><tbody>{rows}
-      </tbody></table></div><div class="box"><h3>How this deck updates</h3>
-      <ol class="steps small"><li><span class="sn"><span class="dg one">1</span></span><span>Problems:
-      add a row to <code>docs/10_incidents.md</code> in the repo.</span></li>
-      <li><span class="sn"><span class="dg">2</span></span><span>Progress, gate days, decisions, PRs:
-      edit <code>decks/progress/progress.json</code>.</span></li><li><span class="sn"><span
-      class="dg">3</span></span><span>Run <code>python build.py --repo &lt;repo&gt; --pdf
-      </code> and republish.</span></li></ol><h3 class="mt">Change log</h3>
+      </tbody></table><div class="box"><h3>Deck versions</h3>
       <ul class="cl">{cl}</ul></div></div>"""
 
 
@@ -1475,25 +1479,21 @@ SLIDES = [
      "Generated page: docs/14_data_dictionary.md",
      s_dictionary),
     ("Record", "What happened, day by day",
-     "Every working day since the first poll on 16 November 2026 (UTC dates)", s_timeline),
+     "Since the first poll on 16 November 2026 (UTC dates)", s_timeline),
     ("Record", "{n_dec} decisions, each dated and traceable",
-     "docs/3_decisions.md; amended or superseded rows show what replaced "
-     "them", s_decisions),
+     "Amended or superseded rows show what replaced them", s_decisions),
     ("Record", "Every change reached main through a pull request",
      "Pull requests on github.com/tuannm3812/sydney-transit-lakehouse",
      s_prs),
     ("Record", "Evidence behind every number",
      "Reports, reviews and logs this deck draws on", s_evidence),
     ("Record", "Open items and who they wait on",
-     "Plus how to update this deck", s_open_items),
+     "What is still waiting, and the latest deck versions", s_open_items),
     ("Appendix", "Phase 0 gate, day by day",
-     "Every logged day of the 7-day capture gate (R0-02)", s_gate_days),
-    ("Appendix", "Live data incidents and how each was handled",
-     "Problems that came from the TfNSW feeds (repo docs/10_incidents.md)",
-     s_inc_live),
-    ("Appendix", "Platform incidents and each response",
-     "Hosting, storage, review and tooling problems (repo "
-     "docs/10_incidents.md)", s_inc_ops),
+     "The lowest feed on every logged day, and what happened", s_gate_days),
+    ("Appendix", "Every incident and how it was handled",
+     "In the order they happened; the same numbers as the incident map",
+     s_incidents),
 ]
 
 
@@ -1710,13 +1710,14 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tcol{border-top:3px solid #526174;padding-top:8px}
 .tcol.future{border-top-style:dashed;border-top-color:#9AA3AC;
  color:var(--body)}
-.tdate{font-size:12px;color:var(--body);margin-bottom:8px;line-height:1.2}
-.tdate b{font-size:26px;color:var(--ink);display:block}
-.tcol.future .tdate b{color:#9AA3AC;font-size:22px}
+.tdate{font-size:13px;color:var(--body);margin-bottom:12px;line-height:1.3}
+.tdate b{font-size:24px;color:var(--ink);display:block}
+.tcol.future .tdate b{color:#89949D}
 .tcol ul{list-style:none;padding:0;margin:0;display:flex;
  flex-direction:column;gap:9px}
-.tcol li{font-size:13px;display:flex;gap:7px;line-height:1.3}
-.kd2{width:8px;height:8px;border-radius:50%%;flex:none;margin-top:4px}
+.tcol li{font-size:13.5px;display:flex;gap:8px;line-height:1.3}
+.ref{color:var(--body);font-size:.88em;white-space:nowrap}
+.kd2{width:8px;height:8px;border-radius:50%%;flex:none;margin-top:5px}
 /* gate */
 .hmap{border-collapse:separate;border-spacing:6px 5px;width:100%%}
 .hmap th{font-size:13px;font-weight:700;color:var(--body)}
@@ -1822,17 +1823,19 @@ ol.steps.small .sn{background:#32658A}
 /* decisions, prs */
 .decs{display:grid;grid-template-columns:repeat(3,1fr);
  grid-auto-flow:column;gap:2px 18px;
- font-size:11.8px}
-.dec{display:grid;grid-template-columns:44px 40px 1fr auto;gap:6px;
+ font-size:12.2px}
+.dec{display:grid;grid-template-columns:46px 44px 1fr auto;gap:6px;
  align-items:baseline;border-bottom:1px solid var(--hair);padding:3px 0}
-.dec > .mut:last-child{grid-column:3/5;font-size:10px;margin-top:-2px}
+.dec > .mut:last-child{grid-column:3/5;font-size:11.5px;margin-top:-2px}
 .prs{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;
  gap:6px 24px;font-size:13.5px}
 .pr{display:grid;grid-template-columns:34px 1fr 118px 56px;gap:8px;
  align-items:baseline;border-bottom:1px solid var(--hair);padding:5px 0}
-.prs.dense{gap:1px 24px;font-size:12.5px}
-.prs.dense .pr{padding:3px 0}
-ul.cl{margin:0;padding-left:16px;font-size:12.5px;color:#1B2430}
+.prs.dense{gap:1px 24px;font-size:13.5px}
+.prs.dense .pr{padding:5px 0}
+ul.cl{margin:0;padding-left:16px;font-size:13.5px;line-height:1.4;color:#1B2430;
+ display:flex;flex-direction:column;gap:10px}
+.tbl.big{font-size:15px}.tbl.big td{padding:11px 8px}
 @media print{body{padding:0;background:#fff}.deck{gap:0;max-width:none}
  .frame{width:1280px;height:720px;box-shadow:none;aspect-ratio:auto;
  break-after:page}.slide{transform:none!important}}

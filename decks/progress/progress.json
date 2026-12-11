@@ -2131,7 +2131,7 @@
     },
     {
       "id": "dictionary",
-      "title": "Data dictionary: 39 tables and files, 530 columns",
+      "title": "Data dictionary: 40 tables and files, 538 columns",
       "date": "29 Nov",
       "kind": "Generated doc",
       "status": "Done, on main (PR #54)"
