@@ -902,6 +902,14 @@
 		margin-right: 0.3rem;
 	}
 
+	/* Evidence's fixed top bar is 90% white with a blur, so headings and
+	   the dark tiles showed through it while scrolling (Mike, 12 Dec:
+	   "overlap header"). Make it solid in both themes. */
+	:global(header.fixed) {
+		background-color: var(--base-100) !important;
+		backdrop-filter: none !important;
+	}
+
 	/* Footer holds only what the header and the chapter tracker do not:
 	   the disclaimer, the source link and the credits. The site name,
 	   page links and GitHub icon already sit at the top (Mike, 12 Dec:
