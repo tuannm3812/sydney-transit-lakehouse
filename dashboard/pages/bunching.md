@@ -16,8 +16,8 @@ sidebar_position: 3
   // Integer hours on a 0 to 23 axis (LineChart has no xMin or xMax).
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
-    xAxis: { min: 0, max: 23, interval: 3,
-      axisLabel: { formatter: (h) => String(h).padStart(2, '0') + ':00' } }
+    xAxis: { min: -1, max: 24, interval: 3,
+      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
   };
   // A small trend line: one point per service day (see ghosts.md).
   const spark = (rows, key) => {
@@ -27,8 +27,6 @@ sidebar_position: 3
     return v.map((x, i) => `${(100 * i / (v.length - 1)).toFixed(1)},${(26 - 24 * x / max).toFixed(1)}`).join(' ');
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
-  const dayLabels = { ...chartFont,
-    xAxis: { axisLabel: { overflow: 'none', width: 56 } } };
   // Stadia Maps (D-074): authorised by the site's domain, no key.
   const baseTiles = 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png';
   // Linked credits, as OpenStreetMap asks (Leaflet takes HTML).
@@ -277,15 +275,14 @@ order by hour
   emptySet=pass
   emptyMessage="No bunches for this selection"
   data={bunch_daily}
-  x=service_day
+  x=service_date
   y=bunches
-  xType=category
   sort=false
   fillColor="#2a788e"
   yFmt=num0
   title="Bunches, by day"
   subtitle="A count: weekdays run more services"
-  echartsOptions={dayLabels}
+  echartsOptions={chartFont}
 />
 
 </div>

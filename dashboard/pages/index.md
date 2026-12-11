@@ -15,10 +15,13 @@ sidebar_position: 1
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   const chipColour = (m) => (modeColours[m] ?? ['#B9C0C7'])[0];
-  // Hour labels (00:00 to 23:00) on a category axis, every third shown.
+  // Hours on a numeric axis padded by one hour each side, so no bar or
+  // label is cut off; labels every three hours (Evidence overrides label
+  // settings on category axes, so this stays a value axis).
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
-    xAxis: { axisLabel: { interval: 2, overflow: 'none', width: 48 } }
+    xAxis: { min: -1, max: 24, interval: 3,
+      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
   };
   // Day squares: the rate of trips cancelled or flagged per 1,000
   // checked, in six Viridis steps (classes .s0 to .s5 in +layout.svelte:
@@ -225,7 +228,7 @@ limit 6
 <div class="table-scroll">
 <table class="modes">
   <thead>
-    <tr><th scope="col">Mode</th><th scope="col" class="num">Ran</th><th scope="col">Day by day</th><th scope="col" class="num wide">Cancelled</th><th scope="col" class="num wide">Flagged</th><th scope="col" class="num">Checked</th></tr>
+    <tr><th scope="col">Mode</th><th scope="col" class="num">Ran</th><th scope="col">Day by day</th><th scope="col" class="num wide">Cancelled</th><th scope="col" class="num wide">Flagged</th><th scope="col" class="num wide">Checked</th></tr>
   </thead>
   <tbody>
     {#each by_mode as m}
@@ -235,7 +238,7 @@ limit 6
       <td><span class="squares">{#each m.steps.split('') as s, i}<span class="sq s{s}" title={m.step_titles.split('|')[i]}></span>{/each}</span></td>
       <td class="num wide">{Number(m.cancelled).toLocaleString('en-AU')}</td>
       <td class="num wide">{Number(m.flagged).toLocaleString('en-AU')}</td>
-      <td class="num">{Number(m.checked).toLocaleString('en-AU')}</td>
+      <td class="num wide">{Number(m.checked).toLocaleString('en-AU')}</td>
     </tr>
     {/each}
   </tbody>
@@ -276,9 +279,9 @@ limit 6
   emptySet=pass
   emptyMessage="No bus gaps in this edition"
   data={bus_hours}
-  x=hour_label
+  x=hour
   y=bunched_share
-  xType=category
+  xType=value
   sort=false
   fillColor="#00B5EF"
   yFmt=pct0

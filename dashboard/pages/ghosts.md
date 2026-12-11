@@ -14,12 +14,12 @@ sidebar_position: 2
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
-  // Narrow charts: show every third hour label in full instead of
-  // truncating all 24, and short day labels.
+  // Narrow charts: hours on a numeric axis padded by an hour each side,
+  // labelled every three hours (Evidence resets label settings on
+  // category axes); days on a date axis, which thins its own labels.
   const hourLabels = { ...chartFont,
-    xAxis: { axisLabel: { interval: 2, overflow: 'none', width: 48 } } };
-  const dayLabels = { ...chartFont,
-    xAxis: { axisLabel: { overflow: 'none', width: 56 } } };
+    xAxis: { min: -1, max: 24, interval: 3,
+      axisLabel: { formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } } };
   // A small trend line: one point per service day, scaled to 0..100 by
   // 0..28, drawn with a non-scaling stroke so it stays crisp at any width.
   const spark = (rows, key) => {
@@ -163,14 +163,14 @@ order by local_hour
   emptySet=pass
   emptyMessage="No flagged trips for this selection"
   data={by_hour}
-  x=hour_label
+  x=local_hour
   y=ghost_trips
   series=mode_name
   seriesColors={modeColours}
   outlineColor=base-heading
   outlineWidth={0.5}
   type=stacked
-  xType=category
+  xType=value
   sort=false
   title="Flagged trips by start hour"
   subtitle="Sydney time; a count, so busy hours rank higher"
@@ -184,15 +184,14 @@ order by local_hour
   emptySet=pass
   emptyMessage="No checked trips for this selection"
   data={daily}
-  x=service_day
+  x=service_date
   y=flagged_share
-  xType=category
   sort=false
   markers=true
   yFmt=pct2
   title="Share flagged, by day"
   subtitle="Out of the checked trips in the selection"
-  echartsOptions={dayLabels}
+  echartsOptions={chartFont}
 />
 
 </div>
