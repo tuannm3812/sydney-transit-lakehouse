@@ -88,7 +88,7 @@ The per-day tables are replaced one Sydney service day at a time (D-060). The `s
 |---|---|---|
 | Collector disk | Raw kept locally for 3 days, then pruned only after S3 holds a verified copy (D-026). Manifests are never pruned. | The 80 GB disk would fill in about 16 days at 4.9 GB a day (D-024) |
 | Object storage, raw | Every raw file, one tar per feed-hour in S3 Sydney, moving to Glacier Instant Retrieval after 30 days (docs/8_offload.md) | Replay and audit; about USD 5 a month after three months |
-| Iceberg silver and gold | Kept on the collector host; Iceberg on S3 waits for an IAM change (docs/9_phase1.md item 9) | Change-only encoding keeps silver small |
+| Iceberg silver and gold | Kept on the collector host; Iceberg on S3 waits for an IAM change (docs/9_phase1.md item 9). The three realtime silver tables keep their newest 14 UTC days (`obs_date`); older days are dropped daily and rebuilt from S3 raw by replay when needed (D-090). Gold keeps every built day. | Stop predictions add about 0.7 GB a weekday; the host had 21 GB free on 11 Dec |
 | Raw retention beyond 90 days | Decide once silver is trusted (decisions-log entry) | Raw is the only way to fix a silver bug later |
 
 ## Measured since the draft

@@ -3,6 +3,7 @@
     python -m transit_lakehouse.worker run --once      # one pass
     python -m transit_lakehouse.worker run --loop 30   # always-on (D-061)
     python -m transit_lakehouse.worker expire --older-than 2h
+    python -m transit_lakehouse.worker retain --days 14 --dry-run  # D-090
     python -m transit_lakehouse.worker status          # rows, watermarks
     python -m transit_lakehouse.worker compact         # merge small files
     python -m transit_lakehouse.worker latency --start 2026-11-29T00:00 \\
@@ -38,6 +39,7 @@ import pyarrow as pa
 from transit_lakehouse.checks.manifest import parse_window
 from transit_lakehouse.collector.config import load_feeds
 from transit_lakehouse.worker.replay import MAINTAIN_EVERY
+from transit_lakehouse.worker.retain import RETAIN_DAYS
 from transit_lakehouse.worker.runner import (
     DEFAULT_MAX_ROWS,
     expire,
@@ -140,8 +142,26 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument(
         "--max-files", type=int, help="per feed per run (backfill pacing)"
     )
+    run.add_argument(
+        "--retain-days",
+        type=int,
+        default=RETAIN_DAYS,
+        help="with --loop, drop realtime silver days older than this "
+        "once a day (D-090; 0 keeps everything)",
+    )
     exp = sub.add_parser("expire", help="expire old Iceberg snapshots")
     exp.add_argument("--older-than", default="2h")
+    ret = sub.add_parser(
+        "retain",
+        help="drop realtime silver days older than --days "
+        "(run --loop does this daily, D-090)",
+    )
+    ret.add_argument("--days", type=int, default=RETAIN_DAYS)
+    ret.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="only count what would go; safe beside the live worker",
+    )
     sub.add_parser("status", help="rows and watermarks per table")
     cmp = sub.add_parser(
         "compact",
@@ -247,6 +267,19 @@ def main(argv: list[str] | None = None) -> int:
         for name in missing:
             print(f"missing {name}: no files in the window")
         return 0 if rows and not missing and all(r.ok for r in rows) else 1
+    if args.cmd == "retain":
+        from transit_lakehouse.worker.retain import cutoff_for, retain
+
+        if args.dry_run:  # reads manifests only, so no lock
+            result = retain(catalog, args.days, dry_run=True)
+        else:
+            with single_run(args.data_dir):
+                result = retain(catalog, args.days)
+        verb = "would drop" if args.dry_run else "dropped"
+        print(f"keeping obs_date from {cutoff_for(args.days)}")
+        for name, (days, files, rows) in result.items():
+            print(f"{name}: {verb} {days} days, {files} files, {rows:,} rows")
+        return 0
     if args.cmd == "expire":
         removed = expire(catalog, parse_window(args.older_than))
         for name, n in removed.items():
@@ -283,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
             feeds,
             args.loop,
             lambda: stopping,
+            retain_days=args.retain_days,
             **kwargs,
         )
     return 0
