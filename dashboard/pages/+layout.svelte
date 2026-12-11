@@ -1338,7 +1338,7 @@
 		font-weight: 500 !important;
 		letter-spacing: -0.02em;
 	}
-	:global(.markdown h2) {
+	:global(.markdown h2:not(.tile h2)) {
 		margin-top: 64px;
 		padding-top: 24px;
 		font-size: 1.6rem;
