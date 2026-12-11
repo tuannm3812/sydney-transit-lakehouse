@@ -521,11 +521,20 @@ def marker(n, x=None, y=None):
     return f'<span class="mk"{pos}>{digit(n)}</span>'
 
 
+def svg_marker(n, x, y):
+    """The red evidence marker, centred on x, y inside an SVG figure."""
+    return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10" fill="{MARK}" '
+            f'stroke="#fff" stroke-width="2"/><text x="{x:.1f}" '
+            f'y="{y+4:.1f}" font-size="11" font-weight="700" fill="#fff" '
+            f'text-anchor="middle">{n}</text>')
+
+
 def with_takeaways(body, tk, fill):
     """Kit layout: figure left with red markers, interpretation right."""
     pts = tk["points"]
+    # a point with no x has its marker drawn inside the figure
     marks = "".join(marker(i, x["x"], x["y"])
-                    for i, x in enumerate(pts, 1))
+                    for i, x in enumerate(pts, 1) if "x" in x)
     li = "".join(
         f'<li>{marker(i)}<div><b>{md_inline(x["title"].format(**fill))}'
         f'</b><p>{md_inline(x["text"].format(**fill))}</p></div></li>'
@@ -588,102 +597,82 @@ def s_roadmap(p, inc):
     a = date.fromisoformat(r["start"])
     b = date.fromisoformat(r["end"])
     today = date.fromisoformat(p["meta"]["as_of"])
-    n = (b - a).days + 1
-    W, L, T, RH = 1184, 190, 34, 50
-    H = T + RH * len(r["bars"]) + 40 + 26 * len(r["events"])
-    cw = (W - L - 10) / n
+    W, L, T, RH = 858, 176, 46, 66
+    cw = (W - L) / ((b - a).days + 1)
+    yb = T + RH * len(r["bars"])
+    H = yb + 20 + 30 * len(r["events"])
 
     def x(d):
-        return L + (date.fromisoformat(d) - a).days * cw if isinstance(
-            d, str) else L + (d - a).days * cw
-    out = [f'<svg viewBox="0 0 {W} {H}" class="road" role="img" '
-           f'aria-label="Phase roadmap">']
-    for i in range(n):
-        d = a + timedelta(days=i)
-        if d.weekday() == 0:
-            out.append(f'<line x1="{x(d):.1f}" x2="{x(d):.1f}" y1="{T-6}" '
-                       f'y2="{T+RH*len(r["bars"])}" stroke="#D8DEE3"/>'
-                       f'<text x="{x(d)+3:.1f}" y="{T-12}" class="ax"'
-                       f'{" text-anchor=\"end\"" if i > n - 5 else ""}>'
-                       f'{d.day} {d.strftime("%b")}</text>')
-    st = {x_["id"]: x_["state"] for x_ in p["phases"]}
-    for j, bar in enumerate(r["bars"]):
-        y = T + j * RH + 10
-        state = st.get(bar["phase"], "later")
-        ink, fill = STATUS[state]
-        x0 = x(bar["start"])
-        x1 = x(bar["end"]) + cw
-        done_x = min(max(x(today), x0), x1)
-        out.append(f'<text x="0" y="{y+19}" class="lane">Phase '
-                   f'{e(bar["phase"])}</text><text x="70" y="{y+19}" '
-                   f'class="ax">{e(bar["label"])}</text>'
-                   f'<rect x="{x0:.1f}" y="{y}" width="{x1-x0:.1f}" '
-                   f'height="28" rx="4" fill="{C[fill]}" stroke="{C[ink]}" '
-                   f'stroke-width="1.5"/>')
-        if done_x > x0:
-            out.append(f'<rect x="{x0:.1f}" y="{y}" width="{done_x-x0:.1f}"'
-                       f' height="28" rx="4" fill="{C[ink]}" opacity=".85"/>')
-        end = date.fromisoformat(bar["end"])
-        out.append(f'<text x="{x1+6:.1f}" y="{y+19}" class="axb">gate '
-                   f'~{end.day} {end.strftime("%b")}</text>')
+        d = date.fromisoformat(d) if isinstance(d, str) else d
+        return L + (d - a).days * cw
+    out = ""
+    d = a
+    while d <= b:
+        out += (f'<line x1="{x(d):.1f}" x2="{x(d):.1f}" y1="{T-8}" y2="{yb}" '
+                f'stroke="#D8DEE3"/><text x="{x(d):.1f}" y="{T-16}" '
+                f'class="ax" text-anchor="{"end" if d == b else "middle"}">'
+                f'{d.day} {d.strftime("%b")}</text>')
+        d += timedelta(days=7)
     tx = x(today) + cw / 2
-    yb = T + RH * len(r["bars"])
-    out.append(f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="{T-4}" y2="{yb}" '
-               f'stroke="#B23A2E" stroke-width="2"/><text x="{tx+4:.1f}" '
-               f'y="{yb+14}" class="axr">today</text>')
+    out += (f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="{T-8}" y2="{yb}" '
+            f'stroke="#B23A2E" stroke-width="2"/><text x="{tx:.1f}" '
+            f'y="{T-30}" class="axr" text-anchor="middle">today</text>')
+    ph = {q["id"]: q for q in p["phases"]}
+    for j, bar in enumerate(r["bars"]):
+        q = ph[bar["phase"]]
+        ink, fill = STATUS[q["state"]]
+        y = T + j * RH + 16
+        x0, x1 = x(bar["start"]), x(bar["end"]) + cw
+        end = date.fromisoformat(bar["end"])
+        out += (f'<text x="0" y="{y+13}" class="lane">Phase '
+                f'{e(bar["phase"])}</text><text x="0" y="{y+31}" class="ax">'
+                f'{e(bar["label"])}</text><rect x="{x0:.1f}" y="{y}" '
+                f'width="{x1-x0:.1f}" height="32" rx="4" fill="{C[fill]}" '
+                f'stroke="{C[ink]}" stroke-dasharray="4 3"/>')
+        lab, sub = f"Target {d_short(bar['end'])}", ""
+        if q.get("passed"):
+            got = datetime.strptime(f"{q['passed']} {a.year}",
+                                    "%d %b %Y").date()
+            early = (end - got).days
+            sub = (f"target {d_short(bar['end'])}, "
+                   + (f"{early} days early" if early else "on time"))
+            lab = f"✓ Passed {q['passed']}"
+            out += (f'<rect x="{x0:.1f}" y="{y}" width="'
+                    f'{x(got)+cw-x0:.1f}" height="32" rx="4" '
+                    f'fill="{C[ink]}"/>')
+        elif q["state"] != "later":
+            out += (f'<rect x="{x0:.1f}" y="{y}" width="'
+                    f'{min(max(x(today)+cw, x0), x1)-x0:.1f}" height="32" '
+                    f'rx="4" fill="{C[ink]}"/>')
+        lx = max(x1 + 10, tx + 8 if x1 < tx + 8 and x1 > tx - 120 else 0)
+        ly = y + (13 if sub else 21)
+        out += (f'<text x="{lx:.1f}" y="{ly}" class="axb" '
+                f'style="fill:{C[ink] if sub else "#1B2430"}">{lab}</text>'
+                f'<text x="{lx:.1f}" y="{y+29}" class="ax halo">{sub}</text>')
+        if j == 0:
+            out += svg_marker(1, lx + 162, y + 16)
+        if bar["phase"] == "3":
+            out += svg_marker(2, x0 - 18, y + 16)
     for k, ev in enumerate(r["events"]):
-        ex = x(ev["date"]) + cw / 2
-        ey = yb + 34 + k * 26
-        out.append(f'<line x1="{ex:.1f}" x2="{ex:.1f}" y1="{yb}" '
-                   f'y2="{ey-10}" stroke="#896521" stroke-dasharray="3 3"/>'
-                   f'<circle cx="{ex:.1f}" cy="{ey-5}" r="5" fill="#896521"/>'
-                   f'<text x="{ex+10 if ex < W*0.7 else ex-10:.1f}" y="{ey}" '
-                   f'class="ev" text-anchor="{"start" if ex < W*0.7 else "end"}">'
-                   f'{e(ev["label"])}</text>')
-    out.append("</svg>")
-    return (f'<div class="legend"><span><i style="background:{C["cur"]}">'
-            f'</i>Running</span><span><i style="background:{C["done"]}">'
-            f'</i>Built</span><span><i style="background:{C["grey"]}"></i>'
-            f'Not started</span><span><i style="background:#B23A2E"></i>'
-            f'Today; the filled part of a bar is time elapsed</span></div>'
-            f'{"".join(out)}<p class="note">{e(r["note"])}</p>')
+        ex, ey = x(ev["date"]) + cw / 2, yb + 24 + k * 30
+        right = ex > W * .7
+        out += (f'<line x1="{ex:.1f}" x2="{ex:.1f}" y1="{yb}" y2="{ey}" '
+                f'stroke="#896521" stroke-dasharray="3 3"/><circle '
+                f'cx="{ex:.1f}" cy="{ey}" r="5" fill="#896521"/><text '
+                f'x="{ex-12 if right else ex+12:.1f}" y="{ey+5}" '
+                f'class="ev halo" text-anchor="{"end" if right else "start"}'
+                f'">{e(ev["label"])}</text>')
+        if ev["label"].startswith("Spark"):
+            out += svg_marker(3, ex - 20, ey)
 
-
-def vlab(v, n):
-    """Point label; shorter when the chart is crowded."""
-    if n <= 8:
-        return f"{v:.2f}%"
-    return "100%" if v >= 99.995 else f"{v:.2f}"
-
-
-def gate_strip(p):
-    g = p["gate"]
-    start = date.fromisoformat(g["window_new"]["start"])
-    clean = [d for d in g["days"]
-             if date.fromisoformat(d["date"]) >= start
-             and d["result"] in ("pass", "counted") and not d.get("partial")]
-    segs = ""
-    today = date.fromisoformat(p["meta"]["as_of"])
-    for i in range(7):
-        day = start + timedelta(days=i)
-        dl = f'{day.day} {day.strftime("%b")}'
-        if i < len(clean):
-            segs += (f'<div class="gs on"><b>{clean[i]["lowest"]:.2f}%</b>'
-                     f'<span>{dl}</span></div>')
-        elif any(d["date"] == day.isoformat()
-                 and d["result"] == "pending" for d in g["days"]):
-            segs += (f'<div class="gs" style="border-color:{C["pend"]}">'
-                     f'<b style="color:{C["pend"]}">pending</b>'
-                     f'<span>{dl}</span></div>')
-        elif day == today:
-            segs += f'<div class="gs live"><b>live</b><span>{dl}</span></div>'
-        else:
-            segs += f'<div class="gs"><b>to come</b><span>{dl}</span></div>'
-
-    return f"""<div class="gstrip"><div class="gsl"><div class="gsn">
-      {len(clean)}<small> of 7</small></div><div>clean days toward the
-      Phase 0 gate</div></div><div class="gsegs">{segs}</div>
-      <div class="gse"><b>Gate</b>{e(g['earliest_pass'])}</div></div>"""
+    def key(c, t, st=""):
+        return f'<span><i style="background:{c};{st}"></i>{t}</span>'
+    return (f'<div class="legend">{key(C["done"], "Passed")}'
+            f'{key("#fff", "Planned", "border:1px dashed #89949D")}'
+            f'{key(C["pend"], "Milestone")}{key(C["risk"], "Today")}</div>'
+            f'<svg viewBox="0 0 {W} {H}" class="road" role="img" '
+            f'aria-label="Phase roadmap">{out}</svg>'
+            f'<p class="note">{e(r["note"])}</p>')
 
 
 def balanced(items, per):
@@ -723,104 +712,69 @@ def s_timeline(p, inc, per=5):
     return out
 
 
-def gate_chart(g):
+def s_gate(p, inc):
+    """Capture by day against the 99% gate, with the two 7-day windows."""
+    g = p["gate"]
     days = g["days"]
-    W, H, L, R, T, B = 560, 260 if len(days) > 5 else 300, 54, 20, 22, 64
-    lo, hi = 92.0, 101.0
-    n = len(days)
-    xs = [L + (W - L - R) * (i + 0.5) / n for i in range(n)]
+    a = date.fromisoformat(days[0]["date"])
+    W, H, L, T, yb = 858, 452, 44, 34, 320
+    cw = (W - L) / (len(days) + 1)   # the last slot is gate day
+
+    def x(d):
+        return L + cw * ((date.fromisoformat(d) - a).days + .5)
 
     def y(v):
-        return T + (H - T - B) * (hi - v) / (hi - lo)
-    out = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" '
-           f'aria-label="Lowest-feed capture by day">']
-    for t in [92, 94, 96, 98, 100]:
-        out.append(f'<line x1="{L}" x2="{W-R}" y1="{y(t):.1f}" '
-                   f'y2="{y(t):.1f}" stroke="{C["hair"]}" stroke-width="1"/>'
-                   f'<text x="{L-8}" y="{y(t)+4:.1f}" text-anchor="end" '
-                   f'class="ax">{t}%</text>')
-    out.append(f'<line x1="{L}" x2="{W-R}" y1="{y(99):.1f}" y2="{y(99):.1f}"'
-               f' stroke="{C["pend"]}" stroke-width="1.5" '
-               f'stroke-dasharray="5 4"/><text x="{L+6}" y="{y(99)+15:.1f}" '
-               f'text-anchor="start" class="ax" fill="{C["pend"]}" '
-               f'style="fill:{C["pend"]}">99% gate</text>')
-    for x, d in zip(xs, days):
-        ink = C[STATUS[d["result"]][0]]
-        yy = y(d["lowest"])
-        out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y(lo):.1f}" '
-                   f'y2="{yy:.1f}" stroke="{ink}" stroke-width="2" '
-                   f'opacity=".35"/>')
-        fill = "#fff" if d.get("partial") else ink
-        out.append(f'<circle cx="{x:.1f}" cy="{yy:.1f}" r="7" fill="{fill}" '
-                   f'stroke="{ink}" stroke-width="2.5"/>')
-        lab_y = yy - 14
-        out.append(f'<text x="{x:.1f}" y="{lab_y:.1f}" text-anchor="middle" '
-                   f'class="val" style="fill:{ink}">{vlab(d["lowest"], len(days))}</text>')
-        dl = "Day " + d["day"] if d["day"][0].isdigit() and " " not in \
-            d["day"] else (d["day"] if len(days) > 8 else d["day"] + " report")
-        out.append(f'<text x="{x:.1f}" y="{H-B+20}" text-anchor="middle" '
-                   f'class="axb">{e(dl)}</text><text x="{x:.1f}" '
-                   f'y="{H-B+36}" text-anchor="middle" class="ax">'
-                   f'{e(d_short(d["date"]))}</text>')
-    out.append("</svg>")
-    return "".join(out)
-
-
-def gate_calendar(g, today=None):
-    start = date(2026, 11, 17)
-    end = date.fromisoformat(g["window_new"]["end"])
-    byd = {}
-    for d in g["days"]:
-        byd[d["date"]] = d
-    cells = ""
-    cur = start
-    i = 0
-    while cur <= end:
-        d = byd.get(cur.isoformat())
-        if d:
-            st = d["result"]
-            ink, fill = STATUS[st]
-            lab = {"pass": "pass", "counted": "counted", "fail": "fail",
-                   "pending": "pending"}[st]
-            if d.get("partial"):
-                lab += " (part)"
-        elif cur.isoformat() == "2026-11-28":
-            if g["earliest_pass"].startswith("Passed"):
-                ink, fill, lab = "done", "done_f", "gate passed"
-            else:
-                ink, fill, lab = "pend", "pend_f", "gate"
-        elif today and cur == today:
-            ink, fill, lab = "cur", "cur_f", "live"
-        else:
-            ink, fill, lab = "grey", "grey_f", "to come"
-        prev = byd.get((cur - timedelta(days=1)).isoformat())
-        rs = " restart" if prev and prev["result"] == "fail" else ""
-        cells += (f'<div class="cal{rs}" style="grid-column:{i+1};'
-                  f'background:{C[fill]};color:{C[ink]};border-color:'
-                  f'{C[ink]}"><b>{cur.day}</b><span>{lab}</span></div>')
-        cur += timedelta(days=1)
-        i += 1
-
-    def bracket(w, row, ink):
-        a = (date.fromisoformat(w["start"]) - start).days + 1
-        b = (date.fromisoformat(w["end"]) - start).days + 1
-        return (f'<div class="br" style="grid-column:{a}/{b};grid-row:{row};'
-                f'border-color:{C[ink]};color:{C[ink]}">{e(w["label"])}'
-                f'</div>')
-    return (f'<div class="calg" style="grid-template-columns:repeat({i},1fr)">'
-            f'{cells}{bracket(g["window_old"], 2, "risk")}'
-            f'{bracket(g["window_new"], 3, "cur")}</div>')
-
-
-def s_gate(p, inc):
-    g = p["gate"]
-    return f"""<div class="legend"><span><i style="background:{C['done']}">
-      </i>Pass or counted</span><span><i style="background:{C['risk']}">
-      </i>Fail</span><span><i class="ring" style="border-color:
-      {C['slate']}"></i>Partial day</span></div>
-      <div class="g0c">{gate_chart(g)}</div>
-      {gate_calendar(g, date.fromisoformat(p["meta"]["as_of"]))}
-      <p class="note" style="margin:0"><b>Rule</b> {e(g['rule'])}.</p>"""
+        return T + (yb - T) * (100 - v) / 8
+    out = "".join(
+        f'<line x1="{L}" x2="{W}" y1="{y(t)}" y2="{y(t)}" stroke="'
+        f'{C["hair"]}"/><text x="{L-10}" y="{y(t)+4}" font-size="12" '
+        f'fill="#5A6370" text-anchor="end">{t}%</text>'
+        for t in (92, 94, 96, 98, 100))
+    out += (f'<line x1="{L}" x2="{W}" y1="{y(99)}" y2="{y(99)}" stroke="'
+            f'{FIG["red"]}" stroke-width="1.5" stroke-dasharray="6 4"/>'
+            f'<text x="{W}" y="{y(99)+17}" font-size="12" font-weight="700" '
+            f'fill="{FIG["red"]}" text-anchor="end">99% gate</text>')
+    pts = " ".join(f'{x(d["date"]):.1f},{y(d["lowest"]):.1f}' for d in days)
+    out += (f'<polyline points="{pts}" fill="none" stroke="{FIG["blue"]}" '
+            f'stroke-width="5" stroke-linejoin="round"/>')
+    for d in days:
+        col = (FIG["red"] if d["result"] == "fail" else FIG["amber"]
+               if "slowdown" in d["note"] else FIG["blue"])
+        hot = col != FIG["blue"]
+        xx, yy = x(d["date"]), y(d["lowest"])
+        v = "100%" if d["lowest"] >= 99.995 else f'{d["lowest"]:.2f}%'
+        out += (f'<circle cx="{xx:.1f}" cy="{yy:.1f}" r="8" fill="'
+                f'{col if hot else "#fff"}" stroke="{col}" '
+                f'stroke-width="3.5"/><text x="{xx:.1f}" y="'
+                f'{yy + (28 if hot else -16):.1f}" font-size="13" '
+                f'font-weight="700" fill="{col if col == FIG["red"] else "#1B2430"}" '
+                f'text-anchor="middle">{v}</text><text x="{xx:.1f}" '
+                f'y="{yb+24}" font-size="13" fill="#1B2430" '
+                f'text-anchor="middle">{e(d_short(d["date"]))}</text>')
+        if d["result"] == "fail":
+            out += svg_marker(1, xx + 26, yy)
+        elif hot:
+            out += svg_marker(2, xx + 38, yy + 23)
+    gx = L + cw * (len(days) + .5)
+    out += (f'<text x="{gx:.1f}" y="{yb+24}" font-size="13" font-weight="700" '
+            f'fill="{C["done"]}" text-anchor="middle">28 Nov</text>'
+            f'<text x="{gx:.1f}" y="{yb-12}" font-size="13" font-weight="700" '
+            f'fill="{C["done"]}" text-anchor="middle">✓ passed</text>')
+    for w, dy, ink in ((g["window_old"], 56, "risk"),
+                       (g["window_new"], 90, "done")):
+        xa = x(w["start"]) - cw / 2 + 4
+        xb = x((date.fromisoformat(w["end"])
+                - timedelta(days=1)).isoformat()) + cw / 2 - 4
+        out += (f'<rect x="{xa:.1f}" y="{yb+dy-16}" width="{xb-xa:.1f}" '
+                f'height="28" rx="4" fill="{C[ink + "_f"]}"/><text x="'
+                f'{(xa+xb)/2:.1f}" y="{yb+dy+3}" font-size="13" '
+                f'font-weight="700" fill="{C[ink]}" text-anchor="middle">'
+                f'{e(w["label"])}</text>')
+        if ink == "done":
+            out += svg_marker(3, xb + 20, yb + dy - 2)
+    return (f'<svg viewBox="0 0 {W} {H}" style="width:100%" role="img" '
+            f'aria-label="Lowest-feed capture by day">{out}</svg>'
+            f'<p class="note"><b>Rule</b> {md_inline(g["rule"])}.</p>')
 
 
 def s_gate_days(p, inc):
@@ -840,31 +794,38 @@ def s_gate_days(p, inc):
 
 def s_gate1(p, inc):
     q = p["gates"]["g1"]
-    W, row, lab = 560, 24, 170
-    sc = (W - lab - 40) / q["sla"]
-    bars = ""
+    W, row, lab = 826, 31, 168
+    sc = (W - lab - 50) / q["sla"]
+    H = len(q["feeds"]) * row + 26
+    out = ""
     for i, (name, v) in enumerate(q["feeds"]):
-        y = 10 + i * row
-        bars += (f'<text x="{lab-8}" y="{y+13}" font-size="11.5" '
-                 f'text-anchor="end" fill="#1B2430">{e(name)}</text>'
-                 f'<rect x="{lab}" y="{y+2}" width="{v*sc:.1f}" height="'
-                 f'{row-8}" fill="{C["done"]}"/><text x="{lab+v*sc+5:.1f}" '
-                 f'y="{y+13}" font-size="11" fill="#1B2430">{v:g} s</text>')
-    H = 10 + len(q["feeds"]) * row + 22
+        y = i * row
+        xe = lab + v * sc
+        out += (f'<text x="{lab-12}" y="{y+18}" font-size="13.5" '
+                f'text-anchor="end" fill="#1B2430">{e(name)}</text>'
+                f'<rect x="{lab}" y="{y+3}" width="{v*sc:.1f}" height="21" '
+                f'fill="{FIG["blue"]}"/><text x="{xe+8:.1f}" y="{y+18}" '
+                f'font-size="13.5" font-weight="700" fill="#1B2430">{v:g} s'
+                f'</text>')
+        n = 2 if i == 0 else 3 if name == "Bus trip updates" else 0
+        if n:
+            out += svg_marker(n, xe + 68, y + 13.5)
     x60 = lab + q["sla"] * sc
-    bars += (f'<line x1="{x60:.1f}" x2="{x60:.1f}" y1="4" y2="{H-18}" '
-             f'stroke="{C["risk"]}" stroke-width="2"/><text x="{x60:.1f}" '
-             f'y="{H-4}" font-size="11" text-anchor="end" '
-             f'fill="{C["risk"]}">{q["sla"]} s bar</text>')
-    k = "".join(f'<div class="kpi"><div class="kv">{e(v)}</div>'
-                f'<div class="kl">{e(t)}</div></div>' for v, t in [
-                    (q["identical"], "table-hours identical after replay"),
-                    (q["replay"], "to replay a full day from raw"),
-                    (q["peak"], "peak memory, under a 650 MB cap")])
+    out += (f'<line x1="{x60:.1f}" x2="{x60:.1f}" y1="0" y2="{H-22}" '
+            f'stroke="{FIG["red"]}" stroke-width="1.5" '
+            f'stroke-dasharray="6 4"/><text x="{x60:.1f}" y="{H-4}" '
+            f'font-size="13" font-weight="700" text-anchor="middle" '
+            f'fill="{FIG["red"]}">{q["sla"]} s limit</text>')
+    k = "".join(f'<div class="kpi"><div class="kv">{e(v)}{m}</div>'
+                f'<div class="kl">{e(t)}</div></div>' for v, t, m in [
+                    (q["identical"], "table-hours identical after replay",
+                     " " + marker(1)),
+                    (q["replay"], "to replay a full day from raw", ""),
+                    (q["peak"], "peak memory, under a 650 MB cap", "")])
     return f"""<div class="kpis three">{k}</div>
-      <div class="box"><h3>p95 time from fetch to stored row, per feed
-      ({e(q['source'])})</h3><svg viewBox="0 0 {W} {H}"
-      style="width:100%;height:auto;max-height:330px">{bars}</svg></div>"""
+      <div class="box"><h3>Time from fetch to stored row, 95th percentile
+      by feed</h3><svg viewBox="0 0 {W} {H}" style="width:100%;
+      display:block;margin-top:14px">{out}</svg></div>"""
 
 
 def s_gate2(p, inc):
@@ -879,43 +840,56 @@ def s_gate2(p, inc):
             f'{C["done"] if d["modes"].get(m) == "pass" else C["risk"]}">'
             f'{"✓" if d["modes"].get(m) == "pass" else "✕"}</span></td>'
             for d in q["days"])
-        body += f'<tr><th class="hml">{e(names[m])}</th>{cells}</tr>'
+        mk = " " + marker(1) if "✕" in cells else ""
+        body += f'<tr><th class="hml">{e(names[m])}{mk}</th>{cells}</tr>'
     day = "".join(
         f'<td>{chip("pass" if d["status"] == "green" else "fail")}</td>'
         for d in q["days"])
-    body += f'<tr class="hmd"><th class="hml">Day</th>{day}</tr>'
-    bars = p["gates"].get("g2_bars", [])
-    return f"""<div class="box"><h3>Gold quality by mode and service day
-      ({e(q['source'])})</h3><table class="hmap"><thead><tr><th></th>
+    body += f'<tr class="hmd"><th class="hml">Day {marker(2)}</th>{day}</tr>'
+    return f"""<div class="box"><h3>Quality checks by mode and service
+      day</h3><table class="hmap"><thead><tr><th></th>
       {head}</tr></thead><tbody>{body}</tbody></table></div>
       <p class="note">Each square is every check for that mode that day:
       capture, trip match, delays, timetable agreement, exits, positions
-      and arrival distance. A day is green only when all five modes
-      are.</p>"""
+      and arrival distance. A day is green only
+      when all five modes
+      are. {marker(3)} Warnings are logged separately.</p>"""
 
 
 def s_gate3(p, inc):
     q = p["gates"]["g3"]
-    ink = {"missing": C["risk"], "vanished": C["pend"]}
-    tiles = "".join(
-        f'<div class="gt3" style="border-top-color:{ink[t["kind"]]}">'
-        f'<b>{e(t["route"])}</b><span>{e(t["start"])}</span>'
-        f'<i>✓</i></div>' for t in q["trips"])
+    v = FIG["violet"]
+    tiles, seen = "", set()
+    for t in sorted(q["trips"], key=lambda t: t["kind"] == "missing"):
+        gone = t["kind"] == "missing"
+        mk = "" if t["kind"] in seen else marker(2 if gone else 1)
+        seen.add(t["kind"])
+        mo, dd = t["start"].split()[0].split("-")
+        when = f'{int(dd)} {date(2026, int(mo), 1).strftime("%b")}'
+        icon = ghost(1, 1, "#fff" if gone else v, v, v if gone else "#fff")
+        tiles += (f'<div class="gt3"><svg viewBox="0 0 24 26">{icon}</svg>'
+                  f'<div><b>{e(t["route"])}</b><span>{when}, '
+                  f'{e(t["start"].split()[1])}</span></div>'
+                  f'{mk}<i>{TICK}</i></div>')
     nm = sum(t["kind"] == "missing" for t in q["trips"])
-    nv = len(q["trips"]) - nm
+    nv, n = len(q["trips"]) - nm, len(q["trips"])
     fr = q["first_run"]
-    return f"""<div class="legend"><span><i style="background:{C['risk']}">
-      </i>Never in the feed ({nm})</span><span><i style="background:
-      {C['pend']}"></i>Left the feed mid-trip ({nv})</span><span>✓ held
-      up against the raw files</span></div>
+
+    def key(f, t):
+        return (f'<span><i style="background:{f};border:1.5px solid {v};'
+                f'border-radius:2px"></i>{t}</span>')
+    return f"""<div class="legend">{key(v, f"Left the feed mid-trip ({nv})")}
+      {key("#fff", f"Never in the feed ({nm})")}<span
+      style="color:{C['done']}">{TICK}</span><span style="margin-left:-12px">
+      held up against the raw files</span></div>
       <div class="gt3s">{tiles}</div>
-      <div class="kpis three"><div class="kpi"><div class="kv">
-      {fr['pipeline_miss']} → {q['rerun']['pipeline_miss']}</div>
-      <div class="kl">pipeline misses, first run to rerun</div></div>
-      <div class="kpi"><div class="kv">{len(q['trips'])} of
-      {len(q['trips'])}</div><div class="kl">ghost trips Mike agreed
-      with</div></div><div class="kpi"><div class="kv">18</div>
-      <div class="kl">needed to pass</div></div></div>"""
+      <div class="kpis three"><div class="kpi"><div class="kv">{n} of {n}
+      </div><div class="kl">ghost trips hold, 18 needed to pass</div></div>
+      <div class="kpi"><div class="kv">{q['rerun']['pipeline_miss']}</div>
+      <div class="kl">pipeline misses in the final run</div></div>
+      <div class="kpi"><div class="kv">{fr['pipeline_miss']} {marker(3)}
+      </div><div class="kl">misses in the first run, now fixed</div></div>
+      </div>"""
 
 
 def s_outage(p, inc):
@@ -1436,10 +1410,10 @@ SLIDES = [
     ("Overview", "Where the project stands",
      "Each phase and its gate, and the numbers that matter", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
-     "Phase windows and gate targets after D-039 to D-044 (24 Nov 2026)",
+     "Planned window and pass date of each phase gate",
      s_roadmap),
     ("Gates", "Phase 0: seven days at 99% capture, passed 28 Nov after a restart",
-     "Lowest-feed capture for each logged day against the 99% rule (R0-02)",
+     "The lowest feed's capture each day, against the 99% gate",
      s_gate),
     ("Gates", "Phase 1: the replay matched and every feed landed within 60 s",
      "A full day rebuilt from raw files, and fetch-to-row latency on 29 Nov",
@@ -1541,7 +1515,7 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
  padding:2px 7px;border-radius:9px;white-space:nowrap;
  letter-spacing:.02em}
 .box{background:var(--card);padding:var(--pad)}
-.note{font-size:12px;color:var(--body);margin:8px 0 0}
+.note{font-size:13px;color:var(--body);margin:8px 0 0}
 .sum2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .sum2 p{margin:0;font-size:15px;line-height:1.45}
 .scards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
@@ -1599,12 +1573,13 @@ h3{font-size:13px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
 .tkb{background:#F6F1E5;border-left:3px solid #B89245;padding:var(--pad)}
 .tkl{font-size:10.5px;font-weight:700;letter-spacing:.08em;
  text-transform:uppercase;color:#765718;margin-bottom:6px}
-.tkb p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.tkb p{margin:0;font-size:17px;line-height:1.4;color:var(--ink)}
 .tka ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
  gap:14px}
 .tka li{display:grid;grid-template-columns:24px 1fr;gap:8px}
-.tka li b{font-size:14px;color:var(--ink)}
-.tka li p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--body)}
+.tka li b{font-size:15px;color:var(--ink)}
+.tka li p b{font-size:inherit}
+.tka li p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--body)}
 .take{margin-top:10px;background:#F6F1E5;border-left:3px solid #B89245;
  padding:8px 12px;font-weight:700;color:#765718}
 /* cover */
@@ -1660,12 +1635,12 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .ag{border-top:5px solid;background:var(--card);padding:var(--pad);
  align-self:stretch}
 .agn{font-size:30px;font-weight:700;line-height:1}
-.agt{font-size:17px;font-weight:700;margin:6px 0 2px}
-.agd{font-size:12px;color:var(--body);min-height:32px;margin-bottom:8px}
+.agt{font-size:20px;font-weight:700;margin:6px 0 2px}
+.agd{font-size:13.5px;color:var(--body);min-height:40px;margin-bottom:12px}
 .ag ul{list-style:none;margin:0;padding:0}
 .ag li{border-top:1px solid var(--hair)}
-.ag a{display:flex;align-items:baseline;gap:6px;padding:7px 0;
- font-size:12.5px;color:var(--ink);text-decoration:none;line-height:1.3}
+.ag a{display:flex;align-items:baseline;gap:6px;padding:13px 0;
+ font-size:14px;color:var(--ink);text-decoration:none;line-height:1.3}
 .ag a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
 .ag a b{color:var(--body);font-variant-numeric:tabular-nums;
  white-space:nowrap}
@@ -1703,7 +1678,7 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .next li{display:flex;flex-direction:column;font-size:13px}
 .next li b{font-size:11.5px;color:#32658A}
 /* timeline */
-.legend{display:flex;gap:16px;font-size:11.5px;color:var(--body)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--body)}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%%;display:inline-block}
 .legend i.ring{background:#fff;border:2px solid;width:7px;height:7px}
@@ -1719,34 +1694,24 @@ h1{font-size:50px;line-height:1.04;margin:12px 0 10px;text-wrap:balance}
 .tcol li{font-size:13px;display:flex;gap:7px;line-height:1.3}
 .kd2{width:8px;height:8px;border-radius:50%%;flex:none;margin-top:4px}
 /* gate */
-.g0c{flex:none;height:250px}.g0c svg{height:250px;width:auto}
 .hmap{border-collapse:separate;border-spacing:6px 5px;width:100%%}
-.hmap th{font-size:11.5px;font-weight:700;color:var(--body)}
-.hmap th.hml{text-align:left;color:var(--ink);font-size:13px}
+.hmap th{font-size:13px;font-weight:700;color:var(--body)}
+.hmap th.hml{text-align:left;color:var(--ink);font-size:14.5px}
+.hmap .mk,.kv .mk{vertical-align:middle;margin-left:6px}
 .hmap td{text-align:center}
-.hm{display:flex;height:40px;align-items:center;justify-content:center;
+.hm{display:flex;height:52px;align-items:center;justify-content:center;
  color:#fff;font-weight:700;font-size:15px;border-radius:3px}
 .hmd td{padding-top:4px}
-.gt3s{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;
- margin:10px 0 18px}
-.gt3{border-top:4px solid;background:var(--card);padding:6px 6px 7px;
- display:flex;flex-direction:column;position:relative;min-height:125px;
- justify-content:flex-end;gap:2px}
-.gt3 b{font-size:17px}.gt3 span{font-size:11px;color:var(--body)}
-.gt3 i{position:absolute;right:6px;top:5px;color:#2E6B66;font-style:normal;
- font-weight:700}
+.gt3s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.gt3{background:var(--card);padding:20px 12px;display:flex;
+ align-items:center;gap:10px}
+.gt3 svg:first-child{width:26px;flex:none}
+.gt3 div{display:flex;flex-direction:column;min-width:0}
+.gt3 b{font-size:16px;line-height:1.2}
+.gt3 span{font-size:12px;color:var(--body);white-space:nowrap}
+.gt3 > i{margin-left:auto;color:#2E6B66}
+.gt3{position:relative}.gt3 > .mk{position:absolute;left:-8px;top:-8px}
 .gate2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.chart{width:100%%;height:auto;display:block}
-.chart .ax{font-size:11px;fill:#5A6370;font-family:GS,sans-serif}
-.chart .axb{font-size:12px;fill:#1B2430;font-weight:700;
- font-family:GS,sans-serif}
-.chart .val{font-size:12.5px;font-weight:700;font-family:GS,sans-serif}
-.calg{display:grid;gap:4px 3px}
-.cal{grid-row:1;border:1px solid;border-top-width:3px;padding:4px 3px;
- text-align:center;font-size:9.5px;display:flex;flex-direction:column}
-.cal b{font-size:15px}
-.br{border:1.5px solid;border-top:none;font-size:10.5px;
- text-align:center;padding:4px 2px 2px;font-weight:700;height:14px}
 .tbl{border-collapse:collapse;width:100%%;font-size:13.5px}
 .tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;
  letter-spacing:.06em;color:var(--body);border-bottom:1.5px solid #89949D;
@@ -1813,25 +1778,6 @@ ol.steps.small .sn{background:#32658A}
 .resp li{border-top:3px solid #825578;padding-top:6px;font-size:12.5px;
  display:flex;flex-direction:column;gap:2px}
 .resp li b{color:#825578}
-.gstrip{display:grid;grid-template-columns:190px 1fr 170px;gap:14px;
- align-items:center;background:#F6F1E5;padding:10px 14px}
-.gsl{display:flex;align-items:center;gap:10px;font-size:12px;
- color:#765718;font-weight:700;line-height:1.2}
-.gsn{font-size:30px;color:#896521;white-space:nowrap}
-.gsn small{font-size:14px}
-.gsegs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.gs{border:1.5px solid #C9D0D6;padding:4px 7px;font-size:10.5px;
- display:flex;flex-direction:column;color:#7A858F;background:#F1F3F5}
-.gs.on{border-color:#2E6B66;background:#E8F2F0;color:#2E6B66}
-.gs.live{border-color:#32658A;background:#EAF0F6;color:#32658A}
-.gs b{font-size:16px;font-variant-numeric:tabular-nums}
-.gs:not(.on):not(.live) b{font-size:12px;font-weight:400;padding:2px 0}
-.cal.restart{position:relative}
-.cal.restart::before{content:"clock restarts";position:absolute;left:-4px;
- top:-15px;font-size:9px;color:#B23A2E;white-space:nowrap;font-weight:700}
-.cal.restart::after{content:"";position:absolute;left:-3px;top:-4px;
- bottom:-4px;border-left:2.5px solid #B23A2E}
-.gse{font-size:11.5px;color:#765718;display:flex;flex-direction:column}
 .istrip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ist{border-left:4px solid;padding:4px 12px;display:flex;
  align-items:center;gap:12px;font-size:13px;background:#F7F8F9}
@@ -1843,11 +1789,12 @@ ol.steps.small .sn{background:#32658A}
 .imap .pilt{font-size:10.5px;fill:#1B2430;font-family:GS,sans-serif}
 .imap-wrap{flex:1;display:flex;align-items:flex-start}
 .road{width:100%%;height:auto;display:block}
-.road .ax{font-size:12px;fill:#5A6370;font-family:GS,sans-serif}
-.road .axb{font-size:12px;fill:#1B2430;font-weight:700;font-family:GS,sans-serif}
-.road .axr{font-size:11px;fill:#B23A2E;font-weight:700;font-family:GS,sans-serif}
-.road .lane{font-size:14px;font-weight:700;fill:#1B2430;font-family:GS,sans-serif}
-.road .ev{font-size:12.5px;fill:#1B2430;font-family:GS,sans-serif}
+.road .ax{font-size:13px;fill:#5A6370;font-family:GS,sans-serif}
+.road .axb{paint-order:stroke;stroke:#fff;stroke-width:4px;font-size:14px;fill:#1B2430;font-weight:700;font-family:GS,sans-serif}
+.road .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+.road .axr{font-size:13px;fill:#B23A2E;font-weight:700;font-family:GS,sans-serif}
+.road .lane{font-size:15px;font-weight:700;fill:#1B2430;font-family:GS,sans-serif}
+.road .ev{font-size:13.5px;fill:#1B2430;font-family:GS,sans-serif}
 /* volume */
 .qrow{display:grid;grid-template-columns:130px 1fr;gap:10px;
  align-items:center;margin-bottom:18px;font-size:13.5px}

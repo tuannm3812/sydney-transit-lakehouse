@@ -664,7 +664,7 @@
     }
   ],
   "gate": {
-    "rule": "7 consecutive days at 99% capture or more on every feed; a fully recorded TfNSW outage up to 30 min a day and 2 a week is allowed (D-037)",
+    "rule": "**7 days in a row** at 99% capture on every feed; a recorded TfNSW outage of up to 30 min a day, twice a week, is allowed",
     "earliest_pass": "Passed 28 Nov 00:28 UTC (11:28 am Sydney): 21 to 28 Nov, all 12 feeds, lowest 99.84% bus trip updates (R0-02, D-058)",
     "days": [
       {
@@ -2413,7 +2413,7 @@
     {
       "version": "v40",
       "date": "10 Dec 2026",
-      "text": "Gates chapter: one evidence slide per gate (Phases 0 to 3); day-by-day log moves to Record; incident appendix as red-dot and green-tick points, 21 pages to 11. Summary figures redrawn in colour; section cells beside the logos; alignment and padding rules (DESIGN.md). Overview slides 3 to 5: key terms in bold, four items a block, phase cards on one grid."
+      "text": "One evidence slide per gate; log moved to Record; incident appendix cut to 11 pages; colour figures, section cells and spacing rules (DESIGN.md); overview and gate charts redrawn."
     }
   ],
   "incident_source": {
@@ -2552,18 +2552,18 @@
     "events": [
       {
         "date": "2026-11-28",
-        "label": "Gate day: gate report R0-02, worker deploy, S3 backfill (D-043)"
+        "label": "Gate day: capture gate, worker deploy, S3 backfill"
       },
       {
         "date": "2026-12-03",
-        "label": "Spark benchmark, one day (D-041)"
+        "label": "Spark benchmark, one day"
       },
       {
         "date": "2026-12-20",
-        "label": "Launch (was ~10 Jan 2027)"
+        "label": "Launch, moved from about 10 Jan 2027"
       }
     ],
-    "note": "Targets from STATUS (D-039 to D-044); bar start dates from the approved plan document."
+    "note": "Targets set on 24 Nov 2026; bar start dates from the approved plan."
   },
   "phase3": {
     "kpis": [
@@ -2819,21 +2819,15 @@
       "points": [
         {
           "title": "Gates on time",
-          "text": "Phases 0, 1 and 2 each passed **on or before** their target.",
-          "x": 69.6,
-          "y": 24.3
+          "text": "Phases 0 to 3 each passed **on or before** their target."
         },
         {
           "title": "Products started early",
-          "text": "Ghost and bunching work began on **replayed data** before Phase 0 ended.",
-          "x": 30.3,
-          "y": 30.8
+          "text": "Ghost and bunching work began on **replayed data** before Phase 0 ended."
         },
         {
           "title": "Benchmark beside the plan",
-          "text": "Spark ran for **one day** and never held up a gate.",
-          "x": 46.2,
-          "y": 49.3
+          "text": "Spark ran for **one day** and never held up a gate."
         }
       ]
     },
@@ -2888,21 +2882,15 @@
       "points": [
         {
           "title": "Day 3 outage",
-          "text": "TfNSW's 502 outage cut one feed to **93.82%** and restarted the clock.",
-          "x": 24.5,
-          "y": 31.7
+          "text": "TfNSW's 502 outage cut one feed to **93.82%** and restarted the clock."
         },
         {
           "title": "Short blips allowed",
-          "text": "A TfNSW slowdown on 23 Nov fell inside the **fixed short-outage allowance**, so it was tagged, not ignored.",
-          "x": 39.2,
-          "y": 17.7
+          "text": "A TfNSW slowdown on 23 Nov fell inside the **fixed short-outage allowance**, so it was tagged, not ignored."
         },
         {
           "title": "A clean week",
-          "text": "Days 4 to 10 passed on **all 12 feeds**; the gate passed on 28 Nov.",
-          "x": 94.6,
-          "y": 64.4
+          "text": "Days 4 to 10 passed on **all 12 feeds**; the gate passed on 28 Nov."
         }
       ]
     },
@@ -2911,21 +2899,15 @@
       "points": [
         {
           "title": "Rebuilt from raw",
-          "text": "Every table-hour of 28 Nov replayed from object storage **matched** the live tables.",
-          "x": 17.7,
-          "y": 2.9
+          "text": "Every table-hour of 28 Nov replayed from object storage **matched** the live tables."
         },
         {
           "title": "Slowest feed 26.8 s",
-          "text": "Light rail positions, **less than half** the 60 s bar.",
-          "x": 61.4,
-          "y": 23.0
+          "text": "Light rail positions, **less than half** the 60 s bar."
         },
         {
           "title": "Busiest feed 22.3 s",
-          "text": "Bus trip updates fell from **62 s** once the loop ran every 30 s.",
-          "x": 58.3,
-          "y": 32.8
+          "text": "Bus trip updates fell from **62 s** once the loop ran every 30 s."
         }
       ]
     },
@@ -2934,21 +2916,15 @@
       "points": [
         {
           "title": "29 Nov red",
-          "text": "Metro capture **83%**: 237 of 285 trips covered.",
-          "x": 12.0,
-          "y": 31.5
+          "text": "Metro capture **83%**: 237 of 285 trips covered."
         },
         {
           "title": "Seven green days",
-          "text": "30 Nov to 6 Dec, **all five modes**, every check.",
-          "x": 95.8,
-          "y": 7.9
+          "text": "30 Nov to 6 Dec, **all five modes**, every check."
         },
         {
           "title": "Warnings stay visible",
-          "text": "**6 or 7 warnings** a day are logged for review but do not fail the day.",
-          "x": 96.9,
-          "y": 55.9
+          "text": "**6 or 7 warnings** a day are logged for review but do not fail the day."
         }
       ]
     },
@@ -2956,22 +2932,16 @@
       "takeaway": "Every ghost the tracker flagged held up against the raw feed, so its claims are **safe to publish**.",
       "points": [
         {
-          "title": "Never in the feed",
-          "text": "Trips absent from **every raw file** while other trips on the route ran.",
-          "x": 4.6,
-          "y": 5
+          "title": "Left mid-trip",
+          "text": "Trips that dropped out of the feed and **never came back**."
         },
         {
-          "title": "Left mid-trip",
-          "text": "Trips that dropped out of the feed and **never came back**.",
-          "x": 24.8,
-          "y": 5
+          "title": "Never in the feed",
+          "text": "Trips absent from **every raw file** while other trips on the route ran."
         },
         {
           "title": "First run found two bugs",
-          "text": "6 pipeline misses on 28 Nov led to **D-085**; the rerun had none.",
-          "x": 11,
-          "y": 65.3
+          "text": "6 pipeline misses on 28 Nov were **our own rules**; the rerun had none."
         }
       ]
     }
