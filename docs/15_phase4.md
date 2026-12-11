@@ -58,6 +58,7 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 - [ ] Every number on a page matches the gold tables and R2-02, R3-02; the About page states the data window, the D-037 allowance and the known gaps (light rail arrivals O-04, trains under the agreement minimum D-080).
 - [ ] Link the analyst (or its demo), the repo, the final report and the data dictionary.
 - [ ] Stale replay days in S3 (the host role has no delete): Mike removes them or they stay listed as known.
+- [ ] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091).
 - [ ] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works.
 
 ## 4. README and final report

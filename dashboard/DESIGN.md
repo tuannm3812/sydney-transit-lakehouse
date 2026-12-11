@@ -99,3 +99,23 @@ Mike chose a violet + Viridis palette and a Google research-page pass
 - **Top bar is solid** (Evidence's default is 90% white with a blur,
   which let content show through). Footer holds only the disclaimer,
   source link and credits.
+
+## Daily brief (12 Dec 2026, Sydney, D-091)
+
+- **A news page, not a dashboard.** `/brief` reads top-down like a
+  short article: the day's summary headline is the page heading and its
+  sentences the lede; then Ghost trips, Bunching and Data quality as
+  numbered lists (violet markers, ochre "!" for flags); each section
+  ends with a link to the page that shows the detail.
+- **Every sentence comes from `gold/brief.py`.** The page lays the text
+  out and never writes numbers of its own, so wording changes happen
+  in Python, with tests.
+- **Flags lead when there are any:** an ochre notice under the edition
+  line says how many and links to them; a clean day shows one teal
+  `.notice.ok`.
+- **Archive:** one row per service day, newest first (short date in
+  violet, the summary headline, an ochre pill with the flag count).
+  Dated pages carry Day before / Day after links; the pill menu keeps
+  "Daily brief" lit on them.
+- Components live in `components/` (`BriefDay.svelte`), shared by
+  `/brief` and `/brief/[day]`.
