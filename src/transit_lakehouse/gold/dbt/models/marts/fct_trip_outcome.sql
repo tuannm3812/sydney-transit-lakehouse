@@ -28,6 +28,9 @@
 -- trip update and no vehicle position mentioned the trip; it is not
 -- proof the bus did not run (docs/7_data_model.md).
 --
+-- An empty feed is treated the same way: one that dropped from many
+-- trips to none and stayed empty for minutes (stg_empty_gap, D-092).
+--
 -- A trip is not judged either when its trip-update feed was frozen
 -- (an ops.quiet_gap, D-084) at any time from outcome_lead_minutes
 -- before its start to its scheduled end. The feed answered, so the trip
@@ -195,7 +198,8 @@ vp as (
     group by all
 ),
 
--- Quiet gaps of each mode's trip-update feed (D-084), for D-085.
+-- Quiet gaps of each mode's trip-update feed (D-084), for D-085, and
+-- stretches it answered empty after carrying many trips (D-092).
 quiet as (
     select distinct c.mode, q.gap_from, q.gap_to
     from {{ source('ops', 'quiet_gap') }} q
@@ -204,6 +208,9 @@ quiet as (
         from {{ ref('stg_capture_window') }}
         where kind = 'trip_updates'
     ) c on c.feed = q.feed
+    union
+    select mode, gap_from, gap_to
+    from {{ ref('stg_empty_gap') }}
 ),
 
 judged as (
