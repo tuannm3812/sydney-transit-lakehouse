@@ -64,6 +64,17 @@ jobs:
           done
           ls -la data/gold/public
           du -sh "$replay"
+      # Until the host runs a publish that writes the daily brief
+      # (D-091), write it here from the extract just fetched.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Daily brief, if the host did not write it
+        run: |
+          if [ ! -f data/gold/public/briefs.parquet ]; then
+            pip install -q -e . "duckdb>=1.1,<3"
+            python -c "from pathlib import Path; from transit_lakehouse.gold import brief; print(brief.write(Path('data/gold/public')), 'brief rows')"
+          fi
       - name: Build the dashboard
         working-directory: dashboard
         run: |

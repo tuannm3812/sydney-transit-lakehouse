@@ -415,8 +415,9 @@ def test_publish_writes_only_the_public_tables(
     with duckdb.connect(str(db)) as con:
         rows = publish.publish(con, out)
     assert sorted(p.name for p in out.iterdir()) == sorted(
-        f"{name}.parquet" for name in publish.TABLES
+        f"{name}.parquet" for name in [*publish.TABLES, "briefs"]
     )
+    assert rows["briefs"] > 0  # the daily brief (D-091)
     assert rows["ghost_trips"] == 3
     assert rows["bunching_events"] == 3
     assert rows["quality"] > 0

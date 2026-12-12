@@ -13,6 +13,7 @@
 		// per-page section colours are retired; the pill's number and name
 		// tell the pages apart.
 		{ path: '/', name: 'Overview', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/brief', name: 'Daily brief', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/ghosts', name: 'Ghost trips', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/bunching', name: 'Bunching radar', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/replay', name: 'Map replay', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
@@ -20,7 +21,11 @@
 		{ path: '/about', name: 'About', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' }
 	];
 	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
-	$: current = chapters.find((c) => c.path === here) ?? chapters[0];
+	// A dated brief (/brief/2026-12-10) is still the Daily brief page.
+	$: current =
+		chapters.find((c) => c.path === here) ??
+		chapters.find((c) => c.path !== '/' && here.startsWith(c.path + '/')) ??
+		chapters[0];
 
 	// On a phone the tracker scrolls sideways: bring the current page's
 	// cell into view without moving the page itself.
@@ -425,6 +430,55 @@
 		margin: 0.2rem 0 0;
 		color: var(--ink-2);
 		line-height: 1.5;
+	}
+
+	/* Daily brief archive (pages/brief): one line per service day, the
+	   newest first, with its data-quality flags counted. */
+	:global(.brief-archive) {
+		max-width: 720px;
+		margin: 2.75rem 0 0;
+	}
+	:global(.archive-list) {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+	:global(.archive-list a) {
+		display: grid;
+		grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+		gap: 0.75rem;
+		align-items: baseline;
+		padding: 0.7rem 0.25rem;
+		border-bottom: 1px solid var(--line);
+		text-decoration: none;
+		color: var(--ink-2);
+	}
+	:global(.archive-list a:hover),
+	:global(.archive-list a:focus-visible) {
+		background: var(--ground);
+	}
+	:global(.archive-list .when) {
+		font-weight: 700;
+		color: var(--press);
+		font-variant-numeric: tabular-nums;
+	}
+	:global(.archive-list .what small) {
+		display: block;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	:global(.archive-list .flag) {
+		padding: 0.05rem 0.55rem;
+		border-radius: 999px;
+		background: var(--watch-ground);
+		color: var(--watch);
+		font-size: 0.8rem;
+		white-space: nowrap;
+	}
+	:global(.brief-back) {
+		margin: 1.5rem 0 0;
+		font-size: 0.9rem;
 	}
 
 	/* Page links on the overview. */
