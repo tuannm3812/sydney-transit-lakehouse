@@ -1,0 +1,18 @@
+$ dbt ls --resource-type model --select marts products quality
+09:03:53  Running with dbt=1.12.8
+09:03:53  Registered adapter: duckdb=1.11.1
+09:03:55  Found 32 models, 1 seed, 26 data tests, 17 sources, 530 macros
+transit_gold.quality.dq_arrival_position
+transit_gold.quality.dq_day_capture
+transit_gold.quality.dq_position_plausibility
+transit_gold.quality.dq_stop_arrival
+transit_gold.quality.dq_trip_left
+transit_gold.quality.dq_trip_match
+transit_gold.products.fct_bunching_event
+transit_gold.products.fct_ghost_trip
+transit_gold.marts.fct_headway
+transit_gold.marts.fct_stop_arrival
+transit_gold.marts.fct_trip_outcome
+transit_gold.products.mart_bunching_hotspot
+transit_gold.products.mart_route_honesty
+transit_gold.marts.mart_route_reliability
