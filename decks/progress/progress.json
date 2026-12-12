@@ -8,7 +8,7 @@
     "as_of": "2026-12-12",
     "as_of_label": "12 December 2026, 22:00 UTC (9 am Sydney, 13 Dec)",
     "version": "v44",
-    "repo_commit": "327eebc",
+    "repo_commit": "0356b2b",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -2304,6 +2304,12 @@
       "date": "12 Dec",
       "title": "Tools deck",
       "area": "deck"
+    },
+    {
+      "n": 100,
+      "date": "12 Dec",
+      "title": "R4-01: figures rechecked after the 11 Dec rebuild",
+      "area": "reports"
     }
   ],
   "evidence": [
