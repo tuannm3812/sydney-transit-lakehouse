@@ -1,0 +1,486 @@
+"""Build the tools deck: one slide per tool, each with a screenshot.
+
+    python3 decks/tools/build.py [--pdf]
+
+Reads tools.json, the screenshots in assets/shots/ and the captured
+terminal output in assets/terminal/, and writes output/tools-deck.html
+and, with --pdf, output/tools-deck.pdf (Playwright's Chromium).
+Edit tools.json and the assets, not this file.
+"""
+import argparse
+import base64
+import html
+import json
+import re
+import subprocess
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+A = HERE / "assets"
+KIT = HERE.parent / "lakehouse" / "assets"
+OUT = HERE / "output"
+
+# UTS palette A and the decks' status colours (see ../progress/DESIGN.md)
+C = {
+    "ink": "#1B2430", "body": "#5A6370", "hair": "#D8DEE3",
+    "card": "#F4F5F6", "ground": "#E9ECEF",
+    "done": "#2E6B66", "done_f": "#E8F2F0",
+    "pend": "#896521", "pend_f": "#F6F1E5",
+    "risk": "#B23A2E", "risk_f": "#F8EAE8",
+    "cur": "#32658A", "cur_f": "#EAF0F6",
+    "plum": "#825578", "plum_f": "#F3EDF3",
+    "slate": "#526174", "slate_f": "#EDF0F3",
+    "grey": "#9AA3AC", "grey_f": "#F1F3F5",
+}
+STATUS = {"captured": ("done", "done_f"), "preview": ("pend", "pend_f"),
+          "todo": ("grey", "grey_f")}
+MODE_INK = [("bus", "#00B5EF"), ("train", "#F6891F"), ("metro", "#168388"),
+            ("lightrail", "#EE343F"), ("ferry", "#5AB031")]
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def md(s):
+    """Escape, then **bold** and `code`."""
+    s = e(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    return re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+
+
+def b64(path, mime):
+    data = base64.b64encode(Path(path).read_bytes()).decode()
+    return f"data:{mime};base64,{data}"
+
+
+def img(path):
+    p = Path(path)
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+            ".svg": "image/svg+xml"}[p.suffix.lower()]
+    return b64(p, mime)
+
+
+LOGO_TF = img(KIT / "project" / "tfnsw" / "tfnsw-logo.png")
+LOGO_UTS = img(KIT / "brand" / "uts-logo.svg")
+MODES = {k: img(KIT / "project" / "tfnsw" / f"mode-{k}.png")
+         for k, _ in MODE_INK}
+
+
+def d_long(iso):
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+TICK = ('<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.4l2.8 2.8L10 '
+        '3.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>')
+
+
+def chip(status, words):
+    ink, fill = STATUS[status]
+    tick = TICK if status == "captured" else ""
+    return (f'<span class="chip" style="background:{C[fill]};'
+            f'color:{C[ink]}">{tick}{e(words[status])}</span>')
+
+
+def tracker(chapters, current):
+    out = []
+    for i, ch in enumerate(chapters, 1):
+        ink = C[ch["ink"]]
+        on = ch["id"] == current
+        st = (f' style="background:{C[ch["ink"] + "_f"]};color:{ink};'
+              f'--bar:{ink}"' if on else "")
+        out.append(f'<span class="ctk{" on" if on else ""}"{st}>'
+                   f'<span class="dg">{i}</span></span>')
+    return '<div class="trk">' + "".join(out) + "</div>"
+
+
+def slide(meta, chapters, chapter, title, sub, body, n, total, cls="",
+          crumb=""):
+    ch = next((c for c in chapters if c["id"] == chapter), None)
+    ink = C[ch["ink"]] if ch else C["slate"]
+    cr = f'<span class="crumb">{e(crumb)}</span>' if crumb else ""
+    return f"""
+<section class="slide {cls}" id="s{n}">
+  <header class="hd">
+    <div>
+      <div class="eyebrow" style="color:{ink}"><span class="dot"
+        style="background:{ink}"></span>{e(chapter)}{cr}</div>
+      <h2>{e(title)}</h2>
+      <p class="sub">{e(sub)}</p>
+    </div>
+    <div class="hdr">{tracker(chapters, chapter)}<div class="logos"><img
+      src="{LOGO_TF}" alt="Transport for NSW" class="tf"><img
+      src="{LOGO_UTS}" alt="UTS" class="uts"></div></div>
+  </header>
+  <div class="bd">{body}</div>
+  <footer class="ft"><b>{e(meta['project'])}</b>
+    <span>Tools deck {e(meta['version'])} · as of
+    {e(d_long(meta['as_of']))}</span><span>{n} / {total}</span></footer>
+</section>"""
+
+
+# ---------------------------------------------------------------- frames
+def terminal_html(name):
+    lines = (A / "terminal" / name).read_text().rstrip("\n").split("\n")
+    out = []
+    for ln in lines:
+        if ln.startswith("$ "):
+            out.append(f'<div class="pr"><span class="ps">$</span> '
+                       f'{e(ln[2:])}</div>')
+        elif ln[:1] in "┌│├└":
+            out.append(f'<div class="bx">{e(ln)}</div>')
+        else:
+            out.append(f"<div>{e(ln) or '&nbsp;'}</div>")
+    wide = max(len(x) for x in lines)
+    small = (" small" if wide > 96 else
+             " big" if wide <= 80 and len(lines) <= 16 else "")
+    return (f'<div class="term{small}"><div class="tbar"><i></i><i></i><i>'
+            f'</i><span>bash</span></div><div class="tbody">'
+            + "".join(out) + "</div></div>")
+
+
+def placeholder(t):
+    kind = {"browser": "Browser screenshot", "terminal": "Terminal capture",
+            "phone": "Phone screenshot", "document": "Document page"}
+    return (f'<div class="ph"><div class="phk">{e(kind[t["frame"]])} to '
+            f'capture</div><div class="phn">{e(t["capture"])}</div></div>')
+
+
+def frame(t):
+    f = t["frame"]
+    shot = t.get("shot")
+    if f == "terminal":
+        if t.get("terminal"):
+            return terminal_html(t["terminal"])
+        return ('<div class="term"><div class="tbar"><i></i><i></i><i></i>'
+                '<span>bash</span></div><div class="tbody tph">'
+                + placeholder(t) + "</div></div>")
+    if f == "phone":
+        inner = (f'<img src="{img(A / "shots" / shot)}" alt="">' if shot
+                 else placeholder(t))
+        return f'<div class="phone-wrap"><div class="phone">{inner}</div></div>'
+    if f == "document":
+        inner = (f'<img src="{img(A / "shots" / shot)}" alt="">' if shot
+                 else placeholder(t))
+        return f'<div class="doc">{inner}</div>'
+    fit = ' class="contain"' if t.get("fit") == "contain" else ""
+    inner = (f'<img src="{img(A / "shots" / shot)}"{fit} alt="">' if shot
+             else placeholder(t))
+    return (f'<div class="browser"><div class="bbar"><i></i><i></i><i></i>'
+            f'<span class="url">{e(t.get("url", ""))}</span></div>'
+            f'<div class="bview">{inner}</div></div>')
+
+
+# ---------------------------------------------------------------- slides
+def s_cover(p):
+    m = p["meta"]
+    tiles = "".join(
+        f'<div class="ctile t{i}"><div class="bbar"><i></i><i></i><i></i>'
+        f'</div><img src="{img(A / "shots" / f)}" alt=""></div>'
+        for i, f in enumerate(m["cover_shots"]))
+    lines = "".join(f'<span style="background:{ink}"></span>'
+                    for _, ink in MODE_INK)
+    return f"""
+<section class="slide cover">
+  <div class="cv-left">
+    <div class="logos big"><img src="{LOGO_UTS}" alt="UTS" class="uts">
+      <img src="{LOGO_TF}" alt="Transport for NSW" class="tf"></div>
+    <div class="cv-title">
+      <div class="eyebrow" style="color:{C['slate']}">{e(m['subject'])}
+        · Tools deck {e(m['version'])}</div>
+      <h1>{e(m['project'])}</h1>
+      <div class="h1b">{e(m['title'])}</div>
+      <p class="lede">A screenshot of every tool the project runs on, with
+      one line on what we use it for.</p>
+      <div class="modebar">{lines}</div>
+    </div>
+    <div class="who"><b>{e(m['author'])}</b><br>{e(m['org'])}<br>
+      As of {e(d_long(m['as_of']))}</div>
+  </div>
+  <div class="cv-right">{tiles}</div>
+</section>"""
+
+
+def s_contents(p, n, total, first):
+    words = p["status_words"]
+    cols, strip, k = [], [], first
+    for i, ch in enumerate(p["chapters"], 1):
+        ink = C[ch["ink"]]
+        tools = [t for t in p["tools"] if t["chapter"] == ch["id"]]
+        rows = []
+        for t in tools:
+            rows.append(f'<li><a href="#s{k}"><span>{e(t["name"])}</span>'
+                        f'<i></i><b>{k}</b></a></li>')
+            strip.append(f'<a href="#s{k}" class="sq" title="{k}" '
+                         f'style="background:{ink}"></a>')
+            k += 1
+        got = sum(t["status"] == "captured" for t in tools)
+        cols.append(
+            f'<div class="ag" style="border-color:{ink}">'
+            f'<div class="agn" style="color:{ink}">{i:02d}</div>'
+            f'<div class="agt">{e(ch["id"])}</div>'
+            f'<div class="agd">{e(ch["note"])}</div><ul>{"".join(rows)}'
+            f'</ul><div class="agf"><b style="color:{ink}">{got} of '
+            f'{len(tools)}</b>tools captured</div></div>')
+    strip.append(f'<a href="#s{total}" class="sq" title="{total}" '
+                 f'style="background:{C["grey"]}"></a>')
+    body = (f'<div class="agenda">{"".join(cols)}</div>'
+            f'<div class="agstrip">{"".join(strip)}</div>')
+    return slide(p["meta"], p["chapters"], "Overview", "Contents",
+                 "Click a line or a square to jump to its slide", body, n,
+                 total)
+
+
+def s_tool(p, t, n, total):
+    words = p["status_words"]
+    pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
+                  f"</span></li>" for x in t["points"])
+    refs = (f'<div class="kv"><div class="k">Decisions</div>'
+            f'<div class="v">{e(t["refs"])}</div></div>' if t["refs"] else "")
+    side = f"""
+<aside class="side">
+  <div class="sk">What it does here</div>
+  <ul class="pts">{pts}</ul>
+  <div class="kv"><div class="k">Where</div>
+    <div class="v mono">{e(t['where'])}</div></div>
+  {refs}
+  <div class="kv"><div class="k">Screenshot</div>
+    <div class="v">{chip(t['status'], words)}</div></div>
+</aside>"""
+    body = f'<div class="tool"><div class="stage">{frame(t)}</div>{side}</div>'
+    return slide(p["meta"], p["chapters"], t["chapter"], t["headline"],
+                 t["use"], body, n, total, crumb=t["name"])
+
+
+def s_todo(p, n, total):
+    rows = "".join(
+        f'<tr><td>{e(t["name"])}</td><td>{chip(t["status"], p["status_words"])}'
+        f'</td><td>{e(t["capture"])}</td></tr>'
+        for t in p["tools"] if t["status"] != "captured")
+    body = (f'<table class="tt"><thead><tr><th>Tool</th><th>Now</th>'
+            f'<th>What to capture</th></tr></thead><tbody>{rows}</tbody>'
+            f'</table><div class="band"><span>Never in a screenshot:</span>'
+            f' API keys, the ntfy topic, .env, account IDs, instance IDs, '
+            f'IP addresses or email addresses.</div>')
+    return slide(p["meta"], p["chapters"], "Appendix",
+                 "Screenshots still to capture",
+                 "Public pages can be captured from the Mac; consoles that "
+                 "need Mike's sign-in are his to take", body, n, total)
+
+
+CSS = """
+@font-face{font-family:GS;src:url(%(r)s) format('truetype');font-weight:400}
+@font-face{font-family:GS;src:url(%(b)s) format('truetype');font-weight:700}
+@font-face{font-family:GSC;src:url(%(c)s) format('truetype')}
+:root{--pad:14px 16px;--ink:#1B2430;--body:#5A6370;--hair:#D8DEE3;
+ --card:#F4F5F6;--ground:#E9ECEF;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--ground);margin:0;font-family:GS,"Google Sans",
+ Arial,sans-serif;color:var(--ink)}
+.slide{width:1280px;height:720px;background:#fff;margin:24px auto;
+ position:relative;overflow:hidden;display:flex;flex-direction:column;
+ padding:0 48px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+@media print{body{background:#fff}.slide{margin:0;box-shadow:none;
+ page-break-after:always;break-after:page}}
+@page{size:1280px 720px;margin:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;
+ padding-top:26px;min-height:112px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%%;display:inline-block}
+h2{font-size:30px;margin:6px 0 2px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--body);font-size:16px;max-width:820px;
+ line-height:1.35}
+.hdr{display:flex;align-items:center;gap:22px}
+.trk{display:flex;gap:4px}
+.ctk{width:26px;height:26px;border-top:2px solid var(--hair);
+ display:flex;align-items:center;justify-content:center;color:#9AA3AC;
+ font-size:12px;font-weight:700}
+.ctk.on{border-top:4px solid var(--bar)}
+.logos{display:flex;align-items:center;gap:14px}
+.logos .tf{height:30px}.logos .uts{height:26px}
+.bd{flex:1;min-height:0;padding:8px 0 10px}
+.ft{display:flex;gap:18px;border-top:1px solid var(--hair);height:34px;
+ align-items:center;font-size:11.5px;color:var(--body)}
+.ft span:last-child{margin-left:auto}
+code,.mono{font-family:GSC,monospace;font-size:.92em}
+.chip{display:inline-block;padding:2px 8px;border-radius:3px;
+ font-size:12px;font-weight:700;white-space:nowrap}
+/* tool slide */
+.tool{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:24px;height:100%%}
+.stage{min-height:0;display:flex}
+.side{border-top:3px solid var(--ink);padding-top:10px;font-size:14.5px;
+ line-height:1.4}
+.sk,.k{font-size:11.5px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--body)}
+.pts{margin:6px 0 14px;padding-left:18px}
+.pts li{margin:0 0 7px}
+.kv{border-top:1px solid var(--hair);padding:8px 0}
+.v{margin-top:3px;word-break:break-word}
+.browser,.term{flex:1;display:flex;flex-direction:column;border-radius:8px;
+ overflow:hidden;border:1px solid #C9D0D6;box-shadow:0 2px 10px
+ rgba(27,36,48,.10)}
+.bbar,.tbar{height:30px;flex:none;display:flex;align-items:center;gap:6px;
+ padding:0 12px;background:#EEF1F3;border-bottom:1px solid #D8DEE3}
+.bbar i,.tbar i{width:10px;height:10px;border-radius:50%%;background:#C3CAD1;
+ display:inline-block}
+.url{margin-left:14px;flex:1;background:#fff;border-radius:12px;
+ font-size:11.5px;color:var(--body);padding:3px 12px;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.bview{flex:1;min-height:0;overflow:hidden;background:#fff;display:flex}
+.bview img{width:100%%;height:100%%;object-fit:cover;object-position:top}
+.bview img.contain{object-fit:contain;object-position:center top}
+.term{background:#141B24;border-color:#141B24}
+.tbar{background:#222B36;border-color:#222B36;color:#8C97A3;font-size:11.5px}
+.tbar i{background:#3C4652}.tbar span{margin-left:10px}
+.tbody{flex:1;padding:14px 18px;font-family:GSC,monospace;font-size:13.5px;
+ line-height:1.5;color:#DCE3EA;white-space:pre;overflow:hidden}
+.term.small .tbody{font-size:11.6px}
+.term.big .tbody{font-size:16px;line-height:1.6;padding:20px 24px}
+.tbody .bx{line-height:1.12}
+.tbody .pr{color:#fff;margin-bottom:6px}.ps{color:#7AD151}
+.tph{display:flex;white-space:normal}
+.doc{flex:1;background:#DDE2E6;border-radius:8px;display:flex;
+ justify-content:center;overflow:hidden;padding:22px 0 0}
+.doc img{width:78%%;height:auto;align-self:flex-start;
+ box-shadow:0 2px 12px rgba(27,36,48,.25)}
+.phone-wrap{flex:1;display:flex;justify-content:center;background:var(--card);
+ border-radius:8px}
+.phone{width:236px;margin:14px 0;border:10px solid #1B2430;border-radius:30px;
+ overflow:hidden;display:flex;background:#fff}
+.phone img{width:100%%;object-fit:contain;object-position:top}
+.ph{flex:1;margin:14px;border:2px dashed #AEB7BF;border-radius:6px;
+ display:flex;flex-direction:column;justify-content:center;
+ align-items:center;text-align:center;padding:24px;background:#F7F8F9;
+ color:var(--body);font-family:GS,sans-serif}
+.term .ph{background:#1B2430;border-color:#4A5563;color:#AEB7BF}
+.phk{font-weight:700;font-size:17px;margin-bottom:8px}
+.phn{font-size:14px;max-width:420px;line-height:1.4}
+.crumb{color:var(--body);font-weight:400;letter-spacing:0;text-transform:none;
+ border-left:1px solid var(--hair);padding-left:8px;margin-left:4px}
+.tick{width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+.pts{list-style:none;padding-left:0}
+.pts li{display:flex;gap:8px}
+.pts .tk{color:#2E6B66;flex:none;margin-top:1px}
+.pts .tk .tick{width:13px;height:13px;margin:0}
+a{color:inherit;text-decoration:none}
+.agenda{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
+ flex:1;height:calc(100%% - 26px)}
+.agstrip{display:flex;gap:3px;margin-top:12px}
+.agstrip .sq{flex:1;height:14px;border-radius:2px;opacity:.85}
+.ag{border-top:5px solid;background:var(--card);padding:var(--pad);
+ display:flex;flex-direction:column}
+.agf{margin-top:auto;border-top:1px solid var(--hair);padding-top:10px;
+ font-size:13px;color:var(--body)}
+.agf b{display:block;font-size:26px;line-height:1.15}
+.agn{font-size:30px;font-weight:700;line-height:1}
+.agt{font-size:20px;font-weight:700;margin:6px 0 2px}
+.agd{font-size:13.5px;color:var(--body);min-height:40px;margin-bottom:8px}
+.ag ul{list-style:none;margin:0;padding:0}
+.ag li{border-top:1px solid var(--hair)}
+.ag li a{display:flex;align-items:baseline;gap:6px;padding:7px 0;
+ font-size:14px}
+.ag li a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
+.ag li a b{color:var(--body);font-variant-numeric:tabular-nums;
+ font-weight:400}
+/* contents */
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.cc{border-top:4px solid;background:var(--card);padding:var(--pad)}
+.ccn{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.ccn .dg{font-size:13px;border:2px solid currentColor;border-radius:50%%;
+ width:24px;height:24px;display:inline-flex;align-items:center;
+ justify-content:center}
+.ccd{color:var(--body);font-size:12.5px;margin:4px 0 10px;min-height:34px}
+.cc ul{list-style:none;margin:0;padding:0}
+.cc li{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;
+ padding:6px 0;border-top:1px solid var(--hair);align-items:center}
+.band{margin-top:10px;background:var(--card);padding:10px 16px;
+ display:flex;gap:10px;align-items:center;font-size:14px}
+.band .lg{color:var(--body);margin-left:auto}
+/* appendix table */
+.tt{width:100%%;border-collapse:collapse;font-size:12.5px}
+.tt th{text-align:left;font-size:11.5px;text-transform:uppercase;
+ letter-spacing:.06em;color:var(--body);border-bottom:2px solid var(--ink);
+ padding:5px 8px}
+.tt td{padding:3px 8px;border-bottom:1px solid var(--hair);
+ vertical-align:top}
+.tt td:first-child{font-weight:700;white-space:nowrap}
+/* cover */
+.cover{flex-direction:row;padding:0}
+.cv-left{width:560px;padding:44px 48px;display:flex;flex-direction:column;
+ justify-content:space-between}
+.logos.big .uts{height:34px}.logos.big .tf{height:40px}
+.cv-title h1{font-size:50px;line-height:1.05;margin:12px 0 6px;
+ letter-spacing:-.02em}
+.h1b{font-size:22px;color:var(--body);font-weight:700}
+.lede{font-size:17px;color:var(--body);line-height:1.45;max-width:440px}
+.modebar{display:flex;gap:6px;margin-top:14px}
+.modebar span{width:44px;height:6px;border-radius:3px}
+.who{font-size:14px;color:var(--body);line-height:1.5}
+.who b{color:var(--ink)}
+.cv-right{flex:1;background:#EEF1F3;position:relative;overflow:hidden}
+.ctile{position:absolute;width:470px;border-radius:8px;overflow:hidden;
+ background:#fff;box-shadow:0 6px 24px rgba(27,36,48,.22);
+ border:1px solid #C9D0D6}
+.ctile img{width:100%%;height:226px;object-fit:cover;object-position:top;
+ display:block}
+.ctile .bbar{height:22px}
+.t0{left:40px;top:36px}.t1{left:200px;top:178px}
+.t2{left:56px;top:320px}.t3{left:216px;top:458px}
+"""
+
+
+def build(p):
+    fonts = KIT / "fonts"
+    css = CSS % {
+        "r": b64(fonts / "GoogleSans-Regular.ttf", "font/ttf"),
+        "b": b64(fonts / "GoogleSans-Bold.ttf", "font/ttf"),
+        "c": b64(fonts / "GoogleSansCode-Regular.ttf", "font/ttf"),
+    }
+    order = [c["id"] for c in p["chapters"]]
+    tools = sorted(p["tools"], key=lambda t: order.index(t["chapter"]))
+    p = dict(p, tools=tools)
+    total = 2 + len(tools) + 1
+    slides = [s_cover(p), s_contents(p, 2, total, 3)]
+    for i, t in enumerate(tools):
+        slides.append(s_tool(p, t, 3 + i, total))
+    slides.append(s_todo(p, total, total))
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            f'<title>{e(p["meta"]["title"])}: {e(p["meta"]["project"])}'
+            f'</title><style>{css}</style></head><body>'
+            + "".join(slides) + "</body></html>")
+
+
+PDF_JS = """
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const pg = await b.newPage();
+  await pg.goto('file://' + process.argv[1], {waitUntil: 'load'});
+  await pg.pdf({path: process.argv[2], width: '1280px', height: '720px',
+                printBackground: true});
+  await b.close();
+})();
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--pdf", action="store_true")
+    a = ap.parse_args()
+    p = json.loads((HERE / "tools.json").read_text())
+    OUT.mkdir(exist_ok=True)
+    out = OUT / "tools-deck.html"
+    out.write_text(build(p))
+    print(out)
+    if a.pdf:
+        pdf = OUT / "tools-deck.pdf"
+        subprocess.run(["node", "-e", PDF_JS, str(out), str(pdf)],
+                       check=True, cwd="/tmp")
+        print(pdf)
+
+
+if __name__ == "__main__":
+    main()

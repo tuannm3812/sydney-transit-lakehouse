@@ -48,3 +48,6 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Deck HTML builds are published as artifacts, not committed
+decks/*/output/*.html
