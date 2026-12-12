@@ -82,7 +82,7 @@ from transit.trip_match
 order by service_date desc, mode_name
 ```
 
-<DataTable data={match} emptySet=pass emptyMessage="No trip-match results in this edition" rows=20 sortable=false>
+<DataTable data={match} emptySet=pass emptyMessage="No trip-match results in this edition" rows=10 sortable=false>
   <Column id=service_date title="Day" />
   <Column id=mode_name title="Mode" />
   <Column id=match_share title="Matched" fmt=pct1 />
