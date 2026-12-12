@@ -8,7 +8,7 @@
     "as_of": "2026-12-12",
     "as_of_label": "12 December 2026, 14:00 UTC (1 am Sydney, 13 Dec)",
     "version": "v43",
-    "repo_commit": "cd2cf5b",
+    "repo_commit": "dcd0c5a",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -773,7 +773,11 @@
         },
         {
           "kind": "done",
-          "text": "README rewritten for the launch; empty-feed fix merged (PR #97)"
+          "text": "README rewritten for the launch (PR #97); final report drafted (PR #99)"
+        },
+        {
+          "kind": "done",
+          "text": "Empty-feed fix deployed and 11 Dec rebuilt, false metro ghosts gone (I-45)"
         }
       ]
     }
@@ -2256,6 +2260,12 @@
       "date": "12 Dec",
       "title": "README for the launch; empty feeds not judged (D-092)",
       "area": "gold"
+    },
+    {
+      "n": 99,
+      "date": "12 Dec",
+      "title": "R4-01 final report, draft",
+      "area": "reports"
     }
   ],
   "evidence": [
@@ -2419,11 +2429,6 @@
       "what": "Restart the collector so the 304 backoff and review fixes take effect (D-067)",
       "owner": "Mike",
       "when": "When ready"
-    },
-    {
-      "what": "Deploy the empty-feed fix, then rebuild 11 Dec (D-092)",
-      "owner": "Mike",
-      "when": "Next"
     },
     {
       "what": "Alert when a feed stays empty in service hours (I-45)",
@@ -2655,7 +2660,7 @@
     {
       "version": "v43",
       "date": "12 Dec 2026",
-      "text": "Metro empty-feed incident I-45, decisions D-090 and D-092, README done, PRs to #97."
+      "text": "Metro empty-feed incident I-45 and its fix, decisions D-090 and D-092, README done, PRs to #99."
     }
   ],
   "incident_source": {
@@ -3121,7 +3126,7 @@
         },
         {
           "title": "{ops} from the platform",
-          "text": "Hosting, storage and tooling problems; all but two fixed by a change that **prevents a repeat**."
+          "text": "Hosting, storage and tooling problems; all but one fixed by a change that **prevents a repeat**."
         },
         {
           "title": "Real data finds rule bugs",
