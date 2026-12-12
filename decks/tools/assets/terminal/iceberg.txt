@@ -1,0 +1,19 @@
+$ python -m transit_lakehouse.worker status
+bronze.snapshot: 1,021,128 rows, 377 snaps
+  buses_tripupdates                  20261212T140126.786273Z_657abe644a45.pb.gz
+  buses_vehiclepos                   20261212T140130.572657Z_cc9fb4adc70b.pb.gz
+  ferries_tripupdates                20261212T140128.569700Z_81194c896b72.pb.gz
+  ferries_vehiclepos                 20261212T140123.997890Z_62025ec1bf84.pb.gz
+  lightrail_innerwest_tripupdates    20261212T140129.651270Z_b78761635d3b.pb.gz
+  lightrail_innerwest_vehiclepos     20261212T140140.742668Z_e30b79a3585a.pb.gz
+  metro_tripupdates                  20261212T140133.435188Z_a7c45c24a661.pb.gz
+  metro_vehiclepos                   20261212T140136.993697Z_c88adca76eb1.pb.gz
+  service_alerts                     20261212T140048.594774Z_a9b1ac030451.pb.gz
+  sydneytrains_tripupdates           20261212T140141.756742Z_df4e846ca66a.pb.gz
+  sydneytrains_vehiclepos            20261212T140137.996735Z_2459939e2f28.pb.gz
+silver.stop_prediction: 842,391,432 rows, 374 snaps
+silver.trip_status: 56,419,086 rows, 374 snaps
+silver.vehicle_position: 91,563,776 rows, 372 snaps
+silver.alert: 15,972 rows, 41 snaps
+silver.alert_scope: 69,849 rows, 36 snaps
+… 17 more lines: each silver table's newest file per feed
