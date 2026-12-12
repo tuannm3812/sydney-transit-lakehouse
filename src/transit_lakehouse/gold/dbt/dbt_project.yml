@@ -37,6 +37,9 @@ vars:
   # On time: no more than this early or late at a stop.
   on_time_early_s: 60
   on_time_late_s: 300
+  # A share_at_least bar with a sample_column judges only rows with at
+  # least this many in the sample, like gate.MIN_SAMPLE (D-059).
+  share_min_sample: 100
   # Bunched: observed gap below this share of the scheduled gap
   # (docs/7_data_model.md).
   bunching_ratio: 0.333
@@ -70,6 +73,9 @@ vars:
   # trips the feed carried, with at least this many, is a mass ending.
   mass_removal_share: 0.5
   mass_removal_min_trips: 50
+  # A trip-update feed empty this long next to that many trips is an
+  # outage, and the trips it overlaps are not judged (D-092).
+  empty_gap_min_minutes: 10
   # ... except at an empty readable snapshot of these modes (D-059).
   empty_feed_modes: ["train"]
   # Greater Sydney box for routes whose network spans regions.

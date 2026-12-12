@@ -15,5 +15,6 @@ models:
           arguments:
             columns: [service_date, trip_id]
   - name: stg_capture_window
+  - name: stg_empty_gap
   - name: stg_pattern_stop
   - name: stg_rt_trip_state

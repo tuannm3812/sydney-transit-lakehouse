@@ -12,6 +12,7 @@ data-bench/
 docs/reports/*
 !docs/reports/.gitkeep
 !docs/reports/analyst-eval-*.md
+!docs/reports/final-report-*.md
 !docs/reports/quota-24h.md
 # Curated evidence cited by docs/3_decisions.md; daily server output stays ignored.
 !docs/reports/quota-24h.json
