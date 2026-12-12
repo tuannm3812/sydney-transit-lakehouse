@@ -348,9 +348,9 @@ code,.mono{font-family:GSC,monospace;font-size:.92em}
  box-shadow:0 2px 12px rgba(27,36,48,.25)}
 .phone-wrap{flex:1;display:flex;justify-content:center;background:var(--card);
  border-radius:8px}
-.phone{width:250px;margin:14px 0;border:10px solid #1B2430;border-radius:30px;
+.phone{width:236px;margin:14px 0;border:10px solid #1B2430;border-radius:30px;
  overflow:hidden;display:flex;background:#fff}
-.phone img{width:100%%;object-fit:cover;object-position:top}
+.phone img{width:100%%;object-fit:contain;object-position:top}
 .ph{flex:1;margin:14px;border:2px dashed #AEB7BF;border-radius:6px;
  display:flex;flex-direction:column;justify-content:center;
  align-items:center;text-align:center;padding:24px;background:#F7F8F9;
