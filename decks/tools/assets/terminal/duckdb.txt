@@ -1,0 +1,19 @@
+$ python - <<'EOF'
+import duckdb
+con = duckdb.connect("/data/gold/transit.duckdb", read_only=True,
+                     config={"memory_limit": "100MB", "threads": 1})
+con.sql("""
+  SELECT mode, count(*) AS ghost_trips,
+         count(DISTINCT service_date) AS days
+  FROM gold.fct_ghost_trip
+  WHERE service_date BETWEEN '2026-12-05' AND '2026-12-11'
+  GROUP BY mode ORDER BY ghost_trips DESC
+""").show()
+EOF
+┌─────────┬─────────────┬───────┐
+│  mode   │ ghost_trips │ days  │
+│ varchar │    int64    │ int64 │
+├─────────┼─────────────┼───────┤
+│ bus     │         353 │     7 │
+│ train   │          50 │     7 │
+└─────────┴─────────────┴───────┘
