@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "title": "The tools in action",
+    "project": "Sydney Transport Live Lakehouse",
+    "subject": "94693 Big Data Engineering",
+    "org": "TD School, University of Technology Sydney",
+    "author": "Manh Tuan Nguyen",
+    "as_of": "2026-12-12",
+    "version": "v1",
+    "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
+  },
+  "chapters": [
+    {
+      "id": "Collect",
+      "ink": "slate",
+      "note": "Polling TfNSW and landing raw snapshots"
+    },
+    {
+      "id": "Lakehouse",
+      "ink": "done",
+      "note": "Bronze, silver and gold tables"
+    },
+    {
+      "id": "Products",
+      "ink": "pend",
+      "note": "The public dashboard and its maps"
+    },
+    {
+      "id": "Engineering",
+      "ink": "cur",
+      "note": "Code, CI, docs and reports"
+    },
+    {
+      "id": "Agents",
+      "ink": "plum",
+      "note": "Who writes and who reviews"
+    }
+  ],
+  "status_words": {
+    "captured": "Captured",
+    "preview": "Interim",
+    "todo": "To capture"
+  },
+  "tools": [
+    {
+      "id": "tfnsw",
+      "chapter": "Collect",
+      "name": "TfNSW Open Data Hub",
+      "use": "The source: GTFS-realtime feeds and the static timetable for every Sydney mode.",
+      "points": [
+        "**12 feed paths** polled at MAX_RPS 1",
+        "Daily quota of **60,000 calls**, reset at midnight AEST",
+        "API key lives in `.env` on the host only"
+      ],
+      "where": "opendata.transport.nsw.gov.au",
+      "refs": "D-013, D-019, D-025",
+      "frame": "browser",
+      "url": "opendata.transport.nsw.gov.au/data/dataset/public-transport-realtime-vehicle-positions",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: this dataset page in his own browser, signed out (the site blocks headless browsers)"
+    },
+    {
+      "id": "collector",
+      "chapter": "Collect",
+      "name": "Python collector",
+      "use": "Polls every feed on its own cadence and writes each snapshot and every attempt to the manifest.",
+      "points": [
+        "**--check-config** proves the cadence fits the quota before deploy",
+        "Every poll attempt is recorded, failures included (D-007)",
+        "Snapshots are gzipped on landing (D-017)"
+      ],
+      "where": "src/transit_lakehouse/collector/",
+      "refs": "D-007, D-017",
+      "frame": "terminal",
+      "terminal": "collector.txt",
+      "status": "captured",
+      "capture": "Run in the cloud session on 12 Dec 2026 with a dummy key"
+    },
+    {
+      "id": "ec2",
+      "chapter": "Collect",
+      "name": "AWS EC2",
+      "use": "The always-on Sydney host that runs the collector, worker and nightly gold build in Docker Compose.",
+      "points": [
+        "**Sydney region** (ap-southeast-2), on Free plan credits",
+        "Collector, worker, checks and gold share one box",
+        "Read-only SSH for checks; deploys need Mike's go-ahead"
+      ],
+      "where": "AWS console, ap-southeast-2",
+      "refs": "D-015, D-023",
+      "frame": "browser",
+      "url": "console.aws.amazon.com/ec2",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: EC2 instances list; crop out the account ID, instance IDs and IP addresses"
+    },
+    {
+      "id": "s3",
+      "chapter": "Collect",
+      "name": "Amazon S3",
+      "use": "Keeps every raw hour off the host disk, and holds the public copy the dashboard build reads.",
+      "points": [
+        "**Hourly offload**, one tar per feed-hour, read back before done",
+        "Raw hours move to **Glacier Instant Retrieval** after 30 days",
+        "Backfill and hand-checks replay hours from here"
+      ],
+      "where": "AWS console, S3",
+      "refs": "D-026, D-040, D-086",
+      "frame": "browser",
+      "url": "console.aws.amazon.com/s3",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: the raw bucket's hour folders; crop out the account ID"
+    },
+    {
+      "id": "ntfy",
+      "chapter": "Collect",
+      "name": "ntfy push alerts",
+      "use": "Sends a phone alert when a feed goes silent or the disk fills, from a 5-minute cron check.",
+      "points": [
+        "**checks watch** runs every 5 minutes",
+        "Alerts only **when the problem set changes**, reminder every 3 h",
+        "The topic name is a secret and stays off the slide"
+      ],
+      "where": "ntfy app on Mike's phone",
+      "refs": "D-034",
+      "frame": "phone",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: a phone screenshot of a past alert with the topic name hidden"
+    },
+    {
+      "id": "compose",
+      "chapter": "Lakehouse",
+      "name": "Docker Compose",
+      "use": "One file defines every service on the host, with profiles for the worker, gold build and benchmark.",
+      "points": [
+        "**8 services**, started by profile",
+        "The benchmark profile only runs on the benchmark box",
+        "CI builds the image on every pull request"
+      ],
+      "where": "docker-compose.yml",
+      "refs": "D-014, D-023",
+      "frame": "terminal",
+      "terminal": "compose.txt",
+      "status": "captured",
+      "capture": "Run in the cloud session on 12 Dec 2026"
+    },
+    {
+      "id": "iceberg",
+      "chapter": "Lakehouse",
+      "name": "Apache Iceberg (PyIceberg)",
+      "use": "The light worker commits bronze and silver tables to Iceberg once a minute, with a SQLite catalog.",
+      "points": [
+        "**Watermarked** reads of new raw files",
+        "Small files compacted by closed hour (D-032)",
+        "14 days of the large silver tables kept on the host (D-090)"
+      ],
+      "where": "src/transit_lakehouse/worker/",
+      "refs": "D-027, D-032, D-090",
+      "frame": "terminal",
+      "terminal": null,
+      "status": "todo",
+      "capture": "Server, read-only SSH: list the Iceberg tables and one table's snapshot count"
+    },
+    {
+      "id": "dbt",
+      "chapter": "Lakehouse",
+      "name": "dbt",
+      "use": "Builds the gold marts and products from silver, and records every data test in gold.dq_results.",
+      "points": [
+        "**32 models and 26 data tests**",
+        "Staging, marts, products and quality layers",
+        "Runs nightly on the host, capped at 900 MiB"
+      ],
+      "where": "src/transit_lakehouse/gold/dbt/",
+      "refs": "D-035, D-057",
+      "frame": "terminal",
+      "terminal": "dbt.txt",
+      "status": "captured",
+      "capture": "Run in the cloud session on 12 Dec 2026"
+    },
+    {
+      "id": "duckdb",
+      "chapter": "Lakehouse",
+      "name": "DuckDB",
+      "use": "The query engine for gold: dbt builds into it, the dashboard reads it, and the analyst asks it questions.",
+      "points": [
+        "Views over **live Parquet files** listed by PyIceberg",
+        "The dashboard runs DuckDB in the browser (wasm)",
+        "The analyst's SQL runs locked down, read only"
+      ],
+      "where": "data/gold/transit.duckdb",
+      "refs": "D-035, D-089",
+      "frame": "terminal",
+      "terminal": null,
+      "status": "todo",
+      "capture": "Server or a current gold file: a read-only DuckDB query, e.g. ghost trips by mode (the Mac only has a 22-23 Nov extract)"
+    },
+    {
+      "id": "spark",
+      "chapter": "Lakehouse",
+      "name": "Redpanda and Spark",
+      "use": "The streaming path, run once as a benchmark on the same S3 hours as the light worker.",
+      "points": [
+        "**672 of 672** table-hours identical to the worker",
+        "Spark halved latency but needed **about 6x the memory**",
+        "Kept as a benchmark; the light worker stays (D-083)"
+      ],
+      "where": "docs/13_spark_benchmark.md",
+      "refs": "D-041, D-062, D-083",
+      "frame": "browser",
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/spark-benchmark-20261207.md",
+      "shot": "bench-report.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the benchmark report on GitHub, 12 Dec 2026"
+    },
+    {
+      "id": "evidence",
+      "chapter": "Products",
+      "name": "Evidence dashboard",
+      "use": "The public read-only site: static pages generated from SQL over the gold DuckDB.",
+      "points": [
+        "**Ghost trips first**, then bunching, replay and quality",
+        "Rebuilt nightly from the published gold extract",
+        "Live at sydney-transit-lakehouse.pages.dev"
+      ],
+      "where": "dashboard/",
+      "refs": "D-044",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev",
+      "shot": "dashboard-home.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "ghosts",
+      "chapter": "Products",
+      "name": "Ghost trip tracker",
+      "use": "Which timetabled trips never showed up in the live feed, by route and by day.",
+      "points": [
+        "A ghost is a **judged trip never seen** or lost early",
+        "Hand-checked against raw snapshots: 20 of 20 (R3-02)",
+        "Only operators with realtime that day are judged"
+      ],
+      "where": "dashboard/pages/ghosts.md",
+      "refs": "D-038, D-045, D-046",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev/ghosts",
+      "shot": "dashboard-ghosts.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "bunching",
+      "chapter": "Products",
+      "name": "Bunching radar",
+      "use": "Where and when buses arrive in pairs, from headways at every stop.",
+      "points": [
+        "Overtakes and same-second ties **count as bunching**",
+        "Hotspots by route, stop and hour",
+        "Map tiles from Stadia Maps' free tier (D-074)"
+      ],
+      "where": "dashboard/pages/bunching.md",
+      "refs": "D-045, D-051, D-074",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev/bunching",
+      "shot": "dashboard-bunching.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "replay",
+      "chapter": "Products",
+      "name": "Map replay",
+      "use": "Replays vehicle positions over a chosen hour, so a ghost or a bunch can be seen on the map.",
+      "points": [
+        "Positions **sampled every 30 s**, motion interpolated",
+        "Mode colours follow TfNSW",
+        "Larger dots mark vehicles in a detected bunch"
+      ],
+      "where": "dashboard/pages/replay.md",
+      "refs": "D-045, D-074",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev/replay",
+      "shot": "dashboard-replay.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "brief",
+      "chapter": "Products",
+      "name": "Daily brief",
+      "use": "A templated text summary of each day's network, written from the gold publish.",
+      "points": [
+        "One page a day with an **archive**",
+        "Text is templated, not generated",
+        "Not on main yet: shown once its pull request merges"
+      ],
+      "where": "dashboard/pages/brief",
+      "refs": "D-091 (open PR)",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev/brief",
+      "shot": null,
+      "status": "todo",
+      "capture": "Live /brief page once the daily brief pull request is merged and deployed (today the site falls back to the home page)"
+    },
+    {
+      "id": "pages",
+      "chapter": "Products",
+      "name": "Cloudflare Pages",
+      "use": "Hosts the dashboard on the free plan; a GitHub Actions workflow builds and deploys it nightly.",
+      "points": [
+        "**Free plan**, 25 MB per-file limit",
+        "DuckDB wasm served from jsDelivr to fit that limit",
+        "Deploy runs at 13:00 Sydney"
+      ],
+      "where": "Cloudflare dashboard, Workers and Pages",
+      "refs": "D-086",
+      "frame": "browser",
+      "url": "dash.cloudflare.com",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: the project's deployments list; crop out the account ID and email"
+    },
+    {
+      "id": "github",
+      "chapter": "Engineering",
+      "name": "GitHub",
+      "use": "The repo, every pull request and the decision log; each result lands through a reviewed PR.",
+      "points": [
+        "**Public repo**, one PR per change",
+        "Decisions as dated D-NNN rows, incidents as I-NN",
+        "Decks and reports versioned beside the code"
+      ],
+      "where": "github.com/tuannm3812/sydney-transit-lakehouse",
+      "refs": "",
+      "frame": "browser",
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse",
+      "shot": "github-repo.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "actions",
+      "chapter": "Engineering",
+      "name": "GitHub Actions",
+      "use": "CI on every pull request, and the nightly dashboard build and deploy.",
+      "points": [
+        "**ci.yml**: ruff, pytest, check-config, Docker build",
+        "**dashboard-deploy.yml**: build and publish the site",
+        "Deploy is switched by DASHBOARD_DEPLOY"
+      ],
+      "where": ".github/workflows/",
+      "refs": "D-086",
+      "frame": "browser",
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse/actions",
+      "shot": "github-actions.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser, 12 Dec 2026"
+    },
+    {
+      "id": "pytest",
+      "chapter": "Engineering",
+      "name": "ruff and pytest",
+      "use": "Lint and format at 79 columns, and the test suite that builds protobufs in code.",
+      "points": [
+        "Raw snapshots are **never committed**, not even samples",
+        "**345 tests** pass at 964834b, same commands as CI",
+        "A new column without a description fails a test"
+      ],
+      "where": "tests/",
+      "refs": "",
+      "frame": "terminal",
+      "terminal": "checks.txt",
+      "status": "captured",
+      "capture": "Run in the cloud session on 12 Dec 2026"
+    },
+    {
+      "id": "reports",
+      "chapter": "Engineering",
+      "name": "Phase reports",
+      "use": "Every gate result is a numbered report rendered to PDF from Markdown in the repo.",
+      "points": [
+        "**R0-02 to R3-02**: one report per gate",
+        "Same template and status strip for every report",
+        "python -m transit_lakehouse.reports"
+      ],
+      "where": "docs/reports/",
+      "refs": "",
+      "frame": "document",
+      "shot": "report-r3-02.jpg",
+      "status": "captured",
+      "capture": "R3-02 rendered in the cloud session on 12 Dec 2026"
+    },
+    {
+      "id": "claude",
+      "chapter": "Agents",
+      "name": "Claude Code",
+      "use": "Writes the code, runs the checks and opens the pull requests, one thread per piece of work.",
+      "points": [
+        "**Parallel threads**, one branch each",
+        "Cloud sessions, plus Remote Control on the Mac",
+        "Mike approves every deploy and merge"
+      ],
+      "where": "claude.ai project",
+      "refs": "",
+      "frame": "browser",
+      "url": "claude.ai/code",
+      "shot": null,
+      "status": "todo",
+      "capture": "Mike: the project's thread list"
+    },
+    {
+      "id": "codex",
+      "chapter": "Agents",
+      "name": "Codex CLI",
+      "use": "A second agent reviews each large change read-only; every finding is recorded with what happened to it.",
+      "points": [
+        "Runs **read-only** on the Mac",
+        "Findings table: severity, check, status",
+        "Fixes land as dated decisions"
+      ],
+      "where": "docs/reviews/",
+      "refs": "D-022, D-065, D-067",
+      "frame": "browser",
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reviews/2026-12-11-codex-review.md",
+      "shot": "review-codex.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the 11 Dec review record on GitHub. Still wanted: Codex CLI running in the terminal"
+    },
+    {
+      "id": "antigravity",
+      "chapter": "Agents",
+      "name": "Google Antigravity",
+      "use": "The fallback reviewer when Codex is out of usage, run in plan mode with a sandbox.",
+      "points": [
+        "**scripts/agents/antigravity_review.sh**",
+        "Writes a dated review file under docs/reviews/",
+        "Found the trip-judging fixes in D-048"
+      ],
+      "where": "docs/reviews/",
+      "refs": "D-048",
+      "frame": "browser",
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reviews/2026-11-28-antigravity-review.md",
+      "shot": "review-antigravity.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the 28 Nov review record on GitHub. Still wanted: the Antigravity window"
+    }
+  ]
+}
