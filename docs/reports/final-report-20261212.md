@@ -7,8 +7,8 @@ status: Draft
 verdict: Info
 date: 2026-12-12
 window: collector live from 17 Nov 2026; product figures for service days 30 Nov to 10 Dec 2026 (Sydney)
-commit: cd2cf5b (main at writing); 506e29f (gold build behind the public extract)
-environment: AWS EC2 t3.small in ap-southeast-2 (Sydney), Docker Compose (D-015, D-016); public extract published 12 Dec 09:08 UTC and read with DuckDB on Mike's Mac
+commit: cd2cf5b (gold build of 11 Dec and the 14:38 extract); 506e29f (gold build of the earlier days)
+environment: AWS EC2 t3.small in ap-southeast-2 (Sydney), Docker Compose (D-015, D-016); public extracts published 12 Dec 09:08 UTC and, after the 11 Dec rebuild on D-092, 14:38 UTC, read with DuckDB on Mike's Mac
 decisions: D-002, D-023, D-026, D-037, D-038, D-045, D-046, D-057, D-058, D-064, D-083, D-085, D-086, D-087, D-089, D-090, D-092
 evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports in docs/reports/; the public extract in object storage (public/, queries in the Appendix); docs/3_decisions.md; docs/10_incidents.md
 ---
@@ -38,7 +38,7 @@ gold | Gold marts | dbt on DuckDB, one service day a night
 check | Public extract | dashboard and analyst read only this
 ```
 
-The product figures come from the public extract published on 12 Dec 09:08 UTC, built by the gold image at 506e29f. They cover service days 30 Nov to 10 Dec 2026, the 11 days in a row that the live quality gate judged green. 29 Nov is left out because metro capture was red that day, and 11 Dec because the metro feeds went empty that evening (I-45). The queries are in the Appendix.
+The product figures come from the public extract published on 12 Dec 09:08 UTC, built by the gold image at 506e29f, and were checked again on the 14:38 UTC extract published after 11 Dec was rebuilt at cd2cf5b: every figure for 30 Nov to 10 Dec was unchanged. They cover service days 30 Nov to 10 Dec 2026, the 11 days in a row that the live quality gate judged green. 29 Nov is left out because metro capture was red that day, and 11 Dec because the metro feeds went empty that evening (I-45). The queries are in the Appendix.
 
 Out of scope for this draft: the cost of running the host, which waits for the AWS bill (the credits pay for it until early March 2027), and the long-term host decision (D-015), which is due by the end of January 2027.
 
@@ -94,6 +94,8 @@ At 506e29f, public extract, service days 30 Nov to 10 Dec.
 | 350 | Transdev John Holland Buses | 28 | 2,509 | 1.1% |
 | 26T1 | Near or Far Bus and Coach | 23 | 326 | 7.1% |
 
+With 11 Dec added after its rebuild on D-092, 12 days give 633 ghost trips of 539,321 judged (0.12%); 22 of that day's 92 are one charter route, 62SC, missing all day, which needs a hand-check before it is read as real. Metro on 11 Dec is judged only until the feed went empty at 18:07 Sydney.
+
 The 541 are 93 missing trips with high confidence, 10 missing with low confidence and 438 vanished trips with medium confidence (D-045). Several of the top bus routes are school and charter runs (route codes ending in T1 or F3).
 
 ### Bunching
@@ -147,7 +149,7 @@ The command-line analyst (D-089) answers questions with SQL over the same public
 
 - **A small always-on worker is enough for a city's realtime feeds.** It fits in about 900 MB, keeps p95 fetch-to-row under 27 s, and replays a day in 47 minutes. Spark built identical tables with lower latency, but needed about six times the memory (R1-04, D-083).
 - **Ghost trips are about one in a thousand judged trips,** and four in five of them are trips that left the feed early rather than never appearing (section 3.3).
-- **The top ghost line needs a second look before it is quoted.** The Blue Mountains intercity line (62 of 780) is from the same operator whose Central Coast trains caused D-085's stale-listing rule, and route 2451 (9 ghosts of 9 judged trips) looks like a matching gap rather than real ghosts.
+- **The top ghost line needs a second look before it is quoted.** The Blue Mountains intercity line (62 of 780) is from the same operator whose Central Coast trains caused D-085's stale-listing rule, and routes 2451 and S908 each have one 06:40 trip flagged vanished on every weekday (10 of 10 with 11 Dec), which looks like a feed or timetable quirk rather than real ghosts.
 - **Bunching is an afternoon problem.** The weekday bus share rises from 2.8% at 7 am to 4.8 to 4.9% from 4 to 7 pm, and one route, 333, accounts for 8% of all bus bunching events (section 3.4).
 - **Most hard work went into telling a feed fault from a missing bus.** Of the decisions taken, the rules for frozen, empty and briefly failing feeds (D-081, D-084, D-085, D-092) each removed hundreds of false ghosts that the quality bars alone did not catch (section 3.5).
 
@@ -156,15 +158,14 @@ The command-line analyst (D-089) answers questions with SQL over the same public
 - **Never seen is not proof that a trip did not run.** A vehicle can run without realtime tracking; the dashboard says "timetable honesty" for this reason.
 - **The figures cover 11 days in late spring,** with no public holidays and no school holidays. They are not a seasonal average.
 - **About 18% of scheduled trips were not judged,** mostly trips of operators or times without realtime coverage. Ghost shares are over judged trips only.
-- **The bunching by-hour table is not cut to the 11 days.** It holds the whole publish window, 29 Nov to 11 Dec, and its ferry headways differ from the per-route table (5,956 against 7,285). The reason is not yet traced.
+- **The bunching by-hour table is not cut to the 11 days.** It holds the whole publish window, 29 Nov to 11 Dec, and its ferry headways differ from the per-route table (5,956 against 7,285), probably because it is built from the hot-spot table, which keeps only stop-hours with 3 or more headways.
 - **Train timetable agreement is measured on 0 to 14 arrivals a day,** as the train feed sends delays and not times (D-059, D-080), so the quality bar is only a warning for trains.
 - **At ten times the load, gold breaks first.** The nightly build of one service day already runs close to its 900 MB cap on the 2 GB host (R2-02), and the worker uses one core. More feeds or a bigger city would need a bigger host or gold built in parts, before any streaming engine (R1-04).
 - **The analyst eval questions were tuned against,** so 30 of 30 overstates what a fresh question set would score.
 
 ## Next steps
 
-- **Deploy D-092 and rebuild 11 Dec** on the collector (needs Mike's approval naming the host and commit), then re-run these figures to include 11 Dec.
-- **Hand-check the Blue Mountains and route 2451 ghosts** against raw snapshots before either is quoted in public.
+- **Hand-check the Blue Mountains line, 62SC on 11 Dec, and the 06:40 trips of 2451 and S908** against raw snapshots before any is quoted in public.
 - **Add a watch alert for a feed stuck at zero trips** during service hours (I-45).
 - **Decks, poster and demo video** quote this report once Mike marks it Final (docs/15_phase4.md).
 - **Decide the long-term host** before the AWS credits end in early March 2027 (D-015).
