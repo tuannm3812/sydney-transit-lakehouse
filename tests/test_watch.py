@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from transit_lakehouse.checks.watch import decide, find_problems
+from transit_lakehouse.checks.watch import Problem, decide, find_problems
 from transit_lakehouse.collector.config import Feed
 
 NOW = datetime(2026, 11, 20, 14, 40, tzinfo=UTC)
@@ -86,8 +86,6 @@ def test_low_disk(tmp_path: Path) -> None:
 
 def test_alert_only_on_change_then_remind_then_recover() -> None:
     remind = timedelta(hours=3)
-    from transit_lakehouse.checks.watch import Problem
-
     down = [Problem("silent:a", "a silent: last success 14:26 UTC")]
     msg, state = decide({}, down, NOW, remind)
     assert msg and msg.startswith("NEW: a silent")
@@ -99,3 +97,166 @@ def test_alert_only_on_change_then_remind_then_recover() -> None:
     assert msg and "RECOVERED: a silent" in msg
     assert "healthy again" in msg
     assert state["open"] == {}
+
+
+# 11 Dec 2026 (I-45): the metro feeds went empty at 07:07:33 UTC, 18:07
+# Sydney. Polls kept succeeding.
+EMPTIED = datetime(2026, 12, 11, 7, 7, 33, tzinfo=UTC)
+METRO = "metro_tripupdates"
+
+
+def _metro(kind: str = "trip_updates") -> Feed:
+    return Feed(
+        name=METRO,
+        kind=kind,
+        url="https://api.example.test/v2/gtfs/realtime/metro",
+        interval_s=60,
+    )
+
+
+def _count_polls(
+    tmp: Path, start: datetime, end: datetime, count: int | None, **extra
+) -> None:
+    """One successful poll a minute, start <= t < end."""
+    ts = start
+    while ts < end:
+        path = (
+            tmp
+            / "manifest"
+            / f"feed={METRO}"
+            / f"date={ts:%Y-%m-%d}"
+            / f"hour={ts:%H}.jsonl"
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rec = {
+            "fetched_at": ts.isoformat(),
+            "status": 200,
+            "outcome": "new",
+            "entity_count": count,
+            **extra,
+        }
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        ts += timedelta(minutes=1)
+
+
+def _at(tmp: Path, now: datetime, feed: Feed | None = None, was=()):
+    return find_problems(
+        tmp,
+        [feed or _metro()],
+        now,
+        10,
+        free_bytes=lambda _: 50 * GB,
+        already_open=was,
+    )
+
+
+def test_metro_going_empty_is_reported_after_15_minutes(
+    tmp_path: Path,
+) -> None:
+    _count_polls(tmp_path, EMPTIED - timedelta(hours=1), EMPTIED, 82)
+    _count_polls(tmp_path, EMPTIED, EMPTIED + timedelta(minutes=40), 0)
+    assert _at(tmp_path, EMPTIED + timedelta(minutes=14)) == []
+    (p,) = _at(tmp_path, EMPTIED + timedelta(minutes=15))
+    assert p.key == f"empty:{METRO}"
+    assert "since 11 Dec 07:07 UTC" in p.text
+
+
+def test_one_trip_ends_an_empty_run(tmp_path: Path) -> None:
+    mid = EMPTIED + timedelta(minutes=20)
+    end = mid + timedelta(minutes=11)
+    _count_polls(tmp_path, EMPTIED, mid, 0)
+    _count_polls(tmp_path, mid, mid + timedelta(minutes=1), 1)
+    _count_polls(tmp_path, mid + timedelta(minutes=1), end, 0)
+    assert _at(tmp_path, end) == []
+
+
+def test_failed_polls_do_not_end_an_empty_run(tmp_path: Path) -> None:
+    mid = EMPTIED + timedelta(minutes=10)
+    _count_polls(tmp_path, EMPTIED, mid, 0)
+    _count_polls(
+        tmp_path,
+        mid,
+        mid + timedelta(minutes=2),
+        None,
+        status=502,
+        outcome="http_error",
+    )
+    _count_polls(
+        tmp_path, mid + timedelta(minutes=2), mid + timedelta(minutes=8), 0
+    )
+    assert len(_at(tmp_path, mid + timedelta(minutes=8))) == 1
+
+
+def test_unparsed_snapshots_are_not_empty(tmp_path: Path) -> None:
+    end = EMPTIED + timedelta(minutes=30)
+    _count_polls(tmp_path, EMPTIED, end, None)
+    assert _at(tmp_path, end) == []
+
+
+def test_only_trip_and_vehicle_feeds_can_be_empty(tmp_path: Path) -> None:
+    # No service alerts is good news, not a fault.
+    end = EMPTIED + timedelta(minutes=30)
+    _count_polls(tmp_path, EMPTIED, end, 0)
+    assert _at(tmp_path, end, _metro("service_alerts")) == []
+    assert len(_at(tmp_path, end, _metro("vehicle_positions"))) == 1
+
+
+def test_empty_overnight_is_normal_until_service_starts(
+    tmp_path: Path,
+) -> None:
+    # 07:00 Sydney is 20:00 UTC in daylight saving time.
+    opens = datetime(2026, 12, 11, 20, 0, tzinfo=UTC)
+    _count_polls(
+        tmp_path, opens - timedelta(hours=4), opens + timedelta(minutes=1), 0
+    )
+    assert _at(tmp_path, opens - timedelta(seconds=1)) == []
+    assert len(_at(tmp_path, opens + timedelta(seconds=1))) == 1
+
+
+def test_service_hours_follow_daylight_saving(tmp_path: Path) -> None:
+    # In winter 07:00 Sydney is 21:00 UTC.
+    opens = datetime(2026, 7, 10, 21, 0, tzinfo=UTC)
+    _count_polls(
+        tmp_path, opens - timedelta(hours=2), opens + timedelta(minutes=1), 0
+    )
+    assert _at(tmp_path, opens - timedelta(seconds=1)) == []
+    assert len(_at(tmp_path, opens + timedelta(seconds=1))) == 1
+
+
+def test_open_empty_feed_stays_open_overnight_without_reminders(
+    tmp_path: Path,
+) -> None:
+    closes = datetime(2026, 12, 11, 11, 0, tzinfo=UTC)  # 22:00 Sydney
+    night = closes + timedelta(hours=4)
+    _count_polls(tmp_path, EMPTIED, night, 0)
+    (p,) = _at(tmp_path, closes - timedelta(minutes=5))
+    remind = timedelta(hours=3)
+    msg, state = decide({}, [p], closes - timedelta(minutes=5), remind)
+    assert msg and msg.startswith("NEW")
+
+    later = _at(tmp_path, night, was=state["open"])
+    assert [x.key for x in later] == [p.key]
+    msg, state = decide(state, later, night, remind)
+    assert msg is None  # no false recovery, no 2 am reminder
+
+    back = night + timedelta(minutes=1)
+    _count_polls(tmp_path, night, back, 40)
+    msg, state = decide(
+        state, _at(tmp_path, back, was=state["open"]), back, remind
+    )
+    assert msg and f"RECOVERED: {METRO} empty" in msg
+
+
+def test_empty_feed_that_goes_silent_has_not_recovered(
+    tmp_path: Path,
+) -> None:
+    end = EMPTIED + timedelta(minutes=30)
+    _count_polls(tmp_path, EMPTIED, end, 0)
+    (p,) = _at(tmp_path, end)
+    _, state = decide({}, [p], end, timedelta(hours=3))
+    later = end + timedelta(minutes=20)
+    now_open = _at(tmp_path, later, was=state["open"])
+    assert {x.key for x in now_open} == {f"empty:{METRO}", f"silent:{METRO}"}
+    msg, _ = decide(state, now_open, later, timedelta(hours=3))
+    assert msg and "NEW" in msg and "RECOVERED" not in msg

@@ -56,14 +56,17 @@ def _hours(start: datetime, end: datetime) -> Iterator[datetime]:
 
 
 def read_polls(
-    data_dir: Path, start: datetime, end: datetime
+    data_dir: Path, start: datetime, end: datetime, only: str | None = None
 ) -> dict[str, list[Poll]]:
-    """Return polls per feed with ``start <= fetched_at < end``."""
+    """Return polls per feed with ``start <= fetched_at < end``.
+
+    ``only`` reads a single feed, for a long window that needs no other.
+    """
     root = data_dir / "manifest"
     out: dict[str, list[Poll]] = {}
     if not root.exists():
         return out
-    for feed_dir in sorted(root.glob("feed=*")):
+    for feed_dir in sorted(root.glob(f"feed={only or '*'}")):
         feed = feed_dir.name.removeprefix("feed=")
         polls: list[Poll] = []
         for hour in _hours(start.astimezone(UTC), end.astimezone(UTC)):
