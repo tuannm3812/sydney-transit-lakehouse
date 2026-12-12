@@ -1445,7 +1445,7 @@ def s_dictionary(p, inc):
             f'<ul class="ticks">{pts}</ul></div>')
 
 
-def s_decisions(p, inc, per=33):
+def s_decisions(p, inc, per=30):
     out = []
     ds = p["decisions"]
     for chunk in balanced(ds, per):

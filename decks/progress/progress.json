@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-12",
-    "as_of_label": "12 December 2026, 14:00 UTC (1 am Sydney, 13 Dec)",
-    "version": "v43",
-    "repo_commit": "dcd0c5a",
+    "as_of_label": "12 December 2026, 22:00 UTC (9 am Sydney, 13 Dec)",
+    "version": "v44",
+    "repo_commit": "327eebc",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -778,6 +778,14 @@
         {
           "kind": "done",
           "text": "Empty-feed fix deployed and 11 Dec rebuilt, false metro ghosts gone (I-45)"
+        },
+        {
+          "kind": "done",
+          "text": "Daily brief page merged (PR #96, D-091); tools deck added (PR #98)"
+        },
+        {
+          "kind": "decision",
+          "text": "Live watch alerts when a feed stays empty in service hours (D-093)"
         }
       ]
     }
@@ -1684,9 +1692,21 @@
       "state": "active"
     },
     {
+      "id": "D-091",
+      "date": "12 Dec",
+      "text": "Dashboard gets a daily brief page, written from templates",
+      "state": "active"
+    },
+    {
       "id": "D-092",
       "date": "12 Dec",
       "text": "Trips during an empty feed are not judged (I-45)",
+      "state": "active"
+    },
+    {
+      "id": "D-093",
+      "date": "12 Dec",
+      "text": "Watch alerts when a feed stays empty in service hours",
       "state": "active"
     }
   ],
@@ -2266,6 +2286,24 @@
       "date": "12 Dec",
       "title": "R4-01 final report, draft",
       "area": "reports"
+    },
+    {
+      "n": 101,
+      "date": "12 Dec",
+      "title": "Progress deck v43: to 12 Dec, I-45",
+      "area": "deck"
+    },
+    {
+      "n": 96,
+      "date": "12 Dec",
+      "title": "Daily brief page (D-091)",
+      "area": "dashboard"
+    },
+    {
+      "n": 98,
+      "date": "12 Dec",
+      "title": "Tools deck",
+      "area": "deck"
     }
   ],
   "evidence": [
@@ -2431,9 +2469,9 @@
       "when": "When ready"
     },
     {
-      "what": "Alert when a feed stays empty in service hours (I-45)",
-      "owner": "Build",
-      "when": "Next"
+      "what": "Deploy the empty-feed alert (D-093, I-45)",
+      "owner": "Mike",
+      "when": "When ready"
     },
     {
       "what": "Re-decide the long-term host before AWS credits run out",
@@ -2661,6 +2699,11 @@
       "version": "v43",
       "date": "12 Dec 2026",
       "text": "Metro empty-feed incident I-45 and its fix, decisions D-090 and D-092, README done, PRs to #99."
+    },
+    {
+      "version": "v44",
+      "date": "12 Dec 2026",
+      "text": "Empty-feed alert built (D-093), daily brief page (D-091), tools deck, PRs to #101."
     }
   ],
   "incident_source": {
