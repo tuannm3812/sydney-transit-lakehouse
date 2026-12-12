@@ -159,7 +159,12 @@ def db(tmp_path_factory):
     catalog = open_catalog(data_dir, env={})
     run_timetable(data_dir, catalog)
     run_once(data_dir, catalog, [TU_FEED])
-    build(data_dir, None, {"outcome_grace_minutes": 20}, None)
+    build(
+        data_dir,
+        None,
+        {"outcome_grace_minutes": 20, "share_min_sample": 0},
+        None,
+    )
     db = gold_paths(data_dir)["db"]
     # 5 of C1's 12 arrivals are capped, which the before-exit quality
     # test rightly flags, and X1's wrong join fails timetable agreement

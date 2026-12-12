@@ -917,3 +917,25 @@ def test_configured_modes_read_the_trip_update_feeds(tmp_path: Path) -> None:
     assert gate.configured_modes(None) == []
     with pytest.raises(FileNotFoundError):
         gate.configured_modes(tmp_path / "missing.toml")
+
+
+def test_dbt_share_sample_matches_the_gate() -> None:
+    # The dbt bar skips small samples exactly where the gate warns
+    # instead of judging, so a 4-arrival train day fails neither.
+    import yaml
+
+    from transit_lakehouse.gold.__main__ import PROJECT_DIR
+
+    project = yaml.safe_load((PROJECT_DIR / "dbt_project.yml").read_text())
+    assert project["vars"]["share_min_sample"] == gate.MIN_SAMPLE
+    schema = yaml.safe_load(gate.QUALITY_SCHEMA.read_text())
+    samples = {
+        (m["name"], c["name"]): t["share_at_least"]["arguments"].get(
+            "sample_column"
+        )
+        for m in schema["models"]
+        for c in m["columns"]
+        for t in c.get("tests") or []
+        if isinstance(t, dict) and "share_at_least" in t
+    }
+    assert {k: v for k, v in samples.items() if v} == gate.SAMPLE_COLUMN

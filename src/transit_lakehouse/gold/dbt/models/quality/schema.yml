@@ -78,7 +78,10 @@ models:
         data_type: DOUBLE
         tests:
           - share_at_least:
-              arguments: {threshold: 0.95}
+              arguments:
+                threshold: 0.95
+                # Like the gate: too few judged arrivals warns (D-059).
+                sample_column: schedule_checked
         config:
           meta: {unit: "share 0-1"}
       - name: schedule_checked

@@ -37,6 +37,9 @@ vars:
   # On time: no more than this early or late at a stop.
   on_time_early_s: 60
   on_time_late_s: 300
+  # A share_at_least bar with a sample_column judges only rows with at
+  # least this many in the sample, like gate.MIN_SAMPLE (D-059).
+  share_min_sample: 100
   # Bunched: observed gap below this share of the scheduled gap
   # (docs/7_data_model.md).
   bunching_ratio: 0.333
