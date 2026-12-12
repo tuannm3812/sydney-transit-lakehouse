@@ -1,87 +1,95 @@
 # Sydney Transit Lakehouse
 
-A live lakehouse built on Transport for NSW's real-time GTFS-realtime feeds. It streams vehicle positions and trip updates for Sydney's buses, trains, metro, light rail and ferries into Apache Iceberg tables, then runs two products on them: a **ghost bus / timetable honesty tracker** (scheduled trips that never appeared in the realtime feed; "timetable honesty", not proof a bus did not run) and a **live bunching radar** (buses on the same route arriving in clumps).
+A live lakehouse built on Transport for NSW's GTFS-realtime feeds. Since 17 Nov 2026 it has polled every bus, train, metro, light rail and ferry feed in Sydney, built Apache Iceberg tables from what it heard, and turned them into two products:
 
-The project runs on real live data, not a historical dump.
+- a **ghost trip tracker** for timetable honesty: scheduled trips that never showed up in the realtime feed, each with a confidence level. "Never seen" is not proof that a bus did not run, so the public wording is timetable honesty;
+- a **bunching radar**: vehicles on the same route arriving in clumps, by route, stop and hour.
+
+It runs on real live data only, never on a historical dump standing in for streaming.
+
+**Live dashboard: <https://sydney-transit-lakehouse.pages.dev>**, rebuilt every day from the newest complete service day.
 
 ## Architecture
 
 ![Architecture: TfNSW feeds to the live collector, a light worker building bronze and silver Iceberg tables, dbt gold tables and the products](docs/img/architecture.png)
 
-| Stage | What it does | When |
-|---|---|---|
-| **TfNSW Open Data** | Vehicle positions every 15 s, trip updates every 30 s, Service Alerts every 60 s, the static timetable checked every 6 h. GTFS-realtime protobuf, 60,000 calls a day on the API key. | Source |
-| **Collector** | Python on AWS EC2 (t3.small, Docker Compose). Stamps fetch time, skips unchanged snapshots by sha256, backs off on 429/503 at about 1 request a second, and lands gzipped raw protobuf by feed, date and hour. About 41,800 calls a day on 12 feeds (D-025). | Live since 17 Nov 2026 |
-| **Bronze and silver tables** | A light always-on worker turns the landed raw snapshots into Iceberg tables. Bronze is the raw snapshots and the poll manifest, kept as the replay source. Silver holds `vehicle_position`, `stop_prediction` (written only when a prediction changes), `trip_status`, `alert` and one `timetable_*` version per published timetable. Redpanda and Spark Structured Streaming run on the same feeds as an on-demand benchmark, compared on latency, cost and upkeep (D-023). | Phase 1 |
-| **Gold marts** | dbt models read by DuckDB: `trip_outcome` (ran, cancelled or never seen, with a confidence level), `route_honesty`, `headway` (bunching) and `prediction_error`. | Phase 2 |
-| **Products** | Ghost-trip tracker, bunching radar, map replay, a public dashboard and a text-to-SQL "ask the network" analyst. | Phases 3–4 |
+| Stage | What it does |
+|---|---|
+| **TfNSW Open Data** | Vehicle positions every 15 s, trip updates every 30 s, Service Alerts every 60 s, and the static timetable checked every 6 h, on 12 feeds (D-025). GTFS-realtime protobuf, under a 60,000-call daily quota. |
+| **Collector** | Python on AWS EC2 in Sydney (t3.small, Docker Compose). Stamps the fetch time, skips unchanged snapshots by sha256, keeps to about 1 request a second with backoff on 429, 503 and TfNSW's 403s, and lands gzipped raw protobuf by feed, date and hour. Every attempt, failures included, goes in a manifest, which is what capture is measured against (D-007). |
+| **Object storage** | Each closed feed-hour is tarred to S3 in Sydney, verified, and pruned from the host after 3 days (D-026). It is the replay source for any rebuild. |
+| **Bronze and silver** | A light always-on worker (PyIceberg, about 900 MB) turns new raw files into Iceberg tables every 30 s: the snapshots, vehicle positions, stop predictions written only when they change, trip status, alerts, and one version per published timetable (D-023, D-027, D-061). It compacts closed hours, expires old snapshots, and keeps 14 days of the large realtime tables on the host (D-032, D-063, D-090). |
+| **Gold** | dbt on DuckDB, built nightly one Sydney service day at a time (D-035, D-060): trip outcomes (ran, cancelled, partial or never seen, with a confidence level), ghost trips, headways and bunching, prediction error, and quality tables. Every model and test result is recorded. |
+| **Products** | The public [Evidence](https://evidence.dev) dashboard on Cloudflare Pages (D-086), with a map replay of each day; and "ask the network", a command-line analyst that answers questions in plain English with SQL over the dashboard's own public extract (D-089). |
 
-Three bands run alongside the flow:
+Redpanda and Spark Structured Streaming were run on the same feeds as a one-day benchmark. Spark built exactly the same tables, with lower latency but about six times the memory, so the light worker stays in production (D-083, R1-04).
 
-- **Orchestration** (Phases 1–2): scheduled table builds, dbt runs, and Iceberg compaction and snapshot expiry.
-- **Quality and monitoring**: capture and freshness checks with a stuck-feed warning are live now; dbt tests and a public quality page come in Phase 2.
-- **Replay and recovery** (Phase 1): raw protobuf is kept, so a parser fix replays bronze and rebuilds silver and gold.
-
-The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table and column in [docs/14_data_dictionary.md](docs/14_data_dictionary.md), the on-disk layout in [docs/2_architecture.md](docs/2_architecture.md), and the dated reasoning in [docs/3_decisions.md](docs/3_decisions.md).
+The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table and column in [docs/14_data_dictionary.md](docs/14_data_dictionary.md), the on-disk layout in [docs/2_architecture.md](docs/2_architecture.md), and the dated reasoning behind each choice in [docs/3_decisions.md](docs/3_decisions.md).
 
 ## Status
 
-**Phase 0, "Collect first" (week 1), in progress.** The collector has run live on AWS EC2 in Sydney since 17 Nov 2026, polling 12 feeds since 18 Nov (D-025). The running checklist is in [STATUS.md](STATUS.md), and every decision with its date is in [docs/3_decisions.md](docs/3_decisions.md).
+**Phase 4, the launch (about 20 Dec 2026).** Phases 0 to 3 have passed. Each gate has a report in [docs/reports/](docs/reports/README.md):
 
-Phase 0 gate: **7 consecutive days at ≥ 99% capture on every enabled feed, and the real API quota confirmed.**
+| Phase | Gate | Result |
+|---|---|---|
+| 0. Collect | 7 days at ≥ 99% capture on every feed | Passed 28 Nov: lowest feed 99.84% ([R0-02](docs/reports/phase0-gate-20261128.md)) |
+| 1. Build the lakehouse | A replayed day matches the live tables; p95 fetch-to-row within 60 s | Passed 29 Nov: 672 of 672 table-hours identical, slowest p95 26.8 s ([R1-03](docs/reports/phase1-gate-pass-20261129.md)) |
+| 2. Gold and quality | 7 service days with the quality checks green | Passed 7 Dec: 30 Nov to 6 Dec ([R2-02](docs/reports/phase2-gate-20261207.md)) |
+| 3. Products | 20 sampled ghost trips hold up against the raw snapshots | Passed 9 Dec: 20 of 20, no pipeline miss ([R3-02](docs/reports/phase3-gate-20261209.md)) |
+
+The launch checklist is [docs/15_phase4.md](docs/15_phase4.md), the running checklist [STATUS.md](STATUS.md), and every incident with its fix [docs/10_incidents.md](docs/10_incidents.md).
+
+## Ask the network
+
+```bash
+pip install -e ".[analyst]"
+python -m transit_lakehouse.analyst ask "Which bus route had the most ghost trips last week?" \
+    --data data/gold/public
+```
+
+The analyst (Claude, `claude-opus-5-5`) writes DuckDB SQL against the public extract only, loaded into a locked in-memory database: one SELECT per call, at most 200 rows and 20 s a query. Its answer always comes with the query behind it. On a 30-question eval over 30 Nov to 6 Dec 2026, graded by whether its query returns the reference result, it scored 18 of 30 on the first strict run, 28 of 30 after fixing reference bugs and the answer-query rule, and 30 of 30 after an external review's fixes ([eval reports](docs/reports/analyst-eval-20261211.md)). The questions were tuned against, so a fresh held-out set is the honest next measure.
 
 ## Quick start
 
 ```bash
-cp .env.example .env            # then paste your key, see docs/5_api_token_setup.md
-docker compose up -d collector  # polls, dedupes and lands snapshots in ./data
-docker compose logs -f collector
+cp .env.example .env               # then add your TfNSW key, see docs/5_api_token_setup.md
+docker compose up -d collector     # polls, dedupes and lands snapshots in ./data
+docker compose --profile worker up -d worker   # builds bronze and silver every 30 s
 
-# Data quality: capture rate and freshness against SLA (exit 1 on breach)
+# Capture and freshness against the SLA (exit 1 on a breach)
 docker compose run --rm checks capture --window 1h
 
-# After 24 hours: observed quota behaviour and snapshot sizes
-docker compose run --rm checks quota --window 24h --out docs/reports/quota-24h.md
-
-# Phase 0 gate
-docker compose run --rm checks capture --window 7d --gate
+# Gold for one Sydney service day, then its quality results
+docker compose --profile gold run --rm gold build --day 2026-12-10
+docker compose --profile gold run --rm gold dq
 ```
 
-Without Docker:
+Without Docker, use Python 3.12 or later (macOS's `python3` is 3.9):
 
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate   # macOS's python3 is 3.9; use Homebrew Python ≥ 3.12
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 set -a; source .env; set +a
 python -m transit_lakehouse.collector --check-config   # quota projection, no requests
 python -m transit_lakehouse.collector
 ```
 
-## What the Phase 0 collector does
-
-| Requirement | How |
-|---|---|
-| Vehicle positions every 15 s, trip updates every 30 s | `config/feeds.toml`; drift-free schedule per feed |
-| Stagger requests | feeds start 1.5 s apart, and a global limiter keeps requests ≤ 1/s (TfNSW publishes 5/s, but bursts get 429, D-013) |
-| Back off on 429/503 | exponential backoff with jitter, `Retry-After` honoured; TfNSW's documented 403 "Over Rate Limit" also counts; 403 "Over Quota Limit" waits for the midnight-AEST reset |
-| Stamp fetch time | UTC fetch time in the filename and in the manifest, next to the feed's own header timestamp |
-| Skip unchanged snapshots | sha256 of the payload, and the last hash is recovered from the manifest after a restart |
-| Land raw protobuf by feed and hour | `data/raw/feed=<feed>/date=YYYY-MM-DD/hour=HH/<fetched_at>_<sha>.pb.gz`, gzip-compressed and written atomically |
-| Capture-rate and freshness check | `transit_lakehouse.checks.capture`, which reads the append-only poll manifest |
-| 24-hour quota and size report | `transit_lakehouse.checks.quota_report` |
-| Quota guard | refuses to start if enabled feeds would use more than 80% of the daily quota |
-
-Every poll attempt, including failures and unchanged snapshots, is written as a line in `data/manifest/…/hour=HH.jsonl`. That manifest is what the capture rate is measured against, so a failed poll can never vanish from the numbers.
+Deployment, the nightly gold and publish crons, and the S3 setup are in [docs/6_deployment.md](docs/6_deployment.md) and [docs/8_offload.md](docs/8_offload.md). The dashboard build is in [dashboard/README.md](dashboard/README.md).
 
 ## Repository map
 
 - `src/transit_lakehouse/collector/`: config, backoff policy, poller and landing
-- `src/transit_lakehouse/checks/`: capture/freshness SLA check and the quota report
-- `src/transit_lakehouse/offload/`: hourly upload of closed raw hours to S3 and pruning of verified local copies (D-026)
+- `src/transit_lakehouse/checks/`: capture and freshness checks, quota report, live alerts
+- `src/transit_lakehouse/offload/`: hourly upload of closed raw hours to S3 and pruning of verified local copies
+- `src/transit_lakehouse/worker/`: bronze and silver Iceberg tables, compaction, expiry, retention, replay and verify
+- `src/transit_lakehouse/gold/`: the dbt project, quality gate, hand-check, public extract and map replay
+- `src/transit_lakehouse/analyst/`: "ask the network" and its eval
+- `src/transit_lakehouse/bench/`: the Redpanda and Spark benchmark
+- `dashboard/`: the Evidence site
+- `decks/`: the presentation and progress decks, source and PDF
 - `config/feeds.toml`: which feeds are polled and how often
-- `docs/`: brief, architecture, decisions log, next steps, API token setup
-- `STATUS.md`: the running checklist
+- `docs/`: brief, architecture, decisions, phase plans, data model and dictionary, incidents, reports and reviews
 
 ## Data licence
 
-TfNSW open data is published under CC BY 4.0. Source: Transport for NSW.
+TfNSW open data is published under CC BY 4.0. Source: Transport for NSW. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.
