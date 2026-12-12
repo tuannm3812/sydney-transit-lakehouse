@@ -73,6 +73,9 @@ vars:
   # trips the feed carried, with at least this many, is a mass ending.
   mass_removal_share: 0.5
   mass_removal_min_trips: 50
+  # A trip-update feed empty this long next to that many trips is an
+  # outage, and the trips it overlaps are not judged (D-092).
+  empty_gap_min_minutes: 10
   # ... except at an empty readable snapshot of these modes (D-059).
   empty_feed_modes: ["train"]
   # Greater Sydney box for routes whose network spans regions.
