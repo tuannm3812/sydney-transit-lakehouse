@@ -318,10 +318,10 @@
       "points": [
         "One page a day with an **archive**",
         "Text is templated, not generated",
-        "Not on main yet: shown once its pull request merges"
+        "Merged 13 Dec (PR 96); live after the next site deploy"
       ],
       "where": "dashboard/pages/brief",
-      "refs": "D-091 (open PR)",
+      "refs": "D-091",
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev/brief",
       "shot": null,
