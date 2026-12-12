@@ -192,3 +192,13 @@ public:
   trip_match:
     source: dq_trip_match
     description: Realtime trips that match the timetable, per day and mode.
+  briefs:
+    description: The daily brief, each service day written up from fixed templates over the extract (D-091).
+    columns:
+      service_date: GTFS service day (Sydney) the item describes.
+      day_label: The service day in words, as the page heads it (Wednesday 10 December 2026).
+      section: summary, ghosts, bunching or quality (data-quality flags).
+      item: Order of the item within its section, from 1.
+      headline: The item's one-line finding.
+      body: One to three sentences that give the numbers behind the headline.
+      link: The dashboard page that shows the detail.
