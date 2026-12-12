@@ -55,10 +55,10 @@
       "where": "opendata.transport.nsw.gov.au",
       "refs": "D-013, D-019, D-025",
       "frame": "browser",
-      "url": "opendata.transport.nsw.gov.au",
+      "url": "opendata.transport.nsw.gov.au/data/dataset/public-transport-realtime-vehicle-positions",
       "shot": null,
       "status": "todo",
-      "capture": "Mac browser: the public GTFS-realtime dataset page, signed out"
+      "capture": "Mike: this dataset page in his own browser, signed out (the site blocks headless browsers)"
     },
     {
       "id": "collector",
@@ -196,7 +196,7 @@
       "frame": "terminal",
       "terminal": null,
       "status": "todo",
-      "capture": "Mac: a DuckDB query on the real gold extract, e.g. ghost trips by mode for one day"
+      "capture": "Server or a current gold file: a read-only DuckDB query, e.g. ghost trips by mode (the Mac only has a 22-23 Nov extract)"
     },
     {
       "id": "spark",
@@ -212,9 +212,9 @@
       "refs": "D-041, D-062, D-083",
       "frame": "browser",
       "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/spark-benchmark-20261207.md",
-      "shot": null,
-      "status": "todo",
-      "capture": "Mac browser: the benchmark report on GitHub"
+      "shot": "bench-report.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the benchmark report on GitHub, 12 Dec 2026"
     },
     {
       "id": "evidence",
@@ -231,8 +231,8 @@
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev",
       "shot": "dashboard-home.jpg",
-      "status": "preview",
-      "capture": "Interim: PR 95 preview (11 Dec). Replace with the live home page"
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
     },
     {
       "id": "ghosts",
@@ -249,8 +249,8 @@
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev/ghosts",
       "shot": "dashboard-ghosts.jpg",
-      "status": "preview",
-      "capture": "Interim: PR 95 preview (11 Dec). Replace with the live ghosts page"
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
     },
     {
       "id": "bunching",
@@ -267,8 +267,8 @@
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev/bunching",
       "shot": "dashboard-bunching.jpg",
-      "status": "preview",
-      "capture": "Interim: 2 Dec design preview, before the PR 95 redesign. Replace with the live page"
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
     },
     {
       "id": "replay",
@@ -285,8 +285,8 @@
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev/replay",
       "shot": "dashboard-replay.jpg",
-      "status": "preview",
-      "capture": "Interim: 2 Dec design preview, before the PR 95 redesign. Replace with the live page"
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 12 Dec 2026"
     },
     {
       "id": "brief",
@@ -304,7 +304,7 @@
       "url": "sydney-transit-lakehouse.pages.dev/brief",
       "shot": null,
       "status": "todo",
-      "capture": "Mac browser: the live /brief page once the daily brief pull request is merged and deployed"
+      "capture": "Live /brief page once the daily brief pull request is merged and deployed (today the site falls back to the home page)"
     },
     {
       "id": "pages",
@@ -338,9 +338,9 @@
       "refs": "",
       "frame": "browser",
       "url": "github.com/tuannm3812/sydney-transit-lakehouse",
-      "shot": null,
-      "status": "todo",
-      "capture": "Mac browser: the repo home and the closed pull requests list"
+      "shot": "github-repo.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser, 12 Dec 2026"
     },
     {
       "id": "actions",
@@ -356,9 +356,9 @@
       "refs": "D-086",
       "frame": "browser",
       "url": "github.com/tuannm3812/sydney-transit-lakehouse/actions",
-      "shot": null,
-      "status": "todo",
-      "capture": "Mac browser: the Actions runs list"
+      "shot": "github-actions.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser, 12 Dec 2026"
     },
     {
       "id": "pytest",
@@ -426,9 +426,9 @@
       "refs": "D-022, D-065, D-067",
       "frame": "browser",
       "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reviews/2026-12-11-codex-review.md",
-      "shot": null,
-      "status": "todo",
-      "capture": "Mac: a Codex CLI review run in the terminal, or the 11 Dec review on GitHub"
+      "shot": "review-codex.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the 11 Dec review record on GitHub. Still wanted: Codex CLI running in the terminal"
     },
     {
       "id": "antigravity",
@@ -443,10 +443,10 @@
       "where": "docs/reviews/",
       "refs": "D-048",
       "frame": "browser",
-      "url": "antigravity",
-      "shot": null,
-      "status": "todo",
-      "capture": "Mac: the Antigravity window during a review"
+      "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reviews/2026-11-28-antigravity-review.md",
+      "shot": "review-antigravity.jpg",
+      "status": "captured",
+      "capture": "Mac, signed-out browser: the 28 Nov review record on GitHub. Still wanted: the Antigravity window"
     }
   ]
 }

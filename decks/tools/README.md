@@ -33,7 +33,8 @@ Each tool has a `status`: `captured` (a real capture of the tool), `preview` (an
 
 - Terminal: `collector --check-config` (dummy key, URL host trimmed), `docker compose config --services`, `dbt ls`, `ruff` and `pytest`, all run on 964834b on 12 Dec 2026.
 - Phase report R3-02, rendered with `python -m transit_lakehouse.reports`.
-- Dashboard: interim previews from the dashboard threads (home and ghosts from the PR 95 build on 11 Dec; bunching and replay from the 2 Dec design at ef32e0b).
+- Mac, signed-out headless Chromium at 1440 x 900 @2x, 12 Dec 2026: GitHub repo, closed PRs and Actions; the benchmark report and the Codex and Antigravity review records; the live dashboard's home, ghosts, bunching and replay pages.
+- Still to capture: see the deck's appendix slide (TfNSW page, which blocks headless browsers; consoles behind Mike's sign-ins; server terminals; the /brief page once it ships).
 
 ## Image credits
 
