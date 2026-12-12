@@ -734,15 +734,21 @@ def s_timeline(p, inc, per=5):
         for k, v in [("Done", "done"), ("Problem", "risk"),
                      ("Decision", "cur")])
     days = p["timeline"]
-    pages = balanced(days, per)
+    # one or two days over a full page join the early, quieter pages
+    n, pages, at = max(1, (len(days) + 2) // per), [], 0
+    for k in range(n):
+        size = len(days) // n + (k < len(days) % n)
+        pages.append(days[at:at + size])
+        at += size
     out = []
-    for n, pg in enumerate(pages):
+    for pg in pages:
         cols = "".join(col(d) for d in pg)
         busy = max(sum(len(i["text"]) + 35 for i in d["items"])
                    for d in pg)
         size = " sm" if busy > 750 else ""
-        out.append(f'<div class="legend">{legend}</div><div class="tl{size}">'
-                   f'{cols}</div>')
+        out.append(f'<div class="legend">{legend}</div><div class="tl{size}"'
+                   f' style="grid-template-columns:repeat({max(len(pg), per)},'
+                   f'minmax(0,1fr))">{cols}</div>')
     return out
 
 
@@ -1456,7 +1462,7 @@ def s_decisions(p, inc, per=33):
     return out
 
 
-def s_prs(p, inc, per=32):
+def s_prs(p, inc, per=30):
     out = []
     for chunk in balanced(p["prs"], per):
         items = ""

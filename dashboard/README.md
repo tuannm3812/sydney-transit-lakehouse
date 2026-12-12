@@ -9,7 +9,7 @@ Only the public extract, never the gold database or silver:
 | Step | Command | Writes |
 |---|---|---|
 | Gold build | `python -m transit_lakehouse.gold build` | `data/gold/transit.duckdb` |
-| Public extract | `python -m transit_lakehouse.gold publish` | `data/gold/public/*.parquet`, the tables listed in `transit_lakehouse/gold/publish.py` |
+| Public extract | `python -m transit_lakehouse.gold publish` | `data/gold/public/*.parquet`, the tables listed in `transit_lakehouse/gold/publish.py`, and `briefs.parquet`, the daily brief written from them (`transit_lakehouse/gold/brief.py`, D-091) |
 
 A build for the site covers complete service days only. The first and last days of a run are partly captured, so build gold ending on the last complete day and publish only the complete days, for example `gold build --vars '{"service_date_from": "2026-11-21", "service_date_to": "2026-11-23"}'` (a day early at the start, incident I-21) then `gold publish --from 2026-11-22 --to 2026-11-23`. Every dated table is cut to those days, the bunching hot spots and the by-hour chart included (they are re-aggregated from `fct_headway` over the window). The quality page is the build's own test run, so it can show a check that failed on the extra first day.
 | Map replay | `python -m transit_lakehouse.gold replay --day <Sydney date> --out dashboard/static/replay-map/data` | one JSON per local hour and the day's bunches |
@@ -59,6 +59,7 @@ CI builds the site against the synthetic route in `tests/test_gold_products.py` 
 | Page | Shows | From |
 |---|---|---|
 | `/` | trips checked, share that ran, never seen and vanished, by mode and service day | `service_days`, `route_honesty`, `bunching_events` |
+| `/brief` | the daily brief: the newest service day written up (summary, top ghost routes, most bunched routes, data-quality flags), and the archive of every day; `/brief/<day>` is one day (D-091) | `briefs` |
 | `/ghosts` | ghost trips by hour, route and operator, and every ghost trip | `ghost_trips`, `route_honesty` |
 | `/bunching` | hot-spot map, bunched share by hour, routes that bunch most, every bunch | `bunching_hotspots`, `bunching_by_hour`, `bunching_events` |
 | `/replay` | the map replay (`static/replay-map/index.html`, deck.gl on MapLibre) | replay JSON |

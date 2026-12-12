@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-11",
-    "as_of_label": "11 December 2026, 07:00 UTC (6 pm Sydney)",
-    "version": "v42",
-    "repo_commit": "57d37ea",
+    "as_of": "2026-12-12",
+    "as_of_label": "12 December 2026, 14:00 UTC (1 am Sydney, 13 Dec)",
+    "version": "v43",
+    "repo_commit": "dcd0c5a",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -135,15 +135,15 @@
       ],
       "tasks": [
         {
-          "text": "**Analyst built**, command line only",
+          "text": "**Analyst built:** 30 of 30 after fixes, 18 at first",
           "done": true
         },
         {
-          "text": "Test: **30 of 30** after fixes, 18 on the first run",
+          "text": "**README** rewritten for the launch",
           "done": true
         },
         {
-          "text": "**Final report**, README and demo",
+          "text": "**Final report** and demo",
           "done": false
         },
         {
@@ -165,7 +165,7 @@
       "when": "Every night",
       "what": [
         "**Gold build and gate** run at 23:30 UTC",
-        "Live gate **green 30 Nov to 8 Dec**"
+        "Live gate: **11 green days**, then 11 Dec red"
       ]
     },
     {
@@ -178,7 +178,7 @@
     {
       "when": "About 20 Dec",
       "what": [
-        "**Final report**, README and demo",
+        "**Final report** and demo",
         "**Launch**"
       ]
     }
@@ -747,6 +747,37 @@
           "kind": "done",
           "text": "Analyst merged; 30 test questions: 18, then 28, then 30 right as bugs were fixed (PR #90)",
           "key": "**Analyst built:** 30 of 30 test answers after fixes, 18 at first"
+        },
+        {
+          "kind": "decision",
+          "text": "Server keeps 14 days of the large silver tables; older days rebuild from S3 (D-090)"
+        },
+        {
+          "kind": "problem",
+          "text": "Metro feeds answered but empty from 07:07 UTC: 129 false ghosts, live gate red after 11 green days (I-45)",
+          "key": "**Metro feeds went empty:** 129 false ghosts, 11 Dec red"
+        },
+        {
+          "kind": "done",
+          "text": "Dashboard redesigned; trip-coverage problem closed (PRs #94, #95, I-44)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "kind": "decision",
+          "text": "Trips during an empty feed are not judged (D-092)",
+          "key": "**Empty feeds are not judged**, like frozen ones"
+        },
+        {
+          "kind": "done",
+          "text": "README rewritten for the launch (PR #97); final report drafted (PR #99)"
+        },
+        {
+          "kind": "done",
+          "text": "Empty-feed fix deployed and 11 Dec rebuilt, false metro ghosts gone (I-45)"
         }
       ]
     }
@@ -1645,6 +1676,18 @@
       "date": "10 Dec",
       "text": "Analyst ships as a command-line tool with a 30-question test",
       "state": "active"
+    },
+    {
+      "id": "D-090",
+      "date": "11 Dec",
+      "text": "Server keeps 14 days of realtime silver",
+      "state": "active"
+    },
+    {
+      "id": "D-092",
+      "date": "12 Dec",
+      "text": "Trips during an empty feed are not judged (I-45)",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2181,6 +2224,48 @@
       "date": "11 Dec",
       "title": "Phase 4: launch checklist and the analyst (D-089)",
       "area": "analyst"
+    },
+    {
+      "n": 93,
+      "date": "11 Dec",
+      "title": "Keep 14 days of realtime silver on the server (D-090)",
+      "area": "worker"
+    },
+    {
+      "n": 92,
+      "date": "11 Dec",
+      "title": "Progress deck v41: second design pass",
+      "area": "deck"
+    },
+    {
+      "n": 91,
+      "date": "11 Dec",
+      "title": "Presentation deck v108: Phase 4 and live dashboard",
+      "area": "deck"
+    },
+    {
+      "n": 94,
+      "date": "11 Dec",
+      "title": "Close O-02 as I-44; progress deck v42",
+      "area": "docs"
+    },
+    {
+      "n": 95,
+      "date": "11 Dec",
+      "title": "Dashboard redesign: ghost-led home page",
+      "area": "dashboard"
+    },
+    {
+      "n": 97,
+      "date": "12 Dec",
+      "title": "README for the launch; empty feeds not judged (D-092)",
+      "area": "gold"
+    },
+    {
+      "n": 99,
+      "date": "12 Dec",
+      "title": "R4-01 final report, draft",
+      "area": "reports"
     }
   ],
   "evidence": [
@@ -2344,6 +2429,11 @@
       "what": "Restart the collector so the 304 backoff and review fixes take effect (D-067)",
       "owner": "Mike",
       "when": "When ready"
+    },
+    {
+      "what": "Alert when a feed stays empty in service hours (I-45)",
+      "owner": "Build",
+      "when": "Next"
     },
     {
       "what": "Re-decide the long-term host before AWS credits run out",
@@ -2566,6 +2656,11 @@
       "version": "v42",
       "date": "11 Dec 2026",
       "text": "O-02 closed as I-44 (Mike): gold judges only covered trips since D-048; 2 open problems left."
+    },
+    {
+      "version": "v43",
+      "date": "12 Dec 2026",
+      "text": "Metro empty-feed incident I-45 and its fix, decisions D-090 and D-092, README done, PRs to #99."
     }
   ],
   "incident_source": {
@@ -3504,6 +3599,7 @@
     "I-43": "hosting",
     "I-12": "secret",
     "I-17": "secret",
-    "I-44": "rule"
+    "I-44": "rule",
+    "I-45": "outage"
   }
 }
