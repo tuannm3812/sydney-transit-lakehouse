@@ -1,0 +1,14 @@
+$ python -m transit_lakehouse.collector --check-config
+buses_vehiclepos                 every   15s   5,760/day  /v1/gtfs/vehiclepos/buses
+buses_tripupdates                every   30s   2,880/day  /v1/gtfs/realtime/buses
+sydneytrains_vehiclepos          every   15s   5,760/day  /v2/gtfs/vehiclepos/sydneytrains
+sydneytrains_tripupdates         every   30s   2,880/day  /v2/gtfs/realtime/sydneytrains
+metro_vehiclepos                 every   15s   5,760/day  /v2/gtfs/vehiclepos/metro
+metro_tripupdates                every   30s   2,880/day  /v2/gtfs/realtime/metro
+service_alerts                   every   60s   1,440/day  /v2/gtfs/alerts/all
+static_gtfs                      every 21600s       4/day  /v1/publictransport/timetables/complete/gtfs
+lightrail_innerwest_vehiclepos   every   15s   5,760/day  /v2/gtfs/vehiclepos/lightrail/innerwest
+lightrail_innerwest_tripupdates  every   30s   2,880/day  /v2/gtfs/realtime/lightrail/innerwest
+ferries_vehiclepos               every   30s   2,880/day  /v1/gtfs/vehiclepos/ferries/sydneyferries
+ferries_tripupdates              every   30s   2,880/day  /v1/gtfs/realtime/ferries/sydneyferries
+Projected 41,764 calls/day = 70% of 60,000 quota

@@ -1,0 +1,9 @@
+$ docker compose --profile tools --profile worker --profile gold --profile bench config --services
+worker
+redpanda
+bench-produce
+bench-stream
+checks
+collector
+gold
+offload
