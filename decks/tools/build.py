@@ -129,6 +129,8 @@ def terminal_html(name):
         if ln.startswith("$ "):
             out.append(f'<div class="pr"><span class="ps">$</span> '
                        f'{e(ln[2:])}</div>')
+        elif ln[:1] in "┌│├└":
+            out.append(f'<div class="bx">{e(ln)}</div>')
         else:
             out.append(f"<div>{e(ln) or '&nbsp;'}</div>")
     wide = max(len(x) for x in lines)
@@ -337,6 +339,7 @@ code,.mono{font-family:GSC,monospace;font-size:.92em}
  line-height:1.5;color:#DCE3EA;white-space:pre;overflow:hidden}
 .term.small .tbody{font-size:11.6px}
 .term.big .tbody{font-size:16px;line-height:1.6;padding:20px 24px}
+.tbody .bx{line-height:1.12}
 .tbody .pr{color:#fff;margin-bottom:6px}.ps{color:#7AD151}
 .tph{display:flex;white-space:normal}
 .doc{flex:1;background:#DDE2E6;border-radius:8px;display:flex;

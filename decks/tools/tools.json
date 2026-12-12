@@ -210,10 +210,10 @@
       "where": "data/gold/transit.duckdb",
       "refs": "D-035, D-089",
       "frame": "terminal",
-      "terminal": null,
-      "status": "todo",
-      "capture": "Server or a current gold file: a read-only DuckDB query, e.g. ghost trips by mode (the Mac only has a 22-23 Nov extract)",
-      "headline": "DuckDB answers every gold query, in the browser too"
+      "terminal": "duckdb.txt",
+      "status": "captured",
+      "capture": "Collector host, one read-only query over SSH (Mike approved), 12 Dec 2026 21:06 UTC",
+      "headline": "DuckDB counts 403 ghost trips in a week, in one query"
     },
     {
       "id": "spark",
