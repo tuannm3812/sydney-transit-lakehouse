@@ -1,4 +1,4 @@
-"""Live watch: alert when a feed goes silent or the disk runs low.
+"""Live watch: alert when a feed goes silent or empty, or the disk is low.
 
 Usage (cron, every 5 minutes)::
 
@@ -12,7 +12,17 @@ problem is happening.
 A feed is **silent** when its last successful poll is older than
 ``SILENT_AFTER_INTERVALS`` poll intervals (at least ``SILENT_MIN_S``).
 That covers an upstream outage, a bad key and a dead collector alike,
-since all of them stop successful polls. The disk is **low** when free
+since all of them stop successful polls.
+
+A trip-update or vehicle-position feed is **empty** when it still
+answers but every snapshot for ``EMPTY_AFTER`` has held 0 entities,
+during service hours (07:00 to 22:00 Sydney). On 2026-12-11 both metro
+feeds did this for hours while every poll succeeded (I-45, D-093).
+Overnight a feed may run down to nothing, so an empty feed is not
+reported then; one already reported stays open, without reminders,
+until it carries something again.
+
+The disk is **low** when free
 space under the data directory drops below ``--min-free-gb``.
 
 Alerts fire only when the set of problems changes (new problem or
@@ -34,10 +44,11 @@ import json
 import os
 import shutil
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -50,6 +61,11 @@ from transit_lakehouse.collector.config import Feed, load_feeds
 
 SILENT_AFTER_INTERVALS = 4  # the gap rule's limit (D-007, D-022)
 SILENT_MIN_S = 120.0  # rides out one slow poll and the cron's own jitter
+EMPTY_AFTER = timedelta(minutes=15)
+EMPTY_LOOKBACK = timedelta(hours=24)  # how far back the start is searched
+EMPTY_KINDS = frozenset({"trip_updates", "vehicle_positions"})
+SERVICE_TZ = ZoneInfo("Australia/Sydney")
+SERVICE_HOURS = range(7, 22)  # every polled mode runs, any day of the week
 DEFAULT_MIN_FREE_GB = 10.0
 DEFAULT_REMIND = "3h"
 NTFY_SERVER = "https://ntfy.sh"
@@ -61,10 +77,47 @@ class Problem:
 
     key: str
     text: str
+    remind: bool = True  # False: worth keeping open, not worth a reminder
 
 
 def silent_after_s(feed: Feed) -> float:
     return max(SILENT_MIN_S, SILENT_AFTER_INTERVALS * feed.interval_s)
+
+
+def empty_since(data_dir: Path, feed: str, now: datetime) -> datetime | None:
+    """Start of the empty run that reaches ``now``, or None.
+
+    Failed polls say nothing about the feed's content, so they neither
+    start nor end a run. A snapshot that could not be parsed has no
+    count and ends it.
+    """
+    polls = read_polls(data_dir, now - EMPTY_LOOKBACK, now, only=feed)
+    since = None
+    for poll in reversed(polls.get(feed, [])):
+        if not poll.ok:
+            continue
+        if poll.entity_count != 0:
+            break
+        since = poll.fetched_at
+    return since
+
+
+def find_empty(
+    data_dir: Path, feed: Feed, now: datetime, was_open: bool
+) -> Problem | None:
+    """The feed's empty problem, if it has one at ``now``."""
+    in_service = now.astimezone(SERVICE_TZ).hour in SERVICE_HOURS
+    if not (in_service or was_open):
+        return None
+    since = empty_since(data_dir, feed.name, now)
+    if since is None or (now - since < EMPTY_AFTER and not was_open):
+        return None
+    return Problem(
+        f"empty:{feed.name}",
+        f"{feed.name} empty: polls succeed but carry nothing since "
+        f"{since:%d %b %H:%M} UTC",
+        remind=in_service,
+    )
 
 
 def find_problems(
@@ -73,8 +126,13 @@ def find_problems(
     now: datetime,
     min_free_gb: float,
     free_bytes: Callable[[Path], int] | None = None,
+    already_open: Collection[str] = (),
 ) -> list[Problem]:
-    """Return the problems open at ``now``, silent feeds first."""
+    """Return the problems open at ``now``, in feed order, disk last.
+
+    ``already_open`` holds the problem keys of the previous run: an empty
+    feed that was reported stays open after service hours end.
+    """
     feeds = list(feeds)
     problems: list[Problem] = []
     if feeds:
@@ -84,6 +142,15 @@ def find_problems(
             limit = silent_after_s(feed)
             recent = polls.get(feed.name, [])
             ok = [p for p in recent if p.ok]
+            # A reported empty feed that then goes silent has not
+            # recovered, so it is looked at even without a fresh poll.
+            was_open = f"empty:{feed.name}" in already_open
+            if feed.kind in EMPTY_KINDS and (
+                was_open or (ok and ok[-1].entity_count == 0)
+            ):
+                empty = find_empty(data_dir, feed, now, was_open)
+                if empty:
+                    problems.append(empty)
             if ok:
                 age = (now - ok[-1].fetched_at).total_seconds()
                 if age <= limit:
@@ -148,8 +215,9 @@ def decide(
         lines += ["NEW: " + current[k] for k in new]
     if fixed:
         lines += ["RECOVERED: " + before[k].split(":")[0] for k in fixed]
-    if not lines and current and (last_at is None or now - last_at >= remind):
-        lines = ["STILL OPEN: " + t for t in current.values()]
+    due = [p.text for p in problems if p.remind]
+    if not lines and due and (last_at is None or now - last_at >= remind):
+        lines = ["STILL OPEN: " + t for t in due]
     if lines and not current:
         lines.append("All feeds healthy again.")
 
@@ -205,10 +273,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     now = datetime.now(UTC)
-    problems = find_problems(
-        args.data_dir, load_feeds(args.feeds), now, args.min_free_gb
-    )
     state = load_state(args.state)
+    problems = find_problems(
+        args.data_dir,
+        load_feeds(args.feeds),
+        now,
+        args.min_free_gb,
+        already_open=state.get("open", {}),
+    )
     message, new_state = decide(
         state, problems, now, parse_window(args.remind)
     )
