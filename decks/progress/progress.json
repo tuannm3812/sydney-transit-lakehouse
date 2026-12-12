@@ -7,7 +7,7 @@
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-11",
     "as_of_label": "11 December 2026, 07:00 UTC (6 pm Sydney)",
-    "version": "v41",
+    "version": "v42",
     "repo_commit": "57d37ea",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
@@ -2351,11 +2351,6 @@
       "when": "~Mar 2027"
     },
     {
-      "what": "Coverage-qualified trip outcomes (O-02)",
-      "owner": "Build",
-      "when": "Phase 2"
-    },
-    {
       "what": "Verify the NSW TrainLink regional feed and other light rail lines (O-03)",
       "owner": "Build",
       "when": "Unscheduled"
@@ -2566,6 +2561,11 @@
       "version": "v41",
       "date": "11 Dec 2026",
       "text": "Second design pass: titles that state the finding, fuller slides, larger text; Phase 4 under way."
+    },
+    {
+      "version": "v42",
+      "date": "11 Dec 2026",
+      "text": "O-02 closed as I-44 (Mike): gold judges only covered trips since D-048; 2 open problems left."
     }
   ],
   "incident_source": {
@@ -3442,11 +3442,6 @@
   },
   "phases_note": "all four on or before target",
   "open_short": {
-    "O-02": {
-      "problem": "Trip labels must **show data coverage**",
-      "why": "Without it, an outage would look like **cancelled trips**",
-      "plan": "Label each trip observed, cancelled, unobserved or unknown, and **leave out windows with missing polls**"
-    },
     "O-03": {
       "problem": "NSW TrainLink's **regional feed** and the other light rail lines are untested; its intercity trains are already in via the Sydney Trains feed",
       "why": "They may need **different feed paths**, as Inner West light rail did",
@@ -3508,6 +3503,7 @@
     "I-16": "hosting",
     "I-43": "hosting",
     "I-12": "secret",
-    "I-17": "secret"
+    "I-17": "secret",
+    "I-44": "rule"
   }
 }
