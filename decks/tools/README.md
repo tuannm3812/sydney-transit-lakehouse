@@ -3,11 +3,11 @@
 A screenshot of every tool the project runs on, one slide each, with one line on what we use it for (Mike, 12 Dec 2026). It is separate from the presentation and progress decks and never changes them.
 
 - Built PDF: [output/tools-deck.pdf](output/tools-deck.pdf), 16:9, one slide per page. The HTML build is not committed.
-- Slides: cover, contents (every tool with its screenshot status), one slide per tool in five chapters (Collect, Lakehouse, Products, Engineering, Agents), and an appendix of screenshots still to capture.
+- Slides: cover, contents (every tool with its screenshot status), a Phases chapter (the presentation deck's architecture figure, then one flow chart per phase: its steps, the tools each step used, the tools around it, which tools were new in that phase, and its gate), one slide per tool in five chapters (Collect, Lakehouse, Products, Engineering, Agents), and an appendix of screenshots still to capture.
 
 ## Design
 
-The deck follows the progress deck's rules in [../progress/DESIGN.md](../progress/DESIGN.md): 1280 x 720 slides, a section tracker left of the TfNSW and UTS logos, chapter eyebrow with the tool as its crumb, a headline that states the point, teal ticks for what is done, Google Sans, and a contents page with numbered chapter cards and a square strip. Status colours: teal captured, grey still to capture.
+The deck follows the progress deck's rules in [../progress/DESIGN.md](../progress/DESIGN.md): 1280 x 720 slides, a section tracker left of the TfNSW and UTS logos, chapter eyebrow with the tool as its crumb, a headline that states the point, teal ticks for what is done, Google Sans, and a contents page with numbered chapter cards and a square strip. Status colours: teal captured, grey still to capture. Phase flows come from `phases[].steps` and `phases[].around` in tools.json; each tool chip links to its slide, and a dashed step (the Spark benchmark) ran on demand only.
 
 ## Sources
 

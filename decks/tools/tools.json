@@ -5,8 +5,8 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-12",
-    "version": "v1",
+    "as_of": "2026-12-13",
+    "version": "v2",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "cover_shots": [
       "github-repo.jpg",
@@ -16,6 +16,11 @@
     ]
   },
   "chapters": [
+    {
+      "id": "Phases",
+      "ink": "ink",
+      "note": "Which tools each phase used"
+    },
     {
       "id": "Collect",
       "ink": "slate",
@@ -480,6 +485,286 @@
       "status": "captured",
       "capture": "Mac, signed-out browser: the 28 Nov review record on GitHub. Still wanted: the Antigravity window",
       "headline": "Antigravity reviews when Codex is out of usage"
+    }
+  ],
+  "phases": [
+    {
+      "id": "0",
+      "name": "Collect first",
+      "headline": "Phase 0 collected every feed, using {n} tools",
+      "gate": "Passed 28 Nov: 7 days at 99% capture on all 12 feeds (R0-02)",
+      "steps": [
+        {
+          "label": "Poll",
+          "text": "12 GTFS feed paths, every 15 to 60 s, at most 1 request a second",
+          "tools": [
+            "tfnsw"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Collect",
+          "text": "Python collector in Docker Compose on EC2; skips repeat snapshots by sha256",
+          "tools": [
+            "collector",
+            "compose",
+            "ec2"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Land",
+          "text": "Gzipped raw files plus a manifest row for every poll on the host disk",
+          "tools": [],
+          "dashed": false
+        },
+        {
+          "label": "Offload",
+          "text": "Hourly tars to S3, read back before the hour counts",
+          "tools": [
+            "s3"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Watch",
+          "text": "Capture and freshness check every 5 minutes; a phone alert on silence",
+          "tools": [
+            "ntfy"
+          ],
+          "dashed": false
+        }
+      ],
+      "around": [
+        "github",
+        "actions",
+        "pytest",
+        "reports",
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Build the lakehouse",
+      "headline": "Phase 1 turned raw files into Iceberg tables",
+      "gate": "Passed 29 Nov: 672 of 672 table-hours identical on replay (R1-03)",
+      "steps": [
+        {
+          "label": "Raw files",
+          "text": "Landed snapshots, or S3 hour tars for a replay",
+          "tools": [
+            "s3"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Light worker",
+          "text": "Decodes and keeps changes only, every 30 s, in a 900 MiB container",
+          "tools": [
+            "compose",
+            "ec2"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Bronze and silver",
+          "text": "Iceberg tables through PyIceberg; DuckDB compacts closed hours",
+          "tools": [
+            "iceberg",
+            "duckdb"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Replay and verify",
+          "text": "A full day rebuilt from raw: 672 of 672 table-hours identical",
+          "tools": [],
+          "dashed": false
+        },
+        {
+          "label": "Benchmark",
+          "text": "Redpanda and Spark on the same S3 hours, one day, on demand",
+          "tools": [
+            "spark"
+          ],
+          "dashed": true
+        }
+      ],
+      "around": [
+        "github",
+        "actions",
+        "pytest",
+        "reports",
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Reliability marts",
+      "headline": "Phase 2 modelled gold with dbt on DuckDB",
+      "gate": "Passed 7 Dec: 7 green days in a row, 30 Nov to 6 Dec (R2-02)",
+      "steps": [
+        {
+          "label": "Silver",
+          "text": "Live Parquet files of each table, listed by PyIceberg",
+          "tools": [
+            "iceberg"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Views",
+          "text": "DuckDB views over exactly those files",
+          "tools": [
+            "duckdb"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Model",
+          "text": "dbt builds the gold marts nightly on the host",
+          "tools": [
+            "dbt"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Test",
+          "text": "Every dbt test result lands in gold.dq_results",
+          "tools": [],
+          "dashed": false
+        },
+        {
+          "label": "Gate",
+          "text": "Seven green days in a row on every mode",
+          "tools": [],
+          "dashed": false
+        }
+      ],
+      "around": [
+        "ec2",
+        "ntfy",
+        "github",
+        "actions",
+        "pytest",
+        "reports",
+        "claude",
+        "antigravity"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Headline product",
+      "headline": "Phase 3 took gold to a public dashboard",
+      "gate": "Passed 9 Dec: 20 of 20 hand-checked ghost trips held (R3-02)",
+      "steps": [
+        {
+          "label": "Gold",
+          "text": "Ghost trips, bunching events and replay tables",
+          "tools": [
+            "dbt",
+            "duckdb"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Publish",
+          "text": "A public extract copied to S3 every night",
+          "tools": [
+            "s3"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Build",
+          "text": "GitHub Actions builds the Evidence site",
+          "tools": [
+            "actions",
+            "evidence"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Host",
+          "text": "Cloudflare Pages, free plan; Stadia map tiles",
+          "tools": [
+            "pages"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Pages",
+          "text": "Ghost tracker, bunching radar and map replay",
+          "tools": [
+            "ghosts",
+            "bunching",
+            "replay"
+          ],
+          "dashed": false
+        }
+      ],
+      "around": [
+        "github",
+        "reports",
+        "claude",
+        "codex",
+        "antigravity"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Analyst, launch",
+      "headline": "Phase 4 asks the data questions and writes a daily brief",
+      "gate": "Under way: launch about 20 Dec",
+      "steps": [
+        {
+          "label": "Question",
+          "text": "A question typed into the command-line analyst",
+          "tools": [],
+          "dashed": false
+        },
+        {
+          "label": "SQL",
+          "text": "Claude writes one read-only query",
+          "tools": [
+            "claude"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Answer",
+          "text": "DuckDB runs it locked down over the public extract",
+          "tools": [
+            "duckdb"
+          ],
+          "dashed": false
+        },
+        {
+          "label": "Grade",
+          "text": "30-question eval: 18, then 28, then 30 of 30",
+          "tools": [],
+          "dashed": false
+        },
+        {
+          "label": "Daily brief",
+          "text": "Templated text from each gold publish, on the site",
+          "tools": [
+            "brief",
+            "evidence",
+            "pages"
+          ],
+          "dashed": false
+        }
+      ],
+      "around": [
+        "github",
+        "actions",
+        "pytest",
+        "reports",
+        "codex"
+      ]
     }
   ]
 }

@@ -23,7 +23,7 @@ OUT = HERE / "output"
 
 # UTS palette A and the decks' status colours (see ../progress/DESIGN.md)
 C = {
-    "ink": "#1B2430", "body": "#5A6370", "hair": "#D8DEE3",
+    "ink": "#1B2430", "ink_f": "#E9ECEF", "body": "#5A6370", "hair": "#D8DEE3",
     "card": "#F4F5F6", "ground": "#E9ECEF",
     "done": "#2E6B66", "done_f": "#E8F2F0",
     "pend": "#896521", "pend_f": "#F6F1E5",
@@ -203,34 +203,98 @@ def s_cover(p):
 </section>"""
 
 
-def s_contents(p, n, total, first):
-    words = p["status_words"]
-    cols, strip, k = [], [], first
+def s_contents(p, n, total, entries):
+    cols, strip = [], []
     for i, ch in enumerate(p["chapters"], 1):
         ink = C[ch["ink"]]
-        tools = [t for t in p["tools"] if t["chapter"] == ch["id"]]
         rows = []
-        for t in tools:
-            rows.append(f'<li><a href="#s{k}"><span>{e(t["name"])}</span>'
+        for label, k in entries[ch["id"]]:
+            rows.append(f'<li><a href="#s{k}"><span>{e(label)}</span>'
                         f'<i></i><b>{k}</b></a></li>')
             strip.append(f'<a href="#s{k}" class="sq" title="{k}" '
                          f'style="background:{ink}"></a>')
-            k += 1
-        got = sum(t["status"] == "captured" for t in tools)
+        tools = [t for t in p["tools"] if t["chapter"] == ch["id"]]
+        if tools:
+            got = sum(t["status"] == "captured" for t in tools)
+            foot = (f'<b style="color:{ink}">{got} of {len(tools)}</b>'
+                    f'tools captured')
+        else:
+            foot = (f'<b style="color:{ink}">{len(p["phases"])}</b>'
+                    f'phases, each with its tools')
         cols.append(
             f'<div class="ag" style="border-color:{ink}">'
             f'<div class="agn" style="color:{ink}">{i:02d}</div>'
             f'<div class="agt">{e(ch["id"])}</div>'
             f'<div class="agd">{e(ch["note"])}</div><ul>{"".join(rows)}'
-            f'</ul><div class="agf"><b style="color:{ink}">{got} of '
-            f'{len(tools)}</b>tools captured</div></div>')
+            f'</ul><div class="agf">{foot}</div></div>')
     strip.append(f'<a href="#s{total}" class="sq" title="{total}" '
                  f'style="background:{C["grey"]}"></a>')
-    body = (f'<div class="agenda">{"".join(cols)}</div>'
+    body = (f'<div class="agenda" style="grid-template-columns:repeat('
+            f'{len(p["chapters"])},minmax(0,1fr))">{"".join(cols)}</div>'
             f'<div class="agstrip">{"".join(strip)}</div>')
     return slide(p["meta"], p["chapters"], "Overview", "Contents",
                  "Click a line or a square to jump to its slide", body, n,
                  total)
+
+
+def s_arch(p, n, total):
+    fig = img(HERE.parent / "lakehouse" / "assets" / "project"
+              / "architecture-detail.png")
+    body = (f'<div class="archfig"><img src="{fig}" alt="The lakehouse '
+            f'architecture from the presentation deck, each stage marked '
+            f'with its phase"></div>')
+    return slide(p["meta"], p["chapters"], "Phases",
+                 "One pipeline, built in five phases",
+                 "The plan as drawn in the presentation deck on 18 Nov; the "
+                 "next five slides show what each phase actually used",
+                 body, n, total,
+                 crumb="Architecture")
+
+
+def phase_tools(ph):
+    out = []
+    for st in ph["steps"]:
+        out += st["tools"]
+    out += ph["around"]
+    return list(dict.fromkeys(out))
+
+
+def s_phase(p, ph, n, total, slide_of, seen):
+    used = phase_tools(ph)
+    new = [t for t in used if t not in seen]
+    names = {t["id"]: t["name"] for t in p["tools"]}
+
+    def chip(tid):
+        tag = ('<span class="fnew">new</span>' if tid in new else "")
+        return (f'<a href="#s{slide_of[tid]}" class="fc">{e(names[tid])}'
+                f'<b>{slide_of[tid]}</b>{tag}</a>')
+
+    boxes = []
+    for i, st in enumerate(ph["steps"], 1):
+        dash = " dash" if st["dashed"] else ""
+        boxes.append(
+            f'<div class="fs{dash}"><div class="fsn"><span class="fno">{i}'
+            f'</span>{e(st["label"])}</div><div class="fst">{e(st["text"])}'
+            f'</div><div class="fch">'
+            + "".join(chip(t) for t in st["tools"]) + "</div></div>")
+    flow = '<span class="far">&#8594;</span>'.join(boxes)
+    around = ('<div class="fr"><div class="frn">Around it</div>'
+              + "".join(chip(t) for t in ph["around"]) + "</div>")
+    passed = ph["gate"].startswith("Passed")
+    gk, gf = ("done", "done_f") if passed else ("pend", "pend_f")
+    gate = (f'<div class="band fgate" style="background:{C[gf]}">'
+            f'<span class="chip" style="background:#fff;color:{C[gk]}">'
+            f'{TICK if passed else ""}Gate</span>'
+            f'<span>{e(ph["gate"])}</span><span class="lg">'
+            f'<span class="fnew">new</span> first used in this phase · the '
+            f'number is the tool\'s slide</span></div>')
+    body = f'<div class="flow">{flow}</div>{around}{gate}'
+    head = ph["headline"].replace("{n}", str(len(used)))
+    seen.update(used)
+    return slide(p["meta"], p["chapters"], "Phases", head,
+                 f'Phase {ph["id"]}: {ph["name"]}. {len(used)} tools, '
+                 f'{len(new)} of them new', body, n, total,
+                 crumb=f'Phase {ph["id"]}')
 
 
 def s_tool(p, t, n, total):
@@ -385,6 +449,34 @@ a{color:inherit;text-decoration:none}
 .ag li a i{flex:1;border-bottom:1px dotted #B8C0C7;transform:translateY(-3px)}
 .ag li a b{color:var(--body);font-variant-numeric:tabular-nums;
  font-weight:400}
+/* phases */
+.archfig{height:100%%;display:flex;justify-content:center;align-items:flex-start}
+.archfig img{max-width:100%%;max-height:100%%;object-fit:contain}
+.flow{display:flex;align-items:stretch;gap:6px;margin-top:6px;height:280px}
+.fs{flex:1;background:var(--card);border-top:4px solid #32658A;
+ padding:var(--pad);display:flex;flex-direction:column;gap:8px;min-width:0}
+.fs.dash{background:#fff;border:1.5px dashed #9AA3AC;border-top:4px dashed #9AA3AC}
+.fsn{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.fno{width:22px;height:22px;border-radius:50%%;background:#32658A;color:#fff;
+ font-size:12px;display:inline-flex;align-items:center;justify-content:center;
+ flex:none}
+.fs.dash .fno{background:#9AA3AC}
+.fst{font-size:13.5px;color:var(--body);line-height:1.4}
+.fch{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.far{align-self:center;color:#9AA3AC;font-size:22px}
+.fc{display:flex;align-items:center;gap:6px;border:1px solid #32658A;
+ border-radius:4px;padding:5px 8px;font-size:13px;font-weight:700;
+ color:var(--ink);background:#fff;line-height:1.25}
+.fc b{margin-left:auto;font-weight:400;color:var(--body);font-size:12px}
+.fnew{background:#32658A;color:#fff;font-size:10.5px;font-weight:700;
+ border-radius:3px;padding:1px 5px;text-transform:uppercase;letter-spacing:.04em}
+.fr{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.frn{width:96px;font-size:12px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--body)}
+.fr .fc{display:inline-flex}
+.fr .fc b{margin-left:6px}
+.fgate{margin-top:16px}
+.fgate .lg{font-size:12.5px;display:flex;align-items:center;gap:5px}
 /* contents */
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .cc{border-top:4px solid;background:var(--card);padding:var(--pad)}
@@ -442,10 +534,23 @@ def build(p):
     order = [c["id"] for c in p["chapters"]]
     tools = sorted(p["tools"], key=lambda t: order.index(t["chapter"]))
     p = dict(p, tools=tools)
-    total = 2 + len(tools) + 1
-    slides = [s_cover(p), s_contents(p, 2, total, 3)]
-    for i, t in enumerate(tools):
-        slides.append(s_tool(p, t, 3 + i, total))
+    nph = len(p["phases"])
+    first_tool = 4 + nph
+    total = first_tool + len(tools)
+    slide_of = {t["id"]: first_tool + i for i, t in enumerate(tools)}
+    entries = {c["id"]: [] for c in p["chapters"]}
+    entries["Phases"] = [("Architecture by phase", 3)] + [
+        (f'Phase {ph["id"]} · {ph["name"]}', 4 + i)
+        for i, ph in enumerate(p["phases"])]
+    for t in tools:
+        entries[t["chapter"]].append((t["name"], slide_of[t["id"]]))
+    slides = [s_cover(p), s_contents(p, 2, total, entries), s_arch(p, 3, total)]
+    seen = set()
+    for i, ph in enumerate(p["phases"]):
+        slides.append(s_phase(p, ph, 4 + i, total, slide_of, seen))
+    for t in tools:
+        slides.append(s_tool(p, t, slide_of[t["id"]], total))
+    total += 1
     slides.append(s_todo(p, total, total))
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<title>{e(p["meta"]["title"])}: {e(p["meta"]["project"])}'
