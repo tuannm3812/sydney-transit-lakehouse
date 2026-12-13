@@ -224,7 +224,8 @@
       "points": [
         "Views over **live Parquet files** listed by PyIceberg",
         "The dashboard runs DuckDB in the browser (wasm)",
-        "The analyst's SQL runs locked down, read only"
+        "The analyst's SQL runs locked down, read only",
+        "Output from 12 Dec, before the **D-094** ghost-rule rebuild; counts will change"
       ],
       "where": "data/gold/transit.duckdb",
       "refs": "D-035, D-089",
@@ -232,7 +233,7 @@
       "terminal": "duckdb.txt",
       "status": "captured",
       "capture": "Collector host, one read-only query over SSH (Mike approved), 12 Dec 2026 21:06 UTC",
-      "headline": "DuckDB counts 403 ghost trips in a week, in one query",
+      "headline": "DuckDB answers a week of ghost trips in one query",
       "purpose": "cmp",
       "logo": "kit:logos/duckdb-mark.png"
     },
