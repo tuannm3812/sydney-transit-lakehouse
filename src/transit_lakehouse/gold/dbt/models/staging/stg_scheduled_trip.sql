@@ -64,6 +64,7 @@ pattern as (
     select
         pattern_id,
         arg_min(stop_id, stop_sequence) as first_stop_id,
+        arg_max(stop_id, stop_sequence) as last_stop_id,
         max(coalesce(arrival_s, departure_s)) as last_arrival_s
     from {{ source('silver', 'timetable_pattern_stop') }}
     group by pattern_id
@@ -107,6 +108,9 @@ select
     t.direction_id,
     t.trip_headsign,
     t.pattern_id,
+    -- the run's two ends, for the untracked-run rule (D-094)
+    p.first_stop_id,
+    p.last_stop_id,
     t.stop_count,
     {{ gtfs_to_utc('d.day_origin_utc', 't.first_departure_s') }} as sched_start_utc,
     {{ gtfs_to_utc('d.day_origin_utc', 'p.last_arrival_s') }} as sched_end_utc,

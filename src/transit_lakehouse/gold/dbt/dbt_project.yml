@@ -34,6 +34,9 @@ vars:
   # ... and so did one that left the feed less than this long before
   # its scheduled end (D-047).
   partial_min_early_minutes: 10
+  # The bus trip-update feed drops a trip about 120 minutes after its
+  # timetabled start; leaving this late is not judged (D-094).
+  listing_cap_minutes: 115
   # On time: no more than this early or late at a stop.
   on_time_early_s: 60
   on_time_late_s: 300

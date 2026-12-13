@@ -17,6 +17,8 @@ evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports 
 
 ## Summary
 
+> **Draft, figures to be re-run.** The 13 Dec hand-check found that at least 141 of the 541 ghost trips below are feed habits, not missing runs (I-46). Gold no longer judges them (D-094); the ghost figures will be re-run after the published days are rebuilt.
+
 > The lakehouse works on live data end to end. Over the 11 clean service days from 30 Nov to 10 Dec 2026 it judged **490,998 trips**, found **541 ghost trips (0.11%)** and **27,076 bus bunching events**, and every phase gate passed, some only after fixes, rebuilds and documented exceptions.
 
 - **Capture held above 99% on all 12 feeds for the 7-day Phase 0 gate,** with the lowest feed at 99.84% (section 3.1, R0-02).
@@ -190,7 +192,8 @@ At December's rate the credits left last about 43 days, to about 25 Jan 2027; at
 ## Next steps
 
 - **Measure a weekday peak to the committed row** (Monday 7 to 10 am Sydney), as R1-03 asked.
-- **Hand-check the Blue Mountains line, 62SC on 11 Dec, and the 06:40 trips of 2451 and S908** against raw snapshots before any is quoted in public.
+- **Rebuild the published days with D-094 and re-run the ghost figures** (I-46). The 13 Dec hand-check of the Blue Mountains line, 62SC, 2451 and S908 found 79 bus trips cut by the feed's two-hour listing cap and 62 Bathurst to Lithgow trains the feed never tracks; 62SC on 11 Dec is unproven (a charter route, absent from the raw feed).
+- **Check the 98 bus ghosts that left the feed before their timetabled start.**
 - **Deploy the empty-feed watch alert** (D-093, merged in PR 102) so a feed stuck at zero trips in service hours raises an alert (I-45).
 - **Decks, poster and demo video** quote this report once Mike marks it Final (docs/15_phase4.md).
 - **Decide the long-term host by mid-January 2027** (D-015), before the credits run out around late January: upgrade the AWS account to a paid plan (about USD 40 to 57 a month), or move to a cheaper host such as Hetzner (about AUD 7 a month), which fits the budget. Track the credit balance weekly until then.
