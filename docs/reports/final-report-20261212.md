@@ -24,7 +24,7 @@ evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports 
 - **Ghost trips are rare and concentrated.** 438 of the 541 left the feed early, and one intercity line (Blue Mountains, 62) and one bus route (410, 45) hold a fifth of them (section 3.3).
 - **Bus bunching peaks in the afternoon.** On weekdays 4.9% of bus gaps were bunched at 4 and 5 pm, against 2.8% at 7 am (section 3.4).
 - **Three upstream feed faults needed their own rules** (D-081, D-084 and D-085, D-092), or they would have produced false ghosts or wrongly unjudged trips. The last one, an empty metro feed from 11 Dec, is why 11 Dec is left out here (section 3.5, I-45).
-- **AWS has cost USD 37.58 to date, all paid by credits,** but December's rate of about USD 57 a month is roughly three times the AUD 30 budget (section 3.7).
+- **AWS has cost USD 37.58 to date, all paid by credits,** but December's rate of about USD 57 a month is roughly three times the AUD 30 budget, and the USD 82.42 of credits left last only to about late January 2027, when the free-plan account closes unless upgraded (section 3.7).
 
 ## Scope and method
 
@@ -41,7 +41,7 @@ check | Public extract | dashboard and analyst read only this
 
 The product figures come from the public extract published on 12 Dec 09:08 UTC, built by the gold image at 506e29f, and were checked again on the 14:38 UTC extract published after 11 Dec was rebuilt at cd2cf5b: every figure for 30 Nov to 10 Dec was unchanged. They cover service days 30 Nov to 10 Dec 2026, the 11 days in a row that the live quality gate judged green. 29 Nov is left out because metro capture was red that day, and 11 Dec because the metro feeds went empty that evening (I-45). The queries are in the Appendix.
 
-Cost comes from the AWS Billing cost breakdown Mike read on 13 Dec, before credits (section 3.7). Out of scope: the long-term host decision (D-015), which is due by the end of January 2027.
+Cost comes from the AWS Billing pages Mike read on 13 Dec: the cost breakdown, before credits, and the free-plan balance (section 3.7). Out of scope: the long-term host decision (D-015), which is due by the end of January 2027.
 
 ## Results
 
@@ -152,7 +152,7 @@ The command-line analyst (D-089) answers questions with SQL over the same public
 
 ### Cost
 
-AWS has cost **USD 37.58 so far, before credits**: USD 14.86 for 17 to 30 Nov and USD 22.72 for December to date (AWS Billing cost breakdown, read 13 Dec). The free-plan credits (up to USD 200, D-015) pay all of it.
+AWS has cost **USD 37.58 so far, before credits**: USD 14.86 for 17 to 30 Nov and USD 22.72 for December to date (AWS Billing cost breakdown, read 13 Dec). The account holds only this project, and the free-plan credits pay all of it: USD 120 granted (D-015 expected up to 200), **USD 82.42 left** on 13 Dec, with the plan period running to 17 May 2027.
 
 | Service | November | December to date | Total |
 |---|---:|---:|---:|
@@ -165,13 +165,15 @@ AWS has cost **USD 37.58 so far, before credits**: USD 14.86 for 17 to 30 Nov an
 
 December runs at about USD 1.90 a day against about USD 1.05 in November. It includes the Spark benchmark host (3 to 9 Dec, D-083), so the always-on rate after the benchmark is likely lower, but this bill does not separate it. At December's rate a full month is about USD 57, roughly AUD 85, which is well over the AUD 30 a month budget (D-011). Cloudflare Pages and Stadia map tiles are on free tiers, and Claude API calls for the analyst eval (about USD 0.59 a run) are billed separately and are not in these figures.
 
+At December's rate the credits left last about 43 days, to about 25 Jan 2027; at November's rate, to about mid-March. A free-plan account closes when its credits run out, and AWS keeps its resources and data for 90 days unless the account is upgraded to a paid plan ([AWS Billing docs](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)), so the collector would stop at that point.
+
 ## Findings
 
 - **A small always-on worker is enough for a city's realtime feeds.** It fits in about 900 MB, kept p95 fetch-to-row under 27 s in an off-peak window (to the pre-commit stamp; a weekday peak run is still to come), and replays a day in 47 minutes. Spark built identical tables with lower latency, but needed about six times the memory (R1-04, D-083).
 - **Ghost trips are about one in a thousand judged trips,** and four in five of them are trips that left the feed early rather than never appearing (section 3.3).
 - **The top ghost line needs a second look before it is quoted.** The Blue Mountains intercity line (62 of 780) is from the same operator whose Central Coast trains caused D-085's stale-listing rule, and routes 2451 and S908 each have one 06:40 trip flagged vanished on every weekday (10 of 10 with 11 Dec), which looks like a feed or timetable quirk rather than real ghosts.
 - **Bunching is an afternoon problem.** The weekday bus share rises from 2.8% at 7 am to 4.8 to 4.9% in the 4, 5 and 6 pm hours, then drops to 2.9% at 7 pm, and one route, 333, accounts for 8% of all bus bunching events (section 3.4).
-- **The host costs more than the budget once credits end.** AWS has cost USD 37.58 so far, all paid by credits, and December's rate (about USD 57 a month) is about three times the AUD 30 budget, so the long-term host decision matters (section 3.7).
+- **The host decision is due sooner than planned.** AWS has cost USD 37.58 so far, all paid by credits, but December's rate (about USD 57 a month) is about three times the AUD 30 budget, and the USD 82.42 left runs out around late January 2027, when the free-plan account would close (section 3.7).
 - **Most hard work went into telling a feed fault from a missing bus.** The rules for briefly failing, frozen and empty feeds (D-081, D-084, D-085, D-092) each handled a fault the quality bars alone did not catch: the empty-feed rule removed 129 false metro ghosts, and the short-outage rule kept trips judgeable (section 3.5).
 
 ## Limits
@@ -191,7 +193,7 @@ December runs at about USD 1.90 a day against about USD 1.05 in November. It inc
 - **Hand-check the Blue Mountains line, 62SC on 11 Dec, and the 06:40 trips of 2451 and S908** against raw snapshots before any is quoted in public.
 - **Deploy the empty-feed watch alert** (D-093, merged in PR 102) so a feed stuck at zero trips in service hours raises an alert (I-45).
 - **Decks, poster and demo video** quote this report once Mike marks it Final (docs/15_phase4.md).
-- **Decide the long-term host** by the end of January 2027 (D-015). At December's rate the USD 200 credits run out around early March; a cheaper host such as Hetzner (about AUD 7 a month) fits the budget.
+- **Decide the long-term host by mid-January 2027** (D-015), before the credits run out around late January: upgrade the AWS account to a paid plan (about USD 40 to 57 a month), or move to a cheaper host such as Hetzner (about AUD 7 a month), which fits the budget. Track the credit balance weekly until then.
 
 ## Appendix
 
