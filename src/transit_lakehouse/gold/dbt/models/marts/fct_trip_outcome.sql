@@ -48,6 +48,18 @@
 -- updates for hours, while their positions run to Newcastle (D-085).
 -- Such a run is ran, with medium confidence.
 --
+-- Two habits of the feed are not judged either (D-094). The bus
+-- trip-update feed stops listing a trip about two hours after its
+-- timetabled start: every judged bus trip timetabled for longer left
+-- the feed by then (30 Nov to 11 Dec 2026), so one that leaves
+-- listing_cap_minutes or more after its start may still be running.
+-- And some train runs are never tracked at all, such as the four-stop
+-- Bathurst to Lithgow shuttles of the Blue Mountains line: a train trip
+-- that was not in the trip updates is judged only when another trip of
+-- its route between the same two end stops was in them that service
+-- day. Buses keep the confidence ladder instead (a route with no trip
+-- seen gives low confidence): many school runs have one trip a day.
+--
 -- A mode's feed does not carry every operator of that mode: the
 -- light rail feed is the Inner West line only (agency LR, not L2/L3
 -- or Parramatta), the ferry feed is Sydney Ferries only, and some bus
@@ -335,6 +347,20 @@ route_seen as (
     group by all
 ),
 
+-- Trips of the same route between the same two end stops that were in
+-- the trip updates (D-094).
+run_seen as (
+    select
+        service_date,
+        mode,
+        route_id,
+        first_stop_id,
+        last_stop_id,
+        count(*) filter (seen_tu) as seen
+    from base
+    group by all
+),
+
 outcome as (
     select
         b.*,
@@ -349,6 +375,15 @@ outcome as (
                 then 'ran'
             -- still listed when capture ended past its end: not vanished
             when b.seen_tu and b.left_feed_at is null then 'ran'
+            -- the bus feed's listing cap, not a trip cut short (D-094)
+            when b.mode = 'bus'
+                and b.left_feed_at >= b.sched_start_utc
+                    + to_minutes({{ var('listing_cap_minutes') }})
+                then 'not_judged'
+            -- a train run TfNSW does not track at all that day (D-094)
+            when b.mode = 'train' and not b.seen_tu
+                and coalesce(un.seen, 0) = 0
+                then 'not_judged'
             -- Only an operator in the trip-update feed that day can
             -- have a partial trip; a trip seen only in positions of an
             -- uncovered operator is not judged, as never_seen is not.
@@ -366,6 +401,12 @@ outcome as (
         on os.service_date = b.service_date
         and os.mode = b.mode
         and os.agency_id is not distinct from b.agency_id
+    left join run_seen un
+        on un.service_date = b.service_date
+        and un.mode = b.mode
+        and un.route_id is not distinct from b.route_id
+        and un.first_stop_id is not distinct from b.first_stop_id
+        and un.last_stop_id is not distinct from b.last_stop_id
 )
 
 select
