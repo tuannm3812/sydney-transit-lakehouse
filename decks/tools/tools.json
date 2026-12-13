@@ -243,20 +243,19 @@
       "use": "The streaming path, run once as a benchmark on the same S3 hours as the light worker.",
       "points": [
         "**672 of 672** table-hours identical to the worker",
-        "Spark halved latency but needed **about 6x the memory**",
+        "Spark batches took **4.1 s** at p50 but peaked at **4.8 GB** memory",
         "Kept as a benchmark; the light worker stays (D-083)"
       ],
-      "where": "docs/13_spark_benchmark.md",
+      "where": "docs/reports/spark-benchmark-20261207.md",
       "refs": "D-041, D-062, D-083",
-      "frame": "browser",
-      "url": "github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/spark-benchmark-20261207.md",
-      "shot": "bench-report.jpg",
+      "frame": "terminal",
       "status": "captured",
-      "capture": "Mac, signed-out browser: the benchmark report on GitHub, 12 Dec 2026",
+      "capture": "Mac: saved output from the benchmark run, 5-7 Dec 2026 (run_day.log, report-paced.md, stream-paced.log)",
       "headline": "Spark matched the worker on 672 of 672 table-hours",
       "purpose": "cmp",
       "logo": "kit:logos/spark.png",
-      "chip": "Redpanda, Spark"
+      "chip": "Redpanda, Spark",
+      "terminal": "spark.txt"
     },
     {
       "id": "evidence",
