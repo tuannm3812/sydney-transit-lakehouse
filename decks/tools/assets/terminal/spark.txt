@@ -1,0 +1,16 @@
+# saved output from the benchmark run, 5-7 Dec 2026 (R1-04)
+$ grep -m1 produced run_day.log | cut -d";" -f1
+produced 41,256 messages (11 seeds, 4,194 MB) in 86,405 s
+$ grep -E "micro-batches|Batch time" report-paced.md
+- 41,245 snapshots in 5,674 micro-batches; 82,724,219 rows (957 rows/s overall)
+- Batch time p50 / p95 / max: 4.1 s / 6.7 s / 21.4 s
+$ grep -E "container|stream|redpanda" report-paced.md
+| container | samples | peak memory | mean CPU | peak CPU |
+| bench-stream-paced | 2708 | 4,809 MB | 40% | 200% |
+| sydney-transit-lakehouse-redpanda-1 | 2708 | 916 MB | 1% | 10% |
+$ grep "INFO batch" stream-paced.log | tail -5 | head -2
+2026-12-06 14:53:37,783 INFO batch 5670: 8 messages in 3722 ms
+2026-12-06 14:53:57,786 INFO batch 5671: 6 messages in 5447 ms
+$ grep -A1 "verify worker vs paced" run_day.log
+2026-12-07T02:31:36Z verify worker vs paced
+672 table-hours compared, 0 differ: identical
