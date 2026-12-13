@@ -7,9 +7,9 @@ status: Draft
 verdict: Info
 date: 2026-12-12
 window: collector live from 17 Nov 2026; product figures for service days 30 Nov to 10 Dec 2026 (Sydney), about 29 Nov 13:00 to 10 Dec 17:00 UTC
-commit: cd2cf5b (gold build of 11 Dec and the 14:38 extract); 506e29f (gold build of the earlier days)
-environment: AWS EC2 t3.small in ap-southeast-2 (Sydney), Docker Compose (D-015, D-016); public extracts published 12 Dec 09:08 UTC and, after the 11 Dec rebuild on D-092, 14:38 UTC, read with DuckDB on Mike's Mac; Python 3.12, DuckDB, dbt-core with dbt-duckdb, and PyIceberg at the versions pinned in pyproject.toml
-decisions: D-002, D-023, D-026, D-037, D-038, D-045, D-046, D-057, D-058, D-064, D-083, D-085, D-086, D-087, D-089, D-090, D-092
+commit: f5163d0 (D-094; gold of 29 Nov to 12 Dec rebuilt and published 13 Dec 19:55 UTC)
+environment: AWS EC2 t3.small in ap-southeast-2 (Sydney), Docker Compose (D-015, D-016); public extract published 13 Dec 19:55 UTC after every day was rebuilt on D-094, read with DuckDB on Mike's Mac; Python 3.12, DuckDB, dbt-core with dbt-duckdb, and PyIceberg at the versions pinned in pyproject.toml
+decisions: D-002, D-023, D-026, D-037, D-038, D-045, D-046, D-057, D-058, D-064, D-083, D-085, D-086, D-087, D-089, D-090, D-092, D-094
 evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports in docs/reports/; the public extract in object storage (public/, queries in the Appendix); docs/3_decisions.md; docs/10_incidents.md
 ---
 
@@ -17,16 +17,15 @@ evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports 
 
 ## Summary
 
-> **Draft, figures to be re-run.** The 13 Dec hand-check found that at least 141 of the 541 ghost trips below are feed habits, not missing runs (I-46). Gold no longer judges them (D-094); the ghost figures will be re-run after the published days are rebuilt.
-
-> The lakehouse works on live data end to end. Over the 11 clean service days from 30 Nov to 10 Dec 2026 it judged **490,998 trips**, found **541 ghost trips (0.11%)** and **27,076 bus bunching events**, and every phase gate passed, some only after fixes, rebuilds and documented exceptions.
+> The lakehouse works on live data end to end. Over the 11 clean service days from 30 Nov to 10 Dec 2026 it judged **490,857 trips**, found **400 ghost trips (0.08%)** and **27,076 bus bunching events**, and every phase gate passed, some only after fixes, rebuilds and documented exceptions.
 
 - **Capture held above 99% on all 12 feeds for the 7-day Phase 0 gate,** with the lowest feed at 99.84% (section 3.1, R0-02).
 - **A replayed day matched the live tables on 672 of 672 table-hours,** and the slowest feed's p95 fetch-to-row time was 26.8 s against a 60 s bar, measured over 1.6 off-peak hours and before commit time (section 3.1, R1-03).
-- **Ghost trips are rare and concentrated.** 438 of the 541 left the feed early, and one intercity line (Blue Mountains, 62) and one bus route (410, 45) hold a fifth of them (section 3.3).
+- **Ghost trips are rare, and most are school and charter runs.** 356 of the 400 left the feed early, and school and charter routes such as 10T1, 26T1 and 10F3 hold a fifth of them; these can run without tracking, so they are trips not seen in the feed rather than proof of a missing bus (section 3.3).
+- **The hand-check removed a quarter of the first count.** 141 of the first 541 ghosts were feed habits: bus trips the feed drops two hours after their start, and Bathurst to Lithgow trains it never tracks. Gold no longer judges them (section 3.5, D-094, I-46).
 - **Bus bunching peaks in the afternoon.** On weekdays 4.9% of bus gaps were bunched at 4 and 5 pm, against 2.8% at 7 am (section 3.4).
-- **Three upstream feed faults needed their own rules** (D-081, D-084 and D-085, D-092), or they would have produced false ghosts or wrongly unjudged trips. The last one, an empty metro feed from 11 Dec, is why 11 Dec is left out here (section 3.5, I-45).
-- **AWS has cost USD 37.58 to date, all paid by credits,** but December's rate of about USD 57 a month is roughly three times the AUD 30 budget, and the USD 82.42 of credits left last only to about late January 2027, when the free-plan account closes unless upgraded (section 3.7).
+- **Three upstream feed faults and two feed habits needed their own rules** (D-081, D-084 and D-085, D-092, D-094), or they would have produced false ghosts or wrongly unjudged trips. The last one, an empty metro feed from 11 Dec, is why 11 Dec is left out here (section 3.5, I-45).
+- **AWS has cost USD 37.58 to date, all paid by credits,** but December's rate of about USD 57 a month is roughly three times the AUD 30 budget, and the USD 82.42 of credits left run out between late January and late February 2027, when the free-plan account closes unless upgraded (section 3.7).
 
 ## Scope and method
 
@@ -60,16 +59,16 @@ Phase 1 failed its first check on 29 Nov (R1-02): the replay ran out of memory a
 
 ### Volume
 
-At 506e29f, public extract, service days 30 Nov to 10 Dec.
+At f5163d0, public extract, service days 30 Nov to 10 Dec.
 
 | Measure | Value |
 |---|---:|
 | Trips scheduled | 595,660 |
-| Trips judged | **490,998** |
+| Trips judged | **490,857** |
 | Trips ran | 485,658 |
 | Trips cancelled in the feed | 4,799 |
-| Ghost trips, missing | 103 |
-| Ghost trips, vanished | 438 |
+| Ghost trips, missing | 44 |
+| Ghost trips, vanished | 356 |
 | Bus bunching events | 27,076 |
 
 Trips are judged only when capture covered their whole run and their operator was in the realtime feed that day (D-038, D-048). About 82% of scheduled trips were judged. Weekend days judge a larger share (91 to 93%), as fewer trips run outside realtime coverage.
@@ -78,36 +77,38 @@ The realtime feeds matched the timetable well: by mode, the mean daily share of 
 
 ### Ghost trips
 
-At 506e29f, public extract, service days 30 Nov to 10 Dec.
+At f5163d0, public extract, service days 30 Nov to 10 Dec.
 
 | Mode | Trips judged | Ghost trips | Share |
 |---|---:|---:|---:|
-| Bus | 444,538 | **466** | 0.10% |
-| Trains | 31,591 | 74 | 0.23% |
+| Bus | 444,459 | **387** | 0.09% |
+| Trains | 31,529 | 12 | 0.04% |
 | Light rail | 3,119 | 1 | 0.03% |
 | Metro | 4,280 | 0 | 0.00% |
 | Ferries | 7,470 | 0 | 0.00% |
-| All modes | 490,998 | 541 | 0.11% |
+| All modes | 490,857 | 400 | 0.08% |
 
 | Route | Operator | Ghost trips | Trips judged | Share |
 |---|---|---:|---:|---:|
-| BMT (Blue Mountains line) | NSW Trains | **62** | 780 | 7.9% |
-| 410 | Transit Systems | 45 | 1,766 | 2.5% |
-| 10T1 | North Sydney Bus Charter | 33 | 454 | 7.3% |
+| 10T1 | North Sydney Bus Charter | **33** | 454 | 7.3% |
 | 350 | Transdev John Holland Buses | 28 | 2,509 | 1.1% |
 | 26T1 | Near or Far Bus and Coach | 23 | 326 | 7.1% |
+| 10F3 | CDC Charter | 16 | 500 | 3.2% |
+| 10T1 | CDC Charter | 10 | 178 | 5.6% |
 
-With 11 Dec added after its rebuild on D-092, 12 days give 633 ghost trips of 539,321 judged (0.12%); 22 of that day's 92 are one charter route, 62SC, which had 22 of its 25 trips missing and 3 run, which needs a hand-check before it is read as real. Metro on 11 Dec is judged only until the feed went empty at 18:07 Sydney.
+With 11 Dec added, 12 days give 477 ghost trips of 539,165 judged (0.09%); 22 of that day's 77 are one charter route, 62SC, which had 22 of its 25 trips missing and 3 run. The hand-check found all 22 absent from the raw feed, so the pipeline lost nothing, but a charter bus can run without tracking, so they are unproven. Metro on 11 Dec is judged only until the feed went empty at 18:07 Sydney.
 
-A trip is **missing** when it was never seen in the feed, and **vanished** when it left the feed with more than two stops to go (D-045). The 541 are 93 missing trips with high confidence, 10 missing with low confidence and 438 vanished trips with medium confidence (D-045). Several of the top bus routes are school and charter runs (route codes ending in T1 or F3).
+A trip is **missing** when it was never seen in the feed, and **vanished** when it left the feed with more than two stops to go (D-045). The 400 are 34 missing trips with high confidence, 10 missing with low confidence and 356 vanished trips with medium confidence (D-045). Four of the top five routes are school or charter runs (route codes ending in T1 or F3), so the dashboard words them as "not seen in the feed", not "did not run".
+
+The first count, before D-094, was 541. The 13 Dec hand-check of its top routes against the raw feed (I-46) found 79 bus trips timetabled for over two hours that the feed stopped listing at about 120 minutes, with stops to go (routes 410, 2451, S908, 57, 6302), and 62 four-stop Bathurst to Lithgow trains of the Blue Mountains line that are never in the trip updates. Rebuilt on D-094, the ran, cancelled and scheduled counts did not change on any day; only 141 ghosts became not judged.
 
 ### Bunching
 
-At 506e29f, public extract. The by-hour table holds every day of the publish window, 29 Nov to 11 Dec; the per-mode shares are for 30 Nov to 10 Dec.
+At f5163d0, public extract. The by-hour table holds every day of the publish window, 29 Nov to 12 Dec; the per-mode shares are for 30 Nov to 10 Dec.
 
 | Mode | Headways | Bunched share |
 |---|---:|---:|
-| Bus | 15,153,956 | **2.91%** |
+| Bus | 15,153,954 | **2.91%** |
 | Trains | 116,368 | 0.35% |
 | Ferries | 7,285 | 0.23% |
 | Metro | 45,017 | 0.00% |
@@ -145,8 +146,10 @@ A gap is bunched when the observed gap between two vehicles is under a third of 
 | 6 Dec 02:43 | 6-minute TfNSW outage, every feed | capture 0.70 to 0.79 in every mode | D-081 (short outages bridged) |
 | 28 Nov 14:51 | bus feeds served the same bytes for 2.8 hours | every bus due then never seen | D-084, D-085 (frozen feed not judged) |
 | 11 Dec 07:07 | both metro feeds answered empty, for at least 19 hours | **129 false metro ghosts** | D-092 (empty feed not judged) |
+| every day | bus feed stops listing a trip about 120 minutes after its timetabled start | **79 false bus ghosts** (30 Nov to 10 Dec) | D-094 (listing cap not judged) |
+| every day | four-stop Bathurst to Lithgow trains never in the trip updates | **62 false train ghosts** | D-094 (untracked train runs not judged) |
 
-Every poll succeeded in the last two cases, so capture held. The live watch then checked only that polls arrive and are fresh, so it did not alert on either (I-45); an alert for a feed that stays empty in service hours was added on 12 Dec (D-093, PR 102). The short-outage rule fixed trips that would otherwise not have been judged; the frozen-feed and empty-feed rules removed false ghosts, 129 of them on 11 Dec for the empty metro feed.
+Every poll succeeded in the last four cases, so capture held. The live watch then checked only that polls arrive and are fresh, so it did not alert on either (I-45); an alert for a feed that stays empty in service hours was added on 12 Dec (D-093, PR 102). The short-outage rule fixed trips that would otherwise not have been judged; the frozen-feed and empty-feed rules removed false ghosts, 129 of them on 11 Dec for the empty metro feed.
 
 ### Ask the network
 
@@ -167,15 +170,15 @@ AWS has cost **USD 37.58 so far, before credits**: USD 14.86 for 17 to 30 Nov an
 
 December runs at about USD 1.90 a day against about USD 1.05 in November. It includes the Spark benchmark host (3 to 9 Dec, D-083), so the always-on rate after the benchmark is likely lower, but this bill does not separate it. At December's rate a full month is about USD 57, roughly AUD 85, which is well over the AUD 30 a month budget (D-011). Cloudflare Pages and Stadia map tiles are on free tiers, and Claude API calls for the analyst eval (about USD 0.59 a run) are billed separately and are not in these figures.
 
-At December's rate the credits left last about 43 days, to about 25 Jan 2027; at November's rate, to about mid-March. A free-plan account closes when its credits run out, and AWS keeps its resources and data for 90 days unless the account is upgraded to a paid plan ([AWS Billing docs](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)), so the collector would stop at that point.
+At December's rate the credits left last about 43 days, to about 25 Jan 2027; at November's rate, to about mid-March. December includes the Spark benchmark host, so the likely date falls between the two, late January to late February. A free-plan account closes when its credits run out, and AWS keeps its resources and data for 90 days unless the account is upgraded to a paid plan ([AWS Billing docs](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)), so the collector would stop at that point.
 
 ## Findings
 
 - **A small always-on worker is enough for a city's realtime feeds.** It fits in about 900 MB, kept p95 fetch-to-row under 27 s in an off-peak window (to the pre-commit stamp; a weekday peak run is still to come), and replays a day in 47 minutes. Spark built identical tables with lower latency, but needed about six times the memory (R1-04, D-083).
-- **Ghost trips are about one in a thousand judged trips,** and four in five of them are trips that left the feed early rather than never appearing (section 3.3).
-- **The top ghost line needs a second look before it is quoted.** The Blue Mountains intercity line (62 of 780) is from the same operator whose Central Coast trains caused D-085's stale-listing rule, and routes 2451 and S908 each have one 06:40 trip flagged vanished on every weekday (10 of 10 with 11 Dec), which looks like a feed or timetable quirk rather than real ghosts.
+- **Ghost trips are under one in a thousand judged trips,** and nearly nine in ten of them are trips that left the feed early rather than never appearing (section 3.3).
+- **A ghost count needs a hand-check of why trips left the feed, not only that they did.** The Phase 3 check (20 of 20) confirmed the flags match the raw feed; the 13 Dec check of the top routes showed a quarter of them were the feed's own habits (D-094, I-46). The top routes now are school and charter runs, which can run untracked.
 - **Bunching is an afternoon problem.** The weekday bus share rises from 2.8% at 7 am to 4.8 to 4.9% in the 4, 5 and 6 pm hours, then drops to 2.9% at 7 pm, and one route, 333, accounts for 8% of all bus bunching events (section 3.4).
-- **The host decision is due sooner than planned.** AWS has cost USD 37.58 so far, all paid by credits, but December's rate (about USD 57 a month) is about three times the AUD 30 budget, and the USD 82.42 left runs out around late January 2027, when the free-plan account would close (section 3.7).
+- **The host decision is due sooner than planned.** AWS has cost USD 37.58 so far, all paid by credits, but December's rate (about USD 57 a month) is about three times the AUD 30 budget, and the USD 82.42 left runs out between late January and late February 2027, when the free-plan account would close (section 3.7).
 - **Most hard work went into telling a feed fault from a missing bus.** The rules for briefly failing, frozen and empty feeds (D-081, D-084, D-085, D-092) each handled a fault the quality bars alone did not catch: the empty-feed rule removed 129 false metro ghosts, and the short-outage rule kept trips judgeable (section 3.5).
 
 ## Limits
@@ -192,15 +195,14 @@ At December's rate the credits left last about 43 days, to about 25 Jan 2027; at
 ## Next steps
 
 - **Measure a weekday peak to the committed row** (Monday 7 to 10 am Sydney), as R1-03 asked.
-- **Rebuild the published days with D-094 and re-run the ghost figures** (I-46). The 13 Dec hand-check of the Blue Mountains line, 62SC, 2451 and S908 found 79 bus trips cut by the feed's two-hour listing cap and 62 Bathurst to Lithgow trains the feed never tracks; 62SC on 11 Dec is unproven (a charter route, absent from the raw feed).
-- **Check the 98 bus ghosts that left the feed before their timetabled start.**
+- **Check the 98 bus ghosts that left the feed before their timetabled start** (30 Nov to 10 Dec), the part of the 400 the 13 Dec hand-check did not cover.
 - **Deploy the empty-feed watch alert** (D-093, merged in PR 102) so a feed stuck at zero trips in service hours raises an alert (I-45).
 - **Decks, poster and demo video** quote this report once Mike marks it Final (docs/15_phase4.md).
-- **Decide the long-term host by mid-January 2027** (D-015), before the credits run out around late January: upgrade the AWS account to a paid plan (about USD 40 to 57 a month), or move to a cheaper host such as Hetzner (about AUD 7 a month), which fits the budget. Track the credit balance weekly until then.
+- **Decide the long-term host by mid-January 2027** (D-015), before the credits run out (late January to late February): upgrade the AWS account to a paid plan (about USD 40 to 57 a month), or move to a cheaper host such as Hetzner (about AUD 7 a month), which fits the budget. Track the credit balance weekly until then.
 
 ## Appendix
 
-Figures from `public/*.parquet` in object storage, published 12 Dec 09:08 UTC, read with DuckDB.
+Figures from `public/*.parquet` in object storage, published 13 Dec 19:55 UTC at f5163d0, read with DuckDB.
 
 ```
 -- Window totals
