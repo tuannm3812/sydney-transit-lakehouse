@@ -32,6 +32,9 @@ C = {
     "plum": "#825578", "plum_f": "#F3EDF3",
     "slate": "#526174", "slate_f": "#EDF0F3",
     "grey": "#9AA3AC", "grey_f": "#F1F3F5",
+    "bronze": "#9C6430", "bronze_f": "#F5ECE4",
+    "silver": "#7A858F", "silver_f": "#EFF1F3",
+    "gold": "#A27C10", "gold_f": "#F7F1DE",
 }
 STATUS = {"captured": ("done", "done_f"), "preview": ("pend", "pend_f"),
           "todo": ("grey", "grey_f")}
@@ -204,7 +207,9 @@ def s_cover(p):
 
 
 def s_contents(p, n, total, entries):
-    cols, strip = [], []
+    cols = []
+    strip = [f'<a href="#s3" class="sq" title="3" '
+             f'style="background:{C["ink"]}"></a>']
     for i, ch in enumerate(p["chapters"], 1):
         ink = C[ch["ink"]]
         rows = []
@@ -219,8 +224,7 @@ def s_contents(p, n, total, entries):
             foot = (f'<b style="color:{ink}">{got} of {len(tools)}</b>'
                     f'tools captured')
         else:
-            foot = (f'<b style="color:{ink}">{len(p["phases"])}</b>'
-                    f'phases, each with its tools')
+            foot = ""
         cols.append(
             f'<div class="ag" style="border-color:{ink}">'
             f'<div class="agn" style="color:{ink}">{i:02d}</div>'
@@ -237,20 +241,6 @@ def s_contents(p, n, total, entries):
                  total)
 
 
-def s_arch(p, n, total):
-    fig = img(HERE.parent / "lakehouse" / "assets" / "project"
-              / "architecture-detail.png")
-    body = (f'<div class="archfig"><img src="{fig}" alt="The lakehouse '
-            f'architecture from the presentation deck, each stage marked '
-            f'with its phase"></div>')
-    return slide(p["meta"], p["chapters"], "Phases",
-                 "One pipeline, built in five phases",
-                 "The plan as drawn in the presentation deck on 18 Nov; the "
-                 "next five slides show what each phase actually used",
-                 body, n, total,
-                 crumb="Architecture")
-
-
 def phase_tools(ph):
     out = []
     for st in ph["steps"]:
@@ -259,42 +249,79 @@ def phase_tools(ph):
     return list(dict.fromkeys(out))
 
 
-def s_phase(p, ph, n, total, slide_of, seen):
-    used = phase_tools(ph)
-    new = [t for t in used if t not in seen]
-    names = {t["id"]: t["name"] for t in p["tools"]}
+def logo(t):
+    ref = t.get("logo")
+    if not ref:
+        return ""
+    path = (KIT / ref[4:]) if ref.startswith("kit:") else (A / "logos" / ref)
+    wide = " wide" if "tfnsw" in ref else ""
+    return f'<img class="flg{wide}" src="{img(path)}" alt="">'
+
+
+def s_flow(p, f, n, total, slide_of, new=()):
+    tools = {t["id"]: t for t in p["tools"]}
+    ink = {k: c for k, _, c in p["purposes"]}
 
     def chip(tid):
+        t = tools[tid]
         tag = ('<span class="fnew">new</span>' if tid in new else "")
-        return (f'<a href="#s{slide_of[tid]}" class="fc">{e(names[tid])}'
-                f'<b>{slide_of[tid]}</b>{tag}</a>')
+        return (f'<a href="#s{slide_of[tid]}" class="fc" style="border-left-'
+                f'color:{C[ink[t["purpose"]]]}">{logo(t)}<span class="fcn">'
+                f'{e(t.get("chip", t["name"]))}</span><b>{slide_of[tid]}</b>{tag}'
+                f'</a>')
 
-    boxes = []
-    for i, st in enumerate(ph["steps"], 1):
-        dash = " dash" if st["dashed"] else ""
-        boxes.append(
-            f'<div class="fs{dash}"><div class="fsn"><span class="fno">{i}'
-            f'</span>{e(st["label"])}</div><div class="fst">{e(st["text"])}'
-            f'</div><div class="fch">'
-            + "".join(chip(t) for t in st["tools"]) + "</div></div>")
-    flow = '<span class="far">&#8594;</span>'.join(boxes)
+    def card(i, st):
+        k = ink[st["kind"]]
+        br = " br" if st["branch"] else ""
+        no = "+" if st["branch"] else str(i)
+        return (f'<div class="fs{br}" style="border-top-color:{C[k]};'
+                f'background:{C[k + "_f"]}"><div class="fsn"><span '
+                f'class="fno" style="background:{C[k]}">{no}</span>'
+                f'{e(st["label"])}</div><div class="fst">{e(st["text"])}'
+                f'</div><div class="fch">'
+                + "".join(chip(t) for t in st["tools"]) + "</div></div>")
+
+    main = [s for s in f["steps"] if not s["branch"]]
+    side = [s for s in f["steps"] if s["branch"]]
+    flow = '<span class="far">&#8594;</span>'.join(
+        card(i, st) for i, st in enumerate(main, 1))
+    if side:
+        flow += '<span class="fsep"></span>' + "".join(
+            card(0, st) for st in side)
+    ids = [t for s in f["steps"] for t in s["tools"]] + f["around"]
+    kinds = {s["kind"] for s in f["steps"]} | {
+        tools[t]["purpose"] for t in ids}
+    legend = ('<div class="flegend">' + "".join(
+        f'<span><i style="background:{C[c]}"></i>{e(w)}</span>'
+        for k, w, c in p["purposes"] if k in kinds)
+        + ('<span><span class="fnew st">new</span> first used in this '
+           'phase</span>' if new else "")
+        + ('<span><i class="dsh"></i>side path</span>' if side else "")
+        + '<span class="fnum">the number on a tool is its slide</span>'
+        + '</div>')
     around = ('<div class="fr"><div class="frn">Around it</div>'
-              + "".join(chip(t) for t in ph["around"]) + "</div>")
-    passed = ph["gate"].startswith("Passed")
-    gk, gf = ("done", "done_f") if passed else ("pend", "pend_f")
-    gate = (f'<div class="band fgate" style="background:{C[gf]}">'
+              + "".join(chip(t) for t in f["around"]) + "</div>")
+    bd = f["band"]
+    gk = bd["state"]
+    gate = (f'<div class="band fgate" style="background:{C[gk + "_f"]}">'
             f'<span class="chip" style="background:#fff;color:{C[gk]}">'
-            f'{TICK if passed else ""}Gate</span>'
-            f'<span>{e(ph["gate"])}</span><span class="lg">'
-            f'<span class="fnew">new</span> first used in this phase · the '
-            f'number is the tool\'s slide</span></div>')
-    body = f'<div class="flow">{flow}</div>{around}{gate}'
-    head = ph["headline"].replace("{n}", str(len(used)))
-    seen.update(used)
-    return slide(p["meta"], p["chapters"], "Phases", head,
-                 f'Phase {ph["id"]}: {ph["name"]}. {len(used)} tools, '
-                 f'{len(new)} of them new', body, n, total,
-                 crumb=f'Phase {ph["id"]}')
+            f'{TICK if gk == "done" else ""}{e(bd["label"])}</span>'
+            f'<span>{e(bd["text"])}</span></div>')
+    body = f'{legend}<div class="flow">{flow}</div>{around}{gate}'
+    return slide(p["meta"], p["chapters"], f["chapter"], f["headline"],
+                 f["sub"], body, n, total, crumb=f["crumb"])
+
+
+def phase_flow(ph, new):
+    used = phase_tools(ph)
+    passed = ph["gate"].startswith("Passed")
+    return {"chapter": ph["chapter"], "crumb": f'Phase {ph["id"]} flow',
+            "headline": ph["headline"].replace("{n}", str(len(used))),
+            "sub": f'Phase {ph["id"]}: {ph["name"]}. {len(used)} tools, '
+                   f'{len(new)} of them new',
+            "steps": ph["steps"], "around": ph["around"],
+            "band": {"label": "Gate", "text": ph["gate"],
+                     "state": "done" if passed else "pend"}}
 
 
 def s_tool(p, t, n, total):
@@ -452,31 +479,43 @@ a{color:inherit;text-decoration:none}
 /* phases */
 .archfig{height:100%%;display:flex;justify-content:center;align-items:flex-start}
 .archfig img{max-width:100%%;max-height:100%%;object-fit:contain}
-.flow{display:flex;align-items:stretch;gap:6px;margin-top:6px;height:280px}
-.fs{flex:1;background:var(--card);border-top:4px solid #32658A;
- padding:var(--pad);display:flex;flex-direction:column;gap:8px;min-width:0}
-.fs.dash{background:#fff;border:1.5px dashed #9AA3AC;border-top:4px dashed #9AA3AC}
-.fsn{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
-.fno{width:22px;height:22px;border-radius:50%%;background:#32658A;color:#fff;
- font-size:12px;display:inline-flex;align-items:center;justify-content:center;
- flex:none}
-.fs.dash .fno{background:#9AA3AC}
+.flegend{display:flex;gap:16px;align-items:center;font-size:12.5px;
+ color:var(--body);margin:2px 0 10px}
+.flegend span{display:inline-flex;align-items:center;gap:6px}
+.flegend i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.flegend i.dsh{background:#fff;border:1.5px dashed var(--body)}
+.flow{display:flex;align-items:stretch;gap:6px;height:340px}
+.fs{flex:1;border-top:5px solid;padding:var(--pad);display:flex;
+ flex-direction:column;gap:8px;min-width:0}
+.fs.br{border:1.5px dashed #9AA3AC;border-top:5px dashed;flex:.95}
+.fsn{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;
+ line-height:1.2}
+.fno{width:22px;height:22px;border-radius:50%%;color:#fff;font-size:12px;
+ display:inline-flex;align-items:center;justify-content:center;flex:none}
 .fst{font-size:13.5px;color:var(--body);line-height:1.4}
-.fch{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.fch{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .far{align-self:center;color:#9AA3AC;font-size:22px}
-.fc{display:flex;align-items:center;gap:6px;border:1px solid #32658A;
- border-radius:4px;padding:5px 8px;font-size:13px;font-weight:700;
- color:var(--ink);background:#fff;line-height:1.25}
+.fsep{width:1px;margin:0 10px;background:repeating-linear-gradient(
+ #9AA3AC 0 4px,transparent 4px 8px)}
+.fc{position:relative;display:flex;align-items:center;gap:7px;border:1px solid var(--hair);
+ border-left:4px solid;border-radius:4px;padding:6px 8px;font-size:13px;
+ font-weight:700;color:var(--ink);background:#fff;line-height:1.2}
+.fcn{min-width:0}
+.flg{height:20px;width:20px;object-fit:contain;flex:none}
+.flg.wide{width:auto;height:13px}
 .fc b{margin-left:auto;font-weight:400;color:var(--body);font-size:12px}
-.fnew{background:#32658A;color:#fff;font-size:10.5px;font-weight:700;
- border-radius:3px;padding:1px 5px;text-transform:uppercase;letter-spacing:.04em}
-.fr{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
-.frn{width:96px;font-size:12px;font-weight:700;letter-spacing:.06em;
+.fnew{position:absolute;top:-8px;right:6px;background:var(--ink);color:#fff;
+ font-size:9.5px;font-weight:700;border-radius:3px;padding:1px 5px;
+ text-transform:uppercase;letter-spacing:.04em;line-height:1.3}
+.fnew.st{position:static}
+.fnum{margin-left:auto}
+.fr{display:flex;gap:9px 7px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.frn{width:84px;flex:none;font-size:12px;font-weight:700;letter-spacing:.06em;
  text-transform:uppercase;color:var(--body)}
-.fr .fc{display:inline-flex}
-.fr .fc b{margin-left:6px}
-.fgate{margin-top:16px}
-.fgate .lg{font-size:12.5px;display:flex;align-items:center;gap:5px}
+.fr .fc{display:inline-flex;padding:5px 7px;font-size:12.5px;white-space:nowrap}
+.fr .fc b{margin-left:4px}
+.fgate{margin-top:14px}
+.fgate .lg{font-size:12.5px}
 /* contents */
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .cc{border-top:4px solid;background:var(--card);padding:var(--pad)}
@@ -531,26 +570,39 @@ def build(p):
         "b": b64(fonts / "GoogleSans-Bold.ttf", "font/ttf"),
         "c": b64(fonts / "GoogleSansCode-Regular.ttf", "font/ttf"),
     }
-    order = [c["id"] for c in p["chapters"]]
-    tools = sorted(p["tools"], key=lambda t: order.index(t["chapter"]))
-    p = dict(p, tools=tools)
-    nph = len(p["phases"])
-    first_tool = 4 + nph
-    total = first_tool + len(tools)
-    slide_of = {t["id"]: first_tool + i for i, t in enumerate(tools)}
+    extra = {f["id"]: f for f in p["flows"]}
+    seen, flows = set(), {c["id"]: [] for c in p["chapters"]}
+    for ph in p["phases"]:
+        new = [t for t in phase_tools(ph) if t not in seen]
+        seen.update(new)
+        flows[ph["chapter"]].append(
+            (f'Phase {ph["id"]} flow', phase_flow(ph, new), new))
+    for f in p["flows"]:
+        if f["chapter"] in flows:
+            flows[f["chapter"]].append((f'{f["crumb"]}', f, ()))
+    # Order: cover, contents, overview, then each chapter's flows and tools
+    plan, n = [], 4
     entries = {c["id"]: [] for c in p["chapters"]}
-    entries["Phases"] = [("Architecture by phase", 3)] + [
-        (f'Phase {ph["id"]} · {ph["name"]}', 4 + i)
-        for i, ph in enumerate(p["phases"])]
-    for t in tools:
-        entries[t["chapter"]].append((t["name"], slide_of[t["id"]]))
-    slides = [s_cover(p), s_contents(p, 2, total, entries), s_arch(p, 3, total)]
-    seen = set()
-    for i, ph in enumerate(p["phases"]):
-        slides.append(s_phase(p, ph, 4 + i, total, slide_of, seen))
-    for t in tools:
-        slides.append(s_tool(p, t, slide_of[t["id"]], total))
-    total += 1
+    slide_of = {}
+    for ch in p["chapters"]:
+        for label, f, new in flows[ch["id"]]:
+            plan.append(("flow", f, new, n))
+            entries[ch["id"]].append((label, n))
+            n += 1
+        for t in p["tools"]:
+            if t["chapter"] == ch["id"]:
+                plan.append(("tool", t, None, n))
+                entries[ch["id"]].append((t["name"], n))
+                slide_of[t["id"]] = n
+                n += 1
+    total = n
+    slides = [s_cover(p), s_contents(p, 2, total, entries),
+              s_flow(p, extra["overview"], 3, total, slide_of)]
+    for kind, obj, new, k in plan:
+        if kind == "flow":
+            slides.append(s_flow(p, obj, k, total, slide_of, new))
+        else:
+            slides.append(s_tool(p, obj, k, total))
     slides.append(s_todo(p, total, total))
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<title>{e(p["meta"]["title"])}: {e(p["meta"]["project"])}'

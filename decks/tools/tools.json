@@ -17,11 +17,6 @@
   },
   "chapters": [
     {
-      "id": "Phases",
-      "ink": "ink",
-      "note": "Which tools each phase used"
-    },
-    {
       "id": "Collect",
       "ink": "slate",
       "note": "Polling TfNSW and landing raw snapshots"
@@ -70,7 +65,10 @@
       "shot": "tfnsw.jpg",
       "status": "captured",
       "capture": "Mac built-in browser, signed out, 12 Dec 2026",
-      "headline": "TfNSW streams every mode; we poll 12 feed paths"
+      "headline": "TfNSW streams every mode; we poll 12 feed paths",
+      "purpose": "src",
+      "logo": "kit:project/tfnsw/tfnsw-logo.png",
+      "chip": "Open Data Hub"
     },
     {
       "id": "collector",
@@ -88,7 +86,10 @@
       "terminal": "collector.txt",
       "status": "captured",
       "capture": "Run in the cloud session on 12 Dec 2026 with a dummy key",
-      "headline": "The collector plans 41,764 calls a day, 70% of the quota"
+      "headline": "The collector plans 41,764 calls a day, 70% of the quota",
+      "purpose": "cmp",
+      "logo": "kit:logos/python.png",
+      "chip": "Collector"
     },
     {
       "id": "ec2",
@@ -108,7 +109,9 @@
       "status": "captured",
       "capture": "Mike's Chrome, 13 Dec 2026 (Sydney); instance ID, address and account name masked",
       "headline": "One small Sydney host runs the whole pipeline",
-      "fit": "contain"
+      "fit": "contain",
+      "purpose": "cmp",
+      "logo": "kit:logos/aws.png"
     },
     {
       "id": "s3",
@@ -128,7 +131,9 @@
       "status": "captured",
       "capture": "Mike's Chrome, 13 Dec 2026 (Sydney); account name masked",
       "headline": "Every raw hour is offloaded to S3 and read back",
-      "fit": "contain"
+      "fit": "contain",
+      "purpose": "src",
+      "logo": "kit:logos/aws.png"
     },
     {
       "id": "ntfy",
@@ -146,7 +151,9 @@
       "shot": "ntfy-alerts.jpg",
       "status": "captured",
       "capture": "Mike's phone, 6 Dec 2026 alerts; topic name masked",
-      "headline": "ntfy flagged the 6 Dec TfNSW outage, then its recovery"
+      "headline": "ntfy flagged the 6 Dec TfNSW outage, then its recovery",
+      "purpose": "chk",
+      "logo": "ntfy.svg"
     },
     {
       "id": "compose",
@@ -164,7 +171,9 @@
       "terminal": "compose.txt",
       "status": "captured",
       "capture": "Run in the cloud session on 12 Dec 2026",
-      "headline": "Eight services in one Compose file, started by profile"
+      "headline": "Eight services in one Compose file, started by profile",
+      "purpose": "cmp",
+      "logo": "docker.svg"
     },
     {
       "id": "iceberg",
@@ -182,7 +191,10 @@
       "terminal": "iceberg.txt",
       "status": "captured",
       "capture": "Collector host, read-only SSH (Mike approved), 12 Dec 2026 14:01 UTC",
-      "headline": "Iceberg holds 842 million stop predictions, committed every 30 s"
+      "headline": "Iceberg holds 842 million stop predictions, committed every 30 s",
+      "purpose": "silver",
+      "logo": "kit:logos/iceberg.png",
+      "chip": "Iceberg"
     },
     {
       "id": "dbt",
@@ -200,7 +212,9 @@
       "terminal": "dbt.txt",
       "status": "captured",
       "capture": "Run in the cloud session on 12 Dec 2026",
-      "headline": "dbt builds 32 models and runs 26 data tests"
+      "headline": "dbt builds 32 models and runs 26 data tests",
+      "purpose": "gold",
+      "logo": "kit:logos/dbt.png"
     },
     {
       "id": "duckdb",
@@ -218,7 +232,9 @@
       "terminal": "duckdb.txt",
       "status": "captured",
       "capture": "Collector host, one read-only query over SSH (Mike approved), 12 Dec 2026 21:06 UTC",
-      "headline": "DuckDB counts 403 ghost trips in a week, in one query"
+      "headline": "DuckDB counts 403 ghost trips in a week, in one query",
+      "purpose": "cmp",
+      "logo": "kit:logos/duckdb-mark.png"
     },
     {
       "id": "spark",
@@ -237,7 +253,10 @@
       "shot": "bench-report.jpg",
       "status": "captured",
       "capture": "Mac, signed-out browser: the benchmark report on GitHub, 12 Dec 2026",
-      "headline": "Spark matched the worker on 672 of 672 table-hours"
+      "headline": "Spark matched the worker on 672 of 672 table-hours",
+      "purpose": "cmp",
+      "logo": "kit:logos/spark.png",
+      "chip": "Redpanda, Spark"
     },
     {
       "id": "evidence",
@@ -256,7 +275,9 @@
       "shot": "dashboard-home.jpg",
       "status": "captured",
       "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
-      "headline": "The public dashboard leads with ghost trips"
+      "headline": "The public dashboard leads with ghost trips",
+      "purpose": "prod",
+      "chip": "Evidence"
     },
     {
       "id": "ghosts",
@@ -275,7 +296,9 @@
       "shot": "dashboard-ghosts.jpg",
       "status": "captured",
       "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
-      "headline": "Which timetabled trips never showed up"
+      "headline": "Which timetabled trips never showed up",
+      "purpose": "prod",
+      "chip": "Ghost tracker"
     },
     {
       "id": "bunching",
@@ -294,7 +317,8 @@
       "shot": "dashboard-bunching.jpg",
       "status": "captured",
       "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
-      "headline": "Where and when buses arrive in pairs"
+      "headline": "Where and when buses arrive in pairs",
+      "purpose": "prod"
     },
     {
       "id": "replay",
@@ -313,7 +337,8 @@
       "shot": "dashboard-replay.jpg",
       "status": "captured",
       "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
-      "headline": "Watch an hour of the network on a map"
+      "headline": "Watch an hour of the network on a map",
+      "purpose": "prod"
     },
     {
       "id": "brief",
@@ -332,7 +357,8 @@
       "shot": null,
       "status": "todo",
       "capture": "Live /brief page once the daily brief pull request is merged and deployed (today the site falls back to the home page)",
-      "headline": "A short written brief for each service day"
+      "headline": "A short written brief for each service day",
+      "purpose": "prod"
     },
     {
       "id": "pages",
@@ -352,7 +378,9 @@
       "status": "captured",
       "capture": "Mike's Chrome, 13 Dec 2026 (Sydney); no account ID or email on screen",
       "headline": "Cloudflare Pages hosts the site on its free plan",
-      "fit": "contain"
+      "fit": "contain",
+      "purpose": "prod",
+      "logo": "cloudflarepages.svg"
     },
     {
       "id": "github",
@@ -371,7 +399,9 @@
       "shot": "github-repo.jpg",
       "status": "captured",
       "capture": "Mac, signed-out browser, 12 Dec 2026",
-      "headline": "Every change lands through a pull request"
+      "headline": "Every change lands through a pull request",
+      "purpose": "eng",
+      "logo": "github.svg"
     },
     {
       "id": "actions",
@@ -390,7 +420,9 @@
       "shot": "github-actions.jpg",
       "status": "captured",
       "capture": "Mac, signed-out browser, 12 Dec 2026",
-      "headline": "CI checks every pull request; a workflow deploys the site"
+      "headline": "CI checks every pull request; a workflow deploys the site",
+      "purpose": "eng",
+      "logo": "githubactions.svg"
     },
     {
       "id": "pytest",
@@ -408,7 +440,9 @@
       "terminal": "checks.txt",
       "status": "captured",
       "capture": "Run in the cloud session on 12 Dec 2026",
-      "headline": "345 tests and a clean lint on every change"
+      "headline": "345 tests and a clean lint on every change",
+      "purpose": "chk",
+      "logo": "pytest.svg"
     },
     {
       "id": "reports",
@@ -426,7 +460,8 @@
       "shot": "report-r3-02.jpg",
       "status": "captured",
       "capture": "R3-02 rendered in the cloud session on 12 Dec 2026",
-      "headline": "Every gate ends in a numbered report"
+      "headline": "Every gate ends in a numbered report",
+      "purpose": "eng"
     },
     {
       "id": "claude",
@@ -446,7 +481,9 @@
       "status": "captured",
       "capture": "Mike's Chrome, 13 Dec 2026 (Sydney), cropped to the thread list (no chat)",
       "headline": "Claude Code writes the code, one thread per job",
-      "fit": "contain"
+      "fit": "contain",
+      "purpose": "eng",
+      "logo": "claude.svg"
     },
     {
       "id": "codex",
@@ -465,7 +502,8 @@
       "shot": "review-codex.jpg",
       "status": "captured",
       "capture": "Mac, signed-out browser: the 11 Dec review record on GitHub. Still wanted: Codex CLI running in the terminal",
-      "headline": "Codex reviews each large change, read-only"
+      "headline": "Codex reviews each large change, read-only",
+      "purpose": "eng"
     },
     {
       "id": "antigravity",
@@ -484,7 +522,9 @@
       "shot": "review-antigravity.jpg",
       "status": "captured",
       "capture": "Mac, signed-out browser: the 28 Nov review record on GitHub. Still wanted: the Antigravity window",
-      "headline": "Antigravity reviews when Codex is out of usage"
+      "headline": "Antigravity reviews when Codex is out of usage",
+      "purpose": "eng",
+      "logo": "googlegemini.svg"
     }
   ],
   "phases": [
@@ -495,14 +535,16 @@
       "gate": "Passed 28 Nov: 7 days at 99% capture on all 12 feeds (R0-02)",
       "steps": [
         {
+          "kind": "src",
           "label": "Poll",
           "text": "12 GTFS feed paths, every 15 to 60 s, at most 1 request a second",
           "tools": [
             "tfnsw"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "cmp",
           "label": "Collect",
           "text": "Python collector in Docker Compose on EC2; skips repeat snapshots by sha256",
           "tools": [
@@ -510,29 +552,32 @@
             "compose",
             "ec2"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "src",
           "label": "Land",
           "text": "Gzipped raw files plus a manifest row for every poll on the host disk",
           "tools": [],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "src",
           "label": "Offload",
           "text": "Hourly tars to S3, read back before the hour counts",
           "tools": [
             "s3"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "chk",
           "label": "Watch",
           "text": "Capture and freshness check every 5 minutes; a phone alert on silence",
           "tools": [
             "ntfy"
           ],
-          "dashed": false
+          "branch": false
         }
       ],
       "around": [
@@ -542,7 +587,8 @@
         "reports",
         "claude",
         "codex"
-      ]
+      ],
+      "chapter": "Collect"
     },
     {
       "id": "1",
@@ -551,44 +597,49 @@
       "gate": "Passed 29 Nov: 672 of 672 table-hours identical on replay (R1-03)",
       "steps": [
         {
+          "kind": "src",
           "label": "Raw files",
           "text": "Landed snapshots, or S3 hour tars for a replay",
           "tools": [
             "s3"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "cmp",
           "label": "Light worker",
           "text": "Decodes and keeps changes only, every 30 s, in a 900 MiB container",
           "tools": [
             "compose",
             "ec2"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "silver",
           "label": "Bronze and silver",
           "text": "Iceberg tables through PyIceberg; DuckDB compacts closed hours",
           "tools": [
             "iceberg",
             "duckdb"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "chk",
           "label": "Replay and verify",
           "text": "A full day rebuilt from raw: 672 of 672 table-hours identical",
           "tools": [],
-          "dashed": false
+          "branch": false
         },
         {
-          "label": "Benchmark",
+          "kind": "cmp",
+          "label": "Side test: benchmark",
           "text": "Redpanda and Spark on the same S3 hours, one day, on demand",
           "tools": [
             "spark"
           ],
-          "dashed": true
+          "branch": true
         }
       ],
       "around": [
@@ -598,7 +649,8 @@
         "reports",
         "claude",
         "codex"
-      ]
+      ],
+      "chapter": "Lakehouse"
     },
     {
       "id": "2",
@@ -607,40 +659,38 @@
       "gate": "Passed 7 Dec: 7 green days in a row, 30 Nov to 6 Dec (R2-02)",
       "steps": [
         {
+          "kind": "silver",
           "label": "Silver",
           "text": "Live Parquet files of each table, listed by PyIceberg",
           "tools": [
             "iceberg"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "cmp",
           "label": "Views",
           "text": "DuckDB views over exactly those files",
           "tools": [
             "duckdb"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "gold",
           "label": "Model",
           "text": "dbt builds the gold marts nightly on the host",
           "tools": [
             "dbt"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "chk",
           "label": "Test",
-          "text": "Every dbt test result lands in gold.dq_results",
+          "text": "Every dbt test result lands in gold.dq_results; the gate needs seven green days",
           "tools": [],
-          "dashed": false
-        },
-        {
-          "label": "Gate",
-          "text": "Seven green days in a row on every mode",
-          "tools": [],
-          "dashed": false
+          "branch": false
         }
       ],
       "around": [
@@ -652,7 +702,8 @@
         "reports",
         "claude",
         "antigravity"
-      ]
+      ],
+      "chapter": "Lakehouse"
     },
     {
       "id": "3",
@@ -661,40 +712,45 @@
       "gate": "Passed 9 Dec: 20 of 20 hand-checked ghost trips held (R3-02)",
       "steps": [
         {
+          "kind": "gold",
           "label": "Gold",
           "text": "Ghost trips, bunching events and replay tables",
           "tools": [
             "dbt",
             "duckdb"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "src",
           "label": "Publish",
           "text": "A public extract copied to S3 every night",
           "tools": [
             "s3"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "prod",
           "label": "Build",
           "text": "GitHub Actions builds the Evidence site",
           "tools": [
             "actions",
             "evidence"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "prod",
           "label": "Host",
           "text": "Cloudflare Pages, free plan; Stadia map tiles",
           "tools": [
             "pages"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "prod",
           "label": "Pages",
           "text": "Ghost tracker, bunching radar and map replay",
           "tools": [
@@ -702,7 +758,7 @@
             "bunching",
             "replay"
           ],
-          "dashed": false
+          "branch": false
         }
       ],
       "around": [
@@ -711,7 +767,8 @@
         "claude",
         "codex",
         "antigravity"
-      ]
+      ],
+      "chapter": "Products"
     },
     {
       "id": "4",
@@ -720,42 +777,45 @@
       "gate": "Under way: launch about 20 Dec",
       "steps": [
         {
+          "kind": "prod",
           "label": "Question",
           "text": "A question typed into the command-line analyst",
           "tools": [],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "cmp",
           "label": "SQL",
-          "text": "Claude writes one read-only query",
-          "tools": [
-            "claude"
-          ],
-          "dashed": false
+          "text": "The Claude API writes one read-only query",
+          "tools": [],
+          "branch": false
         },
         {
+          "kind": "cmp",
           "label": "Answer",
           "text": "DuckDB runs it locked down over the public extract",
           "tools": [
             "duckdb"
           ],
-          "dashed": false
+          "branch": false
         },
         {
+          "kind": "chk",
           "label": "Grade",
           "text": "30-question eval: 18, then 28, then 30 of 30",
           "tools": [],
-          "dashed": false
+          "branch": false
         },
         {
-          "label": "Daily brief",
+          "kind": "prod",
+          "label": "Side path: daily brief",
           "text": "Templated text from each gold publish, on the site",
           "tools": [
             "brief",
             "evidence",
             "pages"
           ],
-          "dashed": false
+          "branch": true
         }
       ],
       "around": [
@@ -763,8 +823,255 @@
         "actions",
         "pytest",
         "reports",
+        "claude",
         "codex"
-      ]
+      ],
+      "chapter": "Products"
+    }
+  ],
+  "purposes": [
+    [
+      "src",
+      "Source and storage",
+      "slate"
+    ],
+    [
+      "cmp",
+      "Compute",
+      "plum"
+    ],
+    [
+      "bronze",
+      "Bronze",
+      "bronze"
+    ],
+    [
+      "silver",
+      "Silver",
+      "silver"
+    ],
+    [
+      "gold",
+      "Gold",
+      "gold"
+    ],
+    [
+      "prod",
+      "Products",
+      "cur"
+    ],
+    [
+      "chk",
+      "Checks and alerts",
+      "pend"
+    ],
+    [
+      "eng",
+      "Engineering and agents",
+      "ink"
+    ]
+  ],
+  "flows": [
+    {
+      "id": "overview",
+      "chapter": "Overview",
+      "crumb": "Architecture",
+      "headline": "One pipeline from TfNSW feeds to a public dashboard",
+      "sub": "The architecture as built, 13 Dec 2026. Each chapter that follows opens with the flow of its phases",
+      "steps": [
+        {
+          "kind": "src",
+          "label": "Source",
+          "text": "TfNSW GTFS-realtime and static timetables, 12 feed paths",
+          "tools": [
+            "tfnsw"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "cmp",
+          "label": "Collect",
+          "text": "Python collector on EC2 lands gzipped snapshots and a manifest row per poll",
+          "tools": [
+            "collector",
+            "compose",
+            "ec2"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "src",
+          "label": "Archive",
+          "text": "Hourly tars in S3, the source of truth for any replay",
+          "tools": [
+            "s3"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "silver",
+          "label": "Bronze and silver",
+          "text": "The light worker writes Iceberg tables every 30 s",
+          "tools": [
+            "iceberg",
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "gold",
+          "label": "Gold",
+          "text": "dbt on DuckDB builds the marts and quality tests nightly",
+          "tools": [
+            "dbt"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "prod",
+          "label": "Serve",
+          "text": "A public extract feeds the dashboard, the daily brief and the analyst",
+          "tools": [
+            "evidence",
+            "pages"
+          ],
+          "branch": false
+        }
+      ],
+      "around": [
+        "spark",
+        "ntfy",
+        "github",
+        "actions",
+        "pytest",
+        "reports",
+        "claude",
+        "codex",
+        "antigravity"
+      ],
+      "band": {
+        "label": "Phases",
+        "state": "done",
+        "text": "Built in five phases: 0 Collect, 1 Lakehouse, 2 Gold marts, 3 Dashboard passed; 4 Analyst and launch under way"
+      }
+    },
+    {
+      "id": "eng",
+      "chapter": "Engineering",
+      "crumb": "How code ships",
+      "headline": "Every change ships through a pull request with green CI",
+      "sub": "The same path in every phase",
+      "steps": [
+        {
+          "kind": "eng",
+          "label": "Branch",
+          "text": "One branch and one pull request per piece of work",
+          "tools": [
+            "github"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "chk",
+          "label": "Check",
+          "text": "ruff at 79 columns and pytest before each push",
+          "tools": [
+            "pytest"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "chk",
+          "label": "CI",
+          "text": "GitHub Actions: lint and tests, Docker build, dashboard build",
+          "tools": [
+            "actions"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "eng",
+          "label": "Merge",
+          "text": "Mike merges once main is merged in and CI is green",
+          "tools": [
+            "github"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "eng",
+          "label": "Record",
+          "text": "Decisions, incidents and phase reports, rendered to PDF",
+          "tools": [
+            "reports"
+          ],
+          "branch": false
+        }
+      ],
+      "around": [
+        "claude",
+        "codex",
+        "antigravity"
+      ],
+      "band": {
+        "label": "Rule",
+        "state": "cur",
+        "text": "A pull request that changes a result also updates the decks"
+      }
+    },
+    {
+      "id": "agents",
+      "chapter": "Agents",
+      "crumb": "Who writes, who reviews",
+      "headline": "One agent writes, a second agent reviews",
+      "sub": "The same path in every phase",
+      "steps": [
+        {
+          "kind": "eng",
+          "label": "Write",
+          "text": "Claude Code writes the code, runs the checks and opens the pull request",
+          "tools": [
+            "claude"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "chk",
+          "label": "Review",
+          "text": "A second agent reviews the diff read-only",
+          "tools": [
+            "codex",
+            "antigravity"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "eng",
+          "label": "Fix",
+          "text": "Each finding is fixed or answered, recorded at the top of the review file",
+          "tools": [
+            "claude"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "eng",
+          "label": "Approve",
+          "text": "Only Mike approves merges, deploys and server commands",
+          "tools": [],
+          "branch": false
+        }
+      ],
+      "around": [
+        "github",
+        "actions",
+        "reports"
+      ],
+      "band": {
+        "label": "Rule",
+        "state": "cur",
+        "text": "Agents never approve their own work; server access is read-only unless Mike types the approval"
+      }
     }
   ]
 }

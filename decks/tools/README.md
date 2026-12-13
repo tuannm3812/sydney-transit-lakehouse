@@ -3,11 +3,11 @@
 A screenshot of every tool the project runs on, one slide each, with one line on what we use it for (Mike, 12 Dec 2026). It is separate from the presentation and progress decks and never changes them.
 
 - Built PDF: [output/tools-deck.pdf](output/tools-deck.pdf), 16:9, one slide per page. The HTML build is not committed.
-- Slides: cover, contents (every tool with its screenshot status), a Phases chapter (the presentation deck's architecture figure, then one flow chart per phase: its steps, the tools each step used, the tools around it, which tools were new in that phase, and its gate), one slide per tool in five chapters (Collect, Lakehouse, Products, Engineering, Agents), and an appendix of screenshots still to capture.
+- Slides: cover, contents, an overall architecture flow, then five chapters (Collect, Lakehouse, Products, Engineering, Agents). Each chapter opens with its flow chart (Collect: Phase 0; Lakehouse: Phases 1 and 2; Products: Phases 3 and 4; Engineering: how code ships; Agents: who writes and who reviews), then one screenshot slide per tool. An appendix lists screenshots still to capture.
 
 ## Design
 
-The deck follows the progress deck's rules in [../progress/DESIGN.md](../progress/DESIGN.md): 1280 x 720 slides, a section tracker left of the TfNSW and UTS logos, chapter eyebrow with the tool as its crumb, a headline that states the point, teal ticks for what is done, Google Sans, and a contents page with numbered chapter cards and a square strip. Status colours: teal captured, grey still to capture. Phase flows come from `phases[].steps` and `phases[].around` in tools.json; each tool chip links to its slide, and a dashed step (the Spark benchmark) ran on demand only.
+The deck follows the progress deck's rules in [../progress/DESIGN.md](../progress/DESIGN.md): 1280 x 720 slides, a section tracker left of the TfNSW and UTS logos, chapter eyebrow with the tool as its crumb, a headline that states the point, teal ticks for what is done, Google Sans, and a contents page with numbered chapter cards and a square strip. Status colours: teal captured, grey still to capture. Flows come from `phases[]` and `flows[]` in tools.json. Step and chip colours follow `purposes` (slate source and storage, plum compute, bronze/silver/gold layers, blue products, ochre checks and alerts, ink engineering and agents); teal is kept for a passed gate. Each tool chip shows its logo and links to its slide; NEW marks a tool's first phase; a dashed card is a side path (Spark benchmark, daily brief).
 
 ## Sources
 
@@ -39,6 +39,10 @@ Each tool has a `status`: `captured` (a real capture of the tool), `preview` (an
 - Phase report R3-02, rendered with `python -m transit_lakehouse.reports`.
 - Mac, signed-out headless Chromium at 1440 x 900 @2x, 12 Dec 2026: GitHub repo, closed PRs and Actions; the benchmark report and the Codex and Antigravity review records; the live dashboard's home, ghosts, bunching and replay pages.
 - Still to capture: see the deck's appendix slide (TfNSW page, which blocks headless browsers; consoles behind Mike's sign-ins; server terminals; the /brief page once it ships).
+
+## Logos
+
+TfNSW, Python, AWS, Iceberg, dbt, DuckDB and Spark logos are the presentation deck's copies in `../lakehouse/assets/`. Docker, GitHub, GitHub Actions, Cloudflare Pages, pytest, ntfy, Claude and Google Gemini (for Antigravity) are from Simple Icons 16.41.0 (CC0) in `assets/logos/`, in each brand's colour; the marks belong to their owners and are used only to identify the tools. Evidence, Codex, our own pages and reports have no logo.
 
 ## Image credits
 
