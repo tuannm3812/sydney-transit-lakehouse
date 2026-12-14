@@ -2,7 +2,7 @@
 
 *2026-12-14. Draft for Mike's review, for launch item 6 in [docs/15_phase4.md](15_phase4.md). The launch has no demo video (Mike, 14 Dec, D-096).*
 
-Every number here is a committed figure from the final report, R4-01 ([docs/reports/final-report-20261212.md](reports/final-report-20261212.md)), for service days 30 Nov to 10 Dec 2026 (Sydney), after the D-094 rebuild. **The ghost figures (400 of 490,857 judged trips) land on main with PR 106; publish the card only after it merges.** If a later R4-01 edition changes a figure, change it here in the same pull request.
+Every number here is a committed figure from the final report, R4-01 ([docs/reports/final-report-20261212.md](reports/final-report-20261212.md)), for service days 30 Nov to 10 Dec 2026 (Sydney), after the D-094 rebuild. If a later R4-01 edition changes a figure, change it here in the same pull request.
 
 Mike's site repo is separate; this is the text to paste. 
 
@@ -30,6 +30,6 @@ Mike's site repo is separate; this is the text to paste.
 
 ### Card checklist
 
-- [ ] Figures match R4-01 on main after PR 106.
+- [x] Figures match R4-01 on main (PR 106, merged 14 Dec).
 - [ ] Report link pointed at the PDF once R4-01 is Final.
 - [ ] Screenshot for the card: the home page or the bunching chart from the live site, light mode, 1200 × 630.
