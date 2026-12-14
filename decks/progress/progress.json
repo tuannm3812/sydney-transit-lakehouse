@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-14",
-    "as_of_label": "14 December 2026, 22:00 UTC (9 am Sydney, 15 Dec)",
+    "as_of_label": "14 December 2026, 23:10 UTC (10 am Sydney, 15 Dec)",
     "version": "v47",
-    "repo_commit": "62b7b7c",
+    "repo_commit": "4d0f0e9",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -63,8 +63,8 @@
           "done": true
         },
         {
-          "text": "**Monday peak latency** recheck, 14 Dec",
-          "done": false
+          "text": "**34.9 s** at the weekday peak (p95), 14 Dec",
+          "done": true
         }
       ]
     },
@@ -143,8 +143,8 @@
           "done": true
         },
         {
-          "text": "**Final report** and demo",
-          "done": false
+          "text": "**Final report** R4-01 done",
+          "done": true
         },
         {
           "text": "**Launch** ~20 Dec",
@@ -178,7 +178,7 @@
     {
       "when": "About 20 Dec",
       "what": [
-        "**Final report** and demo",
+        "**Portfolio card**",
         "**Launch**"
       ]
     }
@@ -818,7 +818,7 @@
       "items": [
         {
           "kind": "done",
-          "text": "R4-01 re-run on the D-094 gold: 400 ghosts of 490,857 judged (0.08%); a fifth are school and charter routes such as 10T1, 26T1 and 10F3 (PR #106)",
+          "text": "Final report R4-01: 400 ghosts of 490,857 judged (0.08%); a fifth are school and charter routes such as 10T1 and 26T1 (PRs #106, #113)",
           "key": "**R4-01 figures final:** 400 ghosts, a fifth school and charter runs"
         },
         {
@@ -835,6 +835,10 @@
           "kind": "decision",
           "text": "Codex fixes: brief ranks routes per operator, home page says flagged, bus listing cap bounded at 125 min, long empty starts count, no false alert recovery, grader full matching (D-095, PR #109)",
           "key": "**Six review fixes** with tests (D-095)"
+        },
+        {
+          "kind": "decision",
+          "text": "No demo video at launch (D-096); untracked-train rule matches run ends by station (D-097)"
         }
       ]
     }
@@ -1769,6 +1773,18 @@
       "date": "14 Dec",
       "text": "Codex review fixes: routes per operator in the brief, flagged not 'didn't run', bounded bus cap, empty starts, alert, grader",
       "state": "active"
+    },
+    {
+      "id": "D-096",
+      "date": "14 Dec",
+      "text": "No demo video at launch; the analyst ships as a command line only",
+      "state": "active"
+    },
+    {
+      "id": "D-097",
+      "date": "14 Dec",
+      "text": "Untracked-train rule matches a run's ends by station, not platform",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2413,6 +2429,24 @@
       "date": "14 Dec",
       "title": "R4-01: weekday peak latency",
       "area": "reports"
+    },
+    {
+      "n": 107,
+      "date": "14 Dec",
+      "title": "Portfolio card; no demo video (D-096)",
+      "area": "docs"
+    },
+    {
+      "n": 111,
+      "date": "14 Dec",
+      "title": "Untracked trains matched by station (D-097)",
+      "area": "gold"
+    },
+    {
+      "n": 113,
+      "date": "14 Dec",
+      "title": "R4-01 marked Final",
+      "area": "reports"
     }
   ],
   "evidence": [
@@ -2569,13 +2603,20 @@
       "date": "9 Dec",
       "kind": "Phase report",
       "status": "Final: pass (D-087)"
+    },
+    {
+      "id": "R4-01",
+      "title": "Final project report",
+      "date": "14 Dec",
+      "kind": "Phase report",
+      "status": "Final: info"
     }
   ],
   "open_items": [
     {
       "what": "Re-decide the long-term host before AWS credits run out",
       "owner": "Mike",
-      "when": "~Mar 2027"
+      "when": "By mid-Jan 2027"
     },
     {
       "what": "Verify the NSW TrainLink regional feed and other light rail lines (O-03)",
@@ -2817,7 +2858,7 @@
     {
       "version": "v47",
       "date": "14 Dec 2026",
-      "text": "14 Dec: R4-01 final ghost figures (400 of 490,857, 0.08%), peak latency 34.9 s, Codex review fixes (D-095), PRs 106 and 108 to 110."
+      "text": "14 Dec: final report R4-01 (400 ghosts of 490,857, 0.08%), peak latency 34.9 s, D-095 to D-097, PRs to #113."
     }
   ],
   "incident_source": {
