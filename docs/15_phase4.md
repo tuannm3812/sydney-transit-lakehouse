@@ -77,8 +77,8 @@ Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends 
 
 ## 6. Demo and portfolio
 
-- [ ] Demo video, 2 to 3 minutes: the ghost tracker, the bunching radar and map replay, the quality page, the analyst answering a question, and the architecture in one shot. This thread writes the script and shot list; Mike records.
-- [ ] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report, video). Drafted here; the site repo is Mike's.
+- [ ] Demo video, 2 to 3 minutes: the ghost tracker, the bunching radar and map replay, the quality page, the analyst answering a question, and the architecture in one shot. This thread writes the script and shot list; Mike records. Draft script and shot list (about 3 minutes): [docs/16_demo_and_portfolio.md](16_demo_and_portfolio.md).
+- [ ] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report, video). Drafted here; the site repo is Mike's. Draft card text: [docs/16_demo_and_portfolio.md](16_demo_and_portfolio.md), part 2.
 - [ ] Launch post text (LinkedIn or similar), if Mike wants one.
 
 ## 7. After launch: the long-term host (D-015, D-041)
