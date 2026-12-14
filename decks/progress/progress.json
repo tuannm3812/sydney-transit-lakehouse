@@ -803,13 +803,13 @@
         },
         {
           "kind": "decision",
-          "text": "Bus trips the feed drops about 2 hours after start, and trains never in the trip updates, are not judged as ghosts (D-094)",
+          "text": "Bus trips the feed drops about 2 hours after start are not judged as ghosts; nor are train trips missing from the trip updates, unless another trip of that route and end stops was tracked that day (D-094)",
           "key": "**Two feed habits are not ghosts** (listing cap, untracked trains)"
         },
         {
           "kind": "done",
-          "text": "Gold for 29 Nov to 12 Dec rebuilt and published with D-094: about 400 ghosts (0.08% of judged trips), down from 541 (0.11%) (PR #104)",
-          "key": "**Ghosts rebuilt:** about 400 (0.08%), down from 541 (0.11%)"
+          "text": "Gold for 29 Nov to 12 Dec rebuilt with D-094; for 30 Nov to 10 Dec, about 400 ghosts (0.08% of judged trips), down from 541 (0.11%) (PR #104)",
+          "key": "**Ghosts rebuilt:** 30 Nov to 10 Dec now about 400 (0.08%), down from 541"
         }
       ]
     }
@@ -1731,6 +1731,12 @@
       "id": "D-093",
       "date": "12 Dec",
       "text": "Watch alerts when a feed stays empty in service hours",
+      "state": "active"
+    },
+    {
+      "id": "D-094",
+      "date": "13 Dec",
+      "text": "Two feed habits are not ghosts: bus trips past the 2-hour listing cap, and untracked train runs",
       "state": "active"
     }
   ],

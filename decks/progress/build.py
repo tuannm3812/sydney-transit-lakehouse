@@ -1543,7 +1543,7 @@ SLIDES = [
     ("Incidents", "Day 3: TfNSW's gateway went down for 36 minutes",
      "The collector stayed up, kept polling and logged every failed "
      "attempt", s_outage),
-    ("Incidents", "{inc} incidents so far: {fixed} fixed, {handled} handled",
+    ("Incidents", "{inc} incidents so far: {fixed} fixed, {handled} handled{pending}",
      "One mark per incident on its day (UTC): shape is the kind, colour the status", s_incmap),
     ("Incidents", "Open problems, each with a plan",
      "Two known gaps, and what we do when TfNSW has an outage", s_open),
@@ -1968,15 +1968,17 @@ def build(repo, pdf):
            "playbook": parse_playbook(md)}
     allr = inc["live"] + inc["ops"]
     for r in allr:
-        # the repo sometimes writes "fixed in PR" before a merge
-        # ("fix in PR" too); a merged fix counts as fixed
-        st = r["status"].strip().lower().replace("fix in", "fixed in")
+        # "fix in PR" means the fix is not confirmed yet: show it as open
+        # until the repo row says fixed
+        st = r["status"].strip().lower()
+        st = "open" if st.startswith("fix in") else st
         r["status"] = next((k for k in ("fixed", "handled", "open")
                             if st.startswith(k)), st)
     inc["counts"] = {
         "total": len(allr),
         "fixed": sum(r["status"].lower() == "fixed" for r in allr),
         "handled": sum(r["status"].lower() == "handled" for r in allr),
+        "pending": sum(r["status"].lower() == "open" for r in allr),
         "open": len(inc["open"])}
     FONTS.update({"r": b64(A / "GoogleSans-Regular.ttf", "font/ttf"),
                   "b": b64(A / "GoogleSans-Bold.ttf", "font/ttf"),
@@ -1987,7 +1989,9 @@ def build(repo, pdf):
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]),
             days=days_left(p), inc=inc["counts"]["total"],
-            fixed=inc["counts"]["fixed"], handled=inc["counts"]["handled"])
+            fixed=inc["counts"]["fixed"], handled=inc["counts"]["handled"],
+            pending=(f', {inc["counts"]["pending"]} awaiting a fix'
+                     if inc["counts"]["pending"] else ""))
         body = fn(p, inc)
         tk = p.get("takeaways", {}).get(fn.__name__)
         if tk and isinstance(body, str):
