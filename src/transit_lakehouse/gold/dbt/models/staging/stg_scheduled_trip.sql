@@ -133,7 +133,14 @@ left join {{ ref('network_region') }} n on n.network = r.route_desc
 left join pattern p on p.pattern_id = t.pattern_id
 left join {{ source('silver', 'timetable_stop') }} s
     on s.version = d.version and s.stop_id = p.first_stop_id
-left join {{ source('silver', 'timetable_stop') }} sl
+-- only platforms of the versions read, or a second full scan of the
+-- stops does not fit the build's 300 MB (I-47)
+left join (
+    select version, stop_id, parent_station
+    from {{ source('silver', 'timetable_stop') }}
+    where parent_station <> ''
+        and version in (select version from day)
+) sl
     on sl.version = d.version and sl.stop_id = p.last_stop_id
 cross join box
 ),
