@@ -4,7 +4,7 @@
 
 Phases 0 to 3 have passed (D-058, D-064, D-082, D-087) and the dashboard is live at https://sydney-transit-lakehouse.pages.dev. Phase 4 turns the project into something a reader can find, use and trust in one sitting: the analyst from the brief, a final pass over the dashboard, the final report, the README, the portfolio card, the demo, and the decks and poster. The host has to stay up through launch and past it.
 
-**Launch bar:** the dashboard, README, final report (R4-01), portfolio card and demo all tell the same story with numbers that are committed in this repo, and the host has at least 30 days of disk headroom on launch day.
+**Launch bar:** the dashboard, README, final report (R4-01) and portfolio card all tell the same story with numbers that are committed in this repo, and the host has at least 30 days of disk headroom on launch day.
 
 Nothing here changes the collector host without Mike's approval naming the action, the host and the commit.
 
@@ -13,11 +13,11 @@ Nothing here changes the collector host without Mike's approval naming the actio
 | # | When (Sydney) | Item | Owner | Why this order |
 |---|---|---|---|---|
 | 1 | 11 to 13 Dec | Ops: disk headroom and the open live-gate loose ends | this thread, Mike approves host steps | The disk hits the 10 GB free alert around launch week if nothing changes |
-| 2 | 11 to 16 Dec | "Ask the network" analyst and its 30-question eval (CLI and demo, D-089) | this thread | Largest build, and a headline product of the brief |
+| 2 | 11 to 16 Dec | "Ask the network" analyst and its 30-question eval (CLI, D-089) | this thread | Largest build, and a headline product of the brief |
 | 3 | 14 to 16 Dec | Dashboard final pass | dashboard thread or this one | Links the analyst and fixes what a first-time reader trips on |
-| 4 | 16 to 18 Dec | README rewrite and the final report R4-01 | this thread | Cite the final numbers; the decks and video quote them |
+| 4 | 16 to 18 Dec | README rewrite and the final report R4-01 | this thread | Cite the final numbers; the decks and card quote them |
 | 5 | 18 to 19 Dec | Decks and poster final edition | deck threads (they own the published decks) | Only after R4-01's numbers are committed |
-| 6 | 19 to 20 Dec | Demo video and portfolio card; launch | Mike records; this thread drafts script and card | Last, because it shows everything above |
+| 6 | 19 to 20 Dec | Portfolio card; launch | this thread drafts the card; Mike's site | Last, because it shows everything above |
 | 7 | by end of Jan 2027 | Long-term host decision (D-015) | Mike decides | Credits end in early March 2027; not needed for launch |
 
 ## 1. Ops before launch
@@ -31,7 +31,7 @@ Nothing here changes the collector host without Mike's approval naming the actio
 
 ## 2. "Ask the network" analyst (D-089)
 
-Product 3 of the brief (D-002). Launch scope (Mike, 10 Dec): a command-line analyst, its eval and a demo video; no public endpoint.
+Product 3 of the brief (D-002). Launch scope (Mike, 10 Dec): a command-line analyst and its eval; no public endpoint. No demo video (Mike, 14 Dec, D-096).
 
 ```bash
 pip install -e ".[analyst]"
@@ -49,14 +49,14 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 - [x] Codex review of PR 90, 11 Dec (`docs/reviews/2026-12-11-codex-review.md`): 7 Important, 2 Minor, none Critical; all fixed except result memory, which is documented (CLI only). The fixes change the grader, the answer tool (a `status` field), the prompt and q10, q19, q20, q23, q24, q28, so the next run is a third score, not a comparison with either earlier one.
 - [x] Third run on the fixed setup, 11 Dec Sydney at 772333a: **30 of 30** execution match, about USD 0.59 (`docs/reports/analyst-eval-20261211.md`). Quote all three: 18 (strict first run), 28 (after fixing reference bugs), 30 (after the Codex review fixes). The 30 questions were tuned against, so a fresh held-out set would be the honest next measure.
 - [x] The eval design: questions a rider, planner or journalist would ask, each with a hand-written reference SQL and expected answer on a fixed set of days; score execution match (the answer query's result, not its prose) and report failures by kind.
-- [x] Where it runs at launch: CLI and recorded demo only (D-089).
+- [x] Where it runs at launch: CLI only (D-089; no demo video, D-096).
 - [ ] Eval results in R4-01, and the analyst on the dashboard's About page and in the README.
 
 ## 3. Dashboard final pass
 
 - [ ] Read every page as a first-time visitor on desktop and phone, light and dark; fix the phone table overflow (left from PR 47).
 - [ ] Every number on a page matches the gold tables and R2-02, R3-02; the About page states the data window, the D-037 allowance and the known gaps (light rail arrivals O-04, trains under the agreement minimum D-080).
-- [ ] Link the analyst (or its demo), the repo, the final report and the data dictionary.
+- [ ] Link the analyst's README section, the repo, the final report and the data dictionary.
 - [ ] Stale replay days in S3 (the host role has no delete): Mike removes them or they stay listed as known.
 - [ ] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091).
 - [ ] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works.
@@ -75,10 +75,9 @@ Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends 
 - [ ] Progress deck: Phase 4 and launch.
 - [ ] Poster: the overall project edition refreshed with the final results.
 
-## 6. Demo and portfolio
+## 6. Portfolio card and launch
 
-- [ ] Demo video, 2 to 3 minutes: the ghost tracker, the bunching radar and map replay, the quality page, the analyst answering a question, and the architecture in one shot. This thread writes the script and shot list; Mike records.
-- [ ] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report, video). Drafted here; the site repo is Mike's.
+- [ ] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report). Drafted here; the site repo is Mike's. Draft card text: [docs/16_portfolio_card.md](16_portfolio_card.md).
 - [ ] Launch post text (LinkedIn or similar), if Mike wants one.
 
 ## 7. After launch: the long-term host (D-015, D-041)
