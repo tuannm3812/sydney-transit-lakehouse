@@ -168,6 +168,65 @@ def test_ghost_routes_ranked_with_thresholds(tmp_path: Path) -> None:
     )
 
 
+def _shared(d, rid, agency, judged, missing):
+    """A bus route named 63CN, run by ``agency`` as route ``rid``."""
+    return (
+        d, _day_type(d), "bus", "sydney", rid, "63CN", rid, agency,
+        judged, judged, judged - missing, 0, missing, missing, 0,
+        (judged - missing) / judged, missing / judged,
+    )  # fmt: skip
+
+
+def test_a_shared_route_name_is_split_by_operator(tmp_path: Path) -> None:
+    # Codex review, 14 Dec: several operators run a route named 63CN;
+    # their ghosts must not be added together under one operator.
+    routes = _usual_week(
+        {
+            DAY: [
+                _route(DAY, "bus", "333", 1000, missing=3),
+                _shared(DAY, "2441_63CN", "Op A", 20, 4),
+                _shared(DAY, "2459_63CN", "Op B", 20, 2),
+                _shared(DAY, "2460_63CN", "Op C", 20, 2),
+            ]
+        }
+    )
+    events = [
+        (
+            DAY,
+            "bus",
+            "sydney",
+            rid,
+            "63CN",
+            0,
+            "a",
+            "b",
+            5,
+            3,
+            0,
+            0.5,
+            30,
+            600.0,
+            "08:00",
+            8,
+            _day_type(DAY),
+        )  # fmt: skip
+        for rid in ("2441_63CN", "2441_63CN", "2459_63CN")
+    ]
+    out = _extract(tmp_path, routes, events)
+    got = _items(out, section="ghosts")
+    assert [i.headline for i in got] == [
+        "Route 63CN (Bus, Op A): 4 ghost trips",
+        "Route 333 (Bus): 3 ghost trips",
+        "Route 63CN (Bus, Op B): 2 ghost trips",
+    ]
+    assert got[0].body.endswith("Operator: Op A.")
+    bunches = _items(out, section="bunching")
+    assert [i.headline for i in bunches] == [
+        "Route 63CN (Bus, Op A): 2 bunches",
+        "Route 63CN (Bus, Op B): 1 bunch",
+    ]
+
+
 def test_bunching_names_the_longest_bunch(tmp_path: Path) -> None:
     routes = _usual_week({DAY: [_route(DAY, "bus", "333", 1000)]})
     events = [

@@ -25,7 +25,7 @@ from transit_lakehouse.worker.tables import open_catalog
 from transit_lakehouse.worker.timetable import run_timetable
 
 
-def build_day(tmp_path_factory, min_trips: int):
+def build_day(tmp_path_factory, min_trips: int, **extra):
     data_dir = tmp_path_factory.mktemp("empty") / "data"
     lander = Lander(data_dir)
     lander.land(
@@ -55,6 +55,7 @@ def build_day(tmp_path_factory, min_trips: int):
     variables = {
         "outcome_grace_minutes": 20,
         "mass_removal_min_trips": min_trips,
+        **extra,
     }
     build(data_dir, None, variables, None)
     return gold_paths(data_dir)["db"]
@@ -68,6 +69,15 @@ def empty_db(tmp_path_factory):
 @pytest.fixture(scope="module")
 def judged_db(tmp_path_factory):
     return build_day(tmp_path_factory, min_trips=2)
+
+
+@pytest.fixture(scope="module")
+def open_start_db(tmp_path_factory):
+    # The files read begin with the feed empty (at(-30) to at(-10), when
+    # T1 is first listed): a stretch with no snapshot before it (D-095).
+    return build_day(
+        tmp_path_factory, min_trips=2, empty_gap_open_min_minutes=15
+    )
 
 
 def test_a_trip_when_the_feed_went_empty_is_not_judged(empty_db) -> None:
@@ -88,3 +98,23 @@ def test_a_trip_when_the_feed_went_empty_is_not_judged(empty_db) -> None:
 
 def test_an_empty_feed_next_to_few_trips_is_still_judged(judged_db) -> None:
     assert outcome(judged_db, "tu_quiet, outcome") == [(False, "partial")]
+
+
+def test_an_empty_start_of_the_files_counts_if_long(open_start_db) -> None:
+    # Codex review, 14 Dec: an outage that began before the files read
+    # and ends with only a few trips has no big snapshot next to it.
+    with duckdb.connect(str(open_start_db)) as con:
+        gaps = con.execute(
+            "select gap_from, gap_to, before_trips, after_trips"
+            " from staging.stg_empty_gap order by gap_from"
+        ).fetchall()
+    # fct_trip_outcome then skips the trips it overlaps, as tested above
+    assert gaps[0] == (at(-30), at(-10), None, 1)
+
+
+def test_a_short_empty_start_is_not_an_outage(judged_db) -> None:
+    # At the 180-minute default the 20 empty minutes before T1 do not
+    # count, so T1 is still judged (the test above).
+    with duckdb.connect(str(judged_db)) as con:
+        n = con.execute("select count(*) from staging.stg_empty_gap")
+        assert n.fetchall() == [(0,)]

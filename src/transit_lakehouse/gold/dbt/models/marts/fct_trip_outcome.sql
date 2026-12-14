@@ -53,6 +53,8 @@
 -- timetabled start: every judged bus trip timetabled for longer left
 -- the feed by then (30 Nov to 11 Dec 2026), so one that leaves
 -- listing_cap_minutes or more after its start may still be running.
+-- Only up to listing_cap_max_minutes, though: one that leaves later
+-- was listed past the cap, so its leaving is judged as usual (D-095).
 -- And some train runs are never tracked at all, such as the four-stop
 -- Bathurst to Lithgow shuttles of the Blue Mountains line: a train trip
 -- that was not in the trip updates is judged only when another trip of
@@ -376,9 +378,13 @@ outcome as (
             -- still listed when capture ended past its end: not vanished
             when b.seen_tu and b.left_feed_at is null then 'ran'
             -- the bus feed's listing cap, not a trip cut short (D-094)
+            -- only near the cap: a bus that leaves the feed well after
+            -- it did not meet the cap, so it is judged (D-095)
             when b.mode = 'bus'
                 and b.left_feed_at >= b.sched_start_utc
                     + to_minutes({{ var('listing_cap_minutes') }})
+                and b.left_feed_at < b.sched_start_utc
+                    + to_minutes({{ var('listing_cap_max_minutes') }})
                 then 'not_judged'
             -- a train run TfNSW does not track at all that day (D-094)
             when b.mode = 'train' and not b.seen_tu

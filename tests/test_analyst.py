@@ -475,3 +475,15 @@ def test_window_questions_use_only_dated_tables() -> None:
 def test_an_oversized_result_is_refused(con) -> None:
     with pytest.raises(data.QueryError, match="characters"):
         data.run(con, "select repeat('x', 20000) from range(100)")
+
+
+def test_near_tied_values_still_pair_up() -> None:
+    # Codex review, 14 Dec: 20 routes whose values are all within 1% of
+    # each other, rounded so their order is reversed. Each row matches
+    # its own route, but the quick pass looks only 8 places away.
+    ref = [(100.0 + i * 0.01, f"r{i:02d}") for i in range(20)]
+    got = [(100.0 + (19 - i) * 0.01 + 0.004, f"r{i:02d}") for i in range(20)]
+    assert grade.compare(ref, got) == (True, "")
+    # ... while a real difference still fails
+    got[0] = (150.0, "r00")
+    assert grade.compare(ref, got)[0] is False
