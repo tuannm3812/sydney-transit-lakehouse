@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-12",
-    "as_of_label": "12 December 2026, 22:20 UTC (9 am Sydney, 13 Dec)",
-    "version": "v45",
-    "repo_commit": "e864ac5",
+    "as_of": "2026-12-14",
+    "as_of_label": "14 December 2026, 04:00 UTC (3 pm Sydney)",
+    "version": "v46",
+    "repo_commit": "f5163d0",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -790,6 +790,26 @@
         {
           "kind": "done",
           "text": "Empty-feed alert live on the server; collector has run the review fixes since 30 Nov"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "R4-01 ghost hand-check: at least 141 of 541 ghosts were feed habits, not missing runs (I-46)",
+          "key": "**Hand-check found feed habits:** at least 141 of 541 ghosts were not missing runs"
+        },
+        {
+          "kind": "decision",
+          "text": "Bus trips the feed drops about 2 hours after start, and trains never in the trip updates, are not judged as ghosts (D-094)",
+          "key": "**Two feed habits are not ghosts** (listing cap, untracked trains)"
+        },
+        {
+          "kind": "done",
+          "text": "Gold for 29 Nov to 12 Dec rebuilt and published with D-094: about 400 ghosts (0.08% of judged trips), down from 541 (0.11%) (PR #104)",
+          "key": "**Ghosts rebuilt:** about 400 (0.08%), down from 541 (0.11%)"
         }
       ]
     }
@@ -2178,6 +2198,12 @@
       "area": "gold"
     },
     {
+      "n": 79,
+      "date": "9 Dec",
+      "title": "Dashboard: nightly publish and Cloudflare Pages deploy (D-086)",
+      "area": "dashboard"
+    },
+    {
       "n": 80,
       "date": "8 Dec",
       "title": "Live gate: older builds stay full; unchanged polls are capture (I-38, I-39, D-084)",
@@ -2196,28 +2222,22 @@
       "area": "gold"
     },
     {
+      "n": 83,
+      "date": "9 Dec",
+      "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
+      "area": "reports"
+    },
+    {
       "n": 84,
       "date": "9 Dec",
       "title": "Timetable version chosen per mode (I-42, D-088)",
       "area": "gold"
     },
     {
-      "n": 79,
-      "date": "9 Dec",
-      "title": "Dashboard: nightly publish and Cloudflare Pages deploy (D-086)",
-      "area": "dashboard"
-    },
-    {
       "n": 85,
       "date": "9 Dec",
       "title": "Dashboard deploy: DuckDB-WASM engines from jsDelivr",
       "area": "dashboard"
-    },
-    {
-      "n": 83,
-      "date": "9 Dec",
-      "title": "Phase 3 gate passed: R3-02 and decks (D-087)",
-      "area": "reports"
     },
     {
       "n": 86,
@@ -2250,10 +2270,10 @@
       "area": "analyst"
     },
     {
-      "n": 93,
+      "n": 91,
       "date": "11 Dec",
-      "title": "Keep 14 days of realtime silver on the server (D-090)",
-      "area": "worker"
+      "title": "Presentation deck v108: Phase 4 and live dashboard",
+      "area": "deck"
     },
     {
       "n": 92,
@@ -2262,10 +2282,10 @@
       "area": "deck"
     },
     {
-      "n": 91,
+      "n": 93,
       "date": "11 Dec",
-      "title": "Presentation deck v108: Phase 4 and live dashboard",
-      "area": "deck"
+      "title": "Keep 14 days of realtime silver on the server (D-090)",
+      "area": "worker"
     },
     {
       "n": 94,
@@ -2280,15 +2300,33 @@
       "area": "dashboard"
     },
     {
+      "n": 96,
+      "date": "12 Dec",
+      "title": "Daily brief page (D-091)",
+      "area": "dashboard"
+    },
+    {
       "n": 97,
       "date": "12 Dec",
       "title": "README for the launch; empty feeds not judged (D-092)",
       "area": "gold"
     },
     {
+      "n": 98,
+      "date": "12 Dec",
+      "title": "Tools deck",
+      "area": "deck"
+    },
+    {
       "n": 99,
       "date": "12 Dec",
       "title": "R4-01 final report, draft",
+      "area": "reports"
+    },
+    {
+      "n": 100,
+      "date": "12 Dec",
+      "title": "R4-01: figures rechecked after the 11 Dec rebuild",
       "area": "reports"
     },
     {
@@ -2298,28 +2336,22 @@
       "area": "deck"
     },
     {
-      "n": 96,
-      "date": "12 Dec",
-      "title": "Daily brief page (D-091)",
-      "area": "dashboard"
-    },
-    {
-      "n": 98,
-      "date": "12 Dec",
-      "title": "Tools deck",
-      "area": "deck"
-    },
-    {
-      "n": 100,
-      "date": "12 Dec",
-      "title": "R4-01: figures rechecked after the 11 Dec rebuild",
-      "area": "reports"
-    },
-    {
       "n": 102,
       "date": "12 Dec",
       "title": "Alert when a feed stays empty (D-093)",
       "area": "checks"
+    },
+    {
+      "n": 103,
+      "date": "13 Dec",
+      "title": "Progress deck v45: alert live, restart closed",
+      "area": "deck"
+    },
+    {
+      "n": 104,
+      "date": "13 Dec",
+      "title": "New ghost rules: listing cap, untracked trains (D-094)",
+      "area": "gold"
     }
   ],
   "evidence": [
@@ -2715,6 +2747,11 @@
       "version": "v45",
       "date": "12 Dec 2026",
       "text": "Empty-feed alert live; collector restart closed, as it has run the fixes since 30 Nov."
+    },
+    {
+      "version": "v46",
+      "date": "14 Dec 2026",
+      "text": "13 Dec: I-46 hand-check, D-094 ghost rules, gold rebuilt: about 400 ghosts (0.08%), down from 541."
     }
   ],
   "incident_source": {
@@ -3654,6 +3691,7 @@
     "I-12": "secret",
     "I-17": "secret",
     "I-44": "rule",
-    "I-45": "outage"
+    "I-45": "outage",
+    "I-46": "rule"
   }
 }

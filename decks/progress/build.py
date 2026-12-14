@@ -745,7 +745,8 @@ def s_timeline(p, inc, per=5):
         cols = "".join(col(d) for d in pg)
         busy = max(sum(len(i["text"]) + 35 for i in d["items"])
                    for d in pg)
-        size = " sm" if busy > 750 else ""
+        # six narrower columns hold less text than five
+        size = " sm" if busy > 750 * per / max(len(pg), per) else ""
         out.append(f'<div class="legend">{legend}</div><div class="tl{size}"'
                    f' style="grid-template-columns:repeat({max(len(pg), per)},'
                    f'minmax(0,1fr))">{cols}</div>')
@@ -1519,7 +1520,7 @@ SLIDES = [
     ("Overview", "Four gates passed on live data; Phase 4 is under way",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: two gates passed and the dashboard went live",
+    ("Overview", "This week: Phase 3 passed, dashboard live, ghosts rechecked",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
     ("Overview", "Four of five gates passed, about {days} days to launch",
@@ -1968,7 +1969,8 @@ def build(repo, pdf):
     allr = inc["live"] + inc["ops"]
     for r in allr:
         # the repo sometimes writes "fixed in PR" before a merge
-        st = r["status"].strip().lower()
+        # ("fix in PR" too); a merged fix counts as fixed
+        st = r["status"].strip().lower().replace("fix in", "fixed in")
         r["status"] = next((k for k in ("fixed", "handled", "open")
                             if st.startswith(k)), st)
     inc["counts"] = {
