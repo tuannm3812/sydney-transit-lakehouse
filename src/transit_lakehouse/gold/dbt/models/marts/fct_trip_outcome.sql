@@ -56,8 +56,8 @@
 -- And some train runs are never tracked at all, such as the four-stop
 -- Bathurst to Lithgow shuttles of the Blue Mountains line: a train trip
 -- that was not in the trip updates is judged only when another trip of
--- its route between the same two end stops was in them that service
--- day. Buses keep the confidence ladder instead (a route with no trip
+-- its route between the same two end stations (platforms folded into
+-- their parent station, D-097) was in them that service day. Buses keep the confidence ladder instead (a route with no trip
 -- seen gives low confidence): many school runs have one trip a day.
 --
 -- A mode's feed does not carry every operator of that mode: the
@@ -347,15 +347,15 @@ route_seen as (
     group by all
 ),
 
--- Trips of the same route between the same two end stops that were in
--- the trip updates (D-094).
+-- Trips of the same route between the same two end stations that were in
+-- the trip updates (D-094, D-097).
 run_seen as (
     select
         service_date,
         mode,
         route_id,
-        first_stop_id,
-        last_stop_id,
+        first_station_id,
+        last_station_id,
         count(*) filter (seen_tu) as seen
     from base
     group by all
@@ -405,8 +405,8 @@ outcome as (
         on un.service_date = b.service_date
         and un.mode = b.mode
         and un.route_id is not distinct from b.route_id
-        and un.first_stop_id is not distinct from b.first_stop_id
-        and un.last_stop_id is not distinct from b.last_stop_id
+        and un.first_station_id is not distinct from b.first_station_id
+        and un.last_station_id is not distinct from b.last_station_id
 )
 
 select

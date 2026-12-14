@@ -111,6 +111,11 @@ select
     -- the run's two ends, for the untracked-run rule (D-094)
     p.first_stop_id,
     p.last_stop_id,
+    -- the same ends as stations, so a platform change still matches (D-097)
+    coalesce(nullif(s.parent_station, ''), p.first_stop_id)
+        as first_station_id,
+    coalesce(nullif(sl.parent_station, ''), p.last_stop_id)
+        as last_station_id,
     t.stop_count,
     {{ gtfs_to_utc('d.day_origin_utc', 't.first_departure_s') }} as sched_start_utc,
     {{ gtfs_to_utc('d.day_origin_utc', 'p.last_arrival_s') }} as sched_end_utc,
@@ -128,6 +133,8 @@ left join {{ ref('network_region') }} n on n.network = r.route_desc
 left join pattern p on p.pattern_id = t.pattern_id
 left join {{ source('silver', 'timetable_stop') }} s
     on s.version = d.version and s.stop_id = p.first_stop_id
+left join {{ source('silver', 'timetable_stop') }} sl
+    on sl.version = d.version and sl.stop_id = p.last_stop_id
 cross join box
 ),
 
