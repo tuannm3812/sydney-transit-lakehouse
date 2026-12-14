@@ -37,6 +37,9 @@ vars:
   # The bus trip-update feed drops a trip about 120 minutes after its
   # timetabled start; leaving this late is not judged (D-094).
   listing_cap_minutes: 115
+  # ... and less than this: a bus listed well past the cap was not cut
+  # by it, so its leaving is judged as usual (D-095).
+  listing_cap_max_minutes: 125
   # On time: no more than this early or late at a stop.
   on_time_early_s: 60
   on_time_late_s: 300
@@ -79,6 +82,9 @@ vars:
   # A trip-update feed empty this long next to that many trips is an
   # outage, and the trips it overlaps are not judged (D-092).
   empty_gap_min_minutes: 10
+  # A stretch already empty when the files read begin has no snapshot
+  # before it to count; it is an outage if it lasts this long (D-095).
+  empty_gap_open_min_minutes: 180
   # ... except at an empty readable snapshot of these modes (D-059).
   empty_feed_modes: ["train"]
   # Greater Sydney box for routes whose network spans regions.
