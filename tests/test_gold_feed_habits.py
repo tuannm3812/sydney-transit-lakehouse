@@ -15,7 +15,8 @@ quarter of them came from how the feeds work, not from missing runs:
   four-stop Bathurst to Lithgow trains of the Blue Mountains line. T2
   runs between two stations no tracked trip of its route runs between:
   not judged. T3 runs between the same two ends as T1, which was
-  tracked: still never seen.
+  tracked: still never seen. So does T4, which starts at another
+  platform of T1's first station: ends are matched by station (D-097).
 """
 
 from __future__ import annotations
@@ -50,9 +51,11 @@ TRAIN_TRIPS = {
     "T1": ("T", 1, 8, 5, 0),
     "T2": ("T", 5, 8, 5, 10),
     "T3": ("T", 1, 8, 5, 10),
+    "T4": ("T", 1, 8, 5, 20),
 }
 # bus trips leave the feed here
 LISTED_UNTIL = {"L1": 120, "L2": 60, "L3": 130}
+PLATFORM = {"T4": {1: "S1b"}}  # T4 starts at another platform of S1
 
 
 def at(minutes: float) -> datetime:
@@ -71,18 +74,26 @@ def bus_stops(trip: str) -> list[tuple[str, datetime]]:
 
 def train_stops(trip: str) -> list[tuple[str, datetime]]:
     _, first, last, gap, start = TRAIN_TRIPS[trip]
+    swap = PLATFORM.get(trip, {})
     return [
-        (f"S{i}", at(start + gap * (i - first)))
+        (swap.get(i, f"S{i}"), at(start + gap * (i - first)))
         for i in range(first, last + 1)
     ]
 
 
 def gtfs() -> bytes:
     stop_rows = [
-        f"B{i},Bus stop {i},-33.87,{151.0 + 0.01 * i}\n" for i in range(1, 11)
+        f"B{i},Bus stop {i},-33.87,{151.0 + 0.01 * i},,0\n"
+        for i in range(1, 11)
     ]
     stop_rows += [
-        f"S{i},Station {i},-33.80,{151.0 + 0.02 * i}\n" for i in range(1, 9)
+        f"S{i},Station {i},-33.80,{151.0 + 0.02 * i},"
+        f"{'ST1' if i == 1 else ''},0\n"
+        for i in range(1, 9)
+    ]
+    stop_rows += [
+        "S1b,Station 1 platform 2,-33.80,151.02,ST1,0\n",
+        "ST1,Station 1,-33.80,151.02,,1\n",
     ]
     trips = [f"B,WK,{t},0\n" for t in BUS_TRIPS]
     trips += [f"T,WK,{t},0\n" for t in TRAIN_TRIPS]
@@ -99,8 +110,8 @@ def gtfs() -> bytes:
         "SydneyTrains,Sydney Trains,https://x,Australia/Sydney\n",
         "routes.txt": "route_id,agency_id,route_short_name,route_type\n"
         "B,BO,999,700\nT,SydneyTrains,BMT,2\n",
-        "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\n"
-        + "".join(stop_rows),
+        "stops.txt": "stop_id,stop_name,stop_lat,stop_lon,"
+        "parent_station,location_type\n" + "".join(stop_rows),
         "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,"
         "friday,saturday,sunday,start_date,end_date\n"
         "WK,1,1,1,1,1,0,0,20261101,20261231\n",
@@ -208,6 +219,8 @@ def test_an_untracked_train_run_is_not_judged(gold_db) -> None:
     assert got["T1"] == ("train", True, "ran")
     assert got["T2"] == ("train", True, "not_judged")
     assert got["T3"] == ("train", True, "never_seen")
+    # another platform of the same end station still counts as tracked
+    assert got["T4"] == ("train", True, "never_seen")
 
 
 def test_only_the_untracked_and_early_trips_are_ghosts(gold_db) -> None:
@@ -215,4 +228,4 @@ def test_only_the_untracked_and_early_trips_are_ghosts(gold_db) -> None:
         ghosts = con.execute(
             "select trip_id from gold.fct_ghost_trip order by trip_id"
         ).fetchall()
-    assert ghosts == [("L2",), ("L3",), ("T3",)]
+    assert ghosts == [("L2",), ("L3",), ("T3",), ("T4",)]
