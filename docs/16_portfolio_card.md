@@ -28,11 +28,8 @@ Mike's site repo is separate; this is the text to paste.
 - Code: https://github.com/tuannm3812/sydney-transit-lakehouse
 - Final report: https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/final-report-20261212.md (swap for the PDF once R4-01 is Final)
 
-**Optional line, for Mike to confirm before it goes public:** "UTS capstone, in partnership with Transport for NSW."
-
 ### Card checklist
 
 - [ ] Figures match R4-01 on main after PR 106.
 - [ ] Report link pointed at the PDF once R4-01 is Final.
-- [ ] Partnership line confirmed or dropped.
 - [ ] Screenshot for the card: the home page or the bunching chart from the live site, light mode, 1200 × 630.
