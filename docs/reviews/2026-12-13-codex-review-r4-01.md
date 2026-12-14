@@ -1,6 +1,6 @@
 # Codex review of R4-01 (final report draft), 13 Dec 2026
 
-Codex CLI, model gpt-6.1-sol, effort medium, read-only, run on Mike's Mac at commit e864ac5 (Mike, 13 Dec Sydney). Scope: `docs/reports/final-report-20261212.md`. 12 findings: 0 Critical, 9 Important, 3 Minor. Each was checked against the repository and the public extract before it was acted on. The full Codex text is kept on the Mac, not in the repository.
+Codex CLI, model gpt-6.1-sol, effort medium, read-only, run on Mike's Mac at commit e864ac5 (Mike, 13 Dec Sydney). Scope: `docs/reports/final-report-20261214.md`. 12 findings: 0 Critical, 9 Important, 3 Minor. Each was checked against the repository and the public extract before it was acted on. The full Codex text is kept on the Mac, not in the repository.
 
 ## What happened to each finding
 

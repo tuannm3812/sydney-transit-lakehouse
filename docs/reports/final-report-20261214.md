@@ -3,9 +3,9 @@ id: R4-01
 title: Sydney transit lakehouse final report
 subtitle: What the live lakehouse built from Transport for NSW's realtime feeds, how each phase gate went, and what eleven clean service days show about ghost trips and bunching.
 phase: 4
-status: Draft
+status: Final
 verdict: Info
-date: 2026-12-12
+date: 2026-12-14
 window: collector live from 17 Nov 2026; product figures for service days 30 Nov to 10 Dec 2026 (Sydney), about 29 Nov 13:00 to 10 Dec 17:00 UTC
 commit: f5163d0 (D-094; gold of 29 Nov to 12 Dec rebuilt and published 13 Dec 19:55 UTC)
 environment: AWS EC2 t3.small in ap-southeast-2 (Sydney), Docker Compose (D-015, D-016); public extract published 13 Dec 19:55 UTC after every day was rebuilt on D-094, read with DuckDB on Mike's Mac; Python 3.12, DuckDB, dbt-core with dbt-duckdb, and PyIceberg at the versions pinned in pyproject.toml
