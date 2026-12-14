@@ -20,7 +20,7 @@ evidence: R0-02, R1-03, R1-04, R2-02, R3-01, R3-02 and the analyst eval reports 
 > The lakehouse works on live data end to end. Over the 11 clean service days from 30 Nov to 10 Dec 2026 it judged **490,857 trips**, found **400 ghost trips (0.08%)** and **27,076 bus bunching events**, and every phase gate passed, some only after fixes, rebuilds and documented exceptions.
 
 - **Capture held above 99% on all 12 feeds for the 7-day Phase 0 gate,** with the lowest feed at 99.84% (section 3.1, R0-02).
-- **A replayed day matched the live tables on 672 of 672 table-hours,** and the slowest feed's p95 fetch-to-row time was 26.8 s against a 60 s bar, measured over 1.6 off-peak hours and before commit time (section 3.1, R1-03).
+- **A replayed day matched the live tables on 672 of 672 table-hours,** and the slowest feed's p95 fetch-to-row time was 26.8 s against a 60 s bar off-peak (R1-03). In the Monday 14 Dec morning peak it was at most **34.9 s to the committed row** (section 3.1).
 - **Ghost trips are rare, and most are school and charter runs.** 356 of the 400 left the feed early, and school and charter routes such as 10T1, 26T1 and 10F3 hold a fifth of them; these can run without tracking, so they are trips not seen in the feed rather than proof of a missing bus (section 3.3).
 - **The hand-check removed a quarter of the first count.** 141 of the first 541 ghosts cannot be judged from this feed: bus trips the feed drops about two hours after their start, and Bathurst to Lithgow trains it never tracks. This does not show they ran; gold now leaves them not judged (section 3.5, D-094, I-46).
 - **Bus bunching peaks in the afternoon.** On weekdays 4.9% of bus gaps were bunched at 4 and 5 pm, against 2.8% at 7 am (section 3.4).
@@ -56,6 +56,24 @@ Cost comes from the AWS Billing pages Mike read on 13 Dec: the cost breakdown, b
 | 3. Ghost trips and bunching | at least 18 of 20 sampled ghost trips hold up, no pipeline miss | **20 of 20**, 0 pipeline misses | R3-02 | Pass |
 
 Phase 1 failed its first check on 29 Nov (R1-02): the replay ran out of memory and bus trip updates had a p95 of 62.0 s. Both were fixed the same day (D-061, D-063). Phase 2 passed only after several gold fixes and a rebuild of the window's days, and 6 Dec counts green under the short-outage allowance (D-081). Phase 3 failed its first hand-check on 8 Dec with 6 pipeline misses, which turned out to be 2 judging bugs, fixed in D-085. The Phase 3 hand-check compares each ghost trip with the raw feed snapshots, not with vehicles seen on the road.
+
+R1-03 measured latency over 1.6 hours on a Sunday night, and only to the worker's stamp taken just before each commit. To close that gap, the same `worker latency` check ran read-only on the collector over the weekday morning peak, Monday 14 Dec 7 to 10 am Sydney (13 Dec 20:00 to 23:00 UTC), on 5,157 files, and added each pass's longest stamp-to-commit time from the worker log. The last column is therefore a ceiling on the time to a committed row, not an estimate. All 11 realtime feeds were within the 60 s bar.
+
+| Feed | p95 to the stamp | p95 to the last commit, at most |
+|---|---:|---:|
+| Bus trip updates | 31.9 s | **34.9 s** |
+| Bus positions | 30.7 s | 33.3 s |
+| Metro positions | 29.6 s | 32.3 s |
+| Light rail trip updates | 29.8 s | 32.2 s |
+| Metro trip updates | 28.7 s | 32.0 s |
+| Train positions | 28.6 s | 31.3 s |
+| Ferry trip updates | 29.2 s | 30.9 s |
+| Light rail positions | 25.9 s | 28.6 s |
+| Train trip updates | 24.9 s | 27.6 s |
+| Service alerts | 18.4 s | 21.2 s |
+| Ferry positions | 12.7 s | 15.4 s |
+
+At 08:50 Sydney the worker paused for about 50 s to load a new TfNSW timetable; 2 of the 5,157 files may have taken just over 60 s (61.5 s at most), and the next pass caught up.
 
 ### Volume
 
@@ -174,7 +192,7 @@ At December's rate the credits left last about 43 days, to about 25 Jan 2027; at
 
 ## Findings
 
-- **A small always-on worker is enough for a city's realtime feeds.** It fits in about 900 MB, kept p95 fetch-to-row under 27 s in an off-peak window (to the pre-commit stamp; a weekday peak run is still to come), and replays a day in 47 minutes. Spark built identical tables with lower latency, but needed about six times the memory (R1-04, D-083).
+- **A small always-on worker is enough for a city's realtime feeds.** It fits in about 900 MB, kept the slowest feed's p95 from fetch to committed row at or under 34.9 s in a weekday morning peak (14 Dec), and replays a day in 47 minutes. Spark built identical tables with lower latency, but needed about six times the memory (R1-04, D-083).
 - **Ghost trips are under one in a thousand judged trips,** and nearly nine in ten of them are trips that left the feed early rather than never appearing (section 3.3).
 - **A ghost count needs a hand-check of why trips left the feed, not only that they did.** The Phase 3 check (20 of 20) confirmed the flags match the raw feed; the 13 Dec check of the top routes showed a quarter of them were the feed's own habits (D-094, I-46). The top routes now are school and charter runs, which can run untracked.
 - **Bunching is an afternoon problem.** The weekday bus share rises from 2.8% at 7 am to 4.8 to 4.9% in the 4, 5 and 6 pm hours, then drops to 2.9% at 7 pm, and one route, 333, accounts for 8% of all bus bunching events (section 3.4).
@@ -183,6 +201,7 @@ At December's rate the credits left last about 43 days, to about 25 Jan 2027; at
 
 ## Limits
 
+- **The peak latency is one weekday morning,** 14 Dec, not a guarantee for every peak; a timetable reload can pause the worker for about 50 s.
 - **Never seen is not proof that a trip did not run.** A vehicle can run without realtime tracking; the dashboard says "timetable honesty" for this reason.
 - **The figures cover 11 days in late spring and early summer** (10 of them in December), with no public holidays and no school holidays. They are not a seasonal average.
 - **About 18% of scheduled trips were not judged,** mostly trips of operators or times without realtime coverage. Ghost shares are over judged trips only.
@@ -195,7 +214,6 @@ At December's rate the credits left last about 43 days, to about 25 Jan 2027; at
 
 ## Next steps
 
-- **Measure a weekday peak to the committed row** (Monday 7 to 10 am Sydney), as R1-03 asked.
 - **Check the 98 bus ghosts that left the feed before their timetabled start** (30 Nov to 10 Dec), the part of the 400 the 13 Dec hand-check did not cover.
 - **Decks, poster and demo video** quote this report once Mike marks it Final (docs/15_phase4.md).
 - **Decide the long-term host by mid-January 2027** (D-015), before the credits run out (late January to the start of March): upgrade the AWS account to a paid plan (about USD 40 to 57 a month), or move to a cheaper host such as Hetzner (about AUD 7 a month), which fits the budget. Track the credit balance weekly until then.
