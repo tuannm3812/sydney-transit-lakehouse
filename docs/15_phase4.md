@@ -63,8 +63,8 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 
 ## 4. README and final report
 
-- [ ] README rewritten from "Phase 0 in progress" to the finished project: what it is, the live link, the architecture, the results in five lines, how to run it, the repository map with every package, and the cost.
-- [ ] **R4-01, final project report**, following the report standard (`docs/reports/README.md`, front block, `--check`, PDF): what was built, each gate and its evidence (R0-02, R1-03, R1-04, R2-02, R3-02), the analyst eval, the incidents and what they taught (docs/10), real cost to date from the AWS bill, what breaks at 10x, and what is left.
+- [x] README rewritten from "Phase 0 in progress" to the finished project: what it is, the live link, the architecture, the results in five lines, how to run it, the repository map with every package, and the cost.
+- [x] **R4-01, final project report**, following the report standard (`docs/reports/README.md`, front block, `--check`, PDF): what was built, each gate and its evidence (R0-02, R1-03, R1-04, R2-02, R3-02), the analyst eval, the incidents and what they taught (docs/10), real cost to date from the AWS bill, what breaks at 10x, and what is left.
 - [ ] STATUS.md gets a Phase 4 section; this file's checklist is ticked as items land.
 
 ## 5. Decks and poster
