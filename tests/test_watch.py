@@ -260,3 +260,20 @@ def test_empty_feed_that_goes_silent_has_not_recovered(
     assert {x.key for x in now_open} == {f"empty:{METRO}", f"silent:{METRO}"}
     msg, _ = decide(state, now_open, later, timedelta(hours=3))
     assert msg and "NEW" in msg and "RECOVERED" not in msg
+
+
+def test_empty_feed_silent_past_the_lookback_has_not_recovered(
+    tmp_path: Path,
+) -> None:
+    # Codex review, 14 Dec: once every successful poll is older than
+    # the 24-hour lookback, the empty run cannot be found; that is no
+    # sign the feed carries trips again.
+    end = EMPTIED + timedelta(minutes=30)
+    _count_polls(tmp_path, EMPTIED, end, 0)
+    (p,) = _at(tmp_path, end)
+    _, state = decide({}, [p], end, timedelta(hours=3))
+    later = end + timedelta(hours=25)
+    now_open = _at(tmp_path, later, was=state["open"])
+    assert {x.key for x in now_open} == {f"empty:{METRO}", f"silent:{METRO}"}
+    msg, _ = decide(state, now_open, later, timedelta(hours=3))
+    assert msg and "RECOVERED" not in msg

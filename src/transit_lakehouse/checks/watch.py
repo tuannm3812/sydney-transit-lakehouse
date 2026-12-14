@@ -91,15 +91,23 @@ def empty_since(data_dir: Path, feed: str, now: datetime) -> datetime | None:
     start nor end a run. A snapshot that could not be parsed has no
     count and ends it.
     """
+    return _empty_run(data_dir, feed, now)[0]
+
+
+def _empty_run(
+    data_dir: Path, feed: str, now: datetime
+) -> tuple[datetime | None, bool]:
+    """``empty_since`` and whether any poll in the lookback succeeded."""
     polls = read_polls(data_dir, now - EMPTY_LOOKBACK, now, only=feed)
-    since = None
+    since, any_ok = None, False
     for poll in reversed(polls.get(feed, [])):
         if not poll.ok:
             continue
+        any_ok = True
         if poll.entity_count != 0:
             break
         since = poll.fetched_at
-    return since
+    return since, any_ok
 
 
 def find_empty(
@@ -109,7 +117,18 @@ def find_empty(
     in_service = now.astimezone(SERVICE_TZ).hour in SERVICE_HOURS
     if not (in_service or was_open):
         return None
-    since = empty_since(data_dir, feed.name, now)
+    since, any_ok = _empty_run(data_dir, feed.name, now)
+    if since is None and was_open and not any_ok:
+        # Every poll of the lookback failed: nothing shows the feed
+        # carries trips again, so it has not recovered (Codex review,
+        # 14 Dec). The silent alert reports the failed polls.
+        return Problem(
+            f"empty:{feed.name}",
+            f"{feed.name} empty: no successful poll in the last "
+            f"{EMPTY_LOOKBACK / timedelta(hours=1):.0f} h to show it "
+            "recovered",
+            remind=False,
+        )
     if since is None or (now - since < EMPTY_AFTER and not was_open):
         return None
     return Problem(

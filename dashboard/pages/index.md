@@ -192,8 +192,8 @@ limit 2
   {#if worst_mode.length > 0 && worst_mode[0].stands_out}
   <section class="tile span7">
     <span class="tile-eyebrow">{#if icon(worst_mode[0].mode_name)}<img class="mode-icon" src={icon(worst_mode[0].mode_name)} alt="" />{/if}{worst_mode[0].mode_name}</span>
-    <h2 class="tile-big">1 in {worst_mode[0].one_in} {worst_mode[0].mode_name.toLowerCase()} trips didn't run</h2>
-    <p>{worst_mode[0].ran_label} ran, against {totals[0].ran_label} across all modes. {worst_mode[0].rest_label} Bars show the share that didn't run each day.</p>
+    <h2 class="tile-big">1 in {worst_mode[0].one_in} {worst_mode[0].mode_name.toLowerCase()} trips was cancelled or flagged as a ghost</h2>
+    <p>{worst_mode[0].ran_label} ran, against {totals[0].ran_label} across all modes. {worst_mode[0].rest_label} Bars show the share cancelled or flagged each day. A ghost flag is a lead, not proof that the trip did not run.</p>
     <div class="tile-bars days">
       {#each worst_mode_days as d}
         <div class="tb" class:peak={d.scaled === 1}>
