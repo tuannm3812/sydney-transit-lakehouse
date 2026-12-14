@@ -6,9 +6,9 @@
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-14",
-    "as_of_label": "14 December 2026, 04:00 UTC (3 pm Sydney)",
-    "version": "v46",
-    "repo_commit": "f5163d0",
+    "as_of_label": "14 December 2026, 22:00 UTC (9 am Sydney, 15 Dec)",
+    "version": "v47",
+    "repo_commit": "62b7b7c",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -808,8 +808,33 @@
         },
         {
           "kind": "done",
-          "text": "Gold for 29 Nov to 12 Dec rebuilt with D-094; for 30 Nov to 10 Dec, about 400 ghosts (0.08% of judged trips), down from 541 (0.11%) (PR #104)",
-          "key": "**Ghosts rebuilt:** 30 Nov to 10 Dec now about 400 (0.08%), down from 541"
+          "text": "Gold for 29 Nov to 12 Dec rebuilt with D-094; for 30 Nov to 10 Dec, 400 ghosts of 490,857 judged trips (0.08%), down from 541 (0.11%) (PR #104)",
+          "key": "**Ghosts rebuilt:** 400 of 490,857 (0.08%) for 30 Nov to 10 Dec, down from 541"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "items": [
+        {
+          "kind": "done",
+          "text": "R4-01 re-run on the D-094 gold: 400 ghosts of 490,857 judged (0.08%); a fifth are school and charter routes such as 10T1, 26T1 and 10F3 (PR #106)",
+          "key": "**R4-01 figures final:** 400 ghosts, a fifth school and charter runs"
+        },
+        {
+          "kind": "done",
+          "text": "Weekday peak latency checked on 14 Dec: p95 to a committed row at most 34.9 s (PR #110)",
+          "key": "**Peak latency:** p95 at most 34.9 s on a weekday"
+        },
+        {
+          "kind": "problem",
+          "text": "Codex code review: daily brief named one operator for a route name shared by several; home page called ghost flags trips that didn't run; four smaller gaps",
+          "key": "**Codex review:** brief named the wrong operator; home page overstated ghosts"
+        },
+        {
+          "kind": "decision",
+          "text": "Codex fixes: brief ranks routes per operator, home page says flagged, bus listing cap bounded at 125 min, long empty starts count, no false alert recovery, grader full matching (D-095, PR #109)",
+          "key": "**Six review fixes** with tests (D-095)"
         }
       ]
     }
@@ -1738,6 +1763,12 @@
       "date": "13 Dec",
       "text": "Two feed habits are not ghosts: bus trips past the 2-hour listing cap, and untracked train runs",
       "state": "active"
+    },
+    {
+      "id": "D-095",
+      "date": "14 Dec",
+      "text": "Codex review fixes: routes per operator in the brief, flagged not 'didn't run', bounded bus cap, empty starts, alert, grader",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2358,6 +2389,30 @@
       "date": "13 Dec",
       "title": "New ghost rules: listing cap, untracked trains (D-094)",
       "area": "gold"
+    },
+    {
+      "n": 106,
+      "date": "14 Dec",
+      "title": "R4-01: ghost figures after the D-094 rebuild",
+      "area": "reports"
+    },
+    {
+      "n": 108,
+      "date": "14 Dec",
+      "title": "Progress deck v46: ghost hand-check and D-094 rebuild",
+      "area": "deck"
+    },
+    {
+      "n": 109,
+      "date": "14 Dec",
+      "title": "Six Codex review fixes (D-095)",
+      "area": "gold"
+    },
+    {
+      "n": 110,
+      "date": "14 Dec",
+      "title": "R4-01: weekday peak latency",
+      "area": "reports"
     }
   ],
   "evidence": [
@@ -2758,6 +2813,11 @@
       "version": "v46",
       "date": "14 Dec 2026",
       "text": "13 Dec: I-46 hand-check, D-094 ghost rules, gold rebuilt: about 400 ghosts (0.08%), down from 541."
+    },
+    {
+      "version": "v47",
+      "date": "14 Dec 2026",
+      "text": "14 Dec: R4-01 final ghost figures (400 of 490,857, 0.08%), peak latency 34.9 s, Codex review fixes (D-095), PRs 106 and 108 to 110."
     }
   ],
   "incident_source": {
