@@ -240,18 +240,22 @@ def summary(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
 
 
 def ghosts(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
+    # One row per route_id: a short name such as 63CN is shared by
+    # several operators' routes, so grouping by name would add their
+    # ghosts together and name one operator for all of them.
     rows = con.execute(
-        "select mode, coalesce(route_short_name, route_id),"
+        "select mode, coalesce(any_value(route_short_name), route_id),"
         " any_value(agency_name), sum(trips_judged),"
         " sum(trips_missing), sum(trips_vanished),"
-        " sum(trips_missing + trips_vanished) as g"
+        " sum(trips_missing + trips_vanished) as g, route_id"
         " from route_honesty where service_date = ?"
-        " group by 1, 2"
+        " group by mode, route_id"
         " having sum(trips_judged) >= ? and g >= ?"
-        " order by g desc, g / sum(trips_judged) desc, 1, 2"
+        " order by g desc, g / sum(trips_judged) desc, 1, 2, route_id"
         " limit ?",
         [day, MIN_ROUTE_JUDGED, MIN_ROUTE_GHOSTS, TOP],
     ).fetchall()
+    shared = shared_names(con, "route_honesty", day)
     if not rows:
         return [
             Item(
@@ -265,9 +269,8 @@ def ghosts(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
             )
         ]
     out = []
-    for n, (mode, route, agency, judged, missing, vanished, g) in enumerate(
-        rows, 1
-    ):
+    for n, row in enumerate(rows, 1):
+        mode, route, agency, judged, missing, vanished, g, route_id = row
         parts = []
         if missing:
             parts.append(f"{num(missing)} never seen")
@@ -279,32 +282,43 @@ def ghosts(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
         )
         if agency:
             body += f" Operator: {agency}."
+        op = agency if (mode, route) in shared else None
         out.append(
             Item(
                 day,
                 "ghosts",
                 n,
-                f"{route_label(mode, route)}: {plural(g, 'ghost trip')}",
+                f"{route_label(mode, route, op)}: {plural(g, 'ghost trip')}",
                 body,
                 "/ghosts",
-                (mode, route),
+                (mode, route_id),
             )
         )
     return out
 
 
 def bunching(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
+    # by route_id, as in ghosts(): short names are not unique
     rows = con.execute(
-        "select mode, coalesce(route_short_name, route_id) as route,"
+        "select mode, coalesce(any_value(route_short_name), route_id),"
         " count(*) as bunches, sum(stops_bunched),"
         " arg_max(stops_bunched, (stops_bunched, first_bunched)),"
-        " arg_max(first_bunched, (stops_bunched, first_bunched))"
+        " arg_max(first_bunched, (stops_bunched, first_bunched)),"
+        " route_id"
         " from bunching_events where service_date = ?"
-        " group by 1, 2"
-        " order by bunches desc, sum(stops_bunched) desc, 1, 2"
+        " group by mode, route_id"
+        " order by bunches desc, sum(stops_bunched) desc, 1, 2, route_id"
         " limit ?",
         [day, TOP],
     ).fetchall()
+    shared = shared_names(con, "route_honesty", day)
+    operators = dict(
+        con.execute(
+            "select route_id, any_value(agency_name) from route_honesty"
+            " where service_date = ? group by route_id",
+            [day],
+        ).fetchall()
+    )
     if not rows:
         return [
             Item(
@@ -317,7 +331,9 @@ def bunching(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
             )
         ]
     out = []
-    for n, (mode, route, bunches, stops, longest, at) in enumerate(rows, 1):
+    for n, row in enumerate(rows, 1):
+        mode, route, bunches, stops, longest, at, route_id = row
+        op = operators.get(route_id) if (mode, route) in shared else None
         body = (
             f"Two vehicles ran together {times(bunches)}, at"
             f" {num(stops)} stops in all. The longest bunch lasted"
@@ -329,10 +345,10 @@ def bunching(con: duckdb.DuckDBPyConnection, day: date) -> list[Item]:
                 day,
                 "bunching",
                 n,
-                f"{route_label(mode, route)}: {plural(bunches, 'bunch')}",
+                f"{route_label(mode, route, op)}: {plural(bunches, 'bunch')}",
                 body,
                 "/bunching",
-                (mode, route),
+                (mode, route_id),
             )
         )
     return out
@@ -462,10 +478,29 @@ def mode_name(mode: str) -> str:
     return MODE_NAMES.get(mode, mode)
 
 
-def route_label(mode: str, route: str) -> str:
+def shared_names(
+    con: duckdb.DuckDBPyConnection, table: str, day: date
+) -> set[tuple[str, str]]:
+    """(mode, short name) pairs that more than one route_id uses on
+    ``day``: their labels also name the operator."""
+    return {
+        (m, r)
+        for m, r in con.execute(
+            f"select mode, route_short_name from {table}"
+            " where service_date = ? and route_short_name is not null"
+            " group by all having count(distinct route_id) > 1",
+            [day],
+        ).fetchall()
+    }
+
+
+def route_label(mode: str, route: str, operator: str | None = None) -> str:
+    """``Route 333 (Bus)``; with ``operator`` when the name is shared,
+    ``Route 63CN (Bus, Transdev John Holland)``."""
+    what = mode_name(mode) + (f", {operator}" if operator else "")
     if mode in ("bus", "coach"):
-        return f"Route {route} ({mode_name(mode)})"
-    return f"{route} ({mode_name(mode)})"
+        return f"Route {route} ({what})"
+    return f"{route} ({what})"
 
 
 def num(n: float) -> str:
