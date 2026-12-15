@@ -11,6 +11,7 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, trip_id]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).
@@ -135,6 +136,7 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, mode, region, route_id]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).
@@ -310,6 +312,7 @@ models:
           arguments:
             columns: [service_date, route_id, direction_id,
               lead_trip_id, follow_trip_id]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).
