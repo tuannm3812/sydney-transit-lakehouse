@@ -486,7 +486,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Claim | Source |
 |---|---|
 | Status 16 Dec; all four gates passed; final report out; launch about 20 Dec (slides 3, 15) | D-058, D-064, D-082, D-087; R4-01 docs/reports/final-report-20261214.md (status Final, PR 113, 4d0f0e9); docs/15_phase4.md §Recommended order |
-| 490,857 of 595,660 trips judged (about 82%), 400 ghost trips, 0.08%, 356 vanished, 44 missing, 11 clean days 30 Nov to 10 Dec (slides 3, 19, 38) | R4-01 §Summary, §Volume, public extract at f5163d0 |
+| 490,857 of 595,660 trips judged (about 82%), 400 ghost trips, 0.08% (under 1 in 1,000 judged trips), 356 vanished, 44 missing, 11 clean days 30 Nov to 10 Dec (slides 3, 19, 38) | R4-01 §Summary, §Volume, public extract at f5163d0 |
 | Top ghost routes 10T1 NSBC 33 of 454 (7.3%), 350 28 of 2,509 (1.1%), 26T1 23 of 326 (7.1%), 10F3 16 of 500 (3.2%), 10T1 CDC 10 of 178 (5.6%); four of five school or charter (slide 19) | R4-01 §Ghost trips |
 | 141 of the first 541 ghosts were feed habits, now not judged (slide 19) | R4-01 §Ghost trips, §Summary; D-094; I-46 |
 | 27,076 bus bunching events; route 333 2,100 (slides 3, 19, 27) | R4-01 §Volume, §Bunching |

@@ -1419,14 +1419,14 @@
         {
           "figure": "r",
           "x": 0.4,
-          "y": 0.37,
+          "y": 0.35,
           "title": "Three times the budget",
           "text": "December runs at about **USD 57 a month** against an AUD 30 budget; credits run out **late Jan to early March**."
         },
         {
           "figure": "r",
           "x": 0.9,
-          "y": 0.37,
+          "y": 0.35,
           "title": "Feed faults look like ghosts",
           "text": "An empty metro feed on 11 Dec made **129 false ghosts** before the empty-feed rule (D-092)."
         },
