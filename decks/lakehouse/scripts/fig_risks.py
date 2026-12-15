@@ -14,10 +14,10 @@ for c,t in [(RED,'High likelihood'),(OCHRE,'Medium likelihood'),(TEAL,'Mitigatio
     if t=='Mitigation': paste(im,'check_circle',TEAL,28,lx,4)
     else: d.rounded_rectangle([lx,6,lx+40,32],radius=6,fill=c)
     d.text((lx+(36 if t=='Mitigation' else 52),2),t,font=f(26),fill=BODY); lx+=(36 if t=='Mitigation' else 52)+d.textlength(t,font=f(26))+40
-risks=[('Medium',OCHRE,'account_tree','trip_id mismatch with the timetable','Realtime trips must match that day\'s static GTFS',['Timetable versioned in silver (D-029)','Buses matched 99.7% on real data, bar 95%','A dbt test reports it for each mode'],'First full day of the other modes'),
- ('High',RED,'layers','Scope creep across eight angles','Eight product ideas compete for 8 weeks',['MVP: ghost buses, bunching radar, replay','Other angles stay in the backlog'],'Every week, as new ideas arrive'),
- ('Medium',OCHRE,'cloud','Host cost after the credits','Only the Spark benchmark needs 8 to 16 GB',['Worker fits a 900 MB cap on the t3.small','Hourly compaction, raw to S3 (Glacier IR)','Hetzner fallback'],'When the credits end, early March 2027'),
- ('Medium',OCHRE,'dns','Collector downtime loses history','A missed poll can never be fetched again',['Phone alert within 5 min of a silent feed','A lone 401 now retries at normal cadence','Raw copied to S3 every hour'],'20 Nov reset the gate; short ones now allowed')]
+risks=[('High',RED,'cloud','Host cost after the credits','December ran at about USD 57 a month, 3 times the budget',['Bill read: USD 37.58 to 13 Dec, all on credits','Worker fits a 900 MB cap on the t3.small','Hetzner at about AUD 7 a month fits the budget'],'Credits run out late Jan to early March 2027'),
+ ('Medium',OCHRE,'warning','Feed faults read as ghost trips','A frozen, empty or capped feed looks like a missing bus',['Frozen, empty and short-outage feeds not judged','Listing cap, untracked trains not judged (D-094)','Hand-check before a ghost count is quoted'],'11 Dec: an empty metro feed, 129 false ghosts'),
+ ('Medium',OCHRE,'layers','Scope creep before launch','New ideas compete with the launch checklist',['MVP shipped: ghosts, bunching, replay, analyst','Other angles stay in the backlog'],'Until launch, about 20 Dec'),
+ ('Medium',OCHRE,'dns','Collector downtime loses history','A missed poll can never be fetched again',['Phone alert within 5 min of a silent feed','Alert on a feed empty in service hours','Raw copied to S3 every hour'],'20 Nov reset the gate; short ones now allowed')]
 TOP=56; G=22; CW=(W-4-G)/2; CH=(H-TOP-150-G)/2
 for i,(lk,c,ic,t,why,mit,when) in enumerate(risks):
     x=(i%2)*(CW+G); y=TOP+(i//2)*(CH+G)
@@ -33,6 +33,6 @@ for i,(lk,c,ic,t,why,mit,when) in enumerate(risks):
 # retired risk
 y=H-140; d.rounded_rectangle([0,y,W-4,H-4],radius=14,fill=SOFT)
 paste(im,'check_box',TEAL,48,28,y+42)
-t='Quota, rate limits and disk space'; d.text((96,y+26),t,font=f(34,True),fill=BODY); w=d.textlength(t,font=f(34,True)); d.line([(96,y+48),(96+w,y+48)],fill=TEAL,width=3)
-d.text((96,y+76),'Retired: 12 feeds at 70% of the quota, 0 limit hits; the first daily prune freed 8.06 GB, leaving 58 GB',font=f(30),fill=INK)
+t='Quota, disk space and the timetable join'; d.text((96,y+26),t,font=f(34,True),fill=BODY); w=d.textlength(t,font=f(34,True)); d.line([(96,y+48),(96+w,y+48)],fill=TEAL,width=3)
+d.text((96,y+76),'Retired: 70% of the quota, 0 limit hits; 14 days of silver on disk; 99.6%+ timetable match in every mode',font=f(30),fill=INK)
 im.save(A+'project/risk-register.png'); print(W,H,CH)

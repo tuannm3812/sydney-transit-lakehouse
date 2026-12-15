@@ -34,16 +34,16 @@ PLANS={
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
-'phase4-plan.png':('Launch about 20 Dec; status at 11 Dec',BLUE,[
-  ('Ops','dns',[('Disk headroom','21 GB free of 77 GB on 11 Dec; keep 14 days of silver, older days replay from S3',1),('Weekday peak latency','A Monday 7 to 10 am check on the live worker'),('Alerts and crons','Collector, offload, nightly gold, publish and deploy, checked once more')]),
-  ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','18, then 28, then 30 of 30 after fixes; tuned on these questions',1),('Demo video','No public endpoint at launch')]),
-  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('First-visitor pass','Desktop and phone, light and dark; every number checked'),('Links','Analyst demo, repo, final report and data dictionary')]),
-  ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost'),('Final report R4-01','Every gate with its evidence, the eval, incidents, cost'),('Decks and poster','Final edition once the report numbers are in'),('Demo, portfolio card','About 20 Dec')])],
-  'Dashboard, README, report and demo tell one story; 30 days of disk on launch day')}
+'phase4-plan.png':('Launch about 20 Dec; status at 16 Dec',BLUE,[
+  ('Ops','dns',[('Disk headroom','14 days of silver kept on the host since 11 Dec (D-090)',1),('Weekday peak latency','Mon 14 Dec, 7 to 10 am: slowest p95 at most 34.9 s to the committed row',1),('Live gate','Green again from 12 Dec after the empty metro feed; earliest pass 18 Dec'),('Alerts and crons','Empty-feed alert live since 12 Dec (D-093); last check before launch')]),
+  ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','18, then 28, then 30 of 30 after fixes; tuned on these questions',1),('CLI only','No public endpoint at launch (D-089)',1)]),
+  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('Redesign, daily brief','New design and a /brief page written each day (D-091)',1),('Links','Repo, final report and data dictionary')]),
+  ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost',1),('Final report R4-01','Final 14 Dec: 400 ghosts in 490,857 judged trips',1),('Decks and poster','Final edition from the R4-01 numbers'),('Portfolio card','Drafted 14 Dec: dashboard, repo and report links (D-096)')])],
+  'Dashboard, README, report and portfolio card tell one story; 30 days of disk on launch day')}
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
     W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png','phase4-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Building') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png','phase4-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Launching') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
     d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
     if p1:
         lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30

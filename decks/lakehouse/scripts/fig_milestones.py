@@ -31,7 +31,7 @@ for nm,ic,c,rows in lanes:
 BOT=y-6
 for k in range(1,5):
     for yy in range(LT,BOT,14): d.line([(X(k),yy),(X(k),yy+6)],fill='#C5CCD3',width=2)
-hx=X(25/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
+hx=X(30/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
 def ms(lane,a,b,row,title,sub,tag,status,tools=()):
     c=lanes[lane][2]; y=LANE[lane]+8+row*P; xa,xb=X(a)+7,X(b)-7
     if status=='done': d.rounded_rectangle([xa,y,xb,y+100],radius=12,fill=c); tc,sc='white','#EEF2F5'
@@ -48,10 +48,11 @@ def ms(lane,a,b,row,title,sub,tag,status,tools=()):
     if sub and xa+14+tw+14+d.textlength(sub,font=f(23))<right: d.text((xa+14+tw+14,y+14),sub,font=f(23),fill=sc)
     tx=xa+12
     for t in tools:
+        tick=status=='done' or t.startswith('+'); t=t.lstrip('+')
         w=d.textlength(t,font=f(20,True))+44
         if tx+w>tlim: break
         d.rounded_rectangle([tx,y+60,tx+w,y+90],radius=6,fill='white',outline=c if status!='plan' else '#C9D0D6',width=1)
-        paste(im,'check_box' if status=='done' else 'check_box_outline_blank',c,22,tx+6,y+64)
+        paste(im,'check_box' if tick else 'check_box_outline_blank',c,22,tx+6,y+64)
         d.text((tx+32,y+63),t,font=f(20,True),fill=c if status!='plan' else BODY); tx+=w+6
 # Ingest and streaming
 ms(0,0,12/7,0,'Collector','12 feeds on EC2','Python','done',('Docker','EC2'))
@@ -64,15 +65,15 @@ ms(1,12/7,23/7,0,'dbt gold marts','nightly; gate passed 7 Dec','Incremental','do
 # Quality, cost and ops
 ms(2,0,12/7,0,'SLA checks','daily, plus live alerts','Quality','done',('cron','pytest','CI'))
 ms(2,0,12/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture SLA','freshness p95'))
-ms(2,16/7,5,0,'Long-term host','AWS or Hetzner, by March','Cost','plan',('cost model',))
+ms(2,16/7,5,0,'Long-term host','paid AWS or Hetzner, by mid-Jan','Cost','plan',('AWS bill read','cost model'))
 ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','plan',('dbt tests','freshness','public page'))
 # Products and AI
 ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
-ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','run',('LLM','text-to-SQL','eval set'))
-ms(3,27/7,34/7,0,'Write-up, launch','demo, portfolio',None,'plan',('write-up','demo video'))
-d.rounded_rectangle([hx-8,BOT+8,hx+290,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx+2,BOT+13)
-d.text((hx+38,BOT+15),'We are here, 11 Dec',font=f(24,True),fill='white')
+ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','done',('LLM','text-to-SQL','eval set'))
+ms(3,27/7,34/7,0,'Report, launch','R4-01 Final 14 Dec',None,'run',('+README','+report','portfolio card'))
+d.rounded_rectangle([hx-290,BOT+8,hx+8,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx-280,BOT+13)
+d.text((hx-244,BOT+15),'We are here, 16 Dec',font=f(24,True),fill='white')
 # legend on top, right-aligned (kit: legends sit above the figure)
 LG=Image.new('RGB',(W,40),'white'); ld=ImageDraw.Draw(LG); ly=6; lx=0
 ld.text((lx,ly),'Status:',font=f(24,True),fill=INK); lx+=96
