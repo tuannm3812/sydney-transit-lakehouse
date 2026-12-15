@@ -14,6 +14,8 @@ models:
       - unique_combination:
           arguments:
             columns: [mode, trip_id, start_date, stop_sequence]
+            window_col: service_date
+            days_around: 1
     columns:
       - name: service_date
         description: GTFS service day (Sydney) the trip belongs to.
@@ -126,6 +128,7 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, trip_id]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).
@@ -291,6 +294,7 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, route_id, direction_id, stop_id, stop_sequence, trip_id]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).
@@ -358,6 +362,7 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, mode, region, route_id, local_hour]
+            window_col: service_date
     columns:
       - name: service_date
         description: GTFS service day (Sydney).

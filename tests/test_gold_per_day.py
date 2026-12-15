@@ -117,3 +117,45 @@ def test_a_day_rebuilt_to_no_rows_is_cleared(data_dir) -> None:
         for m, rows in counts(data_dir).items()
         if m in PER_DAY
     )
+
+
+def unique_status(data_dir, model: str) -> str:
+    db = gold_paths(data_dir)["db"]
+    with duckdb.connect(str(db)) as con:
+        (status,) = con.execute(
+            "select arg_max(status, run_at) from gold.dq_results"
+            " where node like 'unique_combination_' || ? || '%'",
+            [model],
+        ).fetchone()
+    return status
+
+
+def test_duplicate_checks_read_only_the_build_window(data_dir) -> None:
+    # every day ever built outgrew the build's memory (I-48): a windowed
+    # build checks its own days, and one day either side for
+    # fct_stop_arrival, whose key has the start date, not the day
+    grace = {"outcome_grace_minutes": 20}
+    build_days(data_dir, [DAY], grace, None)
+    db = gold_paths(data_dir)["db"]
+
+    def duplicate(day: date) -> None:
+        with duckdb.connect(str(db)) as con:
+            # the same row twice, so the day holds a duplicate key
+            con.execute(
+                "insert into gold.fct_stop_arrival"
+                " with one as (select * replace"
+                f" (date '{day}' as service_date)"
+                " from gold.fct_stop_arrival"
+                f" where service_date = date '{DAY}' limit 1)"
+                " select * from one union all select * from one"
+            )
+
+    later = DAY + timedelta(days=10)
+    # a duplicate well outside the window is not read
+    duplicate(DAY - timedelta(days=5))
+    build_days(data_dir, [later], grace, None)
+    assert unique_status(data_dir, "fct_stop_arrival") == "pass"
+    # one on the day before the window is
+    duplicate(later + timedelta(days=1))
+    build_days(data_dir, [later + timedelta(days=2)], grace, None)
+    assert unique_status(data_dir, "fct_stop_arrival") == "fail"
