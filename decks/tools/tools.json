@@ -1097,7 +1097,7 @@
         {
           "kind": "gold",
           "label": "Every train",
-          "text": "01: each train due 10 pm to 1:30 am, what happened and when it left",
+          "text": "01: each train due 10 pm to 1:30 am and what happened to it",
           "tools": [
             "duckdb"
           ],

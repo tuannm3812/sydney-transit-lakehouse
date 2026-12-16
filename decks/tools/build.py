@@ -139,6 +139,9 @@ def term_lines(lines):
                        f'{hl(ln[2:], "bash")}</div>')
             if "<<'EOF'" in ln and "python" in ln:
                 lang = "python"
+        elif ln.startswith((">>> ", "... ")):  # Python prompt
+            out.append(f'<div class="dp"><span class="ps">{e(ln[:3])}</span> '
+                       f'{hl(ln[4:], "python")}</div>')
         elif ln.startswith(("D ", "‣ ")):  # DuckDB prompt, continuation
             out.append(f'<div class="dp"><span class="ps">{e(ln[0])}</span> '
                        f'{hl(ln[2:], "sql")}</div>')
@@ -427,6 +430,8 @@ def table_html(rows, cls=""):
 
 
 def cap_html(lines, cls="cap"):
+    if len(lines) <= 22 and "x3" not in cls:
+        cls = cls.replace("tight", "") + " roomy"
     return (f'<div class="term {cls}"><div class="tbar"><i></i><i></i><i>'
             f'</i><span>duckdb, read-only</span></div><div class="tbody">'
             + "".join(term_lines(lines)) + "</div></div>")
@@ -475,13 +480,19 @@ def q_expect(case, q):
 
 
 def s_run(p, case, n, total):
-    run = (["# open the gold database read-only, on the collector"]
-           + ["$ " + c for c in case["run"]["code"]])
+    run = (["# on the collector: DuckDB from the gold image, data read-only"]
+           + ["$ " + case["run"]["code"][0]]
+           + [f"  {x}" for x in case["run"]["code"][1:]]
+           + [">>> con = duckdb.connect('/data/gold/transit.duckdb',",
+              "...     read_only=True,",
+              "...     config={'memory_limit': '300MB', 'threads': 1})"])
     vars_ = []
     for q in case["queries"]:
         vars_ += [v for v in q["vars"] if v.startswith("set")]
         vars_.append(f'.read docs/queries/{q["file"]}')
-    left = code_html(["-- every step in one DuckDB session"] + vars_, "big")
+    left = code_html(["-- every step in one DuckDB session (the same",
+                      "-- lines work in the DuckDB CLI on a copy)"]
+                     + vars_, "big")
     pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
                   f"</span></li>" for x in case["run"]["notes"])
     body = (f'<div class="qrun"><div>{terminal_html_lines(run)}{left}</div>'
@@ -774,6 +785,7 @@ a{color:inherit;text-decoration:none}
  white-space:pre;overflow:hidden}
 .term.cap.tight .tbody{font-size:9.6px;line-height:1.18;padding:8px 12px}
 .term.cap .tbody .bx{line-height:1.1}
+.term.cap.roomy .tbody{font-size:12px;line-height:1.4;padding:14px 16px}
 .term.cap.x3 .tbody{font-size:8.6px;padding:8px 8px}
 .capsplit{gap:10px}
 .tbody .dp{color:#fff}

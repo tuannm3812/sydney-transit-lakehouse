@@ -2,17 +2,18 @@
   "chapter": "Case study",
   "run": {
     "code": [
-      "duckdb -readonly data/gold/transit.duckdb"
+      "docker run --rm -i --network none --memory 700m \\",
+      "    -v \"$PWD/data:/data:ro\" --entrypoint python <gold image> -"
     ],
     "source": "Gold database on the collector after 15 Dec was rebuilt at b38d354, opened read-only; run 16 Dec 2026, Sydney",
     "headline": "Six steps in one read-only DuckDB session",
     "sub": "How to run the case-study queries in docs/queries, as on 16 Dec 2026",
     "notes": [
-      "Open the gold database **read-only** on the collector; the public extract has no stop-level rows. The captures here ran in a throwaway container with the data mounted read-only",
+      "The collector has **no DuckDB command-line tool**, so the queries ran in a throwaway container of the gold image: data mounted **read-only**, no network, 700 MB cap",
+      "Inside it, DuckDB opens the gold database with **read_only=True**, 300 MB and 1 thread, as the nightly build does",
       "Run 00 to 04 in **one session**: 01 fills the temp table leg_rows that 02 and 03 read",
       "Times after midnight belong to the **service day before**, so from_s and to_s are seconds of the service day",
-      "Not beside the nightly build, about **23:30 to 00:30 UTC**: the server has 2 GB of memory",
-      "tests/test_case_study_queries.py runs every file on a test build"
+      "Not beside the nightly build, about **23:30 to 00:30 UTC**: the server has 2 GB of memory"
     ],
     "src": "Real output: collector at b38d354, read-only, 16 Dec"
   },
@@ -275,11 +276,11 @@
       "out_headline": "40 trains were due from 10 pm to 1:30 am; 22 ran",
       "out_note": "The 26 rows from 10:45 pm, as the query prints them",
       "expect": "40 rows: 22 ran, 15 cancelled, 3 never seen",
-      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. On 16 Dec only 4 of the 40 trains had a measured left_at, so the slide shows the result column",
+      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. BMT is Blue Mountains, CCN Central Coast. Only 4 of the 40 trains had a measured left_at, so the slide shows the result column",
       "short": "Every train",
       "capture": "case/01.txt",
       "split": [
-        15,
+        11,
         49
       ]
     },
@@ -371,7 +372,7 @@
         ]
       ],
       "expect": "T1: 9 due, 9 cancelled. T9: 9 due, 6 cancelled, 3 never seen. All other lines ran",
-      "read": "Hour 24 is midnight to 1 am on the same service day. BMT is Blue Mountains, CCN Central Coast",
+      "read": "Hour 24 is midnight to 1 am on the same service day",
       "short": "Line and hour",
       "capture": "case/02.txt"
     },
