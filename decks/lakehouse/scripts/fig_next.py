@@ -18,7 +18,7 @@ def wrap(d,text,font,width):
     return out+[line]
 STEPS=[
  ('Ops before launch','engineering','11 to 19 Dec',BLUE,'Disk, peak latency and the live gate',
-  [('done','Disk: 14 days of silver kept'),('done','Peak latency: at most 34.9 s'),('todo','Live gate: earliest pass 22 Dec')]),
+  [('done','Disk: 14 days of silver kept'),('done','Peak latency: at most 34.9 s'),('todo','Live gate: earliest pass 18 Dec')]),
  ('Ask the network','psychology','11 to 16 Dec',BLUE,'Claude answers in SQL over the public data',
   [('done','CLI analyst, read-only'),('done','30-question eval written'),('done','Eval: 18, 28, then 30 of 30')]),
  ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and portfolio card tell one story',

@@ -500,7 +500,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | README rewrite done (slides 32, 38) | docs/15_phase4.md §4 (ticked; PR 97) |
 | Redesign and daily brief page (slide 38) | D-091; PR 95 |
 | Empty-feed alert live since 12 Dec (slides 24, 38) | D-093; R4-01 §Feed faults (PR 102) |
-| Live gate green 12 to 14 Dec; 15 Dec failed on a timetable change, earliest pass 22 Dec (slides 28, 38) | I-48 and I-49 rows, docs/10_incidents.md (main b38d354, PR 117) |
+| Live gate green again from 12 Dec, earliest pass 18 Dec (slides 28, 38) | I-48 and I-49 rows, docs/10_incidents.md (15 Dec rebuilt and published 16 Dec 01:05 UTC; 4 of 7 green) |
 | 96 decisions logged, to 14 Dec (slide 51) | docs/3_decisions.md at 03586b5: D-001 to D-097, no D-050 (`grep -o '^\| D-[0-9]*' \| sort -u \| wc -l` = 96) |
 | 82% of scheduled trips judged; 0.08% ghost trips, about 1 in 1,200; 2.9% of bus gaps bunched (slide 19, percentage edition) | R4-01 §Volume ("About 82%"), 400 / 490,857 = 0.0815% (1 in 1,227); §Bunching table, bus 2.91% of 15,153,954 headways |
 | Ghost rate by mode: bus 0.09%, trains 0.04%, light rail 0.03%, metro and ferries 0% (slide 19) | R4-01 §Ghost trips, by-mode table |
