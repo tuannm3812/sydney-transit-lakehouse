@@ -173,7 +173,7 @@
       "title": "Build the archive Sydney's realtime transit data doesn't have",
       "subtitle": "**Status 16 December 2026:** all four phase gates passed and the final report R4-01 is out",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
-      "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
+      "approach": "• An always-on collector lands raw files; a light worker builds Iceberg bronze and silver\n• dbt builds reliability marts; products sit on top (Spark: benchmark only)",
       "findings": [
         {
           "headline": "Phase 0 gate passed on 28 Nov",
@@ -451,7 +451,7 @@
         }
       ],
       "caption": "The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.",
-      "note": "¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
+      "note": "¹ Calls a day = 86,400 s ÷ cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.\nTrains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
       "takeaway": "The quota now holds **12 feeds at 70%**; other light rail lines need their paths and quota checked first.",
       "notes": {
         "purpose": "Show the quota is not the bottleneck and what it allows next.",
@@ -1468,7 +1468,7 @@
           "x": 0.93,
           "y": 0.3,
           "title": "One query behind each answer",
-          "text": "The answer cites the **one query** that produced it, and that query must run."
+          "text": "The answer cites the **one query** that produced it, and that query must run. No public endpoint at launch."
         },
         {
           "figure": "an",
@@ -1479,7 +1479,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next. No public endpoint at launch.",
+      "takeaway": "Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next.",
       "notes": {
         "purpose": "Show the third product, the analyst, with an honest reading of its score.",
         "script": [
@@ -2299,7 +2299,7 @@
           "x": 0.47,
           "y": 0.28,
           "title": "Why three facts, three grains?",
-          "text": "Each answers one question at its own grain: **trip × day** (did it run?), **trip × stop × lead time** (was the prediction right?), **bus pair × stop** (bunched?)."
+          "text": "One question per grain:\n• **trip × day**: did it run?\n• **trip × stop × lead time**: was the prediction right?\n• **bus pair × stop**: bunched?"
         },
         {
           "figure": "L",

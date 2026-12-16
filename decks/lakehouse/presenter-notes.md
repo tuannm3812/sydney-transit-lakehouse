@@ -59,7 +59,16 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md
 
-## 5. The feeds are live, but they are snapshots you poll
+## 5. Six terms to read the rest of this deck
+
+Give readers the six words the results slides use before they meet them.
+
+17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py.
+
+References:
+- sources.md
+
+## 6. The feeds are live, but they are snapshots you poll
 
 Establish that the data is genuinely live and why history must be collected.
 
@@ -68,7 +77,7 @@ Licence is CC BY 4.0 per the FAQ; read the hub's terms before republishing raw s
 References:
 - sources.md
 
-## 6. Twelve feeds use 70% of the daily quota
+## 7. Twelve feeds use 70% of the daily quota
 
 Show the quota is not the bottleneck and what it allows next.
 
@@ -84,7 +93,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 7. Sydney's open bus history stops in 2022; this archive restarts it
+## 8. Sydney's open bus history stops in 2022; this archive restarts it
 
 Position the project against research and Sydney's existing data, and propose it to TfNSW.
 
@@ -100,7 +109,7 @@ References:
 - https://opendataforum.transport.nsw.gov.au/t/historical-gtfs-and-gtfs-realtime/2052?page=2
 - https://opendataforum.transport.nsw.gov.au/t/5844
 
-## 8. One live dataset, cut differently for each audience
+## 9. One live dataset, cut differently for each audience
 
 Name the audiences and how they connect.
 
@@ -110,7 +119,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 9. What this project proves, milestone by milestone
+## 10. What this project proves, milestone by milestone
 
 Tie the build to the roles Mike is targeting.
 
@@ -138,7 +147,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 10. One small collector feeds a bronze, silver and gold lakehouse
+## 11. One small collector feeds a bronze, silver and gold lakehouse
 
 Walk the architecture top to bottom.
 
@@ -146,6 +155,7 @@ Stress the separation: the collector is the only part that must never stop.
 Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.
 28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).
 29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.
+17 Dec (v113): one-line term note added on the face (Mike asked for definitions).
 
 References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/2_architecture.md
@@ -154,7 +164,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 
-## 11. One vehicle poll becomes a bronze row, a silver event and a headway
+## 12. One vehicle poll becomes a bronze row, a silver event and a headway
 
 Follow one record through the medallion layers.
 
@@ -165,7 +175,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 12. A data dictionary covers every column, generated from the code
+## 13. A data dictionary covers every column, generated from the code
 
 Show the lakehouse is documented for other people, not only built.
 
@@ -176,7 +186,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/691dbe8/docs/14_data_dictionary.md
 
-## 13. Freshness and the timetable join beat their SLAs; one outage broke capture
+## 14. Freshness and the timetable join beat their SLAs; one outage broke capture
 
 Show the quality contract.
 
@@ -186,7 +196,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 14. Each layer picks the cheap open tool that still scales
+## 15. Each layer picks the cheap open tool that still scales
 
 Record the trade-offs behind the stack.
 
@@ -196,7 +206,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 15. Where the build is heading: launch about 20 December
+## 16. Where the build is heading: launch about 20 December
 
 Show the phase plan and the current position.
 
@@ -223,7 +233,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 16. Phase 0 passed: a clean week on all 12 feeds after a restart
+## 17. Phase 0 passed: a clean week on all 12 feeds after a restart
 
 Live status of the current phase.
 
@@ -245,7 +255,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 
-## 17. Running it live changed four assumptions
+## 18. Running it live changed four assumptions
 
 Tell the trade-off story.
 
@@ -261,7 +271,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 18. Bus trip updates dominate a 15.8 GB day
+## 19. Bus trip updates dominate a 15.8 GB day
 
 Show volume at scale.
 
@@ -276,7 +286,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 19. Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
+## 20. Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
 
 Show what the headline products found over 11 clean days, with their limits.
 
@@ -285,24 +295,27 @@ Limits: 11 days in late spring and early summer with no holidays; about 18% of s
 Earlier editions of this slide showed the first two real days, 22 and 23 Nov (R3-01, interim): Monday 166 of 37,248 judged trips missing (0.45%), 161 at Busways North West, 2,274 bus bunches. Superseded by R4-01.
 16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.
 16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded.
+17 Dec (v113): one-line term note added on the face (Mike asked for definitions).
 
 References:
 - sources.md
 
-## 20. A night at Strathfield: two platforms had no trains to Central
+## 21. A night at Strathfield: two platforms had no trains to Central
 
 Show one rider-sized case the archive can answer, with its evidence and its limits.
 
 Source: dashboard/pages/stories/strathfield-15-dec.md and docs/queries/WALKTHROUGH.md (PR 118, main 01f03d3): gold tables on the collector after 15 Dec was rebuilt at b38d354, read-only, with docs/queries 00 to 04. Window: trains timetabled to leave Strathfield (213510) for Central (200060), 10 pm to 1:30 am Sydney, service day 15 Dec.
-40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). Of the 22 that ran, 15 reported 0 min late, 3 up to 1.4 min, 4 no time at Strathfield. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.
+40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). The feed gave a measured time at Strathfield for only 3 of the 22 that ran (Sydney Trains sends most trains as 0 min late, D-059, which gold does not count as measured); no departure times or lateness are quoted. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.
 Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.
 Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.
 16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only.
+17 Dec (v112): corrected after PR 121. The earlier '22 of 22, none over 1.4 min late' and per-train departure times came from an unchecked query (no time_known check); 01 returns a measured time for 3 of the 22 that ran. Counts 22/15/3 of 40 unchanged.
+17 Dec (v113): one-line term note added on the face (Mike asked for definitions).
 
 References:
 - sources.md
 
-## 21. Example: route 292 went dark towards the City after 8:58 am
+## 22. Example: route 292 went dark towards the City after 8:58 am
 
 Make a ghost trip concrete with one real route.
 
@@ -314,7 +327,7 @@ Ran windows and counts computed from ghost_route292_20261123.csv; one-service fa
 References:
 - sources.md
 
-## 22. Example: two route 309 buses 20 minutes apart ran as one
+## 23. Example: two route 309 buses 20 minutes apart ran as one
 
 Make bunching concrete with one real pair of buses.
 
@@ -324,7 +337,7 @@ Pair: trips 2335764 and 2335879; 43 shared stops, later bus ahead at 26 (overtak
 References:
 - sources.md
 
-## 23. The public dashboard is live: anyone can check if the bus turned up
+## 24. The public dashboard is live: anyone can check if the bus turned up
 
 Show that the products are public and usable today.
 
@@ -335,7 +348,7 @@ Screenshots of the live site, taken on Mike's Mac (the cloud build cannot reach 
 References:
 - sources.md
 
-## 24. Ask the network: the analyst went from 18 to 30 of 30 on its eval
+## 25. Ask the network: the analyst went from 18 to 30 of 30 on its eval
 
 Show the third product, the analyst, with an honest reading of its score.
 
@@ -345,7 +358,7 @@ Answers quoted, shortened, from analyst-eval-20261211.md q03 and q29. Model clau
 References:
 - sources.md
 
-## 25. Host cost is now the top risk; feed faults need their own rules
+## 26. Host cost is now the top risk; feed faults need their own rules
 
 Keep the risk register visible.
 
@@ -358,7 +371,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 26. Eight product angles, mapped by effort and archive needed
+## 27. Eight product angles, mapped by effort and archive needed
 
 Brainstorm map of all angles.
 
@@ -369,7 +382,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 27. The MVP is three angles plus the AI analyst
+## 28. The MVP is three angles plus the AI analyst
 
 Fix the MVP scope.
 
@@ -381,7 +394,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 28. Seven questions answered with evidence; two decisions stay open
+## 29. Seven questions answered with evidence; two decisions stay open
 
 Keep a running list of questions; move answered ones into the tracker with evidence.
 
@@ -398,7 +411,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 29. Next: the live gate and the portfolio card, launch about 20 December
+## 30. Next: the live gate and the portfolio card, launch about 20 December
 
 Close on the next concrete action.
 
@@ -430,7 +443,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 30. Thank you
+## 31. Thank you
 
 Close the main deck and point to the repo.
 
@@ -439,7 +452,7 @@ The appendix follows: cost, deploy, decisions and borrowed ideas.
 References:
 - sources.md
 
-## 31. Appendix: the detail behind the story
+## 32. Appendix: the detail behind the story
 
 Signpost the appendix after the close.
 
@@ -448,7 +461,7 @@ Point to the group that answers the question asked.
 References:
 - sources.md
 
-## 32. Phase 0: all 19 tasks done; the gate passed on 28 Nov
+## 33. Phase 0: all 19 tasks done; the gate passed on 28 Nov
 
 Detailed Phase 0 tracking: the STATUS.md checklist, pending tasks and what each needs.
 
@@ -468,7 +481,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 
-## 33. Phases 1 to 4: task tags, with the built ones marked
+## 34. Phases 1 to 4: task tags, with the built ones marked
 
 Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.
 
@@ -483,7 +496,7 @@ Source: project plan §Architecture and stack, §Data model, §Phased plan, §Po
 References:
 - sources.md
 
-## 34. Phase 1 passed its gate: a replayed day matched the live tables
+## 35. Phase 1 passed its gate: a replayed day matched the live tables
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -507,7 +520,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 35. Spark matched the worker's tables, at 6 times the memory
+## 36. Spark matched the worker's tables, at 6 times the memory
 
 Show the architecture choice was tested, not assumed.
 
@@ -518,7 +531,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/pull/73
 
-## 36. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
+## 37. Phase 2 passed its gate: 7 green days in a row, 30 Nov to 6 Dec
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -530,7 +543,7 @@ Source: project plan §Architecture and stack, §Data model and data quality, §
 References:
 - sources.md
 
-## 37. Phase 2 groundwork: the first gold marts pass on real bus data
+## 38. Phase 2 groundwork: the first gold marts pass on real bus data
 
 Show that Phase 2's gold layer already works on real data, and what it cannot claim yet.
 
@@ -540,7 +553,7 @@ Review, 23 Nov: four correctness bugs found in the merged gold models and fixed 
 References:
 - sources.md
 
-## 38. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
+## 39. Phase 3 passed its gate: 20 of 20 hand-checked ghost trips held
 
 Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.
 
@@ -554,7 +567,7 @@ Source: project plan §Architecture and stack, §Data model and data quality, §
 References:
 - sources.md
 
-## 39. Phase 4 is nearly done: the final report is out, launch about 20 December
+## 40. Phase 4 is nearly done: the final report is out, launch about 20 December
 
 Show what Phase 4 holds and what is already done.
 
@@ -567,7 +580,7 @@ Status chips follow docs/15_phase4.md on PR 90: built and tested means merged co
 References:
 - sources.md
 
-## 40. The full lakehouse: from TfNSW feeds to public products
+## 41. The full lakehouse: from TfNSW feeds to public products
 
 Show the whole target system in one picture, without phase labels.
 
@@ -584,7 +597,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md
 
-## 41. Medallion architecture: how raw snapshots become answers
+## 42. Medallion architecture: how raw snapshots become answers
 
 Explain the medallion ETL and the gold model.
 
@@ -602,7 +615,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md
 
-## 42. Bronze: keep every byte exactly as it arrived
+## 43. Bronze: keep every byte exactly as it arrived
 
 Bronze in detail: what the collector writes today and what the light worker registers.
 
@@ -613,7 +626,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/src/transit_lakehouse/collector/landing.py
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 
-## 43. Silver: one row per fact, written only when it changes
+## 44. Silver: one row per fact, written only when it changes
 
 Silver in detail: how the light worker turns snapshots into change-only facts.
 
@@ -626,7 +639,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/34ec863/docs/reports/profile-20261118.md
 
-## 44. Gold: small answer tables the products read
+## 45. Gold: small answer tables the products read
 
 Gold in detail: the answer tables and the rules that keep them honest.
 
@@ -636,7 +649,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 
-## 45. SCD Type 2: keep every version so past days stay true
+## 46. SCD Type 2: keep every version so past days stay true
 
 Explain SCD Type 2 with one example and show where the project uses it.
 
@@ -648,7 +661,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md
 
-## 46. AWS has cost USD 37.58 so far, all paid by credits
+## 47. AWS has cost USD 37.58 so far, all paid by credits
 
 State the cost model and the scale story.
 
@@ -659,7 +672,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 47. Paid platforms would cost about 4 to 8 times our stack today
+## 48. Paid platforms would cost about 4 to 8 times our stack today
 
 Answer 'why not Databricks or Snowflake?' with numbers, marked as estimates.
 
@@ -680,7 +693,7 @@ References:
 - https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6
 - https://www.databricks.com/product/pricing
 
-## 48. Each paid platform fits a different next step, not today's size
+## 49. Each paid platform fits a different next step, not today's size
 
 Show tool judgement: the budget stack now, and the trigger for each paid option.
 
@@ -697,7 +710,7 @@ References:
 - https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6
 - https://www.databricks.com/product/pricing
 
-## 49. Free credits can pay for every comparison; only the host costs money
+## 50. Free credits can pay for every comparison; only the host costs money
 
 Show how to try the paid platforms without paying, and the one free offer that extends our own runway.
 
@@ -717,7 +730,7 @@ References:
 - https://docs.cloud.google.com/free
 - https://education.github.com/pack
 
-## 50. Deploying new feeds safely: gated rollout on the EC2 collector
+## 51. Deploying new feeds safely: gated rollout on the EC2 collector
 
 Show the gated rollout.
 
@@ -728,7 +741,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/commit/1b25b97
 
-## 51. What the deploy adds: the timetable, alerts and a stuck-feed warning
+## 52. What the deploy adds: the timetable, alerts and a stuck-feed warning
 
 Explain D-019.
 
@@ -739,7 +752,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 52. 96 decisions logged; the long-term host is the one still open
+## 53. 96 decisions logged; the long-term host is the one still open
 
 Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.
 
@@ -765,7 +778,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md
 
-## 53. Practices worth carrying over from earlier projects
+## 54. Practices worth carrying over from earlier projects
 
 Brainstorm: reuse proven working methods.
 
@@ -776,7 +789,16 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/AGENTS.md
 
-## 54. Sources
+## 55. Glossary: every term the deck uses
+
+Full glossary for readers of the appendix.
+
+17 Dec (v113, Mike): glossary in the appendix; terms from docs/14_data_dictionary.md, D-007 (capture from the manifest), D-059 (trains never early), quota from the TfNSW FAQ. Drawn by scripts/fig_glossary.py.
+
+References:
+- sources.md
+
+## 56. Sources
 
 Source list.
 
@@ -784,7 +806,7 @@ Source list.
 References:
 - sources.md
 
-## 55. Sources: the 15 December storm
+## 57. Sources: the 15 December storm
 
 Sources for the Strathfield case study.
 
@@ -793,7 +815,7 @@ Sources for the Strathfield case study.
 References:
 - sources.md
 
-## 56. Image credits
+## 58. Image credits
 
 
 
