@@ -125,17 +125,32 @@ def slide(meta, chapters, chapter, title, sub, body, n, total, cls="",
 
 
 # ---------------------------------------------------------------- frames
-def terminal_html(name):
-    lines = (A / "terminal" / name).read_text().rstrip("\n").split("\n")
-    out = []
+def term_lines(lines):
+    """Bash colours on $ lines, Python inside a python heredoc."""
+    out, lang = [], None
     for ln in lines:
-        if ln.startswith("$ "):
+        if lang and ln.strip() == "EOF":
+            out.append(f'<div><span class="dc">{e(ln)}</span></div>')
+            lang = None
+        elif lang:
+            out.append(f"<div>{hl(ln, lang) or '&nbsp;'}</div>")
+        elif ln.startswith("$ "):
             out.append(f'<div class="pr"><span class="ps">$</span> '
-                       f'{e(ln[2:])}</div>')
+                       f'{hl(ln[2:], "bash")}</div>')
+            if "<<'EOF'" in ln and "python" in ln:
+                lang = "python"
+        elif ln.startswith("# "):
+            out.append(f'<div><span class="cm">{e(ln)}</span></div>')
         elif ln[:1] in "┌│├└":
             out.append(f'<div class="bx">{e(ln)}</div>')
         else:
             out.append(f"<div>{e(ln) or '&nbsp;'}</div>")
+    return out
+
+
+def terminal_html(name):
+    lines = (A / "terminal" / name).read_text().rstrip("\n").split("\n")
+    out = term_lines(lines)
     wide = max(len(x) for x in lines)
     small = (" small" if wide > 96 else
              " big" if wide <= 80 and len(lines) <= 16 else "")
@@ -354,10 +369,27 @@ try:  # SQL colours; plain text if Pygments is missing
     from pygments.token import String
 
     SQL_LEXER = get_lexer_by_name("sql")
+    LEXERS = {k: get_lexer_by_name(k) for k in ("sql", "bash", "python")}
     TOKEN_CLS = [(Comment, "cm"), (Keyword, "kw"), (String, "st"),
                  (Number, "nu"), (Name.Builtin, "fn"), (Operator, "op")]
 except ImportError:  # pragma: no cover
     SQL_LEXER = None
+    LEXERS = {}
+
+
+def hl(ln, lang):
+    lexer = LEXERS.get(lang)
+    if lexer is None:
+        return e(ln)
+    out = []
+    for tok, val in lexer.get_tokens(ln):
+        val = val.rstrip("\n")
+        cls = next((c for t, c in TOKEN_CLS if tok in t), "")
+        if not cls and tok in Name.Function:
+            cls = "fn"
+        out.append(f'<span class="{cls}">{e(val)}</span>' if cls
+                   else e(val))
+    return "".join(out)
 
 
 def sql_line(ln):
@@ -434,16 +466,9 @@ def s_run(p, case, n, total):
 
 
 def terminal_html_lines(lines):
-    out = []
-    for ln in lines:
-        if ln.startswith("$ "):
-            out.append(f'<div class="pr"><span class="ps">$</span> '
-                       f'{e(ln[2:])}</div>')
-        else:
-            out.append(f"<div>{e(ln)}</div>")
     return (f'<div class="term qterm"><div class="tbar"><i></i><i></i><i>'
             f'</i><span>bash</span></div><div class="tbody">'
-            + "".join(out) + "</div></div>")
+            + "".join(term_lines(lines)) + "</div></div>")
 
 
 def s_query(p, case, q, n, total, part="both"):
@@ -681,6 +706,13 @@ a{color:inherit;text-decoration:none}
 .code .fn{color:#8250DF}
 .code .op{color:#0550AE}
 .code .dc{color:#953800;font-weight:700}
+.term .cm{color:#8B949E;font-style:italic}
+.term .kw{color:#FF7B72}
+.term .st{color:#A5D6FF}
+.term .nu{color:#79C0FF}
+.term .fn{color:#D2A8FF}
+.term .op{color:#79C0FF}
+.term .dc{color:#FFA657}
 .code.vars{font-size:11px;padding:7px 10px;background:#fff}
 .qgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
  gap:22px;height:calc(100%% - 52px)}
