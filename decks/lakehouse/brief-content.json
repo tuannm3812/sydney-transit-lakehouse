@@ -84,9 +84,9 @@
           "accent": "blue",
           "entries": [
             {
-              "title": "On the street",
+              "title": "On the street, terms",
               "from": "street",
-              "through": "street"
+              "through": "terms"
             },
             {
               "title": "Live data",
@@ -315,6 +315,31 @@
       },
       "source_in_notes": true,
       "note": "¹ Illustrative photos from York Street and Central station, not measurements; the 8:05 trip is an example."
+    },
+    {
+      "id": "terms",
+      "layout": "full_width_figure",
+      "section": "Context",
+      "topic": "Terms",
+      "accent": "blue",
+      "title": "Six terms to read the rest of this deck",
+      "subtitle": "Plain words first, the repo's own term underneath; every term is in the glossary at the back",
+      "caption": "",
+      "question": "What do ghost, judged and bunched mean here?",
+      "image": {
+        "path": "assets/project/terms.png",
+        "alt": "Six tiles. Trip we could check, judged trip: a timetabled trip the feeds were watching while it was due, so we can say what happened to it; about 82% of timetabled trips. Showed up, cancelled, no trace, the outcomes ran, cancelled and never seen: a checked trip reached its last stops, the feed said it was cancelled, or no update or position ever mentioned it. Ghost trip, missing or vanished: a checked trip that never showed up, or left the feed with stops still to go; a candidate, not proof, because a tracker can fail; 400 of 490,857 checked trips, 0.08%. Gap between buses, headway: the time between two vehicles of a route at the same stop, set against the timetable's gap for the same two trips; skipped where the feed gave no real time. Buses arriving together, bunching: a gap shorter than a third of the timetabled gap, and a bus overtaking the one ahead counts too; 2.9% of bus gaps. Raw, cleaned, answers, bronze, silver and gold: feed bytes kept as received, then cleaned rows per event, then the answer tables the dashboard reads."
+      },
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Give readers the six words the results slides use before they meet them.",
+        "script": [
+          "17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
     },
     {
       "id": "live-data",
@@ -617,7 +642,7 @@
       "topic": "Architecture",
       "accent": "plum",
       "title": "One small collector feeds a bronze, silver and gold lakehouse",
-      "subtitle": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark",
+      "subtitle": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark¹",
       "caption": "",
       "question": "How does data flow from feed to product?",
       "notes": {
@@ -626,7 +651,8 @@
           "Stress the separation: the collector is the only part that must never stop.",
           "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
           "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
-          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050."
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/2_architecture.md",
@@ -675,7 +701,8 @@
         }
       ],
       "takeaway": "Separating the tiny collector from heavy compute means **history keeps landing** when the worker, Spark or dbt is down.",
-      "source_in_notes": true
+      "source_in_notes": true,
+      "note": "¹ Bronze keeps the feed bytes as received, silver the cleaned rows per event, gold the answer tables; terms on slide 5 and in the glossary."
     },
     {
       "id": "worked",
@@ -1131,7 +1158,7 @@
       "accent": "ochre",
       "source_in_notes": true,
       "title": "Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched",
-      "subtitle": "Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
+      "subtitle": "Ghost tracker¹ and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
       "question": "What did the headline products find on real data?",
       "figures": [
         {
@@ -1173,12 +1200,14 @@
           "Limits: 11 days in late spring and early summer with no holidays; about 18% of scheduled trips not judged (no realtime coverage); never seen is not proof that a trip did not run; light rail has no bunching figures (O-04).",
           "Earlier editions of this slide showed the first two real days, 22 and 23 Nov (R3-01, interim): Monday 166 of 37,248 judged trips missing (0.45%), 161 at Busways North West, 2,274 bus bunches. Superseded by R4-01.",
           "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
-          "16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded."
+          "16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "sources.md"
         ]
-      }
+      },
+      "note": "¹ A ghost is a checked trip that never showed up or left the feed with stops to go; a gap is bunched when it is under a third of the timetabled gap. Terms on slide 5 and in the glossary."
     },
     {
       "id": "strathfield",
@@ -1187,7 +1216,7 @@
       "topic": "Live findings",
       "accent": "ochre",
       "title": "A night at Strathfield: two platforms had no trains to Central",
-      "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables",
+      "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables¹",
       "question": "What does the network share hide on one night at one station?",
       "figures": [
         {
@@ -1230,7 +1259,8 @@
           "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.",
           "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.",
           "16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only.",
-          "17 Dec (v112): corrected after PR 121. The earlier '22 of 22, none over 1.4 min late' and per-train departure times came from an unchecked query (no time_known check); 01 returns a measured time for 3 of the 22 that ran. Counts 22/15/3 of 40 unchanged."
+          "17 Dec (v112): corrected after PR 121. The earlier '22 of 22, none over 1.4 min late' and per-train departure times came from an unchecked query (no time_known check); 01 returns a measured time for 3 of the 22 that ran. Counts 22/15/3 of 40 unchanged.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "sources.md"
@@ -1239,7 +1269,8 @@
       "source": {
         "label": "TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
         "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
-      }
+      },
+      "note": "¹ Cancelled is what the feed said; never seen means the trip never appeared in the feed. Terms on slide 5 and in the glossary."
     },
     {
       "id": "example-ghost",
@@ -2630,6 +2661,32 @@
       },
       "caption": "",
       "source_in_notes": true
+    },
+    {
+      "id": "glossary",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Glossary",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Glossary: every term the deck uses",
+      "subtitle": "Plain words first; the repo's own names in brackets, as in docs/14_data_dictionary.md",
+      "caption": "",
+      "question": "What does each term mean?",
+      "image": {
+        "path": "assets/project/glossary.png",
+        "alt": "Glossary in three groups. The feeds: trip update, TfNSW's live feed of each trip's expected times stop by stop and whether it is cancelled; vehicle position, where each vehicle is, polled every 15 seconds; service alert, TfNSW's own notices of disruptions; poll and quota, one request to a feed, TfNSW allows 60,000 a day per key; capture rate, the share of planned polls that came back with data, from the poll log. Judging a trip: service day, the timetable's day, so a trip after midnight belongs to the day before; checked trip (judged), a timetabled trip the feeds were watching while it was due; not judged, capture did not cover the trip, its feed was frozen or empty, or its operator publishes no realtime; showed up, cancelled, no trace, the outcomes ran, cancelled or never seen; ghost trip, a checked trip that never showed up (missing) or left the feed early (vanished); measured time, a real arrival time, since Sydney Trains sends most trains as 0 min late, which is not counted. Gaps and build: gap between buses (headway), time between two vehicles of a route at one stop against the timetable's gap; buses arriving together (bunching), a gap under a third of the timetabled gap, an overtake counts; raw, cleaned, answers, bronze, silver and gold, the three layers; phase gate, a pass mark set before a phase starts, and the next phase waits until it passes."
+      },
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Full glossary for readers of the appendix.",
+        "script": [
+          "17 Dec (v113, Mike): glossary in the appendix; terms from docs/14_data_dictionary.md, D-007 (capture from the manifest), D-059 (trains never early), quota from the TfNSW FAQ. Drawn by scripts/fig_glossary.py."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      }
     },
     {
       "id": "references",

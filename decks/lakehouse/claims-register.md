@@ -531,3 +531,12 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 |---|---|
 | Feed gave a measured time at Strathfield for only 3 of the 22 trains that ran (slide 20) | PR 121: docs/queries/WALKTHROUGH.md step 2, `01_trains_between_stations.sql` re-run read-only 16 Dec 21:52 UTC (left_at filled for 4 of 40: 3 ran, 1 cancelled) |
 | Platform 7 trains timetabled at most 15 minutes apart (slide 20) | WALKTHROUGH.md step 4 (timetabled gaps 15, 14, 13 min) |
+
+## v113, 17 Dec 2026: terms slide and glossary
+
+| Claim | Source |
+|---|---|
+| About 82% of timetabled trips judged; 400 of 490,857 checked trips (0.08%) ghosts; 2.9% of bus gaps bunched (slide 5) | R4-01, as registered for slide 19 in v109 |
+| Bunched = gap under a third of the timetabled gap, overtakes count (slides 5, 20, glossary) | docs/14_data_dictionary.md fct_headway.bunched (bunching_ratio 1/3 of the absolute timetabled gap) |
+| Vehicle positions polled every 15 s; 60,000 calls a day per key (glossary) | config/feeds.toml cadence; quota slide 7 sources (TfNSW FAQ) |
+| Sydney Trains sends most trains as 0 min late, not counted as a measured time (glossary) | D-059; fct_stop_arrival.time_known in docs/14_data_dictionary.md |

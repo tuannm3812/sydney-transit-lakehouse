@@ -503,3 +503,7 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 ## v112, 17 Dec 2026: slide 20 timing correction
 - PR 121 found that per-train departure times and "none over 1.4 min late" came from an unchecked query; `01` gives a measured time at Strathfield for only 3 of the 22 trains that ran. Slide 20's third tile now reads "22 of 22; only 3 with a measured time", and the platform 7 line says the trains were timetabled at most 15 minutes apart (not a measured wait). Alt text, notes and claims register updated; counts 22/15/3 of 40 unchanged.
 - PDF not yet rebuilt (needs the Mac kit).
+
+## v113, 17 Dec 2026: terms slide and glossary (Mike)
+- New main slide 5 `terms`, "Six terms to read the rest of this deck" (title and plain names chosen by Mike), after the problem slide: six tiles, plain name first, the repo's term underneath, one sentence and one example each (scripts/fig_terms.py). New appendix slide `glossary` before Sources: 15 terms in three groups (scripts/fig_glossary.py). One-line term notes on the architecture, final-results and Strathfield slides. Agenda entry "On the street, terms"; appendix contents redrawn and the Sources entry now reads "Sources", matching its slide (58 pages: 31 main, 27 appendix).
+- PDF not yet rebuilt (needs the Mac kit).
