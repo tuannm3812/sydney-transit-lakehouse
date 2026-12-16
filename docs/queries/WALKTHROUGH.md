@@ -103,12 +103,6 @@ One row before 10:45 pm is odd: a T1 due at 10:41 pm is cancelled in
 the feed but has a time at Strathfield of 10:51 pm. It counts as
 cancelled, as the feed said.
 
-The re-run on 16 Dec matched every count above, but `left_at` was
-empty on every row from 22:45: only 4 of the 40 trains (3 that ran, 1
-cancelled) had a measured time at Strathfield. So the `left_at` column
-and the lateness counts above are from the first run and are not
-quoted in the deck until they are checked against current gold.
-
 ![Step 2 on the collector](img/01.png)
 
 ## Step 3. Totals by line and hour (`02_trains_by_line_and_hour.sql`)
