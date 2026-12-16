@@ -502,4 +502,4 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 
 ## v112, 17 Dec 2026: slide 20 timing correction
 - PR 121 found that per-train departure times and "none over 1.4 min late" came from an unchecked query; `01` gives a measured time at Strathfield for only 3 of the 22 trains that ran. Slide 20's third tile now reads "22 of 22; only 3 with a measured time", and the platform 7 line says the trains were timetabled at most 15 minutes apart (not a measured wait). Alt text, notes and claims register updated; counts 22/15/3 of 40 unchanged.
-- PDF not yet rebuilt (needs the Mac kit).
+- PDF rebuilt 17 Dec on the Mac from 93e9663: lakehouse-deck.pdf is now v112 (56 pages). Kit v0.5.0 (c688f76) in the scratch copy outside the repo with all six local patches; engine deck-kit 16d5ddf. check_deck problems [], audit_layout 0 findings, check_markers 0 findings; nothing shortened or moved. Slide 20 viewed at full size; nothing clips. Compressed PDF 9.4 MB, Ghostscript 10.08.0 (/ebook), SHA-256 aefb364bbeb56e0514aca6b703be176d288aab2780b26ccff8cdfd83a76449e0.
