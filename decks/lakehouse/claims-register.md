@@ -513,8 +513,8 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Claim | Source |
 |---|---|
 | Strathfield towards Central, 15 Dec 10 pm to 1:30 am: 40 due, 22 ran (55%), 15 cancelled, 3 never seen (slide 20) | dashboard/pages/stories/strathfield-15-dec.md; docs/queries/WALKTHROUGH.md step 2 (gold at b38d354) |
-| T1 plat 4 0 of 9 (9 cancelled); T9 plat 5 0 of 9 (6 cancelled, 3 never seen); T2 plat 7 11 of 11; T3 plat 7 5 of 5; Blue Mountains plat 1, 2 3 of 3; Central Coast plat 1 3 of 3; 0 of 18 on T1 and T9; 22 of 22 on the rest, none over 1.4 min late (slide 20) | same, "Trains towards Central, by line" and "What happened" |
-| Every train from 10:45 pm by platform; platform 7 about every 15 min; at most about 15 min after moving to platform 7 (slide 20) | same, "Every train from 10:45 pm" and "What a rider waited" |
+| T1 plat 4 0 of 9 (9 cancelled); T9 plat 5 0 of 9 (6 cancelled, 3 never seen); T2 plat 7 11 of 11; T3 plat 7 5 of 5; Blue Mountains plat 1, 2 3 of 3; Central Coast plat 1 3 of 3; 0 of 18 on T1 and T9; 22 of 22 on the rest (slide 20) | same, "Trains towards Central, by line" and "What happened" |
+| Every train from 10:45 pm by platform; platform 7 trains timetabled at most 15 min apart (slide 20) | same, "Every train from 10:45 pm" and "What a rider waited" |
 | TfNSW alert 5:50 to 11:37 pm, "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." (slide 20) | same, "What happened" (service alerts feed); news reports linked there agree |
 | 98.8% of checked trips ran network-wide, daily brief 15 Dec (slide 20) | same, "How this was found" |
 
@@ -524,3 +524,10 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 |---|---|
 | Tree between Gordon and Hornsby suspended trains, 15 Dec 2026; 15,000 without power (slide 20 source line, Sources slide) | N Globe and News USA Today, both opened 16 Dec 2026; linked in docs/queries/WALKTHROUGH.md step 6 |
 | The Watchers: about 50 mm of rain in an hour, storm only, no rail detail (Sources slide) | The Watchers, opened 16 Dec 2026 |
+
+## v112, 17 Dec 2026: Strathfield timing correction (PR 121)
+
+| Claim | Source |
+|---|---|
+| Feed gave a measured time at Strathfield for only 3 of the 22 trains that ran (slide 20) | PR 121: docs/queries/WALKTHROUGH.md step 2, `01_trains_between_stations.sql` re-run read-only 16 Dec 21:52 UTC (left_at filled for 4 of 40: 3 ran, 1 cancelled) |
+| Platform 7 trains timetabled at most 15 minutes apart (slide 20) | WALKTHROUGH.md step 4 (timetabled gaps 15, 14, 13 min) |
