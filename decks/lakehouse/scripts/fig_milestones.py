@@ -66,7 +66,7 @@ ms(1,12/7,23/7,0,'dbt gold marts','nightly; gate passed 7 Dec','Incremental','do
 ms(2,0,12/7,0,'SLA checks','daily, plus live alerts','Quality','done',('cron','pytest','CI'))
 ms(2,0,12/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture SLA','freshness p95'))
 ms(2,16/7,5,0,'Long-term host','paid AWS or Hetzner, by mid-Jan','Cost','plan',('AWS bill read','cost model'))
-ms(2,16/7,23/7,1,'Public quality page','tests, freshness, capture','Quality','plan',('dbt tests','freshness','public page'))
+ms(2,16/7,23/7,1,'Public quality page','live; capture next','Quality','run',('+dbt tests','+public page','capture'))
 # Products and AI
 ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))

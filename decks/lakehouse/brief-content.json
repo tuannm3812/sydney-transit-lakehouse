@@ -576,7 +576,7 @@
       "title": "What this project proves, milestone by milestone",
       "image": {
         "path": "assets/project/milestones.png",
-        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December, Phase 4 and launch about 20 December, now current. Four lanes by work type and a We are here marker at 16 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages; the text-to-SQL analyst, its eval at 18, then 28, then 30 of 30. Running: report and launch, with the README and the final report R4-01 done on 14 December and the portfolio card to go. Planned: the public quality page, and the long-term host, paid AWS or Hetzner, by mid-January. Each milestone lists its tools, ticked when in use."
+        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December, Phase 4 and launch about 20 December, now current. Four lanes by work type and a We are here marker at 16 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages; the text-to-SQL analyst, its eval at 18, then 28, then 30 of 30. Running: report and launch, with the README and the final report R4-01 done on 14 December and the portfolio card to go. Running: the public quality page, live with every build check, capture next. Planned: the long-term host, paid AWS or Hetzner, by mid-January. Each milestone lists its tools, ticked when in use."
       },
       "caption": "",
       "question": "What does the project prove to a hiring manager?",
@@ -1130,7 +1130,7 @@
       "topic": "Live findings",
       "accent": "ochre",
       "source_in_notes": true,
-      "title": "Eleven clean days: 400 ghost trips in 490,857, bunching peaks at 4 to 6 pm",
+      "title": "Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched",
       "subtitle": "Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
       "question": "What did the headline products find on real data?",
       "figures": [
@@ -1138,7 +1138,7 @@
           "id": "g",
           "path": "assets/project/final-results.png",
           "title": "",
-          "alt": "Three tiles and two charts from the final report, service days 30 November to 10 December 2026. 490,857 trips judged, about 82% of 595,660 scheduled. 400 ghost trips, 0.08% of judged trips: 356 vanished and 44 missing. 27,076 bus bunching events; route 333 alone had 2,100. Routes with the most ghost trips: 10T1 North Sydney Bus Charter 33, 7.3% of 454 judged; 350 Transdev John Holland 28, 1.1% of 2,509; 26T1 Near or Far Bus and Coach 23, 7.1% of 326; 10F3 CDC Charter 16, 3.2% of 500; 10T1 CDC Charter 10, 5.6% of 178. Four of the five are school or charter runs, which can run without tracking. Share of weekday bus gaps bunched by hour, 6 am to 8 pm: 0.8% at 6 am, 2.8% at 7 am, 3.9% at 8 am, falling to 1.9% at 11 am, then 4.1% at 3 pm, 4.9% at 4 and 5 pm, 4.8% at 6 pm and 1.6% at 8 pm."
+          "alt": "Three tiles and two charts from the final report, service days 30 November to 10 December 2026, as shares. 82% of scheduled trips could be judged, 490,857 of 595,660. 0.08% of judged trips were ghost trips, about 1 in 1,200, 400 trips. 2.9% of bus gaps were bunched, 27,076 bunching events. Ghost rate by mode: bus 0.09%, trains 0.04%, light rail 0.03%, metro 0%, ferries 0%. Ghost rate on the routes with the most ghost trips: 10T1 North Sydney Bus Charter 7.3%, 33 of 454, 89 times the network rate; 26T1 Near or Far Bus and Coach 7.1%, 23 of 326, 87 times; 10T1 CDC Charter 5.6%, 10 of 178, 69 times; 10F3 CDC Charter 3.2%, 16 of 500, 39 times; 350 Transdev John Holland 1.1%, 28 of 2,509, 14 times. School and charter runs can run untracked, so not seen in the feed is not proof the bus did not run. Share of weekday bus gaps bunched by hour, 6 am to 8 pm, bars coloured from low to high: 0.8% at 6 am, 2.8% at 7 am, a morning peak of 3.9% at 8 am, 1.9% at 11 am, then an afternoon peak from 4.1% at 3 pm to 4.9% at 4 and 5 pm and 4.8% at 6 pm, down to 1.6% at 8 pm."
         }
       ],
       "annotations": [
@@ -1147,14 +1147,14 @@
           "x": 0.25,
           "y": 0.8,
           "title": "Not seen is not proof",
-          "text": "Charter and school runs can run **untracked**, so the dashboard says \"not seen in the feed\", not \"did not run\"."
+          "text": "Charter and school runs reach **7%**, near **90 times** the network rate, but can run untracked."
         },
         {
           "figure": "g",
           "x": 0.68,
           "y": 0.52,
           "title": "Bunching is an afternoon problem",
-          "text": "Weekday bus bunching climbs to **4.9%** of gaps at 4 and 5 pm, against **2.8%** at 7 am."
+          "text": "Weekday bus bunching peaks at **4.9%** of gaps at 4 and 5 pm, above the **3.9%** morning peak."
         },
         {
           "figure": "g",
@@ -1172,7 +1172,8 @@
           "Source: R4-01 Final, docs/reports/final-report-20261214.md (PR 113, 4d0f0e9), sections Volume, Ghost trips and Bunching; public extract at f5163d0, published 13 Dec 19:55 UTC after every day was rebuilt on D-094. Window: the 11 service days in a row the live gate judged green, 30 Nov to 10 Dec; 29 Nov left out (metro capture red), 11 Dec left out (empty metro feed, I-45). By mode: bus 387 of 444,459 (0.09%), trains 12 of 31,529, light rail 1 of 3,119, metro 0 of 4,280, ferries 0 of 7,470. The bunching by-hour table holds the whole publish window, 29 Nov to 12 Dec (R4-01 Limits). Drawn by scripts/fig_final_results.py.",
           "Limits: 11 days in late spring and early summer with no holidays; about 18% of scheduled trips not judged (no realtime coverage); never seen is not proof that a trip did not run; light rail has no bunching figures (O-04).",
           "Earlier editions of this slide showed the first two real days, 22 and 23 Nov (R3-01, interim): Monday 166 of 37,248 judged trips missing (0.45%), 161 at Busways North West, 2,274 bus bunches. Superseded by R4-01.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded."
         ],
         "references": [
           "sources.md"
@@ -1859,7 +1860,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase2-plan.png",
-        "alt": "Phase 2 tasks by part, gate passed 7 December over 30 November to 6 December (R2-02); built tasks ticked in teal. Gold models: fct_stop_arrival, the last prediction before the stop dropped, with the bus a median 48 m away; fct_headway with a bunching flag; fct_trip_outcome, which counts a trip as a ghost only where its operator has realtime that day; mart_route_reliability, with excess wait still to come; all built. Quality tests: referential integrity, 99.7% of bus trips match against a 95% bar; plausibility and delay sanity, 99.9% of delays within minus 30 to plus 180 minutes; the train timetable check judged on unaltered runs only, since 242 of 244 timed train rows were altered runs; all built. Still to do: the volume test over 4 weeks. Publish: the dq_results table and the nightly build, one service day at a time then the gate check, built; the public quality page still to do. Gate passed 7 December: 7 green days in a row, 30 November to 6 December, 5 modes checked every day."
+        "alt": "Phase 2 tasks by part, gate passed 7 December over 30 November to 6 December (R2-02); built tasks ticked in teal. Gold models: fct_stop_arrival, the last prediction before the stop dropped, with the bus a median 48 m away; fct_headway with a bunching flag; fct_trip_outcome, which counts a trip as a ghost only where its operator has realtime that day; mart_route_reliability, with excess wait still to come; all built. Quality tests: referential integrity, 99.7% of bus trips match against a 95% bar; plausibility and delay sanity, 99.9% of delays within minus 30 to plus 180 minutes; the train timetable check judged on unaltered runs only, since 242 of 244 timed train rows were altered runs; all built. Still to do: the volume test over 4 weeks. Publish: the dq_results table and the nightly build, one service day at a time then the gate check, built; the public quality page live with every build check, capture and freshness still to add. Gate passed 7 December: 7 green days in a row, 30 November to 6 December, 5 modes checked every day."
       },
       "notes": {
         "purpose": "Detailed draft plan for a later phase; becomes the STATUS.md checklist when the phase starts.",
