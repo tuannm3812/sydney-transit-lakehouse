@@ -22,7 +22,7 @@ hide_toc: true
 - **A storm hit Sydney at about 4 pm.** Services between Gordon and Hornsby on the North Shore line were suspended after a tree came down on the tracks.
 - **TfNSW's own alert said why trains stopped short.** First seen at 5:50 pm and last updated at 11:37 pm, the service alerts feed carried: "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara."
 - **Every T1 and T9 train failed.** Of the 18 timetabled through Strathfield towards Central in the window, 15 were cancelled in the feed and 3 never appeared in it.
-- **The rest ran.** Every T2 and T3 train from platform 7 and the six intercity trains ran, and none was reported more than 1.4 minutes late. Of the 22, 15 were reported 0 minutes late (this feed never reports a train early, so that means on time or early), 3 were measured up to 1.4 minutes late, and 4 gave no time at Strathfield.
+- **The rest ran.** Every T2 and T3 train from platform 7 and the six intercity trains ran. The feed gave a measured time at Strathfield for only 3 of these 22 trains, so how late they left can't be told; Sydney Trains sends most trains as 0 minutes late and never early.
 
 ## Trains towards Central, by line
 
@@ -46,36 +46,36 @@ hide_toc: true
 
 ## Every train from 10:45 pm
 
-| Due | Line | Towards | Platform | Result | Left |
-|---|---|---|---|---|---|
-| 10:46 pm | T2 | City Circle via Granville | 7 | ran | 10:45 pm |
-| 10:49 pm | T9 | Central | 5 | cancelled | |
-| 10:52 pm | T2 | City Circle via Town Hall | 7 | ran | 10:51 pm |
-| 10:56 pm | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 11:04 pm | Blue Mountains | Central | 2 | ran | no time |
-| 11:04 pm | T9 | Central | 5 | cancelled | |
-| 11:07 pm | T3 | City Circle via Regents Park | 7 | ran | 11:06 pm |
-| 11:11 pm | T1 | Lindfield via Central | 4 | cancelled | |
-| 11:12 pm | Central Coast | Central | 1 | ran | no time |
-| 11:16 pm | T2 | City Circle via Granville | 7 | ran | 11:15 pm |
-| 11:19 pm | T9 | Central | 5 | cancelled | |
-| 11:22 pm | T2 | City Circle via Town Hall | 7 | ran | 11:21 pm |
-| 11:26 pm | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 11:34 pm | T9 | Central | 5 | cancelled | |
-| 11:37 pm | T3 | City Circle via Regents Park | 7 | ran | 11:36 pm |
-| 11:41 pm | T1 | Lindfield via Central | 4 | cancelled | |
-| 11:46 pm | T2 | City Circle via Granville | 7 | ran | 11:45 pm |
-| 11:49 pm | T9 | Central | 5 | never seen | |
-| 11:52 pm | T2 | City Circle via Town Hall | 7 | ran | 11:51 pm |
-| 11:56 pm | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 12:04 am | T9 | Central | 5 | cancelled | |
-| 12:07 am | T3 | City Circle via Regents Park | 7 | ran | 12:06 am |
-| 12:11 am | T1 | Berowra via Gordon | 4 | cancelled | |
-| 12:15 am | Central Coast | Central | 1 | ran | no time |
-| 12:16 am | T2 | City Circle via Granville | 7 | ran | 12:15 am |
-| 12:29 am | Blue Mountains | Central | 1 | ran | no time |
+| Due | Line | Towards | Platform | Result |
+|---|---|---|---|---|
+| 10:46 pm | T2 | City Circle via Granville | 7 | ran |
+| 10:49 pm | T9 | Central | 5 | cancelled |
+| 10:52 pm | T2 | City Circle via Town Hall | 7 | ran |
+| 10:56 pm | T1 | Hornsby via Gordon | 4 | cancelled |
+| 11:04 pm | Blue Mountains | Central | 2 | ran |
+| 11:04 pm | T9 | Central | 5 | cancelled |
+| 11:07 pm | T3 | City Circle via Regents Park | 7 | ran |
+| 11:11 pm | T1 | Lindfield via Central | 4 | cancelled |
+| 11:12 pm | Central Coast | Central | 1 | ran |
+| 11:16 pm | T2 | City Circle via Granville | 7 | ran |
+| 11:19 pm | T9 | Central | 5 | cancelled |
+| 11:22 pm | T2 | City Circle via Town Hall | 7 | ran |
+| 11:26 pm | T1 | Hornsby via Gordon | 4 | cancelled |
+| 11:34 pm | T9 | Central | 5 | cancelled |
+| 11:37 pm | T3 | City Circle via Regents Park | 7 | ran |
+| 11:41 pm | T1 | Lindfield via Central | 4 | cancelled |
+| 11:46 pm | T2 | City Circle via Granville | 7 | ran |
+| 11:49 pm | T9 | Central | 5 | never seen |
+| 11:52 pm | T2 | City Circle via Town Hall | 7 | ran |
+| 11:56 pm | T1 | Hornsby via Gordon | 4 | cancelled |
+| 12:04 am | T9 | Central | 5 | cancelled |
+| 12:07 am | T3 | City Circle via Regents Park | 7 | ran |
+| 12:11 am | T1 | Berowra via Gordon | 4 | cancelled |
+| 12:15 am | Central Coast | Central | 1 | ran |
+| 12:16 am | T2 | City Circle via Granville | 7 | ran |
+| 12:29 am | Blue Mountains | Central | 1 | ran |
 
-"No time" means the feed tracked the train but gave no usable time at Strathfield. Times are Sydney time; trains after midnight still belong to the service day of 15 December.
+Times are Sydney time; trains after midnight still belong to the service day of 15 December.
 
 ## What a rider waited
 
