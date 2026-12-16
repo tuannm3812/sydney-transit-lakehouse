@@ -139,6 +139,9 @@ def term_lines(lines):
                        f'{hl(ln[2:], "bash")}</div>')
             if "<<'EOF'" in ln and "python" in ln:
                 lang = "python"
+        elif ln.startswith(("D ", "‣ ")):  # DuckDB prompt, continuation
+            out.append(f'<div class="dp"><span class="ps">{e(ln[0])}</span> '
+                       f'{hl(ln[2:], "sql")}</div>')
         elif ln.startswith("# "):
             out.append(f'<div><span class="cm">{e(ln)}</span></div>')
         elif ln[:1] in "┌│├└":
@@ -423,7 +426,31 @@ def table_html(rows, cls=""):
             f"<tbody>{body}</tbody></table>")
 
 
+def cap_html(lines, cls="cap"):
+    return (f'<div class="term {cls}"><div class="tbar"><i></i><i></i><i>'
+            f'</i><span>duckdb, read-only</span></div><div class="tbody">'
+            + "".join(term_lines(lines)) + "</div></div>")
+
+
+def q_capture(q, split=False):
+    lines = (A / "terminal" / q["capture"]).read_text().rstrip(
+        "\n").split("\n")
+    if split and q.get("split"):
+        cuts = [0] + q["split"] + [len(lines)]
+        parts = [lines[a:b] for a, b in zip(cuts, cuts[1:])]
+        widths = " ".join(
+            f"minmax(0,{max(len(x) for x in pt)}fr)" for pt in parts)
+        return (f'<div class="capsplit" style="grid-template-columns:'
+                f'{widths}">' + "".join(
+                    cap_html(pt, "cap tight" + (" x3" if len(parts) > 2
+                                               else "")) for pt in parts)
+                + "</div>")
+    return cap_html(lines)
+
+
 def q_output(q):
+    if q.get("capture"):
+        return q_capture(q)
     if q.get("terminal"):
         return terminal_html(q["terminal"])
     tabs = q.get("tables") or [q["table"]]
@@ -443,8 +470,8 @@ def q_output(q):
 def q_expect(case, q):
     return (f'<div class="band qexp"><span class="chip" style="background:'
             f'#fff;color:{C["done"]}">{TICK}You should get</span><span>'
-            f'{e(q["expect"])}</span><span class="lg">Output recorded in '
-            f'docs/queries/WALKTHROUGH.md</span></div>')
+            f'{e(q["expect"])}</span><span class="lg">{e(case["run"]["src"])}'
+            f'</span></div>')
 
 
 def s_run(p, case, n, total):
@@ -485,9 +512,8 @@ def s_query(p, case, q, n, total, part="both"):
                      f'on the next slide', body, n, total,
                      crumb=crumb)
     if part == "out":
-        body = (f'<div class="qwide"><div class="sk">Set first</div>'
-                f'<div class="qv2">{vars_}</div><div class="sk">Output</div>'
-                f'{q_output(q)}</div>{q_expect(case, q)}')
+        body = (f'<div class="qwide">{q_capture(q, split=True)}</div>'
+                f'{q_expect(case, q)}')
         return slide(p["meta"], p["chapters"], case["chapter"],
                      q["out_headline"], f'Step {q["step"]}: {q["name"]}. '
                      f'{q["read"]}', body, n, total,
@@ -495,8 +521,8 @@ def s_query(p, case, q, n, total, part="both"):
     small = " small" if len(sql) > 26 else ""
     body = (f'<div class="qgrid"><div class="qleft"><div class="sk">'
             f'Query</div>{code_html(sql, small)}</div><div class="qright">'
-            f'<div class="sk">Set first</div>{vars_}<div class="sk">'
-            f'Output</div>{q_output(q)}<div class="qread">{md(q["read"])}'
+            f'<div class="sk">Run it: the session on the collector</div>'
+            f'{q_output(q)}<div class="qread">{md(q["read"])}'
             f'</div></div></div>{q_expect(case, q)}')
     return slide(p["meta"], p["chapters"], case["chapter"], q["headline"],
                  f'Step {q["step"]}: {q["name"]}', body, n, total,
@@ -743,6 +769,17 @@ a{color:inherit;text-decoration:none}
 .qrun{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;
  height:100%%}
 .qterm{flex:none}
+.term.cap{flex:1;min-height:0}
+.term.cap .tbody{font-size:10.8px;line-height:1.3;padding:10px 14px;
+ white-space:pre;overflow:hidden}
+.term.cap.tight .tbody{font-size:9.6px;line-height:1.18;padding:8px 12px}
+.term.cap .tbody .bx{line-height:1.1}
+.term.cap.x3 .tbody{font-size:8.6px;padding:8px 8px}
+.capsplit{gap:10px}
+.tbody .dp{color:#fff}
+.capsplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+ gap:14px;height:100%%}
+.qwide{display:flex;flex-direction:column}
 .qterm .tbody{font-size:15px;line-height:1.6}
 .qnews{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .qnews .card{background:var(--card);padding:18px 22px}

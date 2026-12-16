@@ -8,12 +8,13 @@
     "headline": "Six steps in one read-only DuckDB session",
     "sub": "How to run the case-study queries in docs/queries, as on 16 Dec 2026",
     "notes": [
-      "Open the gold database **read-only** on the collector; the public extract has no stop-level rows",
+      "Open the gold database **read-only** on the collector; the public extract has no stop-level rows. The captures here ran in a throwaway container with the data mounted read-only",
       "Run 00 to 04 in **one session**: 01 fills the temp table leg_rows that 02 and 03 read",
       "Times after midnight belong to the **service day before**, so from_s and to_s are seconds of the service day",
       "Not beside the nightly build, about **23:30 to 00:30 UTC**: the server has 2 GB of memory",
       "tests/test_case_study_queries.py runs every file on a test build"
-    ]
+    ],
+    "src": "Real output: collector at b38d354, read-only, 16 Dec"
   },
   "queries": [
     {
@@ -34,9 +35,10 @@
           "Strathfield Station"
         ]
       ],
-      "expect": "1 row: 213510, Strathfield Station. With 'Central' you get 200060, Central Station",
-      "read": "Station ids are parent stations; platforms hang off them",
-      "short": "Find stations"
+      "expect": "213510 Strathfield Station among 11 matches; 'Central Station' gives 200060",
+      "read": "Part of a name matches bus stops too; the station is the row ending in Station. 'Central Station' gives one row",
+      "short": "Find stations",
+      "capture": "case/00.txt"
     },
     {
       "file": "01_trains_between_stations.sql",
@@ -273,8 +275,13 @@
       "out_headline": "40 trains were due from 10 pm to 1:30 am; 22 ran",
       "out_note": "The 26 rows from 10:45 pm, as the query prints them",
       "expect": "40 rows: 22 ran, 15 cancelled, 3 never seen",
-      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. left_at is empty where the feed gave no measured time",
-      "short": "Every train"
+      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. On 16 Dec only 4 of the 40 trains had a measured left_at, so the slide shows the result column",
+      "short": "Every train",
+      "capture": "case/01.txt",
+      "split": [
+        15,
+        49
+      ]
     },
     {
       "file": "02_trains_by_line_and_hour.sql",
@@ -364,14 +371,15 @@
         ]
       ],
       "expect": "T1: 9 due, 9 cancelled. T9: 9 due, 6 cancelled, 3 never seen. All other lines ran",
-      "read": "Hours past 24 are after midnight on the same service day; the walkthrough combines 24 and 25",
-      "short": "Line and hour"
+      "read": "Hour 24 is midnight to 1 am on the same service day. BMT is Blue Mountains, CCN Central Coast",
+      "short": "Line and hour",
+      "capture": "case/02.txt"
     },
     {
       "file": "03_gaps_between_trains.sql",
       "step": 4,
       "name": "Waits between trains",
-      "headline": "On platform 7 the longest wait was 15 minutes",
+      "headline": "The gaps query: timetabled waits between trains that ran",
       "vars": [
         "-- run 01 first in the same session"
       ],
@@ -400,7 +408,13 @@
       "out_note": "Second result: the longest timetabled gaps across all platforms",
       "expect": "Longest gap 15 min, 23:22 to 23:37; platform 7 gaps 6 to 15 min",
       "read": "Gaps are timetabled: too few trains had a measured time, so reported_gap_min stays empty",
-      "short": "Waits"
+      "short": "Waits",
+      "capture": "case/03.txt",
+      "sql_only": true,
+      "split": [
+        38
+      ],
+      "out_headline": "On platform 7 the longest wait was 15 minutes"
     },
     {
       "file": "04_alerts_at_the_time.sql",
@@ -427,8 +441,9 @@
         ]
       ],
       "expect": "1 alert: NO_SERVICE, first seen 15 Dec 17:50, last seen 23:37",
-      "read": "On the collector the alert view pointed at replaced files, so this read the alert Parquet files directly, as the query's comment explains",
-      "short": "Alerts"
+      "read": "The alert view pointed at files the hourly compaction had replaced, so this read the alert Parquet files directly, as the query's comment explains",
+      "short": "Alerts",
+      "capture": "case/04.txt"
     }
   ],
   "news": {

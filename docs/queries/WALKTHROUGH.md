@@ -11,6 +11,10 @@ check of the cause against outside reports.
   10 pm to 1:30 am (service-day seconds 79200 to 91800).
 - **Times:** Sydney time. Trains after midnight still belong to the
   service day of 15 Dec.
+- **Screenshots:** each step ends with the session from a read-only
+  re-run on the collector, 16 Dec 2026 about 21:52 UTC at b38d354 (gold
+  image, data mounted read-only). The text is in
+  `decks/tools/assets/terminal/case/`; the tools deck shows the same.
 
 ## Step 1. Find the stations (`00_find_station.sql`)
 
@@ -24,6 +28,8 @@ set variable station_name = 'Strathfield';
 | 213510 | Strathfield Station |
 
 The same with `'Central'` gives `200060`, Central Station.
+
+![Step 1 on the collector](img/00.png)
 
 ## Step 2. Every train from Strathfield to Central (`01_trains_between_stations.sql`)
 
@@ -80,6 +86,14 @@ One row before 10:45 pm is odd: a T1 due at 10:41 pm is cancelled in
 the feed but has a time at Strathfield of 10:51 pm. It counts as
 cancelled, as the feed said.
 
+The re-run on 16 Dec matched every count above, but `left_at` was
+empty on every row from 22:45: only 4 of the 40 trains (3 that ran, 1
+cancelled) had a measured time at Strathfield. So the `left_at` column
+and the lateness counts above are from the first run and are not
+quoted in the deck until they are checked against current gold.
+
+![Step 2 on the collector](img/01.png)
+
 ## Step 3. Totals by line and hour (`02_trains_by_line_and_hour.sql`)
 
 | line | due | ran | cancelled | never_seen |
@@ -101,6 +115,8 @@ cancelled, as the feed said.
 (platform 5) train failed; every other line ran. These counts matched an
 independent count made the same morning.
 
+![Step 3 on the collector](img/02.png)
+
 ## Step 4. Waits between trains (`03_gaps_between_trains.sql`)
 
 On platform 7, the trains that ran were timetabled 6 to 15 minutes
@@ -117,6 +133,8 @@ that ran:
 The feed gave measured times for too few of them to time the real gaps,
 so `reported_gap_min` was empty. A rider on platform 4 or 5 had no train
 at all; one who moved to platform 7 waited at most about 15 minutes.
+
+![Step 4 on the collector](img/03.png)
 
 ## Step 5. The feed's own reason (`04_alerts_at_the_time.sql`)
 
@@ -139,6 +157,8 @@ query's comment explains.
 pattern: trains from the north via Waitara were ending at Strathfield,
 so T1 and T9 trains towards Central did not run, while lines from the
 west and south-west (T2, T3, intercity) were not affected.
+
+![Step 5 on the collector](img/04.png)
 
 ## Step 6. Check the cause against outside reports
 
