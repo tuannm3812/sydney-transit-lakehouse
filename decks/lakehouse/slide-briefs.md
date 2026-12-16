@@ -86,7 +86,7 @@ Exact face text:
 - OVERVIEW
 - Project summary
 - Build the archive Sydney's realtime transit data doesn't have
-- Status 11 December 2026: Phase 0 to 3 gates passed; the dashboard is live; the analyst scored 18, 28, then 30 of 30
+- Status 16 December 2026: all four phase gates passed; the final report R4-01 is out; launch about 20 December
 - Sydney Transport Live Lakehouse
 - 3
 - The problem
@@ -99,10 +99,10 @@ Exact face text:
 - Measured over a full day; 68% is bus trip updates. / Raw files move to S3 every hour; 3 days stay on / disk.
 - Every layer can be rebuilt
 - Raw snapshots stay untouched, and a replay already / rebuilt 30 of 30 silver table-hours identically.
-- Two headline products
-- A ghost-bus honesty tracker and a live bunching / radar, plus a text-to-SQL analyst.
+- 400 ghost trips in 490,857
+- Over 11 clean days the ghost-trip tracker flagged / 0.08% of judged trips; the bunching radar found / 27,076 bus bunches.
 - NEXT STEP
-- Phase 4: README, final report and demo, then launch (about 20 Dec).
+- Launch about 20 Dec: decks and the portfolio card; pick the long-term host by mid-January 2027.
 
 ## 4. Riders see the problem every day, but nobody keeps the record
 
@@ -536,7 +536,7 @@ Exact face text:
 - TRACKER
 - Plan and status
 - Where the build is heading: launch about 20 December
-- Plan revised 24 November, status at 11 December 2026: Phases 0 to 3 passed; later phases ran in parallel, so launch moves from about 10 Jan to about 20 Dec
+- Plan revised 24 November, status at 16 December 2026: all four gates passed and the final report is out; launch about 20 December
 - Sydney Transport Live Lakehouse
 - 15
 
@@ -651,13 +651,13 @@ Exact face text:
 - The disk is no longer the deadline
 - Raw files now go to S3 every hour (D-026), ahead / of the 1 Dec disk limit.
 
-## 19. First real days: ghosts are rare; bunching peaks after 3 pm
+## 19. Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
 
 Layout: figure_evidence
 
-Reader question: Do the headline products work on real data?
+Reader question: What did the headline products find on real data?
 
-Message: Two days were not a pattern; on 27 and 28 Nov, **20 of 20** hand-checked ghost trips held and none was a pipeline miss.
+Message: Ghost trips are **under 1 in 1,000** judged trips; bunching, not missing buses, is the everyday problem.
 
 Exact face text:
 
@@ -668,25 +668,25 @@ Exact face text:
 - 5
 - TRACKER
 - Live findings
-- First real days: ghosts are rare; bunching peaks after 3 pm
-- Ghost tracker and bunching radar on Sunday 22 and Monday 23 November, replayed from the S3 archive (interim report R3-01)
+- Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
+- Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)
 - Sydney Transport Live Lakehouse
 - 19
 - 
 - TAKEAWAY
-- Two days were not a pattern; on 27 and / 28 Nov, 20 of 20 hand-checked ghost / trips held and none was a pipeline miss.
+- Ghost trips are under 1 in 1,000 judged / trips; bunching, not missing buses, is the / everyday problem.
 - 1
 - 1
-- One operator, not the network
-- Route 292 lost 66 of 98 trips while the rest of / Sydney lost under 1%; more days will show whether / it repeats.
+- Not seen is not proof
+- Charter and school runs reach 7%, near 90 times / the network rate, but can run untracked.
 - 2
 - 2
 - Bunching is an afternoon problem
-- 44% of Monday's 2,274 bunches started 3 to 7 pm; / 48% included one bus overtaking another.
+- Weekday bus bunching peaks at 4.9% of gaps at 4 / and 5 pm, above the 3.9% morning peak.
 - 3
 - 3
-- Real feeds broke three rules
-- Metro, light rail and ferries kept passed stops / listed; fixed, vanished trips fell from 2,819 to 55.
+- The hand-check cut a quarter
+- 141 of the first 541 ghosts were feed habits, now / not judged (D-094).
 
 ## 20. Example: route 292 went dark towards the City after 8:58 am
 
@@ -768,7 +768,7 @@ Layout: figure_evidence
 
 Reader question: Can someone outside the project use the results?
 
-Message: The tracker is **public now**; launch adds the analyst, the final report and the demo.
+Message: The tracker is **public now**; launch adds the analyst CLI, the final report and the portfolio card.
 
 Exact face text:
 
@@ -785,7 +785,7 @@ Exact face text:
 - 22
 - 
 - TAKEAWAY
-- The tracker is public now; launch adds / the analyst, the final report and the / demo.
+- The tracker is public now; launch adds / the analyst CLI, the final report and the / portfolio card.
 - 1
 - 1
 - Public, free to host
@@ -836,13 +836,13 @@ Exact face text:
 - Says when it can't answer
 - The data has no ridership, so it declines instead of / guessing.
 
-## 24. Scope is now the top risk; the bus timetable join held
+## 24. Host cost is now the top risk; feed faults need their own rules
 
 Layout: figure_evidence
 
 Reader question: What could stop the project?
 
-Message: Scope creep is the one **High** risk left; collector downtime **already bit once**, through TfNSW's outage.
+Message: Host cost is the one **High** risk left: choose paid AWS or Hetzner **by mid-January 2027**.
 
 Exact face text:
 
@@ -853,21 +853,21 @@ Exact face text:
 - 5
 - TRACKER
 - Decisions, risks
-- Scope is now the top risk; the bus timetable join held
-- Quota and disk risks are retired: 70% of the quota with 0 limit hits, and raw goes to S3 every hour
+- Host cost is now the top risk; feed faults need their own rules
+- Quota, disk and the timetable join are retired; the first AWS bill made host cost High (R4-01, bill read 13 December)
 - Sydney Transport Live Lakehouse
 - 24
 - 
 - TAKEAWAY
-- Scope creep is the one High risk left; / collector downtime already bit once, / through TfNSW's outage.
+- Host cost is the one High risk left: / choose paid AWS or Hetzner by / mid-January 2027.
 - 1
 - 1
-- The join held for buses
-- 99.7% of real bus trips matched the timetable, so / this risk drops to Medium.
+- Three times the budget
+- December runs at about USD 57 a month against / an AUD 30 budget; credits run out late Jan to / early March.
 - 2
 - 2
-- Scope is a choice
-- Three MVP features keep eight weeks honest; the / rest is backlog, not failure.
+- Feed faults look like ghosts
+- An empty metro feed on 11 Dec made 129 false / ghosts before the empty-feed rule (D-092).
 - 3
 - 3
 - History can't be refetched
@@ -901,7 +901,7 @@ Layout: figure_evidence
 
 Reader question: What will the first release include?
 
-Message: Anything not on this slide is **stretch** until the MVP ships.
+Message: All four MVP angles **shipped**; anything else stays **stretch** after launch.
 
 Exact face text:
 
@@ -918,7 +918,7 @@ Exact face text:
 - 26
 - 
 - TAKEAWAY
-- Anything not on this slide is stretch until / the MVP ships.
+- All four MVP angles shipped; anything / else stays stretch after launch.
 - 1
 - 1
 - Honesty needs the join
@@ -932,7 +932,7 @@ Exact face text:
 - The analyst reads public data only
 - It queries the same extract as the dashboard, / read-only, so it can show nothing the site does not.
 
-## 27. Four questions answered with evidence; five stay open
+## 27. Seven questions answered with evidence; two decisions stay open
 
 Layout: figure_evidence
 
@@ -949,8 +949,8 @@ Exact face text:
 - 5
 - IDEAS
 - Open questions
-- Four questions answered with evidence; five stay open
-- Brainstorm list, updated 23 November 2026; answered items keep their evidence
+- Seven questions answered with evidence; two decisions stay open
+- Brainstorm list, updated 16 December 2026; answered items keep their evidence
 - Sydney Transport Live Lakehouse
 - 27
 - 
@@ -962,14 +962,14 @@ Exact face text:
 - Each answer changed the build, from throttling to / S3 and the daily prune.
 - 2
 - 2
+- Answered on live data
+- Latency, bunching and ghosts were each answered / from the final report, not a sample.
+- 3
+- 3
 - Decisions with a deadline
-- The host choice must land before the credits end / in early March 2027.
-- 3
-- 3
-- The next analytics question
-- Ghost rates count only operators that publish / realtime, or regional NSW looks 45% unreliable.
+- The host choice must land by mid-January, before / the credits run out.
 
-## 28. Next: ops checks, the README and report, then launch about 20 December
+## 28. Next: the live gate and the portfolio card, launch about 20 December
 
 Layout: full_width_figure
 
@@ -986,8 +986,8 @@ Exact face text:
 - 5
 - IDEAS
 - Next step
-- Next: ops checks, the README and report, then launch about 20 December
-- Order from the Phase 4 launch checklist; the long-term host can wait until January
+- Next: the live gate and the portfolio card, launch about 20 December
+- Order from the Phase 4 launch checklist; the long-term host is due by mid-January 2027
 - Sydney Transport Live Lakehouse
 - 28
 
@@ -1158,7 +1158,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 37
 
-## 38. Phase 4 is under way: the analyst is scored, launch about 20 December
+## 38. Phase 4 is nearly done: the final report is out, launch about 20 December
 
 Layout: full_width_figure
 
@@ -1170,8 +1170,8 @@ Exact face text:
 
 - APPENDIX
 - Later phases
-- Phase 4 is under way: the analyst is scored, launch about 20 December
-- Launch checklist by part, status at 11 December 2026; the gate is one consistent story, not a single score
+- Phase 4 is nearly done: the final report is out, launch about 20 December
+- Launch checklist by part, status at 16 December 2026; the gate is one consistent story, not a single score
 - Sydney Transport Live Lakehouse
 - 38
 
@@ -1322,38 +1322,38 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 44
 
-## 45. Phase 0 runs on AWS credits at about USD 28 a month, plus S3
+## 45. AWS has cost USD 37.58 so far, all paid by credits
 
 Layout: figure_evidence
 
 Reader question: What does it cost to run?
 
-Message: Choose the **host for after the credits** before they run out; Spark needs a big host only **on demand**.
+Message: December runs at about **three times the budget**: choose the host **by mid-January 2027**.
 
 Exact face text:
 
 - APPENDIX
 - Stack and cost
-- Phase 0 runs on AWS credits at about USD 28 a month, plus S3
-- Actual Phase 0 hosting (EC2 since 17 November) and the S3 raw archive (since 18 November); the plan's single-VM target was under AUD 30
+- AWS has cost USD 37.58 so far, all paid by credits
+- AWS Billing, read 13 December 2026: 17 November to 13 December, before credits (R4-01); the budget is AUD 30 a month
 - Sydney Transport Live Lakehouse
 - 45
-- Monthly cost, credit runway and the Phase 1 host¹
-- Note: ¹ Paid from AWS new-account Free plan credits. S3 is the D-026 estimate; Phase 1 prices are estimates from the direction notes.
+- The bill so far, the credit runway and the host after it¹
+- Note: ¹ Before credits; the free plan's USD 120 of credits pay all of it. December includes the Spark benchmark host, so the always-on rate is likely lower.
 - TAKEAWAY
-- Choose the host for after the credits / before they run out; Spark needs a big / host only on demand.
+- December runs at about three times the / budget: choose the host by / mid-January 2027.
 - 1
 - 1
-- Compute is 82% of today's bill
-- S3 starts near zero and grows to about USD 5 a / month by February as raw piles up (D-026 / estimate).
+- Compute is two thirds of the bill
+- EC2 instances cost USD 24.87; S3 holds every raw / hour for only USD 1.28.
 - 2
 - 2
 - A deadline, not a budget
-- Credits pay for hosting now; from early March / 2027 it is paid out of pocket.
+- At December's rate the credits run out about 25 / Jan; the account then closes unless upgraded.
 - 3
 - 3
 - The host decision is due
-- Spark needs 8 to 16 GB, so it runs on demand as a / benchmark; the always-on light worker fits the 2 / GB host.
+- December's rate is about USD 57 a month, about / three times the AUD 30 budget.
 
 ## 46. Paid platforms would cost about 4 to 8 times our stack today
 
@@ -1452,7 +1452,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 50
 
-## 51. 89 decisions logged; the long-term host is the one still open
+## 51. 96 decisions logged; the long-term host is the one still open
 
 Layout: full_width_figure
 
@@ -1464,8 +1464,8 @@ Exact face text:
 
 - APPENDIX
 - Decisions, risks
-- 89 decisions logged; the long-term host is the one still open
-- Logged in the repo's docs/3_decisions.md, to 11 December 2026
+- 96 decisions logged; the long-term host is the one still open
+- Logged in the repo's docs/3_decisions.md, to 14 December 2026
 - Sydney Transport Live Lakehouse
 - 51
 

@@ -71,7 +71,7 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 
 Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends them the R4-01 numbers once committed; it does not republish a deck.
 
-- [ ] Presentation deck: final edition, slides 9, 15, 26 and 30 (Phase 3 gate) and the PDF rebuild on the Mac kit.
+- [x] Presentation deck: final edition v109 (16 Dec): R4-01 results, no demo video (D-096), PDF rebuilt on the Mac kit.
 - [ ] Progress deck: Phase 4 and launch.
 - [ ] Poster: the overall project edition refreshed with the final results.
 
