@@ -1,5 +1,5 @@
 {
-  "source_html_sha256": "427e4220de453e8e61ee4162ddf0ad531d94735d5929fc128302595ebbc5fd7e",
+  "source_html_sha256": "a81059d1572a8bc88668c3d90c8a33c154760a07b30a18c1287ad275085d5aba",
   "adjustments": {
     "street": [
       {
@@ -233,6 +233,23 @@
       }
     ],
     "final-results": [
+      {
+        "x": 668,
+        "number": 1,
+        "dy": 1.6399999999999864
+      },
+      {
+        "x": 668,
+        "number": 2,
+        "dy": 1.6399999999999864
+      },
+      {
+        "x": 668,
+        "number": 3,
+        "dy": 1.6399999999999864
+      }
+    ],
+    "strathfield": [
       {
         "x": 668,
         "number": 1,
