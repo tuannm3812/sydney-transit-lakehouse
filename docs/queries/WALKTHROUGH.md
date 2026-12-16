@@ -147,9 +147,16 @@ Reports from that evening say a severe thunderstorm hit Sydney at about
 rain between 3 and 6 pm, and a tree on the tracks suspended trains
 between Gordon and Hornsby, the stretch that includes Waitara.
 
-- [The Watchers, 15 Dec 2026](https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/)
-- [N Globe, 15 Dec 2026](https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15)
-- [News USA Today](https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/)
+- [N Globe, 15 Dec 2026](https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15):
+  power, rain, and trains suspended between Gordon and Hornsby after a
+  tree came down on the tracks.
+- [News USA Today, 15 Dec 2026](https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/):
+  the same tree between Gordon and Hornsby, and the Bankstown metro line
+  shut by a power cut at about 5 pm.
+- [The Watchers, 15 Dec 2026](https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/):
+  the storm and flooding only; it does not mention trains.
+
+Each link was opened again on 16 Dec 2026.
 
 These are smaller outlets; no TfNSW media release or major paper report
 of the Waitara tree itself was found. So the TfNSW alert is the main

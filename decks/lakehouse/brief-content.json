@@ -1186,7 +1186,6 @@
       "section": "Tracker",
       "topic": "Live findings",
       "accent": "ochre",
-      "source_in_notes": true,
       "title": "A night at Strathfield: two platforms had no trains to Central",
       "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables",
       "question": "What does the network share hide on one night at one station?",
@@ -1228,12 +1227,17 @@
         "script": [
           "Source: dashboard/pages/stories/strathfield-15-dec.md and docs/queries/WALKTHROUGH.md (PR 118, main 01f03d3): gold tables on the collector after 15 Dec was rebuilt at b38d354, read-only, with docs/queries 00 to 04. Window: trains timetabled to leave Strathfield (213510) for Central (200060), 10 pm to 1:30 am Sydney, service day 15 Dec.",
           "40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). Of the 22 that ran, 15 reported 0 min late, 3 up to 1.4 min, 4 no time at Strathfield. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.",
-          "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" News reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby): The Watchers, N Globe, News USA Today (links in the dashboard story). The alert is the main source.",
-          "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py."
+          "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.",
+          "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.",
+          "16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only."
         ],
         "references": [
           "sources.md"
         ]
+      },
+      "source": {
+        "label": "TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
+        "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
       }
     },
     {
@@ -2664,6 +2668,18 @@
         {
           "label": "Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture",
           "url": "https://developers.googleblog.com/en/introducing-gtfs-realtime-to-exchange-realtime-transit-updates"
+        },
+        {
+          "label": "The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
+          "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/"
+        },
+        {
+          "label": "N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)",
+          "url": "https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15"
+        },
+        {
+          "label": "News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026",
+          "url": "https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/"
         }
       ],
       "question": "Where are the sources?",

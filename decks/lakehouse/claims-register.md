@@ -517,3 +517,10 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Every train from 10:45 pm by platform; platform 7 about every 15 min; at most about 15 min after moving to platform 7 (slide 20) | same, "Every train from 10:45 pm" and "What a rider waited" |
 | TfNSW alert 5:50 to 11:37 pm, "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." (slide 20) | same, "What happened" (service alerts feed); news reports linked there agree |
 | 98.8% of checked trips ran network-wide, daily brief 15 Dec (slide 20) | same, "How this was found" |
+
+## v111, 16 Dec 2026: news sources for the Strathfield case study
+
+| Claim | Source |
+|---|---|
+| Tree between Gordon and Hornsby suspended trains, 15 Dec 2026; 15,000 without power (slide 20 source line, Sources slide) | N Globe and News USA Today, both opened 16 Dec 2026; linked in docs/queries/WALKTHROUGH.md step 6 |
+| The Watchers: about 50 mm of rain in an hour, storm only, no rail detail (Sources slide) | The Watchers, opened 16 Dec 2026 |
