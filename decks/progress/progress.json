@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-14",
-    "as_of_label": "14 December 2026, 23:10 UTC (10 am Sydney, 15 Dec)",
-    "version": "v47",
-    "repo_commit": "4d0f0e9",
+    "as_of": "2026-12-16",
+    "as_of_label": "16 December 2026, 04:30 UTC (3:30 pm Sydney)",
+    "version": "v48",
+    "repo_commit": "01f03d3",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -165,7 +165,7 @@
       "when": "Every night",
       "what": [
         "**Gold build and gate** run at 23:30 UTC",
-        "Live gate: **11 green days**, then 11 Dec red"
+        "Live gate: **4 of 7** green (12 to 15 Dec), earliest pass **18 Dec**"
       ]
     },
     {
@@ -839,6 +839,46 @@
         {
           "kind": "decision",
           "text": "No demo video at launch (D-096); untracked-train rule matches run ends by station (D-097)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "Nightly gold for 14 Dec ran out of the 300 MB build memory on the D-097 station lookup, then on the stop-arrival duplicate check (I-47, I-48)",
+          "key": "**Gold ran out of memory** twice on 14 Dec"
+        },
+        {
+          "kind": "done",
+          "text": "Station lookup and duplicate checks fitted to the build window; 14 Dec rebuilt (PRs #114, #115)",
+          "key": "**14 Dec rebuilt** after two memory fixes"
+        },
+        {
+          "kind": "problem",
+          "text": "15 Dec, first day on a new timetable, read two full timetables and ran out of memory again (I-49)",
+          "key": "**New timetable day** ran out of memory"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Stations looked up once per platform and pattern; 15 Dec rebuilt (PR #117, I-49)",
+          "key": "**15 Dec rebuilt** with a one-pass station lookup"
+        },
+        {
+          "kind": "done",
+          "text": "Presentation deck v109, final edition from R4-01 (PR #116)",
+          "key": "**Presentation deck v109** final edition"
+        },
+        {
+          "kind": "done",
+          "text": "Strathfield case study, 15 Dec 10 pm to 1:30 am towards Central: 22 of 40 trains ran, T1 and T9 0 of 18; TfNSW's alert named a tree at Waitara. Page /stories/strathfield-15-dec, saved SQL in docs/queries (PR #118)",
+          "key": "**Strathfield case study:** 22 of 40 trains ran, T1 and T9 none"
         }
       ]
     }
@@ -2447,6 +2487,36 @@
       "date": "14 Dec",
       "title": "R4-01 marked Final",
       "area": "reports"
+    },
+    {
+      "n": 114,
+      "date": "15 Dec",
+      "title": "D-097 station lookup fits the gold build (I-47)",
+      "area": "gold"
+    },
+    {
+      "n": 115,
+      "date": "15 Dec",
+      "title": "Gold duplicate checks limited to the build window (I-48)",
+      "area": "gold"
+    },
+    {
+      "n": 116,
+      "date": "16 Dec",
+      "title": "Presentation deck v109, final edition",
+      "area": "decks"
+    },
+    {
+      "n": 117,
+      "date": "16 Dec",
+      "title": "D-097 stations once per platform and pattern (I-49)",
+      "area": "gold"
+    },
+    {
+      "n": 118,
+      "date": "16 Dec",
+      "title": "Strathfield 15 Dec case study and saved queries",
+      "area": "dashboard"
     }
   ],
   "evidence": [
@@ -2859,6 +2929,11 @@
       "version": "v47",
       "date": "14 Dec 2026",
       "text": "14 Dec: final report R4-01 (400 ghosts of 490,857, 0.08%), peak latency 34.9 s, D-095 to D-097, PRs to #113."
+    },
+    {
+      "version": "v48",
+      "date": "16 Dec 2026",
+      "text": "15-16 Dec: gold memory fixes I-47 to I-49 (PRs 114, 115, 117), presentation deck v109 (PR 116), Strathfield case study (PR 118)."
     }
   ],
   "incident_source": {
@@ -3799,6 +3874,9 @@
     "I-17": "secret",
     "I-44": "rule",
     "I-45": "outage",
-    "I-46": "rule"
+    "I-46": "rule",
+    "I-47": "memory",
+    "I-48": "memory",
+    "I-49": "memory"
   }
 }

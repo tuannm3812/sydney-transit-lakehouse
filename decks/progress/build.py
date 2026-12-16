@@ -1520,7 +1520,7 @@ SLIDES = [
     ("Overview", "Four gates passed on live data; Phase 4 is under way",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: Phase 3 passed, dashboard live, ghosts rechecked",
+    ("Overview", "This week: final report, review fixes and a Strathfield case study",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
     ("Overview", "Four of five gates passed, about {days} days to launch",
