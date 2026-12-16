@@ -171,7 +171,7 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 16 December 2026:** all four phase gates passed; the final report R4-01 is out; launch about 20 December",
+      "subtitle": "**Status 16 December 2026:** all four phase gates passed and the final report R4-01 is out",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
       "findings": [
@@ -328,7 +328,7 @@
       "question": "What do ghost, judged and bunched mean here?",
       "image": {
         "path": "assets/project/terms.png",
-        "alt": "Six tiles. Trip we could check, judged trip: a timetabled trip the feeds were watching while it was due, so we can say what happened to it; about 82% of timetabled trips. Showed up, cancelled, no trace, the outcomes ran, cancelled and never seen: a checked trip reached its last stops, the feed said it was cancelled, or no update or position ever mentioned it. Ghost trip, missing or vanished: a checked trip that never showed up, or left the feed with stops still to go; a candidate, not proof, because a tracker can fail; 400 of 490,857 checked trips, 0.08%. Gap between buses, headway: the time between two vehicles of a route at the same stop, set against the timetable's gap for the same two trips; skipped where the feed gave no real time. Buses arriving together, bunching: a gap shorter than a third of the timetabled gap, and a bus overtaking the one ahead counts too; 2.9% of bus gaps. Raw, cleaned, answers, bronze, silver and gold: feed bytes kept as received, then cleaned rows per event, then the answer tables the dashboard reads."
+        "alt": "Six tiles, each a plain name, the repo's term and short bullets. Trip we could check (judged trip): due while the feeds were watching, so its outcome can be judged; about 82% of timetabled trips. Showed up, cancelled, no trace (ran, cancelled, never seen): showed up means it reached its last stops, cancelled means the feed said so, no trace means it was in no update or position; one outcome per checked trip. Ghost trip (missing or vanished): missing never showed up, vanished left the feed with stops to go, a candidate not proof; 400 of 490,857 checked trips, 0.08%. Gap between buses (headway): time between two vehicles at one stop, set against the timetable's gap; skipped where the feed gave no real time. Buses arriving together (bunching): a gap under a third of the timetabled gap, and a bus overtaking the one ahead counts; 2.9% of bus gaps. Raw, cleaned, answers (bronze, silver, gold): raw feed bytes as received, cleaned one row per event, answers are the tables the dashboard reads; the three layers of the lakehouse."
       },
       "source_in_notes": true,
       "notes": {
@@ -702,7 +702,7 @@
       ],
       "takeaway": "Separating the tiny collector from heavy compute means **history keeps landing** when the worker, Spark or dbt is down.",
       "source_in_notes": true,
-      "note": "¹ Bronze keeps the feed bytes as received, silver the cleaned rows per event, gold the answer tables; terms on slide 5 and in the glossary."
+      "note": "¹ Bronze: raw feed bytes. Silver: cleaned rows. Gold: answer tables. Terms on slide 5."
     },
     {
       "id": "worked",
@@ -1207,7 +1207,7 @@
           "sources.md"
         ]
       },
-      "note": "¹ A ghost is a checked trip that never showed up or left the feed with stops to go; a gap is bunched when it is under a third of the timetabled gap. Terms on slide 5 and in the glossary."
+      "note": "¹ Ghost: a checked trip that went missing or vanished. Bunched: a gap under a third of the timetabled gap. Terms on slide 5."
     },
     {
       "id": "strathfield",
@@ -1270,7 +1270,7 @@
         "label": "TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
         "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
       },
-      "note": "¹ Cancelled is what the feed said; never seen means the trip never appeared in the feed. Terms on slide 5 and in the glossary."
+      "note": "¹ Cancelled: the feed said so. Never seen: not in the feed at all. Terms on slide 5."
     },
     {
       "id": "example-ghost",
@@ -1445,7 +1445,7 @@
       "accent": "ochre",
       "source_in_notes": true,
       "title": "Ask the network: the analyst went from 18 to 30 of 30 on its eval",
-      "subtitle": "Claude writes read-only DuckDB SQL over the public extract; graded by execution match on 30 Nov to 6 Dec data; no public endpoint at launch",
+      "subtitle": "Claude writes read-only DuckDB SQL over the public extract, graded by execution match on 30 Nov to 6 Dec data",
       "question": "Can a reader ask the data a question in plain words and trust the answer?",
       "figures": [
         {
@@ -1479,7 +1479,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next.",
+      "takeaway": "Answers come in plain words with the SQL behind them; **30 of 30** is on tuned questions, so a held-out set comes next. No public endpoint at launch.",
       "notes": {
         "purpose": "Show the third product, the analyst, with an honest reading of its score.",
         "script": [
@@ -2284,7 +2284,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md"
         ]
       },
-      "subtitle": "The answer tables the products read, and the rules that keep them honest",
+      "subtitle": "Three fact tables at their natural grain, rolled up into two marts",
       "figures": [
         {
           "id": "L",
@@ -2675,7 +2675,7 @@
       "question": "What does each term mean?",
       "image": {
         "path": "assets/project/glossary.png",
-        "alt": "Glossary in three groups. The feeds: trip update, TfNSW's live feed of each trip's expected times stop by stop and whether it is cancelled; vehicle position, where each vehicle is, polled every 15 to 30 seconds; service alert, TfNSW's own notices of disruptions; poll and quota, one request to a feed, TfNSW allows 60,000 a day per key; capture rate, the share of planned polls that came back with data, from the poll log. Judging a trip: service day, the timetable's day, so a trip after midnight belongs to the day before; checked trip (judged), a timetabled trip the feeds were watching while it was due; not judged, capture did not cover the trip, its feed was frozen or empty, or its operator publishes no realtime; showed up, cancelled, no trace, the outcomes ran, cancelled or never seen; ghost trip, a checked trip that never showed up (missing) or left the feed early (vanished); measured time, a real arrival time, since Sydney Trains sends most trains as 0 min late, which is not counted. Gaps and build: gap between buses (headway), time between two vehicles of a route at one stop against the timetable's gap; buses arriving together (bunching), a gap under a third of the timetabled gap, an overtake counts; raw, cleaned, answers, bronze, silver and gold, the three layers; phase gate, a pass mark set before a phase starts, and the next phase waits until it passes."
+        "alt": "Glossary in three groups. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked, from the poll log. Judging a trip: service day, the timetable's day, after midnight counts as the day before; checked trip (judged), due while the feeds were watching; not judged, capture missed it, its feed froze, or no realtime; showed up, cancelled, no trace, ran, cancelled, never seen, one per checked trip; ghost trip, missing (never showed up) or vanished (left early); measured time, a real arrival time, trains sent as 0 min late are not. Gaps and build: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw, cleaned, answers, bronze, silver and gold layers; phase gate, a pass mark set before a phase, the next waits for it."
       },
       "source_in_notes": true,
       "notes": {

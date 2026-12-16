@@ -506,4 +506,5 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 
 ## v113, 17 Dec 2026: terms slide and glossary (Mike)
 - New main slide 5 `terms`, "Six terms to read the rest of this deck" (title and plain names chosen by Mike), after the problem slide: six tiles, plain name first, the repo's term underneath, one sentence and one example each (scripts/fig_terms.py). New appendix slide `glossary` before Sources: 15 terms in three groups (scripts/fig_glossary.py). One-line term notes on the architecture, final-results and Strathfield slides. Agenda entry "On the street, terms"; appendix contents redrawn and the Sources entry now reads "Sources", matching its slide (58 pages: 31 main, 27 appendix).
+- Text pass (Mike, 17 Dec: long prose, parallel items): terms slide and glossary rewritten as short bullets and phrases; term notes cut to one short line each; summary subtitle one idea (launch date stays in Next step); analyst subtitle two facts, 'no public endpoint' moved to the takeaway; gold layer subtitle no longer repeats its title.
 - PDF not yet rebuilt (needs the Mac kit).
