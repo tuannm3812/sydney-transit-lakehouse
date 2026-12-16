@@ -60,8 +60,8 @@
       {
         "icon": "storage",
         "title": "Storage",
-        "what": "Gzip on landing; raw to S3 every hour, Glacier IR after 30 days; 3 days kept on disk",
-        "chip": "Decided 18 Nov",
+        "what": "Gzip on landing; raw to S3 every hour, Glacier IR after 30 days; 3 days of raw and 14 of silver on disk",
+        "chip": "Decided 18 Nov, 11 Dec",
         "kind": "done"
       },
       {
@@ -73,24 +73,24 @@
       },
       {
         "icon": "sync",
-        "title": "Capture gate",
-        "what": "Day 3's outage restarted the clock; short TfNSW outages allowed, capped; passed 28 Nov",
-        "chip": "Decided 20–28 Nov",
+        "title": "Gates, feed faults",
+        "what": "Short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts",
+        "chip": "Decided 20 Nov–14 Dec",
         "kind": "done"
       },
       {
-        "icon": "schedule",
-        "title": "Revised plan",
-        "what": "Gates overlap; S3 backfill on deploy; benchmark one day; Phase 3 now; Evidence dashboard",
-        "chip": "Decided 24 Nov",
+        "icon": "psychology",
+        "title": "Launch scope",
+        "what": "Analyst as a CLI with a 30-question eval, no public endpoint; portfolio card links dashboard, repo, report",
+        "chip": "Decided 10–14 Dec",
         "kind": "done"
       },
       {
         "icon": "dns",
         "title": "Long-term host",
-        "what": "Stay on AWS after the credits, or move to Hetzner at about AUD 21 a month",
+        "what": "Upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7",
         "chip": "Open",
-        "note": "Before the credits end",
+        "note": "By mid-January 2027",
         "kind": "open"
       }
     ]

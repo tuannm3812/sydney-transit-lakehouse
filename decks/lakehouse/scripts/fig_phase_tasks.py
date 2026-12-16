@@ -23,7 +23,7 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       'Ghost flags hand-checked on 20 trips'),
     ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',True,[
       ('Analyst',['+Text-to-SQL CLI','+Guardrails','+30-question eval set','+Eval on real data']),
-      ('Launch',['README, final report','2-minute demo video','Portfolio card, post'])],
+      ('Launch',['+README rewrite','+Final report R4-01','Decks, portfolio card'])],
       'One story across every product; 30 days of disk')]
 TEAL='#2E6B66'
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)

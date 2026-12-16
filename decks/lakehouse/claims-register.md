@@ -480,3 +480,30 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | 88 decisions logged, to 11 Dec (slide 51) | docs/3_decisions.md at 57d37ea: D-001 to D-089, no D-050 (`grep -cE '^\| D-[0-9]{3} '` = 88) |
 | Disk 21 GB free of 77 GB on 11 Dec; 14 days of silver kept (slides 28, 38) | D-090 and docs/15_phase4.md §1 at e47adf6 |
 | 89 decisions logged (slide 51) | docs/3_decisions.md at e47adf6: D-001 to D-090, no D-050 |
+
+## v109, 16 Dec 2026: final edition (main 03586b5)
+
+| Claim | Source |
+|---|---|
+| Status 16 Dec; all four gates passed; final report out; launch about 20 Dec (slides 3, 15) | D-058, D-064, D-082, D-087; R4-01 docs/reports/final-report-20261214.md (status Final, PR 113, 4d0f0e9); docs/15_phase4.md §Recommended order |
+| 490,857 of 595,660 trips judged (about 82%), 400 ghost trips, 0.08% (under 1 in 1,000 judged trips), 356 vanished, 44 missing, 11 clean days 30 Nov to 10 Dec (slides 3, 19, 38) | R4-01 §Summary, §Volume, public extract at f5163d0 |
+| Top ghost routes 10T1 NSBC 33 of 454 (7.3%), 350 28 of 2,509 (1.1%), 26T1 23 of 326 (7.1%), 10F3 16 of 500 (3.2%), 10T1 CDC 10 of 178 (5.6%); four of five school or charter (slide 19) | R4-01 §Ghost trips |
+| 141 of the first 541 ghosts were feed habits, now not judged (slide 19) | R4-01 §Ghost trips, §Summary; D-094; I-46 |
+| 27,076 bus bunching events; route 333 2,100 (slides 3, 19, 27) | R4-01 §Volume, §Bunching |
+| Weekday bus bunched share by hour, 0.81% at 6 am to 4.94% at 4 and 5 pm, 2.78% at 7 am (slides 19, 27) | R4-01 §Bunching chart and table (by-hour table 29 Nov to 12 Dec) |
+| Weekday peak latency at most 34.9 s to the committed row, Mon 14 Dec 7 to 10 am, under the 60 s SLA (slides 27, 28, 38) | R4-01 §Phase gates latency table (PR 110, 98b9902) |
+| Every mode 99.6% or more of realtime trips in the timetable (slides 24, 27) | R4-01 §Volume (0.9999 bus, 0.9997 train and light rail, 0.9978 metro, 0.9960 ferry) |
+| 129 false metro ghosts on 11 Dec from the empty feed (slide 24) | R4-01 §Feed faults; I-45; D-092 |
+| AWS USD 37.58 to 13 Dec before credits: EC2 instances 24.87, EC2 other 8.00, VPC 3.43, S3 1.28; Nov 14.86, Dec 22.72; USD 82.42 of credits left; about 25 Jan at Dec rate, about 1 Mar at Nov rate; about USD 57 a month (slides 24, 27, 28, 45) | R4-01 §Cost |
+| Paid AWS about USD 40 to 57 a month or Hetzner about AUD 7; decide by mid-January 2027 (slides 3, 24, 27, 28, 45, 51) | R4-01 §Next steps |
+| No demo video at launch; portfolio card links the dashboard, repo and report, drafted 14 Dec (slides 22, 28, 32, 38, 51) | D-096 (PR 107); docs/16_portfolio_card.md |
+| README rewrite done (slides 32, 38) | docs/15_phase4.md §4 (ticked; PR 97) |
+| Redesign and daily brief page (slide 38) | D-091; PR 95 |
+| Empty-feed alert live since 12 Dec (slides 24, 38) | D-093; R4-01 §Feed faults (PR 102) |
+| Live gate green again from 12 Dec, earliest pass 18 Dec (slides 28, 38) | I-48 and I-49 rows, docs/10_incidents.md (15 Dec rebuilt and published 16 Dec 01:05 UTC; 4 of 7 green) |
+| 96 decisions logged, to 14 Dec (slide 51) | docs/3_decisions.md at 03586b5: D-001 to D-097, no D-050 (`grep -o '^\| D-[0-9]*' \| sort -u \| wc -l` = 96) |
+| 82% of scheduled trips judged; 0.08% ghost trips, about 1 in 1,200; 2.9% of bus gaps bunched (slide 19, percentage edition) | R4-01 §Volume ("About 82%"), 400 / 490,857 = 0.0815% (1 in 1,227); §Bunching table, bus 2.91% of 15,153,954 headways |
+| Ghost rate by mode: bus 0.09%, trains 0.04%, light rail 0.03%, metro and ferries 0% (slide 19) | R4-01 §Ghost trips, by-mode table |
+| Route ghost rates 89, 87, 69, 39 and 14 times the network rate; charter and school runs near 90 times (slide 19) | R4-01 §Ghost trips route table: share / 0.0815% |
+| Morning peak 3.9% at 8 am (slide 19) | R4-01 §Bunching table (3.88% at 8 am) |
+| Public quality page live with every build check; capture and freshness still to add (slides 9, 35) | dashboard/pages/quality.md on main (dbt model and test results; no capture or freshness yet); docs/11_phase2.md item 12 |
