@@ -1,0 +1,163 @@
+# Walkthrough: Strathfield to Central, night of 15 Dec 2026
+
+A rider waited a long time at Strathfield after 11 pm on Tuesday 15 Dec
+2026 for a train to Central. This walks through how the lakehouse shows
+what happened, with each query in this folder, the output it gave, and a
+check of the cause against outside reports.
+
+- **Data:** the gold database on the collector after 15 Dec was rebuilt
+  at b38d354 (16 Dec 2026), opened read-only. Run 16 Dec, Sydney.
+- **Window:** trains timetabled to leave Strathfield for Central from
+  10 pm to 1:30 am (service-day seconds 79200 to 91800).
+- **Times:** Sydney time. Trains after midnight still belong to the
+  service day of 15 Dec.
+
+## Step 1. Find the stations (`00_find_station.sql`)
+
+```sql
+set variable station_name = 'Strathfield';
+.read docs/queries/00_find_station.sql
+```
+
+| station_id | stop_name |
+|---|---|
+| 213510 | Strathfield Station |
+
+The same with `'Central'` gives `200060`, Central Station.
+
+## Step 2. Every train from Strathfield to Central (`01_trains_between_stations.sql`)
+
+```sql
+set variable day = date '2026-12-15';
+set variable mode = 'train';
+set variable from_station_id = '213510';
+set variable to_station_id = '200060';
+set variable from_s = 22 * 3600;
+set variable to_s = 25 * 3600 + 30 * 60;
+.read docs/queries/01_trains_between_stations.sql
+```
+
+It finds 40 trains. The rows from 10:45 pm:
+
+| due | line | towards | platform | result | left_at |
+|---|---|---|---|---|---|
+| 22:46 | T2 | City Circle via Granville | 7 | ran | 22:45 |
+| 22:49 | T9 | Central | 5 | cancelled | |
+| 22:52 | T2 | City Circle via Town Hall | 7 | ran | 22:51 |
+| 22:56 | T1 | Hornsby via Gordon | 4 | cancelled | |
+| 23:04 | Blue Mountains | Central | 2 | ran | |
+| 23:04 | T9 | Central | 5 | cancelled | |
+| 23:07 | T3 | City Circle via Regents Park | 7 | ran | 23:06 |
+| 23:11 | T1 | Lindfield via Central | 4 | cancelled | |
+| 23:12 | Central Coast | Central | 1 | ran | |
+| 23:16 | T2 | City Circle via Granville | 7 | ran | 23:15 |
+| 23:19 | T9 | Central | 5 | cancelled | |
+| 23:22 | T2 | City Circle via Town Hall | 7 | ran | 23:21 |
+| 23:26 | T1 | Hornsby via Gordon | 4 | cancelled | |
+| 23:34 | T9 | Central | 5 | cancelled | |
+| 23:37 | T3 | City Circle via Regents Park | 7 | ran | 23:36 |
+| 23:41 | T1 | Lindfield via Central | 4 | cancelled | |
+| 23:46 | T2 | City Circle via Granville | 7 | ran | 23:45 |
+| 23:49 | T9 | Central | 5 | never seen | |
+| 23:52 | T2 | City Circle via Town Hall | 7 | ran | 23:51 |
+| 23:56 | T1 | Hornsby via Gordon | 4 | cancelled | |
+| 00:04 | T9 | Central | 5 | cancelled | |
+| 00:07 | T3 | City Circle via Regents Park | 7 | ran | 00:06 |
+| 00:11 | T1 | Berowra via Gordon | 4 | cancelled | |
+| 00:15 | Central Coast | Central | 1 | ran | |
+| 00:16 | T2 | City Circle via Granville | 7 | ran | 00:15 |
+| 00:29 | Blue Mountains | Central | 1 | ran | |
+
+**How to read it.** `result` is the trip's outcome in
+`gold.fct_trip_outcome`: cancelled is what the feed said; never seen
+means the trip never appeared in the feed at all. `left_at` is empty
+where the feed gave no measured time at Strathfield. Of the 22 trains
+that ran, 15 were reported 0 minutes late, 3 were measured up to 1.4
+minutes late and 4 gave no time. Sydney Trains never reports a train
+early (D-059), so 0 means on time or early, not measured.
+
+One row before 10:45 pm is odd: a T1 due at 10:41 pm is cancelled in
+the feed but has a time at Strathfield of 10:51 pm. It counts as
+cancelled, as the feed said.
+
+## Step 3. Totals by line and hour (`02_trains_by_line_and_hour.sql`)
+
+| line | due | ran | cancelled | never_seen |
+|---|---|---|---|---|
+| T2 | 11 | 11 | 0 | 0 |
+| T1 | 9 | 0 | 9 | 0 |
+| T9 | 9 | 0 | 6 | 3 |
+| T3 | 5 | 5 | 0 | 0 |
+| Blue Mountains | 3 | 3 | 0 | 0 |
+| Central Coast | 3 | 3 | 0 | 0 |
+
+| hour | ran | cancelled | never_seen |
+|---|---|---|---|
+| 22 | 10 | 6 | 2 |
+| 23 | 8 | 7 | 1 |
+| 24 and 25 (midnight to 1:30 am, combined here) | 4 | 2 | 0 |
+
+**How to read it.** 22 of 40 trains ran. Every T1 (platform 4) and T9
+(platform 5) train failed; every other line ran. These counts matched an
+independent count made the same morning.
+
+## Step 4. Waits between trains (`03_gaps_between_trains.sql`)
+
+On platform 7, the trains that ran were timetabled 6 to 15 minutes
+apart. Across all platforms, the longest timetabled gaps between trains
+that ran:
+
+| after_train_due | next_train_due | gap_min |
+|---|---|---|
+| 23:22 | 23:37 | 15 |
+| 23:52 | 00:07 | 14 |
+| 00:16 | 00:29 | 13 |
+
+**How to read it.** These are timetabled gaps between trains that ran.
+The feed gave measured times for too few of them to time the real gaps,
+so `reported_gap_min` was empty. A rider on platform 4 or 5 had no train
+at all; one who moved to platform 7 waited at most about 15 minutes.
+
+## Step 5. The feed's own reason (`04_alerts_at_the_time.sql`)
+
+```sql
+set variable station_name = 'Strathfield';
+set variable window_start = timestamptz '2026-12-15 22:00:00+11';
+set variable window_end = timestamptz '2026-12-16 01:30:00+11';
+.read docs/queries/04_alerts_at_the_time.sql
+```
+
+| first_seen | last_seen | effect | header |
+|---|---|---|---|
+| 15 Dec 17:50 | 15 Dec 23:37 | NO_SERVICE | Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara |
+
+On the collector the alert view pointed at files the hourly compaction
+had replaced, so this ran on the alert files read directly, as the
+query's comment explains.
+
+**How to read it.** TfNSW's alert names the cause and explains the
+pattern: trains from the north via Waitara were ending at Strathfield,
+so T1 and T9 trains towards Central did not run, while lines from the
+west and south-west (T2, T3, intercity) were not affected.
+
+## Step 6. Check the cause against outside reports
+
+Reports from that evening say a severe thunderstorm hit Sydney at about
+4 pm on 15 Dec: about 15,000 homes lost power, Bankstown had 49 mm of
+rain between 3 and 6 pm, and a tree on the tracks suspended trains
+between Gordon and Hornsby, the stretch that includes Waitara.
+
+- [The Watchers, 15 Dec 2026](https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/)
+- [N Globe, 15 Dec 2026](https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15)
+- [News USA Today](https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/)
+
+These are smaller outlets; no TfNSW media release or major paper report
+of the Waitara tree itself was found. So the TfNSW alert is the main
+source for the cause, and the news is supporting evidence.
+
+## What it shows
+
+The daily brief for 15 Dec said 98.8% of checked trips ran network-wide,
+which is true and hides this night. Station and platform rows tell "my
+train was cancelled" apart from "the network was fine". It is one
+night, a case study, not a trend.

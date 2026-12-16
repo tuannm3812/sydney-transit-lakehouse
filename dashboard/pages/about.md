@@ -53,6 +53,10 @@ from transit.quality
 3. A judged trip that no trip update or vehicle position ever named is **never seen**. One that left the feed with more than two stops to go, more than ten minutes before its scheduled end, **vanished**. Everything else **ran**, or was cancelled in the feed.
 4. Bunching compares each pair of consecutive vehicles at each stop with the gap the timetable planned between the same two trips. A gap under a third of the plan is bunched, and a pair bunched at three or more stops is a **bunch**. A bus that overtakes the one ahead counts.
 
+## Case study
+
+- [The night of 15 December at Strathfield](/stories/strathfield-15-dec): a storm tree near Waitara, every T1 and T9 train towards Central cancelled, while T2 and T3 kept running. Train by train, with the SQL behind it.
+
 ## What the numbers cannot tell you
 
 - **A few days are not a pattern.** Rankings of routes and stops need weeks of data before they are fair. Every table shows how many trips or gaps a figure rests on.
