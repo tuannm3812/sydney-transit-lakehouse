@@ -497,4 +497,5 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 
 ## v111, 16 Dec 2026: news sources on slide 20
 - Slide 20 gets a face source line (Mike asked for the news links in the deck): TfNSW's alert first, then the two news reports that name the Gordon to Hornsby tree. The Sources slide gains three news links. Each was opened 16 Dec: N Globe and News USA Today report trains suspended between Gordon and Hornsby after a tree fell; The Watchers reports the storm and flooding only, so the face line no longer cites it for the tree. The same correction is made in docs/queries/WALKTHROUGH.md step 6 and the dashboard story.
+- The kit's Sources layout holds at most 8 entries, so the storm sources get their own page, slide 55 `references-storm` (case-study page with the TfNSW alert, the walkthrough, then the three news links with what each says); slide 54 keeps its 8. Appendix contents redrawn (56 pages: 30 main, 26 appendix).
 - PDF not yet rebuilt (needs the Mac kit).
