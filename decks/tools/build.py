@@ -78,6 +78,21 @@ def d_long(iso):
 
 TICK = ('<svg class="tick" viewBox="0 0 12 12"><path d="M2 6.4l2.8 2.8L10 '
         '3.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>')
+# Bullet markers: green tick or red cross in a filled circle (Mike, 17 Dec)
+OK_DOT = ('<svg class="mk" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" '
+          'fill="#2E8540"/><path d="M4.4 8.3l2.4 2.4 4.9-5" fill="none" '
+          'stroke="#fff" stroke-width="2"/></svg>')
+NO_DOT = ('<svg class="mk" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" '
+          'fill="#C62828"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" '
+          'stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>')
+
+
+def bullet(x):
+    """One list item. A point starting with "x " is a negative one."""
+    neg = x.startswith("x ")
+    text = x[2:] if neg else x
+    return (f'<li><span class="tk">{NO_DOT if neg else OK_DOT}</span>'
+            f'<span>{md(text)}</span></li>')
 
 
 def chip(status, words):
@@ -347,8 +362,7 @@ def phase_flow(ph, new):
 
 def s_tool(p, t, n, total):
     words = p["status_words"]
-    pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
-                  f"</span></li>" for x in t["points"])
+    pts = "".join(bullet(x) for x in t["points"])
     refs = (f'<div class="kv"><div class="k">Decisions</div>'
             f'<div class="v">{e(t["refs"])}</div></div>' if t["refs"] else "")
     side = f"""
@@ -493,8 +507,7 @@ def s_run(p, case, n, total):
     left = code_html(["-- the steps as typed in the DuckDB CLI (on a copy of"
                       " gold);", "-- the session panels show them this way"]
                      + vars_, "mid")
-    pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
-                  f"</span></li>" for x in case["run"]["notes"])
+    pts = "".join(bullet(x) for x in case["run"]["notes"])
     body = (f'<div class="qrun"><div>{terminal_html_lines(run)}{left}</div>'
             f'<aside class="side"><div class="sk">Before you start</div>'
             f'<ul class="pts">{pts}</ul></aside></div>')
@@ -544,9 +557,7 @@ def s_news(p, case, n, total):
     nw = case["news"]
 
     def ul(xs):
-        return "<ul class=\"pts\">" + "".join(
-            f'<li><span class="tk">{TICK}</span><span>{md(x)}</span></li>'
-            for x in xs) + "</ul>"
+        return "<ul class=\"pts\">" + "".join(bullet(x) for x in xs) + "</ul>"
 
     body = (f'<div class="qnews"><div class="card"><div class="sk">Step 6. '
             f'Check the cause outside the feed</div>{ul(nw["points"])}</div>'
@@ -668,6 +679,7 @@ code,.mono{font-family:GSC,monospace;font-size:.92em}
 .pts li{display:flex;gap:8px}
 .pts .tk{color:#2E6B66;flex:none;margin-top:1px}
 .pts .tk .tick{width:13px;height:13px;margin:0}
+.pts .tk .mk{width:15px;height:15px;display:block;margin-top:1px}
 a{color:inherit;text-decoration:none}
 .agenda{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
  flex:1;height:calc(100%% - 26px)}

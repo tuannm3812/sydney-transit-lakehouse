@@ -230,7 +230,7 @@
         "Views over **live Parquet files** listed by PyIceberg",
         "The dashboard runs DuckDB in the browser (wasm)",
         "The analyst's SQL runs locked down, read only",
-        "Output from 12 Dec, before the **D-094** ghost-rule rebuild; counts will change"
+        "x Output from 12 Dec, before the **D-094** ghost-rule rebuild; counts will change"
       ],
       "where": "data/gold/transit.duckdb",
       "refs": "D-035, D-089",

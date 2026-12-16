@@ -110,11 +110,11 @@
     "points": [
       "A severe storm hit Sydney about **4 pm** on 15 Dec: about 15,000 homes lost power",
       "**N Globe** and **News USA Today** report a tree on the tracks between **Gordon and Hornsby**, the stretch with Waitara",
-      "**The Watchers** covers the storm and flooding only; it does not mention trains",
-      "No TfNSW media release or major paper report of the tree was found, so the **alert is the main source**"
+      "x **The Watchers** covers the storm and flooding only; it does not mention trains",
+      "x No TfNSW media release or major paper report of the tree was found, so the **alert is the main source**"
     ],
     "shows": [
-      "The daily brief said **98.8%** of checked trips ran network-wide, true and hiding this night",
+      "x The daily brief said **98.8%** of checked trips ran network-wide, true and hiding this night",
       "Station and platform rows tell **my train was cancelled** apart from **the network was fine**",
       "One night, a case study, not a trend"
     ]
