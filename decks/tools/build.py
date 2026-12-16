@@ -348,13 +348,36 @@ def s_tool(p, t, n, total):
 QDIR = HERE.parent.parent / "docs" / "queries"
 
 
-def code_html(lines, cls=""):
+try:  # SQL colours; plain text if Pygments is missing
+    from pygments.lexers import get_lexer_by_name
+    from pygments.token import Comment, Keyword, Name, Number, Operator
+    from pygments.token import String
+
+    SQL_LEXER = get_lexer_by_name("sql")
+    TOKEN_CLS = [(Comment, "cm"), (Keyword, "kw"), (String, "st"),
+                 (Number, "nu"), (Name.Builtin, "fn"), (Operator, "op")]
+except ImportError:  # pragma: no cover
+    SQL_LEXER = None
+
+
+def sql_line(ln):
+    if ln.startswith("."):  # DuckDB CLI dot command
+        return f'<span class="dc">{e(ln)}</span>'
+    if SQL_LEXER is None:
+        return e(ln)
     out = []
-    for ln in lines:
-        k = ("cm" if ln.lstrip().startswith("--") else
-             "sv" if ln.startswith("set variable") or ln.startswith(".read")
-             else "")
-        out.append(f'<div class="{k}">{e(ln) or "&nbsp;"}</div>')
+    for tok, val in SQL_LEXER.get_tokens(ln):
+        val = val.rstrip("\n")
+        cls = next((c for t, c in TOKEN_CLS if tok in t), "")
+        if not cls and tok in Name and val.lower() in ("getvariable",):
+            cls = "fn"
+        out.append(f'<span class="{cls}">{e(val)}</span>' if cls
+                   else e(val))
+    return "".join(out)
+
+
+def code_html(lines, cls=""):
+    out = [f"<div>{sql_line(ln) or '&nbsp;'}</div>" for ln in lines]
     return f'<div class="code {cls}">' + "".join(out) + "</div>"
 
 
@@ -651,8 +674,13 @@ a{color:inherit;text-decoration:none}
 .code.big{font-size:13px;line-height:1.5;margin-top:10px}
 .code.cols{column-count:2;column-gap:28px;font-size:9.2px;line-height:1.16;
  height:100%%;column-fill:auto}
-.code .cm{color:#7A858F}
-.code .sv{color:#2E6B66;font-weight:700}
+.code .cm{color:#6E7781;font-style:italic}
+.code .kw{color:#CF222E;font-weight:700}
+.code .st{color:#0A3069}
+.code .nu{color:#0550AE}
+.code .fn{color:#8250DF}
+.code .op{color:#0550AE}
+.code .dc{color:#953800;font-weight:700}
 .code.vars{font-size:11px;padding:7px 10px;background:#fff}
 .qgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
  gap:22px;height:calc(100%% - 52px)}
