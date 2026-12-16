@@ -17,14 +17,14 @@ def wrap(d,text,font,width):
         else: out.append(line); line=w
     return out+[line]
 STEPS=[
- ('Ops before launch','engineering','11 to 13 Dec',BLUE,'Disk headroom and the last live-gate checks',
-  [('done','Disk measured; 14 days of silver kept'),('todo','Weekday peak latency'),('todo','Alerts and crons checked')]),
+ ('Ops before launch','engineering','11 to 19 Dec',BLUE,'Disk, peak latency and the live gate',
+  [('done','Disk: 14 days of silver kept'),('done','Peak latency: at most 34.9 s'),('todo','Live gate: earliest pass 18 Dec')]),
  ('Ask the network','psychology','11 to 16 Dec',BLUE,'Claude answers in SQL over the public data',
   [('done','CLI analyst, read-only'),('done','30-question eval written'),('done','Eval: 18, 28, then 30 of 30')]),
- ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and demo tell one story',
-  [('done','Dashboard live since 10 Dec'),('todo','README and final report'),('todo','Demo video, portfolio card')]),
- ('Pick the long-term host','cloud','By end of Jan 2027',GREY,'AWS credits end in early March 2027',
-  [('done','Light worker stays in production'),('todo','AWS or Hetzner, priced in January')]),
+ ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and portfolio card tell one story',
+  [('done','Dashboard, README, R4-01 Final'),('todo','Decks, final edition'),('todo','Portfolio card on the site')]),
+ ('Pick the long-term host','cloud','By mid-Jan 2027',GREY,'Credits run out late Jan to early March 2027',
+  [('done','Bill read: USD 37.58, all credits'),('todo','Paid AWS or Hetzner')]),
 ]
 W,H=2464,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # key, one row on top

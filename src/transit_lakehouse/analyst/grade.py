@@ -107,6 +107,51 @@ def _pair_up(ref: list, got: list, equal, key_ref, key_got) -> bool:
                 free[k] = False
                 break
         else:
+            # The quick pass can fail on a right answer: with many values
+            # within tolerance of each other, an early item may take the
+            # partner a later one needed, or sit beyond the window
+            # (Codex review, 14 Dec). Settle it with a full matching.
+            return _full_match(ref, got, equal)
+    return True
+
+
+MAX_FULL_MATCH = 3000  # rows; larger results keep the quick pass only
+
+
+def _full_match(ref: list, got: list, equal) -> bool:
+    """Whether every ref item can pair with its own got item (Kuhn's
+    augmenting paths over the ``equal`` relation)."""
+    n = len(ref)
+    if n > MAX_FULL_MATCH:
+        return False
+    edges = [[k for k in range(n) if equal(r, got[k])] for r in ref]
+    owner = [-1] * n  # got index -> ref index paired with it
+
+    def augment(i: int, seen: list[bool]) -> bool:
+        # iterative depth-first search, so long chains need no recursion
+        stack = [(i, iter(edges[i]))]
+        path: list[tuple[int, int]] = []
+        while stack:
+            node, it = stack[-1]
+            for k in it:
+                if seen[k]:
+                    continue
+                seen[k] = True
+                path.append((node, k))
+                if owner[k] == -1:
+                    for a, b in path:
+                        owner[b] = a
+                    return True
+                stack.append((owner[k], iter(edges[owner[k]])))
+                break
+            else:
+                stack.pop()
+                if path:
+                    path.pop()
+        return False
+
+    for i in range(n):
+        if not edges[i] or not augment(i, [False] * n):
             return False
     return True
 

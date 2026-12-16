@@ -17,7 +17,8 @@ Follow the master standard at `~/Documents/GitHub/coding-standards/` (package-fi
 7. [docs/12_phase3.md](docs/12_phase3.md): the Phase 3 plan (ghost tracker, bunching radar, map replay, dashboard) and its work items.
 8. [docs/13_spark_benchmark.md](docs/13_spark_benchmark.md): the Redpanda + Spark benchmark (D-041, D-062) and its benchmark-day runbook.
 9. [docs/15_phase4.md](docs/15_phase4.md): the Phase 4 launch checklist and its recommended order.
-10. [docs/10_incidents.md](docs/10_incidents.md): every incident so far, its impact and its fix. Add a row when something breaks.
+10. [docs/16_portfolio_card.md](docs/16_portfolio_card.md): the portfolio card text for launch.
+11. [docs/10_incidents.md](docs/10_incidents.md): every incident so far, its impact and its fix. Add a row when something breaks.
 
 ## Decks
 

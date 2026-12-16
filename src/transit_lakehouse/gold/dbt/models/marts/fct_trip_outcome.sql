@@ -53,11 +53,13 @@
 -- timetabled start: every judged bus trip timetabled for longer left
 -- the feed by then (30 Nov to 11 Dec 2026), so one that leaves
 -- listing_cap_minutes or more after its start may still be running.
+-- Only up to listing_cap_max_minutes, though: one that leaves later
+-- was listed past the cap, so its leaving is judged as usual (D-095).
 -- And some train runs are never tracked at all, such as the four-stop
 -- Bathurst to Lithgow shuttles of the Blue Mountains line: a train trip
 -- that was not in the trip updates is judged only when another trip of
--- its route between the same two end stops was in them that service
--- day. Buses keep the confidence ladder instead (a route with no trip
+-- its route between the same two end stations (platforms folded into
+-- their parent station, D-097) was in them that service day. Buses keep the confidence ladder instead (a route with no trip
 -- seen gives low confidence): many school runs have one trip a day.
 --
 -- A mode's feed does not carry every operator of that mode: the
@@ -347,15 +349,15 @@ route_seen as (
     group by all
 ),
 
--- Trips of the same route between the same two end stops that were in
--- the trip updates (D-094).
+-- Trips of the same route between the same two end stations that were in
+-- the trip updates (D-094, D-097).
 run_seen as (
     select
         service_date,
         mode,
         route_id,
-        first_stop_id,
-        last_stop_id,
+        first_station_id,
+        last_station_id,
         count(*) filter (seen_tu) as seen
     from base
     group by all
@@ -376,9 +378,13 @@ outcome as (
             -- still listed when capture ended past its end: not vanished
             when b.seen_tu and b.left_feed_at is null then 'ran'
             -- the bus feed's listing cap, not a trip cut short (D-094)
+            -- only near the cap: a bus that leaves the feed well after
+            -- it did not meet the cap, so it is judged (D-095)
             when b.mode = 'bus'
                 and b.left_feed_at >= b.sched_start_utc
                     + to_minutes({{ var('listing_cap_minutes') }})
+                and b.left_feed_at < b.sched_start_utc
+                    + to_minutes({{ var('listing_cap_max_minutes') }})
                 then 'not_judged'
             -- a train run TfNSW does not track at all that day (D-094)
             when b.mode = 'train' and not b.seen_tu
@@ -405,8 +411,8 @@ outcome as (
         on un.service_date = b.service_date
         and un.mode = b.mode
         and un.route_id is not distinct from b.route_id
-        and un.first_stop_id is not distinct from b.first_stop_id
-        and un.last_stop_id is not distinct from b.last_stop_id
+        and un.first_station_id is not distinct from b.first_station_id
+        and un.last_station_id is not distinct from b.last_station_id
 )
 
 select

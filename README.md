@@ -37,7 +37,7 @@ The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table a
 | 2. Gold and quality | 7 service days with the quality checks green | Passed 7 Dec: 30 Nov to 6 Dec ([R2-02](docs/reports/phase2-gate-20261207.md)) |
 | 3. Products | 20 sampled ghost trips hold up against the raw snapshots | Passed 9 Dec: 20 of 20, no pipeline miss ([R3-02](docs/reports/phase3-gate-20261209.md)) |
 
-The launch checklist is [docs/15_phase4.md](docs/15_phase4.md), the running checklist [STATUS.md](STATUS.md), and every incident with its fix [docs/10_incidents.md](docs/10_incidents.md).
+The final report, with the results over 30 Nov to 10 Dec and the cost to date, is [R4-01](docs/reports/final-report-20261214.md). The launch checklist is [docs/15_phase4.md](docs/15_phase4.md), the running checklist [STATUS.md](STATUS.md), and every incident with its fix [docs/10_incidents.md](docs/10_incidents.md).
 
 ## Ask the network
 
