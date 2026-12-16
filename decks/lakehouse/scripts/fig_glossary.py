@@ -14,7 +14,7 @@ def wrap(d,text,font,width):
     out.append(line); return out
 G=[('The feeds',[
  ('Trip update','TfNSW\'s live feed of each trip\'s expected times, stop by stop, and whether it is cancelled.'),
- ('Vehicle position','TfNSW\'s live feed of where each vehicle is, polled every 15 seconds.'),
+ ('Vehicle position','TfNSW\'s live feed of where each vehicle is, polled every 15 to 30 seconds.'),
  ('Service alert','TfNSW\'s own notices of disruptions, such as a line ending early.'),
  ('Poll and quota','One request to a feed; TfNSW allows 60,000 a day per key.'),
  ('Capture rate','Share of planned polls that came back with data, from the poll log.')]),
