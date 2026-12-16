@@ -1,0 +1,31 @@
+# 16 Dec 2026, about 21:52 UTC: collector at b38d354, gold DB read-only
+# DuckDB 2.0.1 in the gold image; SQL from docs/queries (PR branch)
+D set variable day = date '2026-12-15';
+D set variable mode = 'train';
+D set variable from_station_id = '213510';
+D set variable to_station_id = '200060';
+D set variable from_s = 22 * 3600;
+D set variable to_s = 25 * 3600 + 30 * 60;
+D .read docs/queries/01_trains_between_stations.sql
+# 01 fills leg_rows with the 40 trains; its output not shown
+D .read docs/queries/02_trains_by_line_and_hour.sql
+┌─────────┬───────┬───────┬───────────┬────────────┐
+│  line   │  due  │  ran  │ cancelled │ never_seen │
+│ varchar │ int64 │ int64 │   int64   │   int64    │
+├─────────┼───────┼───────┼───────────┼────────────┤
+│ T2      │    11 │    11 │         0 │          0 │
+│ T1      │     9 │     0 │         9 │          0 │
+│ T9      │     9 │     0 │         6 │          3 │
+│ T3      │     5 │     5 │         0 │          0 │
+│ BMT     │     3 │     3 │         0 │          0 │
+│ CCN     │     3 │     3 │         0 │          0 │
+└─────────┴───────┴───────┴───────────┴────────────┘
+
+┌───────┬───────┬───────────┬────────────┐
+│ hour  │  ran  │ cancelled │ never_seen │
+│ int32 │ int64 │   int64   │   int64    │
+├───────┼───────┼───────────┼────────────┤
+│    22 │    10 │         6 │          2 │
+│    23 │     8 │         7 │          1 │
+│    24 │     4 │         2 │          0 │
+└───────┴───────┴───────────┴────────────┘

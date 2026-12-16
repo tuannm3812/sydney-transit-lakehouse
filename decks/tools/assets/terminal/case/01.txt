@@ -1,0 +1,61 @@
+# 16 Dec 2026, about 21:52 UTC: collector at b38d354, gold DB read-only
+# DuckDB 2.0.1 in the gold image; SQL from docs/queries (PR branch)
+# left_at dropped to fit 80 columns: NULL on every row from 22:45;
+# the second query counts the trains that have a left_at
+D set variable day = date '2026-12-15';
+D set variable mode = 'train';
+D set variable from_station_id = '213510';
+D set variable to_station_id = '200060';
+D set variable from_s = 22 * 3600;
+D set variable to_s = 25 * 3600 + 30 * 60;
+D .read docs/queries/01_trains_between_stations.sql
+# 01's own select (all 40 rows) not shown; rows from 22:45 below
+D select due, line, towards, platform, result
+‣ from leg_rows
+‣ where sched_s >= 22 * 3600 + 45 * 60
+‣ order by sched_s, line;
+┌─────────┬─────────┬──────────────────────────────┬──────────┬────────────┐
+│   due   │  line   │           towards            │ platform │   result   │
+│ varchar │ varchar │           varchar            │ varchar  │  varchar   │
+├─────────┼─────────┼──────────────────────────────┼──────────┼────────────┤
+│ 22:46   │ T2      │ City Circle Via Granville    │ 7        │ ran        │
+│ 22:49   │ T9      │ Central Via Strathfield      │ 5        │ cancelled  │
+│ 22:52   │ T2      │ City Circle Via Town Hall    │ 7        │ ran        │
+│ 22:56   │ T1      │ Hornsby Via Gordon           │ 4        │ cancelled  │
+│ 23:04   │ BMT     │ Central                      │ 2        │ ran        │
+│ 23:04   │ T9      │ Central Via Strathfield      │ 5        │ cancelled  │
+│ 23:07   │ T3      │ City Circle Via Regents Park │ 7        │ ran        │
+│ 23:11   │ T1      │ Lindfield Via Central        │ 4        │ cancelled  │
+│ 23:12   │ CCN     │ Central Via Strathfield      │ 1        │ ran        │
+│ 23:16   │ T2      │ City Circle Via Granville    │ 7        │ ran        │
+│ 23:19   │ T9      │ Central Via Strathfield      │ 5        │ cancelled  │
+│ 23:22   │ T2      │ City Circle Via Town Hall    │ 7        │ ran        │
+│ 23:26   │ T1      │ Hornsby Via Gordon           │ 4        │ cancelled  │
+│ 23:34   │ T9      │ Central Via Strathfield      │ 5        │ cancelled  │
+│ 23:37   │ T3      │ City Circle Via Regents Park │ 7        │ ran        │
+│ 23:41   │ T1      │ Lindfield Via Central        │ 4        │ cancelled  │
+│ 23:46   │ T2      │ City Circle Via Granville    │ 7        │ ran        │
+│ 23:49   │ T9      │ Central Via Strathfield      │ 5        │ never seen │
+│ 23:52   │ T2      │ City Circle Via Town Hall    │ 7        │ ran        │
+│ 23:56   │ T1      │ Hornsby Via Gordon           │ 4        │ cancelled  │
+│ 00:04   │ T9      │ Central Via Strathfield      │ 5        │ cancelled  │
+│ 00:07   │ T3      │ City Circle Via Regents Park │ 7        │ ran        │
+│ 00:11   │ T1      │ Berowra Via Gordon           │ 4        │ cancelled  │
+│ 00:15   │ CCN     │ Central Via Strathfield      │ 1        │ ran        │
+│ 00:16   │ T2      │ City Circle Via Granville    │ 7        │ ran        │
+│ 00:29   │ BMT     │ Central                      │ 1        │ ran        │
+└─────────┴─────────┴──────────────────────────────┴──────────┴────────────┘
+  26 rows                                                        5 columns
+
+D select result, count(*) as trains, count(left_at) as with_left_at
+‣ from leg_rows
+‣ group by result
+‣ order by trains desc;
+┌────────────┬────────┬──────────────┐
+│   result   │ trains │ with_left_at │
+│  varchar   │ int64  │    int64     │
+├────────────┼────────┼──────────────┤
+│ ran        │     22 │            3 │
+│ cancelled  │     15 │            1 │
+│ never seen │      3 │            0 │
+└────────────┴────────┴──────────────┘
