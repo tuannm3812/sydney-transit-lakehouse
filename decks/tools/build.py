@@ -458,7 +458,7 @@ def q_output(q):
         return q_capture(q)
     if q.get("terminal"):
         return terminal_html(q["terminal"])
-    tabs = q.get("tables") or [q["table"]]
+    tabs = q.get("tables") or [q.get("table") or [[""]]]
     note = (f'<div class="qnote">{e(q["out_note"])}</div>'
             if q.get("out_note") else "")
     if len(tabs) == 1 and len(tabs[0]) > 16:
@@ -483,16 +483,16 @@ def s_run(p, case, n, total):
     run = (["# on the collector: DuckDB from the gold image, data read-only"]
            + ["$ " + case["run"]["code"][0]]
            + [f"  {x}" for x in case["run"]["code"][1:]]
-           + [">>> con = duckdb.connect('/data/gold/transit.duckdb',",
-              "...     read_only=True,",
-              "...     config={'memory_limit': '300MB', 'threads': 1})"])
+           + ["# steps.py: import duckdb, open /data/gold/transit.duckdb",
+              "# with read_only=True, 300 MB and 1 thread, then send each",
+              "# step's set lines and the text of its .sql file to con.sql()"])
     vars_ = []
     for q in case["queries"]:
         vars_ += [v for v in q["vars"] if v.startswith("set")]
         vars_.append(f'.read docs/queries/{q["file"]}')
-    left = code_html(["-- every step in one DuckDB session (the same",
-                      "-- lines work in the DuckDB CLI on a copy)"]
-                     + vars_, "big")
+    left = code_html(["-- the steps as typed in the DuckDB CLI (on a copy of"
+                      " gold);", "-- the session panels show them this way"]
+                     + vars_, "mid")
     pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
                   f"</span></li>" for x in case["run"]["notes"])
     body = (f'<div class="qrun"><div>{terminal_html_lines(run)}{left}</div>'
@@ -734,6 +734,7 @@ a{color:inherit;text-decoration:none}
  white-space:pre;color:var(--ink);overflow:hidden}
 .code.small{font-size:10px;line-height:1.22}
 .code.big{font-size:13px;line-height:1.5;margin-top:10px}
+.code.mid{font-size:12px;line-height:1.38;margin-top:10px}
 .code.cols{column-count:2;column-gap:28px;font-size:9.2px;line-height:1.16;
  height:100%%;column-fill:auto}
 .code .cm{color:#6E7781;font-style:italic}
