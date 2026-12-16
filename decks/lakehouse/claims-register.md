@@ -507,3 +507,13 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Route ghost rates 89, 87, 69, 39 and 14 times the network rate; charter and school runs near 90 times (slide 19) | R4-01 §Ghost trips route table: share / 0.0815% |
 | Morning peak 3.9% at 8 am (slide 19) | R4-01 §Bunching table (3.88% at 8 am) |
 | Public quality page live with every build check; capture and freshness still to add (slides 9, 35) | dashboard/pages/quality.md on main (dbt model and test results; no capture or freshness yet); docs/11_phase2.md item 12 |
+
+## v110, 16 Dec 2026: Strathfield case study (main 01f03d3, PR 118)
+
+| Claim | Source |
+|---|---|
+| Strathfield towards Central, 15 Dec 10 pm to 1:30 am: 40 due, 22 ran (55%), 15 cancelled, 3 never seen (slide 20) | dashboard/pages/stories/strathfield-15-dec.md; docs/queries/WALKTHROUGH.md step 2 (gold at b38d354) |
+| T1 plat 4 0 of 9 (9 cancelled); T9 plat 5 0 of 9 (6 cancelled, 3 never seen); T2 plat 7 11 of 11; T3 plat 7 5 of 5; Blue Mountains plat 1, 2 3 of 3; Central Coast plat 1 3 of 3; 0 of 18 on T1 and T9; 22 of 22 on the rest, none over 1.4 min late (slide 20) | same, "Trains towards Central, by line" and "What happened" |
+| Every train from 10:45 pm by platform; platform 7 about every 15 min; at most about 15 min after moving to platform 7 (slide 20) | same, "Every train from 10:45 pm" and "What a rider waited" |
+| TfNSW alert 5:50 to 11:37 pm, "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." (slide 20) | same, "What happened" (service alerts feed); news reports linked there agree |
+| 98.8% of checked trips ran network-wide, daily brief 15 Dec (slide 20) | same, "How this was found" |
