@@ -3,7 +3,8 @@
   "run": {
     "code": [
       "docker run --rm -i --network none --memory 700m \\",
-      "    -v \"$PWD/data:/data:ro\" --entrypoint python <gold image> -"
+      "    -v \"$PWD/data:/data:ro\" --entrypoint python \\",
+      "    sydney-transit-lakehouse-gold:latest -"
     ],
     "source": "Gold database on the collector after 15 Dec was rebuilt at b38d354, opened read-only; run 16 Dec 2026, Sydney",
     "headline": "Six steps in one read-only DuckDB session",
