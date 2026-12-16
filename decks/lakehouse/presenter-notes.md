@@ -295,8 +295,9 @@ Show one rider-sized case the archive can answer, with its evidence and its limi
 
 Source: dashboard/pages/stories/strathfield-15-dec.md and docs/queries/WALKTHROUGH.md (PR 118, main 01f03d3): gold tables on the collector after 15 Dec was rebuilt at b38d354, read-only, with docs/queries 00 to 04. Window: trains timetabled to leave Strathfield (213510) for Central (200060), 10 pm to 1:30 am Sydney, service day 15 Dec.
 40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). Of the 22 that ran, 15 reported 0 min late, 3 up to 1.4 min, 4 no time at Strathfield. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.
-Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." News reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby): The Watchers, N Globe, News USA Today (links in the dashboard story). The alert is the main source.
+Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara." Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.
 Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.
+16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only.
 
 References:
 - sources.md
@@ -783,7 +784,16 @@ Source list.
 References:
 - sources.md
 
-## 55. Image credits
+## 55. Sources: the 15 December storm
+
+Sources for the Strathfield case study.
+
+16 Dec (v111): split from the Sources slide (the layout holds at most 8 entries). Each news link was opened 16 Dec: N Globe and News USA Today report trains suspended between Gordon and Hornsby after a tree fell; The Watchers reports the storm only.
+
+References:
+- sources.md
+
+## 56. Image credits
 
 
 

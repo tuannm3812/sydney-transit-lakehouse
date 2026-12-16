@@ -19304,7 +19304,6 @@
       "section": "Tracker",
       "topic": "Live findings",
       "accent": "ochre",
-      "source_in_notes": true,
       "title": "A night at Strathfield: two platforms had no trains to Central",
       "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables",
       "question": "What does the network share hide on one night at one station?",
@@ -19346,12 +19345,17 @@
         "script": [
           "Source: dashboard/pages/stories/strathfield-15-dec.md and docs/queries/WALKTHROUGH.md (PR 118, main 01f03d3): gold tables on the collector after 15 Dec was rebuilt at b38d354, read-only, with docs/queries 00 to 04. Window: trains timetabled to leave Strathfield (213510) for Central (200060), 10 pm to 1:30 am Sydney, service day 15 Dec.",
           "40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). Of the 22 that ran, 15 reported 0 min late, 3 up to 1.4 min, 4 no time at Strathfield. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.",
-          "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" News reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby): The Watchers, N Globe, News USA Today (links in the dashboard story). The alert is the main source.",
-          "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py."
+          "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.",
+          "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.",
+          "16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only."
         ],
         "references": [
           "sources.md"
         ]
+      },
+      "source": {
+        "label": "TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
+        "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
       },
       "n": 20,
       "takeaways": [],
@@ -19408,21 +19412,27 @@
           "cy": 39.28
         }
       ],
+      "supporting_text_bounds": {
+        "x": 43.5,
+        "y": 451,
+        "width": 606.5,
+        "bottom": 461.8
+      },
       "figure_marks": [
         {
           "number": 1,
-          "cx": 189.06,
-          "cy": 175.74473975636766
+          "cx": 216.21231999999998,
+          "cy": 168.14
         },
         {
           "number": 2,
-          "cx": 625.74,
-          "cy": 261.3801218161683
+          "cx": 577.70128,
+          "cy": 239.03
         },
         {
           "number": 3,
-          "cx": 631.805,
-          "cy": 306.71650055370986
+          "cx": 582.72196,
+          "cy": 276.56
         }
       ],
       "ops": [
@@ -19858,15 +19868,45 @@
           "id": "im26",
           "path": "assets/project/strathfield.png",
           "alt": "Case study of trains from Strathfield towards Central on Tuesday 15 December 2026, 10 pm to 1:30 am. Four tiles: 55% ran on all lines, 22 of 40; 0% ran on T1 and T9, 0 of 18, with 15 cancelled in the feed and 3 never seen; 100% ran on every other line, 22 of 22, none more than 1.4 minutes late; against 98.8% of checked trips run across the whole network in the daily brief for 15 December. Bars by line: T2 from platform 7, 11 of 11 ran; T1 from platform 4, 0 of 9, all 9 cancelled; T9 from platform 5, 0 of 9, 6 cancelled and 3 never seen; T3 from platform 7, 5 of 5; Blue Mountains from platforms 1 and 2, 3 of 3; Central Coast from platform 1, 3 of 3. Only T1 and T9, cut by the tree at Waitara, failed. A platform board of every train from 10:45 pm to 12:30 am: platform 4 shows six cancelled T1 trains; platform 5 five cancelled T9 trains and one never seen; platform 7 ten T2 and T3 trains that ran, about every 15 minutes; platforms 1 and 2 four intercity trains that ran. TfNSW's service alert, 5:50 to 11:37 pm: Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara. Moving to platform 7 meant a wait of at most about 15 minutes.",
-          "x": 43.5,
-          "y": 132.08748615725358,
-          "width": 606.5,
-          "height": 335.82502768549284
+          "x": 95.71599999999998,
+          "y": 132.0,
+          "width": 502.06800000000004,
+          "height": 278.0
+        },
+        {
+          "op": "add-textbox",
+          "slide": "strathfield",
+          "id": "t27",
+          "text": "Source: TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
+          "x": 36.3,
+          "y": 443.8,
+          "width": 620.9,
+          "height": 39.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t27",
+          "start": 0,
+          "end": 141,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t27",
+          "start": 0,
+          "end": 7,
+          "bold": true,
+          "color": "#1B2430"
         },
         {
           "op": "add-line",
           "slide": "strathfield",
-          "id": "l27",
+          "id": "l28",
           "x": 658,
           "y": 131,
           "width": 0,
@@ -19877,7 +19917,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r28",
+          "id": "r29",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -19888,7 +19928,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r29",
+          "id": "r30",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -19899,7 +19939,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t30",
+          "id": "t31",
           "text": "TAKEAWAY",
           "x": 674.8,
           "y": 135.8,
@@ -19912,14 +19952,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "bold": true
@@ -19927,7 +19967,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t31",
+          "id": "t32",
           "text": "A 98.8% day can hide a night with no\ntrains on two platforms; the lakehouse\nfinds it by station and hour.",
           "x": 674.8,
           "y": 155.8,
@@ -19940,28 +19980,28 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t31",
+          "element": "t32",
           "start": 0,
           "end": 105,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 2,
           "end": 7,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 34,
           "end": 36,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 37,
           "end": 43,
           "bold": true
@@ -19969,10 +20009,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r32",
+          "id": "r33",
           "shape_type": "ELLIPSE",
-          "x": 182.06,
-          "y": 168.74473975636766,
+          "x": 209.21231999999998,
+          "y": 161.14,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -19980,10 +20020,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r33",
+          "id": "r34",
           "shape_type": "ELLIPSE",
-          "x": 183.06,
-          "y": 169.74473975636766,
+          "x": 210.21231999999998,
+          "y": 162.14,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -19991,10 +20031,10 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t34",
+          "id": "t35",
           "text": "1",
-          "x": 175.86,
-          "y": 162.54473975636768,
+          "x": 203.01232,
+          "y": 154.94,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -20007,7 +20047,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r35",
+          "id": "r36",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 238.64,
@@ -20018,7 +20058,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t36",
+          "id": "t37",
           "text": "1",
           "x": 660.8,
           "y": 231.44,
@@ -20034,7 +20074,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t37",
+          "id": "t38",
           "text": "The average hides the night",
           "x": 680.8,
           "y": 229.8,
@@ -20047,14 +20087,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 27,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 27,
           "bold": true
@@ -20062,7 +20102,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t38",
+          "id": "t39",
           "text": "The network ran 98.8% of checked trips that day;\nhere only 55% of trains to Central ran.",
           "x": 680.8,
           "y": 250.0,
@@ -20075,21 +20115,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t38",
+          "element": "t39",
           "start": 0,
           "end": 88,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 16,
           "end": 21,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 59,
           "end": 62,
           "bold": true
@@ -20097,10 +20137,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r39",
+          "id": "r40",
           "shape_type": "ELLIPSE",
-          "x": 618.74,
-          "y": 254.3801218161683,
+          "x": 570.70128,
+          "y": 232.03,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -20108,10 +20148,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r40",
+          "id": "r41",
           "shape_type": "ELLIPSE",
-          "x": 619.74,
-          "y": 255.3801218161683,
+          "x": 571.70128,
+          "y": 233.03,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -20119,10 +20159,10 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t41",
+          "id": "t42",
           "text": "2",
-          "x": 612.54,
-          "y": 248.1801218161683,
+          "x": 564.50128,
+          "y": 225.83,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -20135,7 +20175,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r42",
+          "id": "r43",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 297.84,
@@ -20146,7 +20186,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t43",
+          "id": "t44",
           "text": "2",
           "x": 660.8,
           "y": 290.64,
@@ -20162,7 +20202,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t44",
+          "id": "t45",
           "text": "The feed said why",
           "x": 680.8,
           "y": 289.0,
@@ -20175,14 +20215,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 17,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 17,
           "bold": true
@@ -20190,7 +20230,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t45",
+          "id": "t46",
           "text": "TfNSW's own alert named the cause: a tree at\nWaitara ended T1 and T9 trains at Strathfield.",
           "x": 680.8,
           "y": 309.2,
@@ -20203,21 +20243,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t45",
+          "element": "t46",
           "start": 0,
           "end": 91,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 37,
           "end": 44,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 45,
           "end": 52,
           "bold": true
@@ -20225,10 +20265,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r46",
+          "id": "r47",
           "shape_type": "ELLIPSE",
-          "x": 624.805,
-          "y": 299.71650055370986,
+          "x": 575.72196,
+          "y": 269.56,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -20236,10 +20276,10 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r47",
+          "id": "r48",
           "shape_type": "ELLIPSE",
-          "x": 625.805,
-          "y": 300.71650055370986,
+          "x": 576.72196,
+          "y": 270.56,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -20247,10 +20287,10 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t48",
+          "id": "t49",
           "text": "3",
-          "x": 618.6049999999999,
-          "y": 293.5165005537099,
+          "x": 569.5219599999999,
+          "y": 263.36,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -20263,7 +20303,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r49",
+          "id": "r50",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 357.03999999999996,
@@ -20274,7 +20314,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t50",
+          "id": "t51",
           "text": "3",
           "x": 660.8,
           "y": 349.84,
@@ -20290,7 +20330,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t51",
+          "id": "t52",
           "text": "One night, not a trend",
           "x": 680.8,
           "y": 348.2,
@@ -20303,14 +20343,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 22,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 22,
           "bold": true
@@ -20318,7 +20358,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t52",
+          "id": "t53",
           "text": "A storm made this night; the same queries work for\nany station and night the lakehouse has built.",
           "x": 680.8,
           "y": 368.4,
@@ -20331,14 +20371,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 97,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 51,
           "end": 72,
           "bold": true
@@ -38746,6 +38786,386 @@
       ]
     },
     {
+      "id": "references-storm",
+      "layout": "references",
+      "title": "Sources: the 15 December storm",
+      "subtitle": "The Strathfield case study (slide 20): TfNSW\u2019s own alert is the main source; news reports back it",
+      "accent": "slate",
+      "items": [
+        {
+          "label": "Strathfield case study, with TfNSW\u2019s service alert of 15 Dec 2026 (\u201cNow ending at Strathfield due to a tree \u2026 at Waitara\u201d)",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/dashboard/pages/stories/strathfield-15-dec.md"
+        },
+        {
+          "label": "Query walkthrough: the SQL and output behind slide 20",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
+        },
+        {
+          "label": "N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)",
+          "url": "https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15"
+        },
+        {
+          "label": "News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026",
+          "url": "https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/"
+        },
+        {
+          "label": "The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
+          "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/"
+        }
+      ],
+      "question": "What backs the Strathfield case study?",
+      "notes": {
+        "purpose": "Sources for the Strathfield case study.",
+        "script": [
+          "16 Dec (v111): split from the Sources slide (the layout holds at most 8 entries). Each news link was opened 16 Dec: N Globe and News USA Today report trains suspended between Gordon and Hornsby after a tree fell; The Watchers reports the storm only."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "section": "Appendix",
+      "topic": "Sources",
+      "header_style": "appendix",
+      "n": 55,
+      "takeaways": [],
+      "marker_pairs": [],
+      "ops": [
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t1",
+          "text": "APPENDIX",
+          "x": 36.3,
+          "y": 22.3,
+          "width": 66.23333333333333,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t1",
+          "start": 0,
+          "end": 8,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t1",
+          "start": 0,
+          "end": 8,
+          "bold": true
+        },
+        {
+          "op": "add-line",
+          "slide": "references-storm",
+          "id": "l2",
+          "x": 101.33333333333334,
+          "y": 31,
+          "width": 0.0,
+          "height": 11,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t3",
+          "text": "Sources",
+          "x": 102.13333333333334,
+          "y": 22.3,
+          "width": 780.0666666666666,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t3",
+          "start": 0,
+          "end": 7,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "references-storm",
+          "id": "r4",
+          "shape_type": "RECTANGLE",
+          "x": 43.5,
+          "y": 43,
+          "width": 28,
+          "height": 2,
+          "background_color": "#526174"
+        },
+        {
+          "op": "add-image",
+          "id": "im5",
+          "path": "assets/brand/uts-logo.svg",
+          "alt": "University of Technology Sydney",
+          "x": 887,
+          "y": 20,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "op": "add-line",
+          "slide": "references-storm",
+          "id": "l6",
+          "x": 879,
+          "y": 22,
+          "width": 0,
+          "height": 28,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-image",
+          "id": "im7",
+          "path": "assets/project/tfnsw/tfnsw-logo.png",
+          "alt": "NSW Government and Transport for NSW logo",
+          "x": 776,
+          "y": 24.0,
+          "width": 99,
+          "height": 24
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t8",
+          "text": "Sources: the 15 December storm",
+          "x": 36.3,
+          "y": 51.8,
+          "width": 889.9,
+          "height": 48.4,
+          "font_size": 24,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t8",
+          "start": 0,
+          "end": 30,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t8",
+          "start": 0,
+          "end": 30,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t9",
+          "text": "The Strathfield case study (slide 20): TfNSW\u2019s own alert is the main source; news reports back it",
+          "x": 36.3,
+          "y": 92.8,
+          "width": 889.9,
+          "height": 42.4,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t9",
+          "start": 0,
+          "end": 97,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-line",
+          "slide": "references-storm",
+          "id": "l10",
+          "x": 0,
+          "y": 492,
+          "width": 960,
+          "height": 0,
+          "color": "#1B2430",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-shape",
+          "slide": "references-storm",
+          "id": "r11",
+          "shape_type": "RECTANGLE",
+          "x": 0,
+          "y": 489,
+          "width": 43.5,
+          "height": 3,
+          "background_color": "#526174"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t12",
+          "text": "Sydney Transport Live Lakehouse",
+          "x": 36.3,
+          "y": 493.8,
+          "width": 834.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t12",
+          "start": 0,
+          "end": 31,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t12",
+          "start": 0,
+          "end": 31,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t13",
+          "text": "55",
+          "x": 881.8,
+          "y": 493.8,
+          "width": 44.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "right"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t13",
+          "start": 0,
+          "end": 2,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t14",
+          "text": "Strathfield case study, with TfNSW\u2019s service alert of 15 Dec 2026 (\u201cNow ending at Strathfield due to a tree \u2026 at Waitara\u201d)",
+          "x": 36.3,
+          "y": 143.8,
+          "width": 889.9,
+          "height": 339.4,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/dashboard/pages/stories/strathfield-15-dec.md"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t14",
+          "start": 0,
+          "end": 122,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t15",
+          "text": "Query walkthrough: the SQL and output behind slide 20",
+          "x": 36.3,
+          "y": 176.0,
+          "width": 889.9,
+          "height": 307.2,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t15",
+          "start": 0,
+          "end": 53,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t16",
+          "text": "N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)",
+          "x": 36.3,
+          "y": 208.2,
+          "width": 889.9,
+          "height": 275.0,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t16",
+          "start": 0,
+          "end": 108,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t17",
+          "text": "News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026",
+          "x": 36.3,
+          "y": 240.39999999999998,
+          "width": 889.9,
+          "height": 242.80000000000004,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t17",
+          "start": 0,
+          "end": 99,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "references-storm",
+          "id": "t18",
+          "text": "The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
+          "x": 36.3,
+          "y": 272.59999999999997,
+          "width": 889.9,
+          "height": 210.60000000000005,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "href": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t18",
+          "start": 0,
+          "end": 108,
+          "line_spacing": 135
+        }
+      ]
+    },
+    {
       "id": "credits",
       "layout": "references",
       "title": "Image credits",
@@ -38789,7 +39209,7 @@
           "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg"
         }
       ],
-      "n": 55,
+      "n": 56,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -38998,7 +39418,7 @@
           "op": "add-textbox",
           "slide": "credits",
           "id": "t13",
-          "text": "55",
+          "text": "56",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,

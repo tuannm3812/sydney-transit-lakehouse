@@ -710,6 +710,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 20
 - 
+- Source: TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).
 - TAKEAWAY
 - A 98.8% day can hide a night with no / trains on two platforms; the lakehouse / finds it by station and hour.
 - 1
@@ -1548,7 +1549,29 @@ Exact face text:
 - Moreira-Matias et al., Operational Planning and Control using Streaming Data
 - Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture
 
-## 55. Image credits
+## 55. Sources: the 15 December storm
+
+Layout: references
+
+Reader question: What backs the Strathfield case study?
+
+Message: Sources for the Strathfield case study.
+
+Exact face text:
+
+- APPENDIX
+- Sources
+- Sources: the 15 December storm
+- The Strathfield case study (slide 20): TfNSW’s own alert is the main source; news reports back it
+- Sydney Transport Live Lakehouse
+- 55
+- Strathfield case study, with TfNSW’s service alert of 15 Dec 2026 (“Now ending at Strathfield due to a tree … at Waitara”)
+- Query walkthrough: the SQL and output behind slide 20
+- N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)
+- News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026
+- The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)
+
+## 56. Image credits
 
 Layout: references
 
@@ -1563,7 +1586,7 @@ Exact face text:
 - Image credits
 - Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo © State of New South Wales (Transport for NSW).
 - Sydney Transport Live Lakehouse
-- 55
+- 56
 - Cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped
 - Bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped
 - Waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped
