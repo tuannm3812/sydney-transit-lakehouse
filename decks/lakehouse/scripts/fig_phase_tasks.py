@@ -15,7 +15,7 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       'Replay of bronze rebuilds silver identically'),
     ('Phase 2','Reliability marts','Weeks 4 to 5','hub',True,[
       ('Models',['+dbt on DuckDB','+Stop arrivals, headways','+Trip outcomes','+Route reliability mart']),
-      ('Quality',['+Match rate above 95%','+Plausibility, delay sanity','+dq_results table','Public quality page'])],
+      ('Quality',['+Match rate above 95%','+Plausibility, delay sanity','+dq_results table','+Public quality page'])],
       'DQ page green for 7 straight days'),
     ('Phase 3','Headline product','Week 6','directions_bus',True,[
       ('Product',['+Ghost-trip tracker','+Hand-check sheet','+Bunching hot spots','Live bunching radar','+Map replay']),

@@ -86,6 +86,6 @@ def band(y,ic,c,title,text,taps,live=False,bx=300):
     for tx in taps:
         for yy in range(B+6,y,16): d.line([(tx,yy),(tx,min(yy+8,y))],fill=c,width=3)
 band(642,'schedule',PLUM,'Orchestration (planned)','Dagster or GitHub Actions cron: dbt builds, Iceberg compaction, benchmark runs.',[740,1065,1400],bx=620)
-band(774,'query_stats',TEAL,'Quality and monitoring (live in part)','Daily SLA check and live push alerts today; dbt tests built, a public quality page later.',[430],True)
+band(774,'query_stats',TEAL,'Quality and monitoring (live)','Daily SLA check and live push alerts; every build\'s dbt tests on a public quality page.',[430],True)
 band(906,'history',TEAL,'Replay and recovery (live in part)','Raw protobuf kept, about 4.9 GB a day gzipped; a parser fix rebuilds silver and gold.',[],True)
 im.save(A+'project/architecture-wide.png')
