@@ -82,6 +82,24 @@ stop_station as (
     group by stop_id
 ),
 
+-- The few platforms whose station differs between the versions read
+-- (29 Partlins Lane on 15 Dec): their station is taken per version, so
+-- a timetable change day still matches the per-trip lookup exactly.
+moved_stop as (
+    select version, stop_id, parent_station as station_id
+    from {{ source('silver', 'timetable_stop') }}
+    where parent_station <> ''
+        and version in (select version from day)
+        and stop_id in (
+            select stop_id
+            from {{ source('silver', 'timetable_stop') }}
+            where parent_station <> ''
+                and version in (select version from day)
+            group by stop_id
+            having count(distinct parent_station) > 1
+        )
+),
+
 -- Each pattern's two ends as stations, looked up once per pattern.
 pattern_end as (
     select
@@ -135,8 +153,8 @@ select
     p.first_stop_id,
     p.last_stop_id,
     -- the same ends as stations, so a platform change still matches (D-097)
-    pe.first_station_id,
-    pe.last_station_id,
+    coalesce(mf.station_id, pe.first_station_id) as first_station_id,
+    coalesce(ml.station_id, pe.last_station_id) as last_station_id,
     t.stop_count,
     {{ gtfs_to_utc('d.day_origin_utc', 't.first_departure_s') }} as sched_start_utc,
     {{ gtfs_to_utc('d.day_origin_utc', 'p.last_arrival_s') }} as sched_end_utc,
@@ -155,6 +173,10 @@ left join pattern p on p.pattern_id = t.pattern_id
 left join {{ source('silver', 'timetable_stop') }} s
     on s.version = d.version and s.stop_id = p.first_stop_id
 left join pattern_end pe on pe.pattern_id = t.pattern_id
+left join moved_stop mf
+    on mf.version = d.version and mf.stop_id = p.first_stop_id
+left join moved_stop ml
+    on ml.version = d.version and ml.stop_id = p.last_stop_id
 cross join box
 ),
 
