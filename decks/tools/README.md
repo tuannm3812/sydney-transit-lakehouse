@@ -3,7 +3,7 @@
 A screenshot of every tool the project runs on, one slide each, with one line on what we use it for (Mike, 12 Dec 2026). It is separate from the presentation and progress decks and never changes them.
 
 - Built PDF: [output/tools-deck.pdf](output/tools-deck.pdf), 16:9, one slide per page. The HTML build is not committed.
-- Slides: cover, contents, an overall architecture flow, then five chapters (Collect, Lakehouse, Products, Engineering, Agents). Each chapter opens with its flow chart (Collect: Phase 0; Lakehouse: Phases 1 and 2; Products: Phases 3 and 4; Engineering: how code ships; Agents: who writes and who reviews), then one screenshot slide per tool. An appendix lists screenshots still to capture.
+- Slides: cover, contents, an overall architecture flow, then five chapters (Collect, Lakehouse, Products, Engineering, Agents). Each chapter opens with its flow chart (Collect: Phase 0; Lakehouse: Phases 1 and 2; Products: Phases 3 and 4; Engineering: how code ships; Agents: who writes and who reviews), then one screenshot slide per tool. A sixth chapter, Case study, walks through the Strathfield to Central queries of 15 Dec 2026 (docs/queries): a flow, how to run, one slide per query with its full SQL read from docs/queries, the values to set, the output and what you should get, then the news check; its text is in case-strathfield.json. An appendix lists screenshots still to capture.
 
 ## Design
 

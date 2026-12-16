@@ -5,8 +5,8 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-13",
-    "version": "v2",
+    "as_of": "2026-12-16",
+    "version": "v3",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "cover_shots": [
       "github-repo.jpg",
@@ -40,6 +40,11 @@
       "id": "Agents",
       "ink": "plum",
       "note": "Who writes and who reviews"
+    },
+    {
+      "id": "Case study",
+      "ink": "bronze",
+      "note": "Strathfield to Central, night of 15 Dec 2026"
     }
   ],
   "status_words": {
@@ -1071,6 +1076,77 @@
         "label": "Rule",
         "state": "cur",
         "text": "Agents never approve their own work; server access is read-only unless Mike types the approval"
+      }
+    },
+    {
+      "id": "case",
+      "chapter": "Case study",
+      "crumb": "Walkthrough",
+      "headline": "A long wait at Strathfield, traced in five queries",
+      "sub": "A rider waited after 11 pm on Tuesday 15 Dec for a train to Central. Each step is one file in docs/queries",
+      "steps": [
+        {
+          "kind": "silver",
+          "label": "Find the stations",
+          "text": "00: station ids from part of a name, in the timetable",
+          "tools": [
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "gold",
+          "label": "Every train",
+          "text": "01: each train due 10 pm to 1:30 am, what happened and when it left",
+          "tools": [
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "gold",
+          "label": "By line and hour",
+          "text": "02: 01 summed, to see which lines failed",
+          "tools": [
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "gold",
+          "label": "Waits",
+          "text": "03: timetabled gaps between trains that ran",
+          "tools": [
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "silver",
+          "label": "The feed's reason",
+          "text": "04: TfNSW service alerts that named the station",
+          "tools": [
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "src",
+          "label": "Side check: news",
+          "text": "Outside reports of the cause, opened again on 16 Dec",
+          "tools": [],
+          "branch": true
+        }
+      ],
+      "around": [
+        "ec2",
+        "github",
+        "claude"
+      ],
+      "band": {
+        "label": "You should get",
+        "state": "done",
+        "text": "40 trains due, 22 ran, 15 cancelled, 3 never seen"
       }
     }
   ]

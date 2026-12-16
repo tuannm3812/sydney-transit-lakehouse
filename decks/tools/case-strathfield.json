@@ -1,0 +1,448 @@
+{
+  "chapter": "Case study",
+  "run": {
+    "code": [
+      "duckdb -readonly data/gold/transit.duckdb"
+    ],
+    "source": "Gold database on the collector after 15 Dec was rebuilt at b38d354, opened read-only; run 16 Dec 2026, Sydney",
+    "headline": "Six steps in one read-only DuckDB session",
+    "sub": "How to run the case-study queries in docs/queries, as on 16 Dec 2026",
+    "notes": [
+      "Open the gold database **read-only** on the collector; the public extract has no stop-level rows",
+      "Run 00 to 04 in **one session**: 01 fills the temp table leg_rows that 02 and 03 read",
+      "Times after midnight belong to the **service day before**, so from_s and to_s are seconds of the service day",
+      "Not beside the nightly build, about **23:30 to 00:30 UTC**: the server has 2 GB of memory",
+      "tests/test_case_study_queries.py runs every file on a test build"
+    ]
+  },
+  "queries": [
+    {
+      "file": "00_find_station.sql",
+      "step": 1,
+      "name": "Find the stations",
+      "headline": "Strathfield is station 213510, Central is 200060",
+      "vars": [
+        "set variable station_name = 'Strathfield';"
+      ],
+      "table": [
+        [
+          "station_id",
+          "stop_name"
+        ],
+        [
+          "213510",
+          "Strathfield Station"
+        ]
+      ],
+      "expect": "1 row: 213510, Strathfield Station. With 'Central' you get 200060, Central Station",
+      "read": "Station ids are parent stations; platforms hang off them",
+      "short": "Find stations"
+    },
+    {
+      "file": "01_trains_between_stations.sql",
+      "step": 2,
+      "name": "Every train, Strathfield to Central",
+      "headline": "One query lists every train due from Strathfield to Central",
+      "vars": [
+        "set variable day = date '2026-12-15';",
+        "set variable mode = 'train';",
+        "set variable from_station_id = '213510';",
+        "set variable to_station_id = '200060';",
+        "set variable from_s = 22 * 3600;",
+        "set variable to_s = 25 * 3600 + 30 * 60;"
+      ],
+      "sql_only": true,
+      "table": [
+        [
+          "due",
+          "line",
+          "towards",
+          "platform",
+          "result",
+          "left_at"
+        ],
+        [
+          "22:46",
+          "T2",
+          "City Circle via Granville",
+          "7",
+          "ran",
+          "22:45"
+        ],
+        [
+          "22:49",
+          "T9",
+          "Central",
+          "5",
+          "cancelled",
+          ""
+        ],
+        [
+          "22:52",
+          "T2",
+          "City Circle via Town Hall",
+          "7",
+          "ran",
+          "22:51"
+        ],
+        [
+          "22:56",
+          "T1",
+          "Hornsby via Gordon",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:04",
+          "Blue Mountains",
+          "Central",
+          "2",
+          "ran",
+          ""
+        ],
+        [
+          "23:04",
+          "T9",
+          "Central",
+          "5",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:07",
+          "T3",
+          "City Circle via Regents Park",
+          "7",
+          "ran",
+          "23:06"
+        ],
+        [
+          "23:11",
+          "T1",
+          "Lindfield via Central",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:12",
+          "Central Coast",
+          "Central",
+          "1",
+          "ran",
+          ""
+        ],
+        [
+          "23:16",
+          "T2",
+          "City Circle via Granville",
+          "7",
+          "ran",
+          "23:15"
+        ],
+        [
+          "23:19",
+          "T9",
+          "Central",
+          "5",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:22",
+          "T2",
+          "City Circle via Town Hall",
+          "7",
+          "ran",
+          "23:21"
+        ],
+        [
+          "23:26",
+          "T1",
+          "Hornsby via Gordon",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:34",
+          "T9",
+          "Central",
+          "5",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:37",
+          "T3",
+          "City Circle via Regents Park",
+          "7",
+          "ran",
+          "23:36"
+        ],
+        [
+          "23:41",
+          "T1",
+          "Lindfield via Central",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "23:46",
+          "T2",
+          "City Circle via Granville",
+          "7",
+          "ran",
+          "23:45"
+        ],
+        [
+          "23:49",
+          "T9",
+          "Central",
+          "5",
+          "never seen",
+          ""
+        ],
+        [
+          "23:52",
+          "T2",
+          "City Circle via Town Hall",
+          "7",
+          "ran",
+          "23:51"
+        ],
+        [
+          "23:56",
+          "T1",
+          "Hornsby via Gordon",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "00:04",
+          "T9",
+          "Central",
+          "5",
+          "cancelled",
+          ""
+        ],
+        [
+          "00:07",
+          "T3",
+          "City Circle via Regents Park",
+          "7",
+          "ran",
+          "00:06"
+        ],
+        [
+          "00:11",
+          "T1",
+          "Berowra via Gordon",
+          "4",
+          "cancelled",
+          ""
+        ],
+        [
+          "00:15",
+          "Central Coast",
+          "Central",
+          "1",
+          "ran",
+          ""
+        ],
+        [
+          "00:16",
+          "T2",
+          "City Circle via Granville",
+          "7",
+          "ran",
+          "00:15"
+        ],
+        [
+          "00:29",
+          "Blue Mountains",
+          "Central",
+          "1",
+          "ran",
+          ""
+        ]
+      ],
+      "out_headline": "40 trains were due from 10 pm to 1:30 am; 22 ran",
+      "out_note": "The 26 rows from 10:45 pm, as the query prints them",
+      "expect": "40 rows: 22 ran, 15 cancelled, 3 never seen",
+      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. left_at is empty where the feed gave no measured time",
+      "short": "Every train"
+    },
+    {
+      "file": "02_trains_by_line_and_hour.sql",
+      "step": 3,
+      "name": "Totals by line and hour",
+      "headline": "Every T1 and T9 train failed; every other line ran",
+      "vars": [
+        "-- run 01 first in the same session"
+      ],
+      "tables": [
+        [
+          [
+            "line",
+            "due",
+            "ran",
+            "cancelled",
+            "never_seen"
+          ],
+          [
+            "T2",
+            "11",
+            "11",
+            "0",
+            "0"
+          ],
+          [
+            "T1",
+            "9",
+            "0",
+            "9",
+            "0"
+          ],
+          [
+            "T9",
+            "9",
+            "0",
+            "6",
+            "3"
+          ],
+          [
+            "T3",
+            "5",
+            "5",
+            "0",
+            "0"
+          ],
+          [
+            "Blue Mountains",
+            "3",
+            "3",
+            "0",
+            "0"
+          ],
+          [
+            "Central Coast",
+            "3",
+            "3",
+            "0",
+            "0"
+          ]
+        ],
+        [
+          [
+            "hour",
+            "ran",
+            "cancelled",
+            "never_seen"
+          ],
+          [
+            "22",
+            "10",
+            "6",
+            "2"
+          ],
+          [
+            "23",
+            "8",
+            "7",
+            "1"
+          ],
+          [
+            "24 and 25 (midnight to 1:30 am, combined here)",
+            "4",
+            "2",
+            "0"
+          ]
+        ]
+      ],
+      "expect": "T1: 9 due, 9 cancelled. T9: 9 due, 6 cancelled, 3 never seen. All other lines ran",
+      "read": "Hours past 24 are after midnight on the same service day; the walkthrough combines 24 and 25",
+      "short": "Line and hour"
+    },
+    {
+      "file": "03_gaps_between_trains.sql",
+      "step": 4,
+      "name": "Waits between trains",
+      "headline": "On platform 7 the longest wait was 15 minutes",
+      "vars": [
+        "-- run 01 first in the same session"
+      ],
+      "table": [
+        [
+          "after_train_due",
+          "next_train_due",
+          "gap_min"
+        ],
+        [
+          "23:22",
+          "23:37",
+          "15"
+        ],
+        [
+          "23:52",
+          "00:07",
+          "14"
+        ],
+        [
+          "00:16",
+          "00:29",
+          "13"
+        ]
+      ],
+      "out_note": "Second result: the longest timetabled gaps across all platforms",
+      "expect": "Longest gap 15 min, 23:22 to 23:37; platform 7 gaps 6 to 15 min",
+      "read": "Gaps are timetabled: too few trains had a measured time, so reported_gap_min stays empty",
+      "short": "Waits"
+    },
+    {
+      "file": "04_alerts_at_the_time.sql",
+      "step": 5,
+      "name": "The feed's own reason",
+      "headline": "TfNSW's own alert names the cause: a tree at Waitara",
+      "vars": [
+        "set variable station_name = 'Strathfield';",
+        "set variable window_start = timestamptz '2026-12-15 22:00:00+11';",
+        "set variable window_end = timestamptz '2026-12-16 01:30:00+11';"
+      ],
+      "table": [
+        [
+          "first_seen",
+          "last_seen",
+          "effect",
+          "header"
+        ],
+        [
+          "15 Dec 17:50",
+          "15 Dec 23:37",
+          "NO_SERVICE",
+          "Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara"
+        ]
+      ],
+      "expect": "1 alert: NO_SERVICE, first seen 15 Dec 17:50, last seen 23:37",
+      "read": "On the collector the alert view pointed at replaced files, so this read the alert Parquet files directly, as the query's comment explains",
+      "short": "Alerts"
+    }
+  ],
+  "news": {
+    "headline": "Outside reports back the alert, from smaller outlets",
+    "points": [
+      "A severe storm hit Sydney about **4 pm** on 15 Dec: about 15,000 homes lost power",
+      "**N Globe** and **News USA Today** report a tree on the tracks between **Gordon and Hornsby**, the stretch with Waitara",
+      "**The Watchers** covers the storm and flooding only; it does not mention trains",
+      "No TfNSW media release or major paper report of the tree was found, so the **alert is the main source**"
+    ],
+    "shows": [
+      "The daily brief said **98.8%** of checked trips ran network-wide, true and hiding this night",
+      "Station and platform rows tell **my train was cancelled** apart from **the network was fine**",
+      "One night, a case study, not a trend"
+    ]
+  }
+}

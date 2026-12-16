@@ -345,6 +345,133 @@ def s_tool(p, t, n, total):
                  t["use"], body, n, total, crumb=t["name"])
 
 
+QDIR = HERE.parent.parent / "docs" / "queries"
+
+
+def code_html(lines, cls=""):
+    out = []
+    for ln in lines:
+        k = ("cm" if ln.lstrip().startswith("--") else
+             "sv" if ln.startswith("set variable") or ln.startswith(".read")
+             else "")
+        out.append(f'<div class="{k}">{e(ln) or "&nbsp;"}</div>')
+    return f'<div class="code {cls}">' + "".join(out) + "</div>"
+
+
+def table_html(rows, cls=""):
+    head = "".join(f"<th>{e(c)}</th>" for c in rows[0])
+    body = "".join(
+        "<tr>" + "".join(
+            f'<td class="{"r-" + c.replace(" ", "") if c in ("ran", "cancelled", "never seen") else ""}">{e(c)}</td>'
+            for c in r) + "</tr>" for r in rows[1:])
+    return (f'<table class="qt {cls}"><thead><tr>{head}</tr></thead>'
+            f"<tbody>{body}</tbody></table>")
+
+
+def q_output(q):
+    if q.get("terminal"):
+        return terminal_html(q["terminal"])
+    tabs = q.get("tables") or [q["table"]]
+    note = (f'<div class="qnote">{e(q["out_note"])}</div>'
+            if q.get("out_note") else "")
+    if len(tabs) == 1 and len(tabs[0]) > 16:
+        rows = tabs[0]
+        half = (len(rows) - 1 + 1) // 2
+        a, b = rows[:1] + rows[1:half + 1], rows[:1] + rows[half + 1:]
+        return (f'<div class="qout">{note}<div class="qsplit">'
+                f'{table_html(a, "dense")}{table_html(b, "dense")}'
+                f'</div></div>')
+    return (f'<div class="qout">{note}' + "".join(
+        table_html(t) for t in tabs) + "</div>")
+
+
+def q_expect(case, q):
+    return (f'<div class="band qexp"><span class="chip" style="background:'
+            f'#fff;color:{C["done"]}">{TICK}You should get</span><span>'
+            f'{e(q["expect"])}</span><span class="lg">Output recorded in '
+            f'docs/queries/WALKTHROUGH.md</span></div>')
+
+
+def s_run(p, case, n, total):
+    run = (["# open the gold database read-only, on the collector"]
+           + ["$ " + c for c in case["run"]["code"]])
+    vars_ = []
+    for q in case["queries"]:
+        vars_ += [v for v in q["vars"] if v.startswith("set")]
+        vars_.append(f'.read docs/queries/{q["file"]}')
+    left = code_html(["-- every step in one DuckDB session"] + vars_, "big")
+    pts = "".join(f'<li><span class="tk">{TICK}</span><span>{md(x)}'
+                  f"</span></li>" for x in case["run"]["notes"])
+    body = (f'<div class="qrun"><div>{terminal_html_lines(run)}{left}</div>'
+            f'<aside class="side"><div class="sk">Before you start</div>'
+            f'<ul class="pts">{pts}</ul></aside></div>')
+    return slide(p["meta"], p["chapters"], case["chapter"],
+                 case["run"]["headline"], case["run"]["sub"], body, n,
+                 total, crumb="How to run")
+
+
+def terminal_html_lines(lines):
+    out = []
+    for ln in lines:
+        if ln.startswith("$ "):
+            out.append(f'<div class="pr"><span class="ps">$</span> '
+                       f'{e(ln[2:])}</div>')
+        else:
+            out.append(f"<div>{e(ln)}</div>")
+    return (f'<div class="term qterm"><div class="tbar"><i></i><i></i><i>'
+            f'</i><span>bash</span></div><div class="tbody">'
+            + "".join(out) + "</div></div>")
+
+
+def s_query(p, case, q, n, total, part="both"):
+    sql = (QDIR / q["file"]).read_text().rstrip("\n").split("\n")
+    crumb = f'Step {q["step"]} · {q["file"]}'
+    vars_ = code_html(q["vars"] + [f'.read docs/queries/{q["file"]}'],
+                      "vars")
+    if part == "sql":
+        body = f'<div class="qsql">{code_html(sql, "cols")}</div>'
+
+        return slide(p["meta"], p["chapters"], case["chapter"],
+                     q["headline"], f'Step {q["step"]}: {q["name"]}. The '
+                     f'full query, {len(sql)} lines; the values to set are '
+                     f'on the next slide', body, n, total,
+                     crumb=crumb)
+    if part == "out":
+        body = (f'<div class="qwide"><div class="sk">Set first</div>'
+                f'<div class="qv2">{vars_}</div><div class="sk">Output</div>'
+                f'{q_output(q)}</div>{q_expect(case, q)}')
+        return slide(p["meta"], p["chapters"], case["chapter"],
+                     q["out_headline"], f'Step {q["step"]}: {q["name"]}. '
+                     f'{q["read"]}', body, n, total,
+                     crumb=crumb + " output")
+    small = " small" if len(sql) > 26 else ""
+    body = (f'<div class="qgrid"><div class="qleft"><div class="sk">'
+            f'Query</div>{code_html(sql, small)}</div><div class="qright">'
+            f'<div class="sk">Set first</div>{vars_}<div class="sk">'
+            f'Output</div>{q_output(q)}<div class="qread">{md(q["read"])}'
+            f'</div></div></div>{q_expect(case, q)}')
+    return slide(p["meta"], p["chapters"], case["chapter"], q["headline"],
+                 f'Step {q["step"]}: {q["name"]}', body, n, total,
+                 crumb=crumb)
+
+
+def s_news(p, case, n, total):
+    nw = case["news"]
+
+    def ul(xs):
+        return "<ul class=\"pts\">" + "".join(
+            f'<li><span class="tk">{TICK}</span><span>{md(x)}</span></li>'
+            for x in xs) + "</ul>"
+
+    body = (f'<div class="qnews"><div class="card"><div class="sk">Step 6. '
+            f'Check the cause outside the feed</div>{ul(nw["points"])}</div>'
+            f'<div class="card"><div class="sk">What it shows</div>'
+            f'{ul(nw["shows"])}</div></div>')
+    return slide(p["meta"], p["chapters"], case["chapter"], nw["headline"],
+                 "Step 6: the news check, links in docs/queries/"
+                 "WALKTHROUGH.md", body, n, total, crumb="Step 6 · news")
+
+
 def s_todo(p, n, total):
     rows = "".join(
         f'<tr><td>{e(t["name"])}</td><td>{chip(t["status"], p["status_words"])}'
@@ -516,6 +643,50 @@ a{color:inherit;text-decoration:none}
 .fr .fc b{margin-left:4px}
 .fgate{margin-top:14px}
 .fgate .lg{font-size:12.5px}
+/* case study */
+.code{background:#F6F7F8;border:1px solid var(--hair);border-radius:6px;
+ padding:10px 12px;font-family:GSC,monospace;font-size:11.5px;line-height:1.38;
+ white-space:pre;color:var(--ink);overflow:hidden}
+.code.small{font-size:10px;line-height:1.22}
+.code.big{font-size:13px;line-height:1.5;margin-top:10px}
+.code.cols{column-count:2;column-gap:28px;font-size:9.2px;line-height:1.16;
+ height:100%%;column-fill:auto}
+.code .cm{color:#7A858F}
+.code .sv{color:#2E6B66;font-weight:700}
+.code.vars{font-size:11px;padding:7px 10px;background:#fff}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+ gap:22px;height:calc(100%% - 52px)}
+.qleft,.qright{min-height:0;display:flex;flex-direction:column;gap:6px}
+.qleft .code{flex:1}
+.sk{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+ color:var(--body)}
+.qright .sk{margin-top:4px}
+.qt{border-collapse:collapse;font-size:12.5px;width:100%%}
+.qt th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);
+ padding:4px 8px;font-family:GSC,monospace;font-size:11.5px}
+.qt td{padding:3px 8px;border-bottom:1px solid var(--hair)}
+.qt.dense{font-size:11.5px}
+.qt.dense td{padding:1.5px 8px}
+.qt + .qt{margin-top:12px}
+.qt td.r-cancelled{color:#B23A2E;font-weight:700}
+.qt td.r-neverseen{color:#896521;font-weight:700}
+.qt td.r-ran{color:#2E6B66}
+.qnote{font-size:12.5px;color:var(--body);margin-bottom:4px}
+.qread{font-size:13px;color:var(--body);line-height:1.45;margin-top:6px}
+.qexp{display:flex;align-items:center;gap:12px;margin-top:10px}
+.qexp .code.vars{flex:1;column-count:2;padding:4px 10px;line-height:1.35}
+.qsql{height:100%%}
+.qv2 .code.vars{column-count:2;margin:4px 0 8px}
+.qwide{height:calc(100%% - 52px);overflow:hidden}
+.qsplit{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.qsplit .qt + .qt{margin-top:0}
+.qrun{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;
+ height:100%%}
+.qterm{flex:none}
+.qterm .tbody{font-size:15px;line-height:1.6}
+.qnews{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.qnews .card{background:var(--card);padding:18px 22px}
+.qnews .pts{font-size:16px}
 /* contents */
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .cc{border-top:4px solid;background:var(--card);padding:var(--pad)}
@@ -595,12 +766,36 @@ def build(p):
                 entries[ch["id"]].append((t["name"], n))
                 slide_of[t["id"]] = n
                 n += 1
+    case = p.get("case")
+    if case:
+        cplan = [("run", None)]
+        for q in case["queries"]:
+            if q.get("sql_only"):
+                cplan += [("sql", q), ("out", q)]
+            else:
+                cplan.append(("both", q))
+        cplan.append(("news", None))
+        for kind, q in cplan:
+            plan.append(("case", (kind, q), None, n))
+            label = {"run": "How to run", "news": "6 · News check"}.get(
+                kind) or (f'{q["step"]} · {q["short"]}'
+                          + (" output" if kind == "out" else ""))
+            entries[case["chapter"]].append((label, n))
+            n += 1
     total = n
     slides = [s_cover(p), s_contents(p, 2, total, entries),
               s_flow(p, extra["overview"], 3, total, slide_of)]
     for kind, obj, new, k in plan:
         if kind == "flow":
             slides.append(s_flow(p, obj, k, total, slide_of, new))
+        elif kind == "case":
+            ck, q = obj
+            if ck == "run":
+                slides.append(s_run(p, case, k, total))
+            elif ck == "news":
+                slides.append(s_news(p, case, k, total))
+            else:
+                slides.append(s_query(p, case, q, k, total, ck))
         else:
             slides.append(s_tool(p, obj, k, total))
     slides.append(s_todo(p, total, total))
@@ -628,6 +823,9 @@ def main():
     ap.add_argument("--pdf", action="store_true")
     a = ap.parse_args()
     p = json.loads((HERE / "tools.json").read_text())
+    case = HERE / "case-strathfield.json"
+    if case.exists():
+        p["case"] = json.loads(case.read_text())
     OUT.mkdir(exist_ok=True)
     out = OUT / "tools-deck.html"
     out.write_text(build(p))
