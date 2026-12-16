@@ -19,7 +19,7 @@ G=[('The feeds',[
  ('Poll','One request to a feed; 60,000 a day per key'),
  ('Capture rate','Share of planned polls that worked, from the poll log')]),
  ('Judging a trip',[
- ('Service day','The timetable\'s day; after midnight counts as the day before'),
+ ('Service day','Timetable day: after midnight counts as the day before'),
  ('Checked trip (judged)','Due while the feeds were watching'),
  ('Not judged','Capture missed it, its feed froze, or no realtime'),
  ('Showed up, cancelled, no trace','Ran, cancelled, never seen: one per checked trip'),
