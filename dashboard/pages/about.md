@@ -55,7 +55,7 @@ from transit.quality
 
 ## Case study
 
-- [The night of 15 December at Strathfield](/stories/strathfield-15-dec): a storm tree near Waitara, every T1 and T9 train towards Central cancelled, while T2 and T3 kept to time. Train by train, with the SQL behind it.
+- [The night of 15 December at Strathfield](/stories/strathfield-15-dec): a storm tree near Waitara, every T1 and T9 train towards Central cancelled, while T2 and T3 kept running. Train by train, with the SQL behind it.
 
 ## What the numbers cannot tell you
 

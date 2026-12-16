@@ -1,7 +1,9 @@
 -- Every train timetabled to call at one station and then another on a
 -- service day, inside a window of its departure from the first: what
 -- happened to it (gold.fct_trip_outcome) and when it left
--- (gold.fct_stop_arrival). Times are Sydney time. A trip after
+-- (gold.fct_stop_arrival). Times are Sydney time. left_at is empty
+-- where the feed gave no measured time. Sydney Trains never reports a
+-- train early, so a delay of 0 means on time or early (D-059). A trip after
 -- midnight still belongs to the service day before (GTFS times past
 -- 24:00), so the window is given in seconds of the service day.
 --

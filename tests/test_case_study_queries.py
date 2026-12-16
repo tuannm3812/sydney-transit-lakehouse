@@ -40,12 +40,14 @@ def test_every_query_runs(data_dir) -> None:  # noqa: F811
         for v in VARIABLES:
             con.execute(v)
         for f in files:
-            for statement in f.read_text().split(";"):
-                body = "\n".join(
-                    line
-                    for line in statement.splitlines()
-                    if not line.lstrip().startswith("--")
-                ).strip()
+            # drop comment lines first: they may hold a semicolon
+            sql = "\n".join(
+                line
+                for line in f.read_text().splitlines()
+                if not line.lstrip().startswith("--")
+            )
+            for statement in sql.split(";"):
+                body = statement.strip()
                 if body:
                     con.execute(body).fetchall()
         # the fixture's buses run S1 to S5: 01 finds them, and how each

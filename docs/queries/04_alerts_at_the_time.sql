@@ -6,6 +6,14 @@
 -- set variable station_name = 'Strathfield';
 -- set variable window_start = timestamptz '2026-12-15 22:00:00+11';
 -- set variable window_end = timestamptz '2026-12-16 01:30:00+11';
+--
+-- silver.alert follows the last build's window, and the hourly
+-- compaction replaces its files, so on the collector the view can
+-- point at files that are gone. Refreshing it (gold views) writes to
+-- the gold database, so for a read-only look read the table's files
+-- directly instead: replace silver.alert below with
+--   read_parquet('data/lakehouse/warehouse/silver/alert/data/**/*.parquet',
+--       hive_partitioning = true)
 select
     alert_id,
     strftime(timezone('Australia/Sydney', min(fetched_at)), '%d %b %H:%M')
