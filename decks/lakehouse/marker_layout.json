@@ -1,5 +1,5 @@
 {
-  "source_html_sha256": "f3f6cb2601329723c1a4bb0c5b7fea3d26f25333dbeb93b87018e31108b0bac7",
+  "source_html_sha256": "427e4220de453e8e61ee4162ddf0ad531d94735d5929fc128302595ebbc5fd7e",
   "adjustments": {
     "street": [
       {
@@ -241,12 +241,12 @@
       {
         "x": 668,
         "number": 2,
-        "dy": 2.6399999999999864
+        "dy": 1.6399999999999864
       },
       {
         "x": 668,
         "number": 3,
-        "dy": 2.6399999999999864
+        "dy": 1.6399999999999864
       }
     ],
     "example-ghost": [

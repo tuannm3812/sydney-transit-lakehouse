@@ -651,7 +651,7 @@ Exact face text:
 - The disk is no longer the deadline
 - Raw files now go to S3 every hour (D-026), ahead / of the 1 Dec disk limit.
 
-## 19. Eleven clean days: 400 ghost trips in 490,857, bunching peaks at 4 to 6 pm
+## 19. Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
 
 Layout: figure_evidence
 
@@ -668,7 +668,7 @@ Exact face text:
 - 5
 - TRACKER
 - Live findings
-- Eleven clean days: 400 ghost trips in 490,857, bunching peaks at 4 to 6 pm
+- Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
 - Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)
 - Sydney Transport Live Lakehouse
 - 19
@@ -678,11 +678,11 @@ Exact face text:
 - 1
 - 1
 - Not seen is not proof
-- Charter and school runs can run untracked, so the / dashboard says "not seen in the feed", not "did not / run".
+- Charter and school runs reach 7%, near 90 times / the network rate, but can run untracked.
 - 2
 - 2
 - Bunching is an afternoon problem
-- Weekday bus bunching climbs to 4.9% of gaps at 4 / and 5 pm, against 2.8% at 7 am.
+- Weekday bus bunching peaks at 4.9% of gaps at 4 / and 5 pm, above the 3.9% morning peak.
 - 3
 - 3
 - The hand-check cut a quarter

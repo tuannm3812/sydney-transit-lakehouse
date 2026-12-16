@@ -276,7 +276,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 19. Eleven clean days: 400 ghost trips in 490,857, bunching peaks at 4 to 6 pm
+## 19. Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched
 
 Show what the headline products found over 11 clean days, with their limits.
 
@@ -284,6 +284,7 @@ Source: R4-01 Final, docs/reports/final-report-20261214.md (PR 113, 4d0f0e9), se
 Limits: 11 days in late spring and early summer with no holidays; about 18% of scheduled trips not judged (no realtime coverage); never seen is not proof that a trip did not run; light rail has no bunching figures (O-04).
 Earlier editions of this slide showed the first two real days, 22 and 23 Nov (R3-01, interim): Monday 166 of 37,248 judged trips missing (0.45%), 161 at Busways North West, 2,274 bus bunches. Superseded by R4-01.
 16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.
+16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded.
 
 References:
 - sources.md
