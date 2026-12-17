@@ -166,7 +166,7 @@ Exact face text:
 - CONTEXT
 - Terms
 - Six terms to read the rest of this deck
-- Plain words first, the repo's own term underneath; every term is in the glossary at the back
+- One route, one morning: what can happen to a timetabled trip, plain words first and the repo's term underneath
 - Sydney Transport Live Lakehouse
 - 5
 
