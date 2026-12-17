@@ -65,6 +65,7 @@ Give readers the six words the results slides use before they meet them.
 
 17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py.
 17 Dec: redrawn as one picture, 'One route, one morning' (Mike chose it over six tiles with a drawing each). Marks match slide 21: filled teal dot ran, purple cross cancelled, empty dot never seen.
+17 Dec card check (Mike): judged = capture covered the whole run and the operator was in the feed (D-038, D-048, R4-01 3.1); vanished is outcome partial (fct_ghost_trip.ghost_kind); bunching card says overtakes count and gives the R4-01 window.
 
 References:
 - sources.md
