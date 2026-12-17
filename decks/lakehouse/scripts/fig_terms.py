@@ -47,7 +47,7 @@ y=ROWS[2]; route(y); bus(STOPS[2]-37,y-17,dashed=True); mark('nev',RX1+46,y); la
 d.text((STOPS[2]+52,y-48),'in no update or position',font=f(24),fill=BODY)
 y=ROWS[3]; route(y)
 for k,a in enumerate((1.0,0.6,0.28)): bus(STOPS[1]+k*90-37,y-17,c=V[0],a=a)
-label(LX,y-30,'Vanished','left early')
+label(LX,y-30,'Vanished','partial')
 d.text((STOPS[4]-30,y-48),'left the feed with stops to go',font=f(24),fill=BODY)
 
 # left bracket: rows 1-4 are checked trips
@@ -64,9 +64,9 @@ def card(y,h,col,name,term,lines,num):
     d.text((PX+28,y+14),name,font=f(31,True),fill=INK); d.text((PX+28,y+54),term.upper(),font=f(19,True),fill=BODY)
     for j,l in enumerate(lines): d.text((PX+28,y+84+j*32),l,font=f(24),fill=BODY)
     d.text((PX+28,y+h-46),num,font=f(26,True),fill=col)
-card(0,200,V[2],'Trip we could check','judged trip',['Due while the feeds were','watching; one outcome each'],'About 82% of timetabled trips')
-card(226,200,V[0],'Ghost trip','missing or vanished',['No trace, or vanished;','a candidate, not proof'],'400 of 490,857, 0.08%')
-card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the','timetabled gap'],'2.9% of bus gaps')
+card(0,200,V[2],'Trip we could check','judged trip',['Capture covered its whole run','and its operator was in the feed'],'About 82% of timetabled trips')
+card(226,200,V[0],'Ghost trip','missing or vanished',['No trace or vanished;','a candidate, not proof'],'0.08%: 400 of 490,857 checked')
+card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the','timetabled gap; overtakes count'],'2.9% of bus gaps, 30 Nov to 10 Dec')
 # brace: rows 3-4 are ghosts
 gx=RX1+86; d.line([(gx,ROWS[2]-26),(gx+20,ROWS[2]-26),(gx+20,ROWS[3]+26),(gx,ROWS[3]+26)],fill=V[0],width=4)
 d.line([(gx+20,(ROWS[2]+ROWS[3])/2),(PX-6,326)],fill=V[0],width=3)
