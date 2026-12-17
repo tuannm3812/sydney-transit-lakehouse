@@ -1,0 +1,122 @@
+{
+  "chapter": "Case study",
+  "run": {
+    "code": [
+      "docker run --rm -i --network none --memory 700m \\",
+      "    -v \"$PWD/data:/data:ro\" --entrypoint python \\",
+      "    sydney-transit-lakehouse-gold:latest - < steps.py"
+    ],
+    "source": "Gold database on the collector after 15 Dec was rebuilt at b38d354, opened read-only; run 16 Dec 2026, Sydney",
+    "headline": "Six steps in one read-only DuckDB session",
+    "sub": "How to run the case-study queries in docs/queries, as on 16 Dec 2026",
+    "notes": [
+      "The collector has **no DuckDB command-line tool**, so the queries ran in a throwaway container of the gold image: data mounted **read-only**, no network, 700 MB cap",
+      "Inside it, DuckDB opens the gold database with **read_only=True**, 300 MB and 1 thread, as the nightly build does",
+      "Run 00 to 04 in **one session**: 01 fills the temp table leg_rows that 02 and 03 read",
+      "Times after midnight belong to the **service day before**, so from_s and to_s are seconds of the service day",
+      "Not beside the nightly build, about **23:30 to 00:30 UTC**: the server has 2 GB of memory"
+    ],
+    "src": "Real output: collector at b38d354, read-only, 16 Dec"
+  },
+  "queries": [
+    {
+      "file": "00_find_station.sql",
+      "step": 1,
+      "name": "Find the stations",
+      "headline": "Strathfield is station 213510, Central is 200060",
+      "vars": [
+        "set variable station_name = 'Strathfield';"
+      ],
+      "expect": "213510 Strathfield Station among 11 matches; 'Central Station' gives 200060",
+      "read": "Part of a name matches bus stops too; the station is the row ending in Station. 'Central Station' gives one row",
+      "short": "Find stations",
+      "capture": "case/00.txt"
+    },
+    {
+      "file": "01_trains_between_stations.sql",
+      "step": 2,
+      "name": "Every train, Strathfield to Central",
+      "headline": "One query lists every train due from Strathfield to Central",
+      "vars": [
+        "set variable day = date '2026-12-15';",
+        "set variable mode = 'train';",
+        "set variable from_station_id = '213510';",
+        "set variable to_station_id = '200060';",
+        "set variable from_s = 22 * 3600;",
+        "set variable to_s = 25 * 3600 + 30 * 60;"
+      ],
+      "sql_only": true,
+      "out_headline": "40 trains were due from 10 pm to 1:30 am; 22 ran",
+      "out_note": "The 26 rows from 10:45 pm, as the query prints them",
+      "expect": "40 rows: 22 ran, 15 cancelled, 3 never seen",
+      "read": "result comes from gold.fct_trip_outcome: cancelled is what the feed said, never seen means the trip never appeared. BMT is Blue Mountains, CCN Central Coast. Only 4 of the 40 trains had a measured left_at, so the slide shows the result column",
+      "short": "Every train",
+      "capture": "case/01.txt",
+      "split": [
+        11,
+        49
+      ]
+    },
+    {
+      "file": "02_trains_by_line_and_hour.sql",
+      "step": 3,
+      "name": "Totals by line and hour",
+      "headline": "Every T1 and T9 train failed; every other line ran",
+      "vars": [
+        "-- run 01 first in the same session"
+      ],
+      "expect": "T1: 9 due, 9 cancelled. T9: 9 due, 6 cancelled, 3 never seen. All other lines ran",
+      "read": "Hour 24 is midnight to 1 am on the same service day",
+      "short": "Line and hour",
+      "capture": "case/02.txt"
+    },
+    {
+      "file": "03_gaps_between_trains.sql",
+      "step": 4,
+      "name": "Waits between trains",
+      "headline": "The gaps query: timetabled waits between trains that ran",
+      "vars": [
+        "-- run 01 first in the same session"
+      ],
+      "out_note": "Second result: the longest timetabled gaps across all platforms",
+      "expect": "Longest gap 15 min, 23:22 to 23:37; platform 7 gaps 6 to 15 min",
+      "read": "Gaps are timetabled: too few trains had a measured time, so reported_gap_min stays empty",
+      "short": "Waits",
+      "capture": "case/03.txt",
+      "sql_only": true,
+      "split": [
+        38
+      ],
+      "out_headline": "On platform 7 the longest wait was 15 minutes"
+    },
+    {
+      "file": "04_alerts_at_the_time.sql",
+      "step": 5,
+      "name": "The feed's own reason",
+      "headline": "TfNSW's own alert names the cause: a tree at Waitara",
+      "vars": [
+        "set variable station_name = 'Strathfield';",
+        "set variable window_start = timestamptz '2026-12-15 22:00:00+11';",
+        "set variable window_end = timestamptz '2026-12-16 01:30:00+11';"
+      ],
+      "expect": "1 alert: NO_SERVICE, first seen 15 Dec 17:50, last seen 23:37",
+      "read": "The alert view pointed at files the hourly compaction had replaced, so this read the alert Parquet files directly, as the query's comment explains",
+      "short": "Alerts",
+      "capture": "case/04.txt"
+    }
+  ],
+  "news": {
+    "headline": "Outside reports back the alert, from smaller outlets",
+    "points": [
+      "A severe storm hit Sydney about **4 pm** on 15 Dec: about 15,000 homes lost power",
+      "**N Globe** and **News USA Today** report a tree on the tracks between **Gordon and Hornsby**, the stretch with Waitara",
+      "x **The Watchers** covers the storm and flooding only; it does not mention trains",
+      "x No TfNSW media release or major paper report of the tree was found, so the **alert is the main source**"
+    ],
+    "shows": [
+      "x The daily brief said **98.8%** of checked trips ran network-wide, true and hiding this night",
+      "Station and platform rows tell **my train was cancelled** apart from **the network was fine**",
+      "One night, a case study, not a trend"
+    ]
+  }
+}

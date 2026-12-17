@@ -1,0 +1,31 @@
+# 16 Dec 2026, about 21:52 UTC: collector at b38d354, gold DB read-only
+# DuckDB 2.0.1 in the gold image; SQL from docs/queries (PR branch)
+# 'Central Station' instead of 'Central', which matches 344 stops
+D set variable station_name = 'Strathfield';
+D .read docs/queries/00_find_station.sql
+┌────────────┬──────────────────────────────────────────────────┐
+│ station_id │                    stop_name                     │
+│  varchar   │                     varchar                      │
+├────────────┼──────────────────────────────────────────────────┤
+│ G213581    │ Homebush Rd Opp Strathfield Park                 │
+│ G213641    │ Liverpool Rd Opp Strathfield South Public School │
+│ G2346102   │ Namoi River Rd At Strathfield Rd                 │
+│ 213710     │ North Strathfield Station                        │
+│ G2135167   │ Strathfield Girls High School, Albert Rd         │
+│ G213537    │ Strathfield Girls High School, Oxford Rd         │
+│ G214046    │ Strathfield Library, Rochester St                │
+│ G213831    │ Strathfield North Public School, Concord Rd      │
+│ G2135223   │ Strathfield South High School, Hedges Av         │
+│ G2135194   │ Strathfield South Public School, Hume Hwy        │
+│ 213510     │ Strathfield Station                              │
+└────────────┴──────────────────────────────────────────────────┘
+  11 rows                                             2 columns
+
+D set variable station_name = 'Central Station';
+D .read docs/queries/00_find_station.sql
+┌────────────┬─────────────────┐
+│ station_id │    stop_name    │
+│  varchar   │     varchar     │
+├────────────┼─────────────────┤
+│ 200060     │ Central Station │
+└────────────┴─────────────────┘

@@ -1,0 +1,18 @@
+# 16 Dec 2026, about 21:52 UTC: collector at b38d354, gold DB read-only
+# DuckDB 2.0.1 in the gold image; SQL from docs/queries (PR branch)
+# silver.alert view stale (IOException), so read_parquet, as the
+# query's comment says; alert_id and description dropped to fit
+D set variable station_name = 'Strathfield';
+D set variable window_start = timestamptz '2026-12-15 22:00:00+11';
+D set variable window_end = timestamptz '2026-12-16 01:30:00+11';
+D .read docs/queries/04_alerts_at_the_time.sql
+┌──────────────┬──────────────┬────────────┬───────────────┐
+│  first_seen  │  last_seen   │   effect   │    header     │
+│   varchar    │   varchar    │  varchar   │    varchar    │
+├──────────────┼──────────────┼────────────┼───────────────┤
+│ 15 Dec 17:50 │ 15 Dec 23:37 │ NO_SERVICE │ Now ending at │
+└──────────────┴──────────────┴────────────┴───────────────┘
+
+# description, wrapped:
+# Strathfield due to a tree blocking the track and damaging the overhead
+# wiring at Waitara. Please allow plenty of extra travel time.
