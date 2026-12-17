@@ -20,10 +20,10 @@ G=[('The feeds',[
  ('Capture rate','Share of planned polls that worked, from the poll log')]),
  ('Judging a trip',[
  ('Service day','Timetable day: after midnight counts as the day before'),
- ('Checked trip (judged)','Due while the feeds were watching'),
+ ('Checked trip (judged)','Capture covered its whole run; operator in feed'),
  ('Not judged','Capture missed it, its feed froze, or no realtime'),
- ('Showed up, cancelled, no trace','Ran, cancelled, never seen: one per checked trip'),
- ('Ghost trip','Missing (never showed up) or vanished (left early)'),
+ ('Showed up, cancelled, no trace, vanished','Ran, cancelled, never seen, partial'),
+ ('Ghost trip','Missing (never seen) or vanished (partial)'),
  ('Measured time','A real arrival time; trains sent as 0 min late are not')]),
  ('Gaps and build',[
  ('Gap between buses (headway)','Time between two vehicles at one stop'),
