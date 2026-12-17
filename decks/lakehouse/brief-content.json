@@ -2672,12 +2672,12 @@
       "accent": "slate",
       "header_style": "appendix",
       "title": "Glossary: every term the deck uses",
-      "subtitle": "Plain words first; the repo's own names in brackets, as in docs/14_data_dictionary.md",
+      "subtitle": "Plain words first, the repo's own name beside it in small caps, as in docs/14_data_dictionary.md",
       "caption": "",
       "question": "What does each term mean?",
       "image": {
         "path": "assets/project/glossary.png",
-        "alt": "Glossary in three groups. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked, from the poll log. Judging a trip: service day, the timetable day, after midnight counts as the day before; checked trip (judged), due while the feeds were watching; not judged, capture missed it, its feed froze, or no realtime; showed up, cancelled, no trace, ran, cancelled, never seen, one per checked trip; ghost trip, missing (never showed up) or vanished (left early); measured time, a real arrival time, trains sent as 0 min late are not. Gaps and build: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw, cleaned, answers, bronze, silver and gold layers; phase gate, a pass mark set before a phase, the next waits for it."
+        "alt": "Glossary of 18 terms in three groups, each with a small mark matching slide 5. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; timetable (static GTFS), the planned trips, stops and times; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked. Judging a trip: service day, after midnight counts as the day before; trip we could check (judged), capture covered its whole run and its operator was in the feed; not judged, capture missed it, its feed froze, or no realtime; trip outcome (ran, cancelled, never seen, partial), showed up, cancelled, no trace, or vanished; ghost trip (missing or vanished), never seen or left early, a candidate, not proof; measured time (time_known), a real arrival time, trains sent as 0 min late are not. Gaps and layers: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw (bronze), feed files as received, kept on S3; cleaned (silver), one row per change to a trip or stop; answers (gold), trip outcomes, ghosts and gaps, rebuilt nightly; phase gate, a pass mark set before a phase, the next waits for it."
       },
       "source_in_notes": true,
       "notes": {
