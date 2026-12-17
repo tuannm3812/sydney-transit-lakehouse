@@ -13,7 +13,7 @@ G=[('Progress and plans','analytics','#896521',[('progress','Phase 0 checklist: 
    ('Target design','layers','#825578',[('arch-full','Full lakehouse architecture'),('medallion','Medallion architecture: how data changes form'),('layer-bronze','Bronze layer in detail'),('layer-silver','Silver layer in detail'),('layer-gold','Gold layer in detail'),('scd2','SCD Type 2: keeping every version')]),
    ('Cost and deploy','cloud','#32658A',[('cost','Monthly cost and credit runway'),('platforms-cost','Paid platforms: estimated cost'),('platforms-fit','Paid platforms: strengths and fit'),('free-offers','Free credits and trials per tool'),('deploy','Safe rollout runbook'),('deploy-adds','What the deploy added')]),
    ('Decisions and lessons','account_tree','#2E6B66',[('decisions','Decisions so far'),('borrowed','Practices from earlier projects')]),
-   ('Sources','menu_book','#5A6370',[('references','References'),('references-storm','Sources: the 15 December storm'),('credits','Image credits')])]
+   ('Sources','menu_book','#5A6370',[('glossary','Glossary'),('references','Sources'),('references-storm','Sources: the 15 December storm'),('credits','Image credits')])]
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 COLS=3; gap=60; cw=(W-gap*(COLS-1))/COLS; HEAD=78; ROW=60; SEP=34
 cols=[[] for _ in range(COLS)]; hts=[0]*COLS
