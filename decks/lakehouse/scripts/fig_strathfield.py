@@ -29,7 +29,7 @@ def tile(i,title,big,sub,col):
     d.text((x+24,TOP+152),sub,font=f(24),fill=BODY)
 tile(0,'Ran, all lines','55%','22 of 40 due to Central',RAN)
 tile(1,'Ran, T1 and T9','0%','0 of 18: 15 cancelled, 3 unseen',CAN)
-tile(2,'Ran, every other line','100%','22 of 22, none over 1.4 min late',RAN)
+tile(2,'Ran, every other line','100%','22 of 22; only 3 with a measured time',RAN)
 tile(3,'Ran, whole network','98.8%','the daily brief for 15 Dec',BODY)
 # panel A: by line
 y0=TOP+TH+G; PW=(W-G)*0.40; PH=H-4-y0
@@ -73,5 +73,5 @@ d.rectangle([x0+20,qy,x0+28,qy+114],fill=CAN)
 d.text((x0+44,qy+12),'TfNSW service alert, 5:50 to 11:37 pm',font=f(22,True),fill=CAN)
 d.text((x0+44,qy+44),'"Now ending at Strathfield due to a tree blocking the track',font=ImageFont.truetype(FI,23),fill=INK)
 d.text((x0+44,qy+74),'and damaging the overhead wiring at Waitara."',font=ImageFont.truetype(FI,23),fill=INK)
-d.text((x0+20,y0+PH-60),'Moving to platform 7 meant a wait of at most about 15 minutes.',font=f(24,True),fill=INK)
+d.text((x0+20,y0+PH-60),'On platform 7, trains were timetabled at most 15 minutes apart.',font=f(24,True),fill=INK)
 im.save(A+'project/strathfield.png'); print(W,H,qy,y0+PH)
