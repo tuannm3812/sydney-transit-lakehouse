@@ -54,19 +54,18 @@ d.text((STOPS[1]+3*90-20,y-48),'left the feed with stops to go',font=f(24),fill=
 bx=122; y0=ROWS[0]-28; y1=ROWS[3]+28; my=(y0+y1)/2
 d.line([(bx,y0),(bx,y1)],fill=V[2],width=5)
 for yy in (y0,y1): d.line([(bx,yy),(bx+16,yy)],fill=V[2],width=5)
-d.rounded_rectangle([0,my-64,106,my+64],radius=12,fill=V[2])
-for j,(l,s) in enumerate((('82%',32),('checked',19))): tw=d.textlength(l,font=f(s,True)); d.text((53-tw/2,my-46+j*52),l,font=f(s,True),fill='white')
+d.text((0,my-16),'checked',font=f(24,True),fill=V[2])
 
 # right cards
 PX=1800
 def card(y,h,col,name,term,lines,num):
     d.rounded_rectangle([PX,y,W-3,y+h],radius=14,outline=HAIR,width=3); d.rectangle([PX,y+12,PX+8,y+h-12],fill=col)
     d.text((PX+28,y+14),name,font=f(31,True),fill=INK); d.text((PX+28,y+54),term.upper(),font=f(19,True),fill=BODY)
-    for j,l in enumerate(lines): d.text((PX+28,y+84+j*32),l,font=f(24),fill=BODY)
+    for j,l in enumerate(lines): d.ellipse([PX+30,y+96+j*34,PX+40,y+106+j*34],fill=col); d.text((PX+52,y+84+j*34),l,font=f(24),fill=INK)
     d.text((PX+28,y+h-46),num,font=f(26,True),fill=col)
-card(0,200,V[2],'Trip we could check','judged trip',['Capture covered its whole run','and its operator was in the feed'],'Each gets one outcome at left')
-card(226,200,V[0],'Ghost trip','missing (never seen) or vanished (partial)',['No trace or vanished;','a candidate, not proof'],'0.08%: 400 of 490,857 checked')
-card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the','timetabled gap; overtakes count'],'2.9% of bus gaps, 30 Nov to 10 Dec')
+card(0,200,V[2],'Trip we could check','judged trip',['Capture covered its whole run','Its operator was in the feed'],'In 11 days: 82% of timetabled trips')
+card(226,200,V[0],'Ghost trip','missing (never seen) or vanished (partial)',['No trace, or vanished','A candidate, not proof'],'In 11 days: 0.08%, 400 of 490,857')
+card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the timetabled gap','A bus overtaking counts too'],'In 11 days: 2.9% of bus gaps')
 # brace: rows 3-4 are ghosts
 gx=RX1+86; d.line([(gx,ROWS[2]-26),(gx+20,ROWS[2]-26),(gx+20,ROWS[3]+26),(gx,ROWS[3]+26)],fill=V[0],width=4)
 d.line([(gx+20,(ROWS[2]+ROWS[3])/2),(PX-6,326)],fill=V[0],width=3)
