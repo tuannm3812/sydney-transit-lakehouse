@@ -40,7 +40,7 @@ d.text((RX0-10,0),'FIRST STOP',font=f(20,True),fill=BODY); t='LAST STOP'; d.text
 
 ROWS=[70,180,290,400]
 y=ROWS[0]; route(y); bus(RX1-92,y-17); mark('ran',RX1+46,y); label(LX,y-30,'Showed up','ran')
-d.text((STOPS[1],y-48),'reached its last stops',font=f(24),fill=BODY)
+s_='reached its last stops'; d.text((RX1-92-d.textlength(s_,font=f(24))-24,y-48),s_,font=f(24),fill=BODY)
 y=ROWS[1]; route(y); mark('can',STOPS[0],y); label(LX,y-30,'Cancelled','cancelled')
 d.text((STOPS[0]+36,y-48),'the feed said so',font=f(24),fill=BODY)
 y=ROWS[2]; route(y); bus(STOPS[2]-37,y-17,dashed=True); mark('nev',RX1+46,y); label(LX,y-30,'No trace','never seen')
@@ -48,7 +48,7 @@ d.text((STOPS[2]+52,y-48),'in no update or position',font=f(24),fill=BODY)
 y=ROWS[3]; route(y)
 for k,a in enumerate((1.0,0.6,0.28)): bus(STOPS[1]+k*90-37,y-17,c=V[0],a=a)
 label(LX,y-30,'Vanished','partial')
-d.text((STOPS[4]-30,y-48),'left the feed with stops to go',font=f(24),fill=BODY)
+d.text((STOPS[1]+3*90-20,y-48),'left the feed with stops to go',font=f(24),fill=BODY)
 
 # left bracket: rows 1-4 are checked trips
 bx=122; y0=ROWS[0]-28; y1=ROWS[3]+28; my=(y0+y1)/2
@@ -64,8 +64,8 @@ def card(y,h,col,name,term,lines,num):
     d.text((PX+28,y+14),name,font=f(31,True),fill=INK); d.text((PX+28,y+54),term.upper(),font=f(19,True),fill=BODY)
     for j,l in enumerate(lines): d.text((PX+28,y+84+j*32),l,font=f(24),fill=BODY)
     d.text((PX+28,y+h-46),num,font=f(26,True),fill=col)
-card(0,200,V[2],'Trip we could check','judged trip',['Capture covered its whole run','and its operator was in the feed'],'About 82% of timetabled trips')
-card(226,200,V[0],'Ghost trip','missing or vanished',['No trace or vanished;','a candidate, not proof'],'0.08%: 400 of 490,857 checked')
+card(0,200,V[2],'Trip we could check','judged trip',['Capture covered its whole run','and its operator was in the feed'],'Each gets one outcome at left')
+card(226,200,V[0],'Ghost trip','missing (never seen) or vanished (partial)',['No trace or vanished;','a candidate, not proof'],'0.08%: 400 of 490,857 checked')
 card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the','timetabled gap; overtakes count'],'2.9% of bus gaps, 30 Nov to 10 Dec')
 # brace: rows 3-4 are ghosts
 gx=RX1+86; d.line([(gx,ROWS[2]-26),(gx+20,ROWS[2]-26),(gx+20,ROWS[3]+26),(gx,ROWS[3]+26)],fill=V[0],width=4)
@@ -75,14 +75,15 @@ d.line([(gx+20,(ROWS[2]+ROWS[3])/2),(PX-6,326)],fill=V[0],width=3)
 y=560; route(y)
 b1=STOPS[2]; bus(b1,y-44); bus(b1+120,y-44)
 arrow(b1+76,b1+118,y-62,V[2],width=4); lab='gap under a third: bunched'; d.text((b1+214,y-78),lab,font=f(24,True),fill=V[2]); lend=b1+214+d.textlength(lab,font=f(24,True))+14
-tx1=b1+74+(RX1-RX0)*0.45; arrow(b1+74,tx1,y+30,TT); d.text((tx1+14,y+16),'timetabled gap',font=f(24,True),fill=TT)
+tx0=b1+120-(RX1-RX0)*0.33; arrow(tx0,b1+120,y+30,TT); s_='timetabled gap'; d.text((b1+120+16,y+16),s_,font=f(24,True),fill=TT)
+d.text((LX,y+42),'time between two buses at one stop',font=f(22),fill=BODY)
 label(LX,y-34,'Gap between buses','headway')
 d.line([(lend,y-66),(PX-6,552)],fill=V[2],width=3)
 
 # bottom strip: three layers
 y=690; d.rounded_rectangle([0,y,W-3,H-3],radius=14,fill=SOFT)
 label(30,y+70,'Raw, cleaned, answers','bronze, silver, gold')
-items=[(BRONZE,'Raw','feed bytes as received'),(SILVER,'Cleaned','one row per event'),(GOLD,'Answers','tables the dashboard reads')]
+items=[(BRONZE,'Raw','feed bytes as received'),(SILVER,'Cleaned','one row per event'),(GOLD,'Answers','tables the products read')]
 x=RX0; gap=56; bw=(W-30-RX0-2*gap)/3
 for j,(c,n,t) in enumerate(items):
     d.rounded_rectangle([x,y+34,x+bw,H-37],radius=12,fill='white',outline=c,width=4)
