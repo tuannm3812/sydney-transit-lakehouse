@@ -309,9 +309,9 @@
           "accent": "blue",
           "entries": [
             {
-              "title": "On the street",
+              "title": "On the street, terms",
               "from": "street",
-              "through": "street"
+              "through": "terms"
             },
             {
               "title": "Live data",
@@ -406,8 +406,8 @@
           ]
         },
         {
-          "label": "On the street",
-          "pages": "4",
+          "label": "On the street, terms",
+          "pages": "4\u20135",
           "mid": 253,
           "label_bounds": [
             233.6,
@@ -420,7 +420,7 @@
         },
         {
           "label": "Live data",
-          "pages": "5\u20136",
+          "pages": "6\u20137",
           "mid": 287,
           "label_bounds": [
             233.6,
@@ -433,7 +433,7 @@
         },
         {
           "label": "Gap, audience",
-          "pages": "7\u20139",
+          "pages": "8\u201310",
           "mid": 321,
           "label_bounds": [
             233.6,
@@ -446,7 +446,7 @@
         },
         {
           "label": "Architecture",
-          "pages": "10\u201312",
+          "pages": "11\u201313",
           "mid": 253,
           "label_bounds": [
             412.7,
@@ -459,7 +459,7 @@
         },
         {
           "label": "Quality, SLAs",
-          "pages": "13",
+          "pages": "14",
           "mid": 287,
           "label_bounds": [
             412.7,
@@ -472,7 +472,7 @@
         },
         {
           "label": "Stack",
-          "pages": "14",
+          "pages": "15",
           "mid": 321,
           "label_bounds": [
             412.7,
@@ -485,7 +485,7 @@
         },
         {
           "label": "Plan and status",
-          "pages": "15\u201316",
+          "pages": "16\u201317",
           "mid": 253,
           "label_bounds": [
             591.8,
@@ -498,7 +498,7 @@
         },
         {
           "label": "Live findings",
-          "pages": "17\u201324",
+          "pages": "18\u201325",
           "mid": 287,
           "label_bounds": [
             591.8,
@@ -511,7 +511,7 @@
         },
         {
           "label": "Risks",
-          "pages": "25",
+          "pages": "26",
           "mid": 321,
           "label_bounds": [
             591.8,
@@ -524,7 +524,7 @@
         },
         {
           "label": "Product angles",
-          "pages": "26\u201327",
+          "pages": "27\u201328",
           "mid": 253,
           "label_bounds": [
             770.9,
@@ -537,7 +537,7 @@
         },
         {
           "label": "Questions, next step",
-          "pages": "28\u201329",
+          "pages": "29\u201330",
           "mid": 287,
           "label_bounds": [
             770.9,
@@ -1010,7 +1010,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t27",
-          "text": "4",
+          "text": "4\u20135",
           "x": 330.5,
           "y": 240.3,
           "width": 46.4,
@@ -1025,21 +1025,21 @@
           "op": "style-paragraph",
           "element": "t27",
           "start": 0,
-          "end": 1,
+          "end": 3,
           "line_spacing": 135
         },
         {
           "op": "style-text",
           "element": "t27",
           "start": 0,
-          "end": 1,
+          "end": 3,
           "bold": true
         },
         {
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t28",
-          "text": "On the street",
+          "text": "On the street, terms",
           "x": 227.4,
           "y": 238.8,
           "width": 110.5,
@@ -1053,7 +1053,7 @@
           "op": "style-paragraph",
           "element": "t28",
           "start": 0,
-          "end": 13,
+          "end": 20,
           "line_spacing": 135
         },
         {
@@ -1071,7 +1071,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t30",
-          "text": "5\u20136",
+          "text": "6\u20137",
           "x": 330.5,
           "y": 274.3,
           "width": 46.4,
@@ -1132,7 +1132,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t33",
-          "text": "7\u20139",
+          "text": "8\u201310",
           "x": 330.5,
           "y": 308.3,
           "width": 46.4,
@@ -1147,14 +1147,14 @@
           "op": "style-paragraph",
           "element": "t33",
           "start": 0,
-          "end": 3,
+          "end": 4,
           "line_spacing": 135
         },
         {
           "op": "style-text",
           "element": "t33",
           "start": 0,
-          "end": 3,
+          "end": 4,
           "bold": true
         },
         {
@@ -1306,7 +1306,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t43",
-          "text": "10\u201312",
+          "text": "11\u201313",
           "x": 509.59999999999997,
           "y": 240.3,
           "width": 46.4,
@@ -1367,7 +1367,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t46",
-          "text": "13",
+          "text": "14",
           "x": 509.59999999999997,
           "y": 274.3,
           "width": 46.4,
@@ -1428,7 +1428,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t49",
-          "text": "14",
+          "text": "15",
           "x": 509.59999999999997,
           "y": 308.3,
           "width": 46.4,
@@ -1602,7 +1602,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t59",
-          "text": "15\u201316",
+          "text": "16\u201317",
           "x": 688.6999999999999,
           "y": 240.3,
           "width": 46.4,
@@ -1663,7 +1663,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t62",
-          "text": "17\u201324",
+          "text": "18\u201325",
           "x": 688.6999999999999,
           "y": 274.3,
           "width": 46.4,
@@ -1724,7 +1724,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t65",
-          "text": "25",
+          "text": "26",
           "x": 688.6999999999999,
           "y": 308.3,
           "width": 46.4,
@@ -1886,7 +1886,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t74",
-          "text": "26\u201327",
+          "text": "27\u201328",
           "x": 867.8,
           "y": 240.3,
           "width": 46.4,
@@ -1947,7 +1947,7 @@
           "op": "add-textbox",
           "slide": "agenda",
           "id": "t77",
-          "text": "28\u201329",
+          "text": "29\u201330",
           "x": 867.8,
           "y": 274.3,
           "width": 46.4,
@@ -2012,9 +2012,9 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 16 December 2026:** all four phase gates passed; the final report R4-01 is out; launch about 20 December",
+      "subtitle": "**Status 16 December 2026:** all four phase gates passed and the final report R4-01 is out",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10\u201315 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
-      "approach": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver (Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
+      "approach": "\u2022 An always-on collector lands raw files; a light worker builds Iceberg bronze and silver\n\u2022 dbt builds reliability marts; products sit on top (Spark: benchmark only)",
       "findings": [
         {
           "headline": "Phase 0 gate passed on 28 Nov",
@@ -2466,7 +2466,7 @@
           "op": "add-textbox",
           "slide": "summary",
           "id": "t20",
-          "text": "Status 16 December 2026: all four phase gates passed; the final report R4-01 is out; launch about 20 December",
+          "text": "Status 16 December 2026: all four phase gates passed and the final report R4-01 is out",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -2480,7 +2480,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 109,
+          "end": 86,
           "line_spacing": 135
         },
         {
@@ -2643,7 +2643,7 @@
           "op": "add-textbox",
           "slide": "summary",
           "id": "t28",
-          "text": "An always-on collector lands raw files, a light worker builds Iceberg bronze and silver\n(Redpanda and Spark run as a benchmark), dbt builds reliability marts, and products sit on top.",
+          "text": "\u2022 An always-on collector lands raw files; a light worker builds Iceberg bronze and silver\n\u2022 dbt builds reliability marts; products sit on top (Spark: benchmark only)",
           "x": 484.05,
           "y": 154.0,
           "width": 442.15,
@@ -2657,7 +2657,7 @@
           "op": "style-paragraph",
           "element": "t28",
           "start": 0,
-          "end": 183,
+          "end": 165,
           "line_spacing": 135
         },
         {
@@ -4386,6 +4386,479 @@
       ]
     },
     {
+      "id": "terms",
+      "layout": "full_width_figure",
+      "section": "Context",
+      "topic": "Terms",
+      "accent": "blue",
+      "title": "Six terms to read the rest of this deck",
+      "subtitle": "Plain words first, the repo's own term underneath; every term is in the glossary at the back",
+      "caption": "",
+      "question": "What do ghost, judged and bunched mean here?",
+      "image": {
+        "path": "assets/project/terms.png",
+        "alt": "Six tiles, each a plain name, the repo's term and short bullets. Trip we could check (judged trip): due while the feeds were watching, so its outcome can be judged; about 82% of timetabled trips. Showed up, cancelled, no trace (ran, cancelled, never seen): showed up means it reached its last stops, cancelled means the feed said so, no trace means it was in no update or position; one outcome per checked trip. Ghost trip (missing or vanished): missing never showed up, vanished left the feed with stops to go, a candidate not proof; 400 of 490,857 checked trips, 0.08%. Gap between buses (headway): time between two vehicles at one stop, set against the timetable's gap; skipped where the feed gave no real time. Buses arriving together (bunching): a gap under a third of the timetabled gap, and a bus overtaking the one ahead counts; 2.9% of bus gaps. Raw, cleaned, answers (bronze, silver, gold): raw feed bytes as received, cleaned one row per event, answers are the tables the dashboard reads; the three layers of the lakehouse."
+      },
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Give readers the six words the results slides use before they meet them.",
+        "script": [
+          "17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "n": 5,
+      "takeaways": [],
+      "marker_pairs": [],
+      "chapter_badges": [
+        {
+          "number": 1,
+          "cx": 633,
+          "cy": 39.28
+        },
+        {
+          "number": 2,
+          "cx": 661,
+          "cy": 39.28
+        },
+        {
+          "number": 3,
+          "cx": 689,
+          "cy": 39.28
+        },
+        {
+          "number": 4,
+          "cx": 717,
+          "cy": 39.28
+        },
+        {
+          "number": 5,
+          "cx": 745,
+          "cy": 39.28
+        }
+      ],
+      "ops": [
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r1",
+          "shape_type": "RECTANGLE",
+          "x": 622,
+          "y": 28,
+          "width": 22,
+          "height": 2,
+          "background_color": "#D8DEE3"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t2",
+          "text": "1",
+          "x": 614.8,
+          "y": 26.8,
+          "width": 36.4,
+          "height": 26.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "center"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t2",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r3",
+          "shape_type": "RECTANGLE",
+          "x": 648,
+          "y": 23,
+          "width": 26,
+          "height": 25,
+          "background_color": "#EAF0F6"
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r4",
+          "shape_type": "RECTANGLE",
+          "x": 650,
+          "y": 26,
+          "width": 22,
+          "height": 4,
+          "background_color": "#32658A"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t5",
+          "text": "2",
+          "x": 642.8,
+          "y": 26.8,
+          "width": 36.4,
+          "height": 26.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#32658A",
+          "bold": true,
+          "alignment": "center"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t5",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t5",
+          "start": 0,
+          "end": 1,
+          "bold": true
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r6",
+          "shape_type": "RECTANGLE",
+          "x": 678,
+          "y": 28,
+          "width": 22,
+          "height": 2,
+          "background_color": "#D8DEE3"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t7",
+          "text": "3",
+          "x": 670.8,
+          "y": 26.8,
+          "width": 36.4,
+          "height": 26.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "center"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t7",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r8",
+          "shape_type": "RECTANGLE",
+          "x": 706,
+          "y": 28,
+          "width": 22,
+          "height": 2,
+          "background_color": "#D8DEE3"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t9",
+          "text": "4",
+          "x": 698.8,
+          "y": 26.8,
+          "width": 36.4,
+          "height": 26.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "center"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t9",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r10",
+          "shape_type": "RECTANGLE",
+          "x": 734,
+          "y": 28,
+          "width": 22,
+          "height": 2,
+          "background_color": "#D8DEE3"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t11",
+          "text": "5",
+          "x": 726.8,
+          "y": 26.8,
+          "width": 36.4,
+          "height": 26.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "center"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t11",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t12",
+          "text": "CONTEXT",
+          "x": 36.3,
+          "y": 22.3,
+          "width": 63.81666666666666,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t12",
+          "start": 0,
+          "end": 7,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t12",
+          "start": 0,
+          "end": 7,
+          "bold": true
+        },
+        {
+          "op": "add-line",
+          "slide": "terms",
+          "id": "l13",
+          "x": 98.91666666666666,
+          "y": 31,
+          "width": 0.0,
+          "height": 11,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t14",
+          "text": "Terms",
+          "x": 99.71666666666665,
+          "y": 22.3,
+          "width": 509.48333333333335,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t14",
+          "start": 0,
+          "end": 5,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r15",
+          "shape_type": "RECTANGLE",
+          "x": 43.5,
+          "y": 43,
+          "width": 28,
+          "height": 2,
+          "background_color": "#32658A"
+        },
+        {
+          "op": "add-image",
+          "id": "im16",
+          "path": "assets/brand/uts-logo.svg",
+          "alt": "University of Technology Sydney",
+          "x": 887,
+          "y": 20,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "op": "add-line",
+          "slide": "terms",
+          "id": "l17",
+          "x": 879,
+          "y": 22,
+          "width": 0,
+          "height": 28,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-image",
+          "id": "im18",
+          "path": "assets/project/tfnsw/tfnsw-logo.png",
+          "alt": "NSW Government and Transport for NSW logo",
+          "x": 776,
+          "y": 24.0,
+          "width": 99,
+          "height": 24
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t19",
+          "text": "Six terms to read the rest of this deck",
+          "x": 36.3,
+          "y": 51.8,
+          "width": 889.9,
+          "height": 48.4,
+          "font_size": 24,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t19",
+          "start": 0,
+          "end": 39,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t19",
+          "start": 0,
+          "end": 39,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t20",
+          "text": "Plain words first, the repo's own term underneath; every term is in the glossary at the back",
+          "x": 36.3,
+          "y": 92.8,
+          "width": 889.9,
+          "height": 42.4,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t20",
+          "start": 0,
+          "end": 92,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-line",
+          "slide": "terms",
+          "id": "l21",
+          "x": 0,
+          "y": 492,
+          "width": 960,
+          "height": 0,
+          "color": "#1B2430",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-shape",
+          "slide": "terms",
+          "id": "r22",
+          "shape_type": "RECTANGLE",
+          "x": 0,
+          "y": 489,
+          "width": 43.5,
+          "height": 3,
+          "background_color": "#32658A"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t23",
+          "text": "Sydney Transport Live Lakehouse",
+          "x": 36.3,
+          "y": 493.8,
+          "width": 834.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t23",
+          "start": 0,
+          "end": 31,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t23",
+          "start": 0,
+          "end": 31,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "terms",
+          "id": "t24",
+          "text": "5",
+          "x": 881.8,
+          "y": 493.8,
+          "width": 44.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "right"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t24",
+          "start": 0,
+          "end": 1,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-image",
+          "id": "im25",
+          "path": "assets/project/terms.png",
+          "alt": "Six tiles, each a plain name, the repo's term and short bullets. Trip we could check (judged trip): due while the feeds were watching, so its outcome can be judged; about 82% of timetabled trips. Showed up, cancelled, no trace (ran, cancelled, never seen): showed up means it reached its last stops, cancelled means the feed said so, no trace means it was in no update or position; one outcome per checked trip. Ghost trip (missing or vanished): missing never showed up, vanished left the feed with stops to go, a candidate not proof; 400 of 490,857 checked trips, 0.08%. Gap between buses (headway): time between two vehicles at one stop, set against the timetable's gap; skipped where the feed gave no real time. Buses arriving together (bunching): a gap under a third of the timetabled gap, and a bus overtaking the one ahead counts; 2.9% of bus gaps. Raw, cleaned, answers (bronze, silver, gold): raw feed bytes as received, cleaned one row per event, answers are the tables the dashboard reads; the three layers of the lakehouse.",
+          "x": 43.5,
+          "y": 131,
+          "width": 875.5,
+          "height": 337
+        }
+      ]
+    },
+    {
       "id": "live-data",
       "layout": "figure_evidence",
       "section": "Context",
@@ -4473,7 +4946,7 @@
       ],
       "caption": "Each row is one feed; filled marks are snapshots the collector lands, outlined marks are served but never kept.",
       "note": "\u00b9 Schematic, not to scale. Upstream feeds refresh every 10 to 15 s for buses and trains; the timetable is checked every 6 h.",
-      "n": 5,
+      "n": 6,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -4940,7 +5413,7 @@
           "op": "add-textbox",
           "slide": "live-data",
           "id": "t24",
-          "text": "5",
+          "text": "6",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -5621,7 +6094,7 @@
         }
       ],
       "caption": "The collector polls each feed on its own cadence and staggers requests, so the daily total grows with feeds, not with traffic.",
-      "note": "\u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
+      "note": "\u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.\nTrains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
       "takeaway": "The quota now holds **12 feeds at 70%**; other light rail lines need their paths and quota checked first.",
       "notes": {
         "purpose": "Show the quota is not the bottleneck and what it allows next.",
@@ -5640,7 +6113,7 @@
         ]
       },
       "source_in_notes": true,
-      "n": 6,
+      "n": 7,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -6107,7 +6580,7 @@
           "op": "add-textbox",
           "slide": "quota",
           "id": "t24",
-          "text": "6",
+          "text": "7",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -6188,7 +6661,7 @@
           "op": "add-textbox",
           "slide": "quota",
           "id": "t28",
-          "text": "Note: \u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable. Trains: one feed carries Sydney Trains (suburban\nT lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
+          "text": "Note: \u00b9 Calls a day = 86,400 s \u00f7 cadence per feed: 5,760 at 15 s, 2,880 at 30 s, 1,440 at 60 s, 4 for the 6-hourly timetable.\nTrains: one feed carries Sydney Trains (suburban T lines) and NSW TrainLink's intercity lines (operator NSW Trains); NSW TrainLink's regional feed is not collected.",
           "x": 36.3,
           "y": 443.8,
           "width": 620.9,
@@ -6719,7 +7192,7 @@
           "https://opendataforum.transport.nsw.gov.au/t/5844"
         ]
       },
-      "n": 7,
+      "n": 8,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -7180,7 +7653,7 @@
           "op": "add-textbox",
           "slide": "gap",
           "id": "t24",
-          "text": "7",
+          "text": "8",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -7757,7 +8230,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "n": 8,
+      "n": 9,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -8231,7 +8704,7 @@
           "op": "add-textbox",
           "slide": "stakeholders",
           "id": "t24",
-          "text": "8",
+          "text": "9",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -8897,7 +9370,7 @@
         ]
       },
       "source_in_notes": true,
-      "n": 9,
+      "n": 10,
       "takeaways": [],
       "marker_pairs": [],
       "chapter_badges": [
@@ -9316,7 +9789,7 @@
           "op": "add-textbox",
           "slide": "proves",
           "id": "t24",
-          "text": "9",
+          "text": "10",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -9331,7 +9804,7 @@
           "op": "style-paragraph",
           "element": "t24",
           "start": 0,
-          "end": 1,
+          "end": 2,
           "line_spacing": 135
         },
         {
@@ -9353,7 +9826,7 @@
       "topic": "Architecture",
       "accent": "plum",
       "title": "One small collector feeds a bronze, silver and gold lakehouse",
-      "subtitle": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark",
+      "subtitle": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark\u00b9",
       "caption": "",
       "question": "How does data flow from feed to product?",
       "notes": {
@@ -9362,7 +9835,8 @@
           "Stress the separation: the collector is the only part that must never stop.",
           "Source: repo docs/reports/quota-24h.md and decision D-024 (PR #9, e591b8f), 24 h window 17 Nov 07:12 to 18 Nov 07:12 UTC.",
           "28 Nov: main c37969f (PR 51): D-058 records the pass; gate check 28 Nov 00:28 UTC over 21 Nov 00:28 to 28 Nov 00:28 UTC exited 0, all 12 feeds pass, lowest 99.84% (bus trip updates); STATUS.md day 9 (26 Nov) 99.93%, day 10 (27 Nov) 99.58% (service alerts). Report R0-02, docs/reports/phase0-gate-20261128.md. Worker deployed at fb2d0ae; S3 backfill from 17 Nov runs oldest first, then the live worker starts (D-056). Decisions log: 57 entries, D-001 to D-058 (no D-050).",
-          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050."
+          "29 Nov (coordinator relay, server-side, not yet in the repo): light worker live 9:23 am Sydney 29 Nov; S3 backfill from 17 Nov finished 4:14 am with no errors; nightly gold build off until D-060 is deployed. Table sizes and worker memory from the relay stay off the face until they are in the repo. Decisions on main 835b881 (PR 52): D-059 trains, D-060 per-day gold; 59 entries, no D-050.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/2_architecture.md",
@@ -9377,7 +9851,7 @@
           "id": "arch",
           "path": "assets/project/architecture-wide.png",
           "title": "",
-          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band runs the daily SLA check and live push alerts today, with dbt tests built and a public quality page later. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold."
+          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band, live, runs the daily SLA check and live push alerts and shows every build's dbt tests on a public quality page. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold."
         }
       ],
       "annotations": [
@@ -9412,7 +9886,8 @@
       ],
       "takeaway": "Separating the tiny collector from heavy compute means **history keeps landing** when the worker, Spark or dbt is down.",
       "source_in_notes": true,
-      "n": 10,
+      "note": "\u00b9 Bronze: raw feed bytes. Silver: cleaned rows. Gold: answer tables. Terms on slide 5.",
+      "n": 11,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -9475,26 +9950,32 @@
           "cy": 39.28
         }
       ],
+      "supporting_text_bounds": {
+        "x": 43.5,
+        "y": 451,
+        "width": 606.5,
+        "bottom": 461.8
+      },
       "figure_marks": [
         {
           "number": 1,
-          "cx": 219.40798816568045,
-          "cy": 145.44
+          "cx": 227.74585798816565,
+          "cy": 144.56
         },
         {
           "number": 2,
-          "cx": 325.52633136094676,
-          "cy": 145.44
+          "cx": 326.915976331361,
+          "cy": 144.56
         },
         {
           "number": 3,
-          "cx": 434.6766272189349,
-          "cy": 145.44
+          "cx": 428.91952662721894,
+          "cy": 144.56
         },
         {
           "number": 4,
-          "cx": 558.9866863905324,
-          "cy": 145.44
+          "cx": 545.0902366863905,
+          "cy": 144.56
         }
       ],
       "ops": [
@@ -9815,7 +10296,7 @@
           "op": "add-textbox",
           "slide": "architecture",
           "id": "t20",
-          "text": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark",
+          "text": "The collector is live on AWS since 17 November; the Phase 1 light worker has run live since 29 November, with Redpanda and Spark as a benchmark\u00b9",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -9829,7 +10310,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 143,
+          "end": 144,
           "line_spacing": 135
         },
         {
@@ -9886,7 +10367,7 @@
           "op": "add-textbox",
           "slide": "architecture",
           "id": "t24",
-          "text": "10",
+          "text": "11",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -9929,16 +10410,45 @@
           "op": "add-image",
           "id": "im26",
           "path": "assets/project/architecture-wide.png",
-          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band runs the daily SLA check and live push alerts today, with dbt tests built and a public quality page later. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold.",
-          "x": 43.55473372781063,
+          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band, live, runs the daily SLA check and live push alerts and shows every build's dbt tests on a public quality page. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold.",
+          "x": 63.40680473372777,
           "y": 132.0,
-          "width": 606.3905325443787,
-          "height": 336.0
+          "width": 566.6863905325445,
+          "height": 314.0
+        },
+        {
+          "op": "add-textbox",
+          "slide": "architecture",
+          "id": "t27",
+          "text": "Note: \u00b9 Bronze: raw feed bytes. Silver: cleaned rows. Gold: answer tables. Terms on slide 5.",
+          "x": 36.3,
+          "y": 443.8,
+          "width": 620.9,
+          "height": 39.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t27",
+          "start": 0,
+          "end": 92,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t27",
+          "start": 0,
+          "end": 5,
+          "bold": true,
+          "color": "#1B2430"
         },
         {
           "op": "add-line",
           "slide": "architecture",
-          "id": "l27",
+          "id": "l28",
           "x": 658,
           "y": 131,
           "width": 0,
@@ -9949,7 +10459,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r28",
+          "id": "r29",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -9960,7 +10470,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r29",
+          "id": "r30",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -9971,7 +10481,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t30",
+          "id": "t31",
           "text": "TAKEAWAY",
           "x": 674.8,
           "y": 135.8,
@@ -9984,14 +10494,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "bold": true
@@ -9999,7 +10509,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t31",
+          "id": "t32",
           "text": "Separating the tiny collector from heavy\ncompute means history keeps landing\nwhen the worker, Spark or dbt is down.",
           "x": 674.8,
           "y": 155.8,
@@ -10012,14 +10522,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t31",
+          "element": "t32",
           "start": 0,
           "end": 115,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 55,
           "end": 76,
           "bold": true
@@ -10027,10 +10537,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r32",
+          "id": "r33",
           "shape_type": "ELLIPSE",
-          "x": 212.40798816568045,
-          "y": 138.44,
+          "x": 220.74585798816565,
+          "y": 137.56,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -10038,10 +10548,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r33",
+          "id": "r34",
           "shape_type": "ELLIPSE",
-          "x": 213.40798816568045,
-          "y": 139.44,
+          "x": 221.74585798816565,
+          "y": 138.56,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -10049,10 +10559,10 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t34",
+          "id": "t35",
           "text": "1",
-          "x": 206.20798816568046,
-          "y": 132.24,
+          "x": 214.54585798816566,
+          "y": 131.36,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -10065,7 +10575,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r35",
+          "id": "r36",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 238.64,
@@ -10076,7 +10586,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t36",
+          "id": "t37",
           "text": "1",
           "x": 660.8,
           "y": 231.44,
@@ -10092,7 +10602,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t37",
+          "id": "t38",
           "text": "The only part that must never stop",
           "x": 680.8,
           "y": 229.8,
@@ -10105,14 +10615,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 34,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 34,
           "bold": true
@@ -10120,7 +10630,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t38",
+          "id": "t39",
           "text": "Polls every 15 to 60 s, stamps fetch time and skips\nunchanged snapshots by hash.",
           "x": 680.8,
           "y": 250.0,
@@ -10133,21 +10643,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t38",
+          "element": "t39",
           "start": 0,
           "end": 80,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 46,
           "end": 51,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 52,
           "end": 71,
           "bold": true
@@ -10155,10 +10665,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r39",
+          "id": "r40",
           "shape_type": "ELLIPSE",
-          "x": 318.52633136094676,
-          "y": 138.44,
+          "x": 319.915976331361,
+          "y": 137.56,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -10166,10 +10676,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r40",
+          "id": "r41",
           "shape_type": "ELLIPSE",
-          "x": 319.52633136094676,
-          "y": 139.44,
+          "x": 320.915976331361,
+          "y": 138.56,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -10177,10 +10687,10 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t41",
+          "id": "t42",
           "text": "2",
-          "x": 312.32633136094677,
-          "y": 132.24,
+          "x": 313.715976331361,
+          "y": 131.36,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -10193,7 +10703,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r42",
+          "id": "r43",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 297.84,
@@ -10204,7 +10714,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t43",
+          "id": "t44",
           "text": "2",
           "x": 660.8,
           "y": 290.64,
@@ -10220,7 +10730,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t44",
+          "id": "t45",
           "text": "A light path that never stops",
           "x": 680.8,
           "y": 289.0,
@@ -10233,14 +10743,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 29,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 29,
           "bold": true
@@ -10248,7 +10758,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t45",
+          "id": "t46",
           "text": "A small light worker builds the tables; Redpanda\nand Spark run on demand.",
           "x": 680.8,
           "y": 309.2,
@@ -10261,21 +10771,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t45",
+          "element": "t46",
           "start": 0,
           "end": 73,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 8,
           "end": 20,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 63,
           "end": 72,
           "bold": true
@@ -10283,10 +10793,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r46",
+          "id": "r47",
           "shape_type": "ELLIPSE",
-          "x": 427.6766272189349,
-          "y": 138.44,
+          "x": 421.91952662721894,
+          "y": 137.56,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -10294,10 +10804,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r47",
+          "id": "r48",
           "shape_type": "ELLIPSE",
-          "x": 428.6766272189349,
-          "y": 139.44,
+          "x": 422.91952662721894,
+          "y": 138.56,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -10305,10 +10815,10 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t48",
+          "id": "t49",
           "text": "3",
-          "x": 421.47662721893494,
-          "y": 132.24,
+          "x": 415.71952662721895,
+          "y": 131.36,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -10321,7 +10831,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r49",
+          "id": "r50",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 357.03999999999996,
@@ -10332,7 +10842,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t50",
+          "id": "t51",
           "text": "3",
           "x": 660.8,
           "y": 349.84,
@@ -10348,7 +10858,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t51",
+          "id": "t52",
           "text": "Medallion layers, written once",
           "x": 680.8,
           "y": 348.2,
@@ -10361,14 +10871,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 30,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 30,
           "bold": true
@@ -10376,7 +10886,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t52",
+          "id": "t53",
           "text": "The worker lands bronze and silver in Iceberg; dbt\nbuilds gold marts for DuckDB.",
           "x": 680.8,
           "y": 368.4,
@@ -10389,28 +10899,28 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 80,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 17,
           "end": 23,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 28,
           "end": 34,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 58,
           "end": 62,
           "bold": true
@@ -10418,10 +10928,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r53",
+          "id": "r54",
           "shape_type": "ELLIPSE",
-          "x": 551.9866863905324,
-          "y": 138.44,
+          "x": 538.0902366863905,
+          "y": 137.56,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -10429,10 +10939,10 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r54",
+          "id": "r55",
           "shape_type": "ELLIPSE",
-          "x": 552.9866863905324,
-          "y": 139.44,
+          "x": 539.0902366863905,
+          "y": 138.56,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -10440,10 +10950,10 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t55",
+          "id": "t56",
           "text": "4",
-          "x": 545.7866863905324,
-          "y": 132.24,
+          "x": 531.8902366863905,
+          "y": 131.36,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -10456,7 +10966,7 @@
         {
           "op": "add-shape",
           "slide": "architecture",
-          "id": "r56",
+          "id": "r57",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 417.2399999999999,
@@ -10467,7 +10977,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t57",
+          "id": "t58",
           "text": "4",
           "x": 660.8,
           "y": 410.0399999999999,
@@ -10483,7 +10993,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t58",
+          "id": "t59",
           "text": "Nothing ships untested",
           "x": 680.8,
           "y": 407.4,
@@ -10496,14 +11006,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t58",
+          "element": "t59",
           "start": 0,
           "end": 22,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t58",
+          "element": "t59",
           "start": 0,
           "end": 22,
           "bold": true
@@ -10511,7 +11021,7 @@
         {
           "op": "add-textbox",
           "slide": "architecture",
-          "id": "t59",
+          "id": "t60",
           "text": "dbt tests and a freshness monitor gate the marts\nbefore any product reads them.",
           "x": 680.8,
           "y": 427.59999999999997,
@@ -10524,14 +11034,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t59",
+          "element": "t60",
           "start": 0,
           "end": 79,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t59",
+          "element": "t60",
           "start": 34,
           "end": 48,
           "bold": true
@@ -10592,7 +11102,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "n": 11,
+      "n": 12,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -11053,7 +11563,7 @@
           "op": "add-textbox",
           "slide": "worked",
           "id": "t24",
-          "text": "11",
+          "text": "12",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -11624,7 +12134,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/691dbe8/docs/14_data_dictionary.md"
         ]
       },
-      "n": 12,
+      "n": 13,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -12085,7 +12595,7 @@
           "op": "add-textbox",
           "slide": "data-dictionary",
           "id": "t24",
-          "text": "12",
+          "text": "13",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -12641,7 +13151,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
         ]
       },
-      "n": 13,
+      "n": 14,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -13102,7 +13612,7 @@
           "op": "add-textbox",
           "slide": "quality",
           "id": "t24",
-          "text": "13",
+          "text": "14",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -13686,7 +14196,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "n": 14,
+      "n": 15,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -14147,7 +14657,7 @@
           "op": "add-textbox",
           "slide": "stack",
           "id": "t24",
-          "text": "14",
+          "text": "15",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -14713,7 +15223,7 @@
         "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 16 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December, launch about 20 December."
       },
       "source_in_notes": true,
-      "n": 15,
+      "n": 16,
       "takeaways": [],
       "marker_pairs": [],
       "chapter_badges": [
@@ -15132,7 +15642,7 @@
           "op": "add-textbox",
           "slide": "phases",
           "id": "t24",
-          "text": "15",
+          "text": "16",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -15227,7 +15737,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/c37969f/docs/reports/phase0-gate-20261128.md"
         ]
       },
-      "n": 16,
+      "n": 17,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -15688,7 +16198,7 @@
           "op": "add-textbox",
           "slide": "phase0",
           "id": "t24",
-          "text": "16",
+          "text": "17",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -16257,7 +16767,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
         ]
       },
-      "n": 17,
+      "n": 18,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -16718,7 +17228,7 @@
           "op": "add-textbox",
           "slide": "findings",
           "id": "t24",
-          "text": "17",
+          "text": "18",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -17293,7 +17803,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
         ]
       },
-      "n": 18,
+      "n": 19,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -17754,7 +18264,7 @@
           "op": "add-textbox",
           "slide": "volume",
           "id": "t24",
-          "text": "18",
+          "text": "19",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -18265,7 +18775,7 @@
       "accent": "ochre",
       "source_in_notes": true,
       "title": "Eleven clean days: 0.08% of trips were ghosts; 2.9% of bus gaps bunched",
-      "subtitle": "Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
+      "subtitle": "Ghost tracker\u00b9 and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
       "question": "What did the headline products find on real data?",
       "figures": [
         {
@@ -18307,13 +18817,15 @@
           "Limits: 11 days in late spring and early summer with no holidays; about 18% of scheduled trips not judged (no realtime coverage); never seen is not proof that a trip did not run; light rail has no bunching figures (O-04).",
           "Earlier editions of this slide showed the first two real days, 22 and 23 Nov (R3-01, interim): Monday 166 of 37,248 judged trips missing (0.45%), 161 at Busways North West, 2,274 bus bunches. Superseded by R4-01.",
           "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
-          "16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded."
+          "16 Dec, later (Mike: lead with percentages): figure redrawn as shares. 82% = 490,857 / 595,660 (R4-01 Volume, 'About 82% of scheduled trips were judged'); 0.08% = 400 / 490,857 = 0.0815%, about 1 in 1,227; 2.9% = bus bunched share 2.91% of 15,153,954 headways (R4-01 Bunching table, 30 Nov to 10 Dec); route multiples = route share / 0.0815% (7.27/0.0815 = 89, 7.06 = 87, 5.62 = 69, 3.20 = 39, 1.12 = 14). Mode shares from R4-01 Ghost trips table. Bars coloured by value on a Viridis scale; morning peak 7 to 9 am and afternoon peak 3 to 6 pm shaded.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "sources.md"
         ]
       },
-      "n": 19,
+      "note": "\u00b9 Ghost: a checked trip that went missing or vanished. Bunched: a gap under a third of the timetabled gap. Terms on slide 5.",
+      "n": 20,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -18368,21 +18880,27 @@
           "cy": 39.28
         }
       ],
+      "supporting_text_bounds": {
+        "x": 43.5,
+        "y": 451,
+        "width": 606.5,
+        "bottom": 461.8
+      },
       "figure_marks": [
         {
           "number": 1,
-          "cx": 261.84000000000003,
-          "cy": 383.9562569213732
+          "cx": 267.35824,
+          "cy": 367.5
         },
         {
           "number": 2,
-          "cx": 455.92,
-          "cy": 306.71650055370986
+          "cx": 448.82512,
+          "cy": 295.28
         },
         {
           "number": 3,
-          "cx": 625.74,
-          "cy": 175.74473975636766
+          "cx": 607.6086399999999,
+          "cy": 172.82
         }
       ],
       "ops": [
@@ -18703,7 +19221,7 @@
           "op": "add-textbox",
           "slide": "final-results",
           "id": "t20",
-          "text": "Ghost tracker and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
+          "text": "Ghost tracker\u00b9 and bunching radar over service days 30 November to 10 December 2026, from the public extract (final report R4-01)",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -18717,7 +19235,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 128,
+          "end": 129,
           "line_spacing": 135
         },
         {
@@ -18774,7 +19292,7 @@
           "op": "add-textbox",
           "slide": "final-results",
           "id": "t24",
-          "text": "19",
+          "text": "20",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -18818,15 +19336,44 @@
           "id": "im26",
           "path": "assets/project/final-results.png",
           "alt": "Three tiles and two charts from the final report, service days 30 November to 10 December 2026, as shares. 82% of scheduled trips could be judged, 490,857 of 595,660. 0.08% of judged trips were ghost trips, about 1 in 1,200, 400 trips. 2.9% of bus gaps were bunched, 27,076 bunching events. Ghost rate by mode: bus 0.09%, trains 0.04%, light rail 0.03%, metro 0%, ferries 0%. Ghost rate on the routes with the most ghost trips: 10T1 North Sydney Bus Charter 7.3%, 33 of 454, 89 times the network rate; 26T1 Near or Far Bus and Coach 7.1%, 23 of 326, 87 times; 10T1 CDC Charter 5.6%, 10 of 178, 69 times; 10F3 CDC Charter 3.2%, 16 of 500, 39 times; 350 Transdev John Holland 1.1%, 28 of 2,509, 14 times. School and charter runs can run untracked, so not seen in the feed is not proof the bus did not run. Share of weekday bus gaps bunched by hour, 6 am to 8 pm, bars coloured from low to high: 0.8% at 6 am, 2.8% at 7 am, a morning peak of 3.9% at 8 am, 1.9% at 11 am, then an afternoon peak from 4.1% at 3 pm to 4.9% at 4 and 5 pm and 4.8% at 6 pm, down to 1.6% at 8 pm.",
-          "x": 43.5,
-          "y": 132.08748615725358,
-          "width": 606.5,
-          "height": 335.82502768549284
+          "x": 63.20800000000003,
+          "y": 132.0,
+          "width": 567.084,
+          "height": 314.0
+        },
+        {
+          "op": "add-textbox",
+          "slide": "final-results",
+          "id": "t27",
+          "text": "Note: \u00b9 Ghost: a checked trip that went missing or vanished. Bunched: a gap under a third of the timetabled gap. Terms on slide 5.",
+          "x": 36.3,
+          "y": 443.8,
+          "width": 620.9,
+          "height": 39.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t27",
+          "start": 0,
+          "end": 130,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t27",
+          "start": 0,
+          "end": 5,
+          "bold": true,
+          "color": "#1B2430"
         },
         {
           "op": "add-line",
           "slide": "final-results",
-          "id": "l27",
+          "id": "l28",
           "x": 658,
           "y": 131,
           "width": 0,
@@ -18837,7 +19384,7 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r28",
+          "id": "r29",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -18848,7 +19395,7 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r29",
+          "id": "r30",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -18859,7 +19406,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t30",
+          "id": "t31",
           "text": "TAKEAWAY",
           "x": 674.8,
           "y": 135.8,
@@ -18872,14 +19419,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t30",
+          "element": "t31",
           "start": 0,
           "end": 8,
           "bold": true
@@ -18887,7 +19434,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t31",
+          "id": "t32",
           "text": "Ghost trips are under 1 in 1,000 judged\ntrips; bunching, not missing buses, is the\neveryday problem.",
           "x": 674.8,
           "y": 155.8,
@@ -18900,14 +19447,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t31",
+          "element": "t32",
           "start": 0,
           "end": 100,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 16,
           "end": 32,
           "bold": true
@@ -18915,10 +19462,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r32",
+          "id": "r33",
           "shape_type": "ELLIPSE",
-          "x": 254.84000000000003,
-          "y": 376.9562569213732,
+          "x": 260.35824,
+          "y": 360.5,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -18926,10 +19473,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r33",
+          "id": "r34",
           "shape_type": "ELLIPSE",
-          "x": 255.84000000000003,
-          "y": 377.9562569213732,
+          "x": 261.35824,
+          "y": 361.5,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -18937,10 +19484,10 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t34",
+          "id": "t35",
           "text": "1",
-          "x": 248.64000000000004,
-          "y": 370.7562569213732,
+          "x": 254.15824000000003,
+          "y": 354.3,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -18953,7 +19500,7 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r35",
+          "id": "r36",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 238.64,
@@ -18964,7 +19511,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t36",
+          "id": "t37",
           "text": "1",
           "x": 660.8,
           "y": 231.44,
@@ -18980,7 +19527,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t37",
+          "id": "t38",
           "text": "Not seen is not proof",
           "x": 680.8,
           "y": 229.8,
@@ -18993,14 +19540,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 21,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t37",
+          "element": "t38",
           "start": 0,
           "end": 21,
           "bold": true
@@ -19008,7 +19555,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t38",
+          "id": "t39",
           "text": "Charter and school runs reach 7%, near 90 times\nthe network rate, but can run untracked.",
           "x": 680.8,
           "y": 250.0,
@@ -19021,21 +19568,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t38",
+          "element": "t39",
           "start": 0,
           "end": 88,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 30,
           "end": 32,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 39,
           "end": 47,
           "bold": true
@@ -19043,10 +19590,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r39",
+          "id": "r40",
           "shape_type": "ELLIPSE",
-          "x": 448.92,
-          "y": 299.71650055370986,
+          "x": 441.82512,
+          "y": 288.28,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -19054,10 +19601,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r40",
+          "id": "r41",
           "shape_type": "ELLIPSE",
-          "x": 449.92,
-          "y": 300.71650055370986,
+          "x": 442.82512,
+          "y": 289.28,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -19065,10 +19612,10 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t41",
+          "id": "t42",
           "text": "2",
-          "x": 442.72,
-          "y": 293.5165005537099,
+          "x": 435.62512000000004,
+          "y": 282.08,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -19081,7 +19628,7 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r42",
+          "id": "r43",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 297.84,
@@ -19092,7 +19639,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t43",
+          "id": "t44",
           "text": "2",
           "x": 660.8,
           "y": 290.64,
@@ -19108,7 +19655,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t44",
+          "id": "t45",
           "text": "Bunching is an afternoon problem",
           "x": 680.8,
           "y": 289.0,
@@ -19121,14 +19668,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 32,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t44",
+          "element": "t45",
           "start": 0,
           "end": 32,
           "bold": true
@@ -19136,7 +19683,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t45",
+          "id": "t46",
           "text": "Weekday bus bunching peaks at 4.9% of gaps at 4\nand 5 pm, above the 3.9% morning peak.",
           "x": 680.8,
           "y": 309.2,
@@ -19149,21 +19696,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t45",
+          "element": "t46",
           "start": 0,
           "end": 86,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 30,
           "end": 34,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 68,
           "end": 72,
           "bold": true
@@ -19171,10 +19718,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r46",
+          "id": "r47",
           "shape_type": "ELLIPSE",
-          "x": 618.74,
-          "y": 168.74473975636766,
+          "x": 600.6086399999999,
+          "y": 165.82,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -19182,10 +19729,10 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r47",
+          "id": "r48",
           "shape_type": "ELLIPSE",
-          "x": 619.74,
-          "y": 169.74473975636766,
+          "x": 601.6086399999999,
+          "y": 166.82,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -19193,10 +19740,10 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t48",
+          "id": "t49",
           "text": "3",
-          "x": 612.54,
-          "y": 162.54473975636768,
+          "x": 594.4086399999999,
+          "y": 159.62,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -19209,7 +19756,7 @@
         {
           "op": "add-shape",
           "slide": "final-results",
-          "id": "r49",
+          "id": "r50",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 357.03999999999996,
@@ -19220,7 +19767,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t50",
+          "id": "t51",
           "text": "3",
           "x": 660.8,
           "y": 349.84,
@@ -19236,7 +19783,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t51",
+          "id": "t52",
           "text": "The hand-check cut a quarter",
           "x": 680.8,
           "y": 348.2,
@@ -19249,14 +19796,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 28,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t51",
+          "element": "t52",
           "start": 0,
           "end": 28,
           "bold": true
@@ -19264,7 +19811,7 @@
         {
           "op": "add-textbox",
           "slide": "final-results",
-          "id": "t52",
+          "id": "t53",
           "text": "141 of the first 541 ghosts were feed habits, now\nnot judged (D-094).",
           "x": 680.8,
           "y": 368.4,
@@ -19277,21 +19824,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 69,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 3,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 17,
           "end": 20,
           "bold": true
@@ -19305,14 +19852,14 @@
       "topic": "Live findings",
       "accent": "ochre",
       "title": "A night at Strathfield: two platforms had no trains to Central",
-      "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables",
+      "subtitle": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables\u00b9",
       "question": "What does the network share hide on one night at one station?",
       "figures": [
         {
           "id": "s",
           "path": "assets/project/strathfield.png",
           "title": "",
-          "alt": "Case study of trains from Strathfield towards Central on Tuesday 15 December 2026, 10 pm to 1:30 am. Four tiles: 55% ran on all lines, 22 of 40; 0% ran on T1 and T9, 0 of 18, with 15 cancelled in the feed and 3 never seen; 100% ran on every other line, 22 of 22, none more than 1.4 minutes late; against 98.8% of checked trips run across the whole network in the daily brief for 15 December. Bars by line: T2 from platform 7, 11 of 11 ran; T1 from platform 4, 0 of 9, all 9 cancelled; T9 from platform 5, 0 of 9, 6 cancelled and 3 never seen; T3 from platform 7, 5 of 5; Blue Mountains from platforms 1 and 2, 3 of 3; Central Coast from platform 1, 3 of 3. Only T1 and T9, cut by the tree at Waitara, failed. A platform board of every train from 10:45 pm to 12:30 am: platform 4 shows six cancelled T1 trains; platform 5 five cancelled T9 trains and one never seen; platform 7 ten T2 and T3 trains that ran, about every 15 minutes; platforms 1 and 2 four intercity trains that ran. TfNSW's service alert, 5:50 to 11:37 pm: Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara. Moving to platform 7 meant a wait of at most about 15 minutes."
+          "alt": "Case study of trains from Strathfield towards Central on Tuesday 15 December 2026, 10 pm to 1:30 am. Four tiles: 55% ran on all lines, 22 of 40; 0% ran on T1 and T9, 0 of 18, with 15 cancelled in the feed and 3 never seen; 100% ran on every other line, 22 of 22, though the feed gave a measured time at Strathfield for only 3 of them; against 98.8% of checked trips run across the whole network in the daily brief for 15 December. Bars by line: T2 from platform 7, 11 of 11 ran; T1 from platform 4, 0 of 9, all 9 cancelled; T9 from platform 5, 0 of 9, 6 cancelled and 3 never seen; T3 from platform 7, 5 of 5; Blue Mountains from platforms 1 and 2, 3 of 3; Central Coast from platform 1, 3 of 3. Only T1 and T9, cut by the tree at Waitara, failed. A platform board of every train from 10:45 pm to 12:30 am: platform 4 shows six cancelled T1 trains; platform 5 five cancelled T9 trains and one never seen; platform 7 ten T2 and T3 trains that ran, about every 15 minutes; platforms 1 and 2 four intercity trains that ran. TfNSW's service alert, 5:50 to 11:37 pm: Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara. On platform 7, trains were timetabled at most 15 minutes apart."
         }
       ],
       "annotations": [
@@ -19344,10 +19891,12 @@
         "purpose": "Show one rider-sized case the archive can answer, with its evidence and its limits.",
         "script": [
           "Source: dashboard/pages/stories/strathfield-15-dec.md and docs/queries/WALKTHROUGH.md (PR 118, main 01f03d3): gold tables on the collector after 15 Dec was rebuilt at b38d354, read-only, with docs/queries 00 to 04. Window: trains timetabled to leave Strathfield (213510) for Central (200060), 10 pm to 1:30 am Sydney, service day 15 Dec.",
-          "40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). Of the 22 that ran, 15 reported 0 min late, 3 up to 1.4 min, 4 no time at Strathfield. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.",
+          "40 due, 22 ran, 15 cancelled, 3 never seen. T2 11/11 (plat 7), T1 0/9 cancelled (plat 4), T9 0/9: 6 cancelled, 3 never seen (plat 5), T3 5/5 (plat 7), Blue Mountains 3/3 (plat 1, 2), Central Coast 3/3 (plat 1). The feed gave a measured time at Strathfield for only 3 of the 22 that ran (Sydney Trains sends most trains as 0 min late, D-059, which gold does not count as measured); no departure times or lateness are quoted. Longest timetabled gaps between trains that ran: 15 min (11:22 to 11:37 pm), 14, 13.",
           "Cause: TfNSW service alert, first seen 5:50 pm, last updated 11:37 pm: \"Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara.\" Two news reports of the 15 Dec storm agree (tree on the tracks between Gordon and Hornsby, trains suspended): N Globe and News USA Today. The Watchers covers the storm and flooding but not the trains (checked 16 Dec). The alert is the main source.",
           "Network share: the daily brief for 15 Dec, 98.8% of checked trips ran. One night's case study, not a trend; 'cancelled' is what the feed said, 'never seen' means the trip never appeared in it. One T1 at 10:41 pm is marked cancelled but has a time at Strathfield; it is counted as cancelled. Drawn by scripts/fig_strathfield.py.",
-          "16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only."
+          "16 Dec (v111): sources line added on the face (Mike asked for the news links in the deck); the news links are on the Sources slide. Each was opened 16 Dec: N Globe and News USA Today report the Gordon to Hornsby tree; The Watchers reports the storm only.",
+          "17 Dec (v112): corrected after PR 121. The earlier '22 of 22, none over 1.4 min late' and per-train departure times came from an unchecked query (no time_known check); 01 returns a measured time for 3 of the 22 that ran. Counts 22/15/3 of 40 unchanged.",
+          "17 Dec (v113): one-line term note added on the face (Mike asked for definitions)."
         ],
         "references": [
           "sources.md"
@@ -19357,7 +19906,8 @@
         "label": "TfNSW service alert, 15 Dec 2026; the tree between Gordon and Hornsby also reported by N Globe and News USA Today (links in Sources).",
         "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
       },
-      "n": 20,
+      "note": "\u00b9 Cancelled: the feed said so. Never seen: not in the feed at all. Terms on slide 5.",
+      "n": 21,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -19416,7 +19966,7 @@
         "x": 43.5,
         "y": 451,
         "width": 606.5,
-        "bottom": 461.8
+        "bottom": 473.8
       },
       "figure_marks": [
         {
@@ -19753,7 +20303,7 @@
           "op": "add-textbox",
           "slide": "strathfield",
           "id": "t20",
-          "text": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables",
+          "text": "Case study, Tuesday 15 December 2026: trains from Strathfield towards Central, 10 pm to 1:30 am, read from the gold tables\u00b9",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -19767,7 +20317,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 122,
+          "end": 123,
           "line_spacing": 135
         },
         {
@@ -19824,7 +20374,7 @@
           "op": "add-textbox",
           "slide": "strathfield",
           "id": "t24",
-          "text": "20",
+          "text": "21",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -19867,7 +20417,7 @@
           "op": "add-image",
           "id": "im26",
           "path": "assets/project/strathfield.png",
-          "alt": "Case study of trains from Strathfield towards Central on Tuesday 15 December 2026, 10 pm to 1:30 am. Four tiles: 55% ran on all lines, 22 of 40; 0% ran on T1 and T9, 0 of 18, with 15 cancelled in the feed and 3 never seen; 100% ran on every other line, 22 of 22, none more than 1.4 minutes late; against 98.8% of checked trips run across the whole network in the daily brief for 15 December. Bars by line: T2 from platform 7, 11 of 11 ran; T1 from platform 4, 0 of 9, all 9 cancelled; T9 from platform 5, 0 of 9, 6 cancelled and 3 never seen; T3 from platform 7, 5 of 5; Blue Mountains from platforms 1 and 2, 3 of 3; Central Coast from platform 1, 3 of 3. Only T1 and T9, cut by the tree at Waitara, failed. A platform board of every train from 10:45 pm to 12:30 am: platform 4 shows six cancelled T1 trains; platform 5 five cancelled T9 trains and one never seen; platform 7 ten T2 and T3 trains that ran, about every 15 minutes; platforms 1 and 2 four intercity trains that ran. TfNSW's service alert, 5:50 to 11:37 pm: Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara. Moving to platform 7 meant a wait of at most about 15 minutes.",
+          "alt": "Case study of trains from Strathfield towards Central on Tuesday 15 December 2026, 10 pm to 1:30 am. Four tiles: 55% ran on all lines, 22 of 40; 0% ran on T1 and T9, 0 of 18, with 15 cancelled in the feed and 3 never seen; 100% ran on every other line, 22 of 22, though the feed gave a measured time at Strathfield for only 3 of them; against 98.8% of checked trips run across the whole network in the daily brief for 15 December. Bars by line: T2 from platform 7, 11 of 11 ran; T1 from platform 4, 0 of 9, all 9 cancelled; T9 from platform 5, 0 of 9, 6 cancelled and 3 never seen; T3 from platform 7, 5 of 5; Blue Mountains from platforms 1 and 2, 3 of 3; Central Coast from platform 1, 3 of 3. Only T1 and T9, cut by the tree at Waitara, failed. A platform board of every train from 10:45 pm to 12:30 am: platform 4 shows six cancelled T1 trains; platform 5 five cancelled T9 trains and one never seen; platform 7 ten T2 and T3 trains that ran, about every 15 minutes; platforms 1 and 2 four intercity trains that ran. TfNSW's service alert, 5:50 to 11:37 pm: Now ending at Strathfield due to a tree blocking the track and damaging the overhead wiring at Waitara. On platform 7, trains were timetabled at most 15 minutes apart.",
           "x": 95.71599999999998,
           "y": 132.0,
           "width": 502.06800000000004,
@@ -19904,9 +20454,38 @@
           "color": "#1B2430"
         },
         {
+          "op": "add-textbox",
+          "slide": "strathfield",
+          "id": "t28",
+          "text": "Note: \u00b9 Cancelled: the feed said so. Never seen: not in the feed at all. Terms on slide 5.",
+          "x": 36.3,
+          "y": 455.8,
+          "width": 620.9,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t28",
+          "start": 0,
+          "end": 90,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t28",
+          "start": 0,
+          "end": 5,
+          "bold": true,
+          "color": "#1B2430"
+        },
+        {
           "op": "add-line",
           "slide": "strathfield",
-          "id": "l28",
+          "id": "l29",
           "x": 658,
           "y": 131,
           "width": 0,
@@ -19917,7 +20496,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r29",
+          "id": "r30",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -19928,7 +20507,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r30",
+          "id": "r31",
           "shape_type": "RECTANGLE",
           "x": 668,
           "y": 131,
@@ -19939,7 +20518,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t31",
+          "id": "t32",
           "text": "TAKEAWAY",
           "x": 674.8,
           "y": 135.8,
@@ -19952,14 +20531,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t31",
+          "element": "t32",
           "start": 0,
           "end": 8,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t31",
+          "element": "t32",
           "start": 0,
           "end": 8,
           "bold": true
@@ -19967,7 +20546,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t32",
+          "id": "t33",
           "text": "A 98.8% day can hide a night with no\ntrains on two platforms; the lakehouse\nfinds it by station and hour.",
           "x": 674.8,
           "y": 155.8,
@@ -19980,28 +20559,28 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t32",
+          "element": "t33",
           "start": 0,
           "end": 105,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t32",
+          "element": "t33",
           "start": 2,
           "end": 7,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t32",
+          "element": "t33",
           "start": 34,
           "end": 36,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t32",
+          "element": "t33",
           "start": 37,
           "end": 43,
           "bold": true
@@ -20009,7 +20588,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r33",
+          "id": "r34",
           "shape_type": "ELLIPSE",
           "x": 209.21231999999998,
           "y": 161.14,
@@ -20020,7 +20599,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r34",
+          "id": "r35",
           "shape_type": "ELLIPSE",
           "x": 210.21231999999998,
           "y": 162.14,
@@ -20031,7 +20610,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t35",
+          "id": "t36",
           "text": "1",
           "x": 203.01232,
           "y": 154.94,
@@ -20047,7 +20626,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r36",
+          "id": "r37",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 238.64,
@@ -20058,7 +20637,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t37",
+          "id": "t38",
           "text": "1",
           "x": 660.8,
           "y": 231.44,
@@ -20074,7 +20653,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t38",
+          "id": "t39",
           "text": "The average hides the night",
           "x": 680.8,
           "y": 229.8,
@@ -20087,14 +20666,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t38",
+          "element": "t39",
           "start": 0,
           "end": 27,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t38",
+          "element": "t39",
           "start": 0,
           "end": 27,
           "bold": true
@@ -20102,7 +20681,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t39",
+          "id": "t40",
           "text": "The network ran 98.8% of checked trips that day;\nhere only 55% of trains to Central ran.",
           "x": 680.8,
           "y": 250.0,
@@ -20115,21 +20694,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t39",
+          "element": "t40",
           "start": 0,
           "end": 88,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t39",
+          "element": "t40",
           "start": 16,
           "end": 21,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t39",
+          "element": "t40",
           "start": 59,
           "end": 62,
           "bold": true
@@ -20137,7 +20716,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r40",
+          "id": "r41",
           "shape_type": "ELLIPSE",
           "x": 570.70128,
           "y": 232.03,
@@ -20148,7 +20727,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r41",
+          "id": "r42",
           "shape_type": "ELLIPSE",
           "x": 571.70128,
           "y": 233.03,
@@ -20159,7 +20738,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t42",
+          "id": "t43",
           "text": "2",
           "x": 564.50128,
           "y": 225.83,
@@ -20175,7 +20754,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r43",
+          "id": "r44",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 297.84,
@@ -20186,7 +20765,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t44",
+          "id": "t45",
           "text": "2",
           "x": 660.8,
           "y": 290.64,
@@ -20202,7 +20781,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t45",
+          "id": "t46",
           "text": "The feed said why",
           "x": 680.8,
           "y": 289.0,
@@ -20215,14 +20794,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t45",
+          "element": "t46",
           "start": 0,
           "end": 17,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t45",
+          "element": "t46",
           "start": 0,
           "end": 17,
           "bold": true
@@ -20230,7 +20809,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t46",
+          "id": "t47",
           "text": "TfNSW's own alert named the cause: a tree at\nWaitara ended T1 and T9 trains at Strathfield.",
           "x": 680.8,
           "y": 309.2,
@@ -20243,21 +20822,21 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t46",
+          "element": "t47",
           "start": 0,
           "end": 91,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t46",
+          "element": "t47",
           "start": 37,
           "end": 44,
           "bold": true
         },
         {
           "op": "style-text",
-          "element": "t46",
+          "element": "t47",
           "start": 45,
           "end": 52,
           "bold": true
@@ -20265,7 +20844,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r47",
+          "id": "r48",
           "shape_type": "ELLIPSE",
           "x": 575.72196,
           "y": 269.56,
@@ -20276,7 +20855,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r48",
+          "id": "r49",
           "shape_type": "ELLIPSE",
           "x": 576.72196,
           "y": 270.56,
@@ -20287,7 +20866,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t49",
+          "id": "t50",
           "text": "3",
           "x": 569.5219599999999,
           "y": 263.36,
@@ -20303,7 +20882,7 @@
         {
           "op": "add-shape",
           "slide": "strathfield",
-          "id": "r50",
+          "id": "r51",
           "shape_type": "ELLIPSE",
           "x": 668,
           "y": 357.03999999999996,
@@ -20314,7 +20893,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t51",
+          "id": "t52",
           "text": "3",
           "x": 660.8,
           "y": 349.84,
@@ -20330,7 +20909,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t52",
+          "id": "t53",
           "text": "One night, not a trend",
           "x": 680.8,
           "y": 348.2,
@@ -20343,14 +20922,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 22,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t52",
+          "element": "t53",
           "start": 0,
           "end": 22,
           "bold": true
@@ -20358,7 +20937,7 @@
         {
           "op": "add-textbox",
           "slide": "strathfield",
-          "id": "t53",
+          "id": "t54",
           "text": "A storm made this night; the same queries work for\nany station and night the lakehouse has built.",
           "x": 680.8,
           "y": 368.4,
@@ -20371,14 +20950,14 @@
         },
         {
           "op": "style-paragraph",
-          "element": "t53",
+          "element": "t54",
           "start": 0,
           "end": 97,
           "line_spacing": 135
         },
         {
           "op": "style-text",
-          "element": "t53",
+          "element": "t54",
           "start": 51,
           "end": 72,
           "bold": true
@@ -20440,7 +21019,7 @@
           "sources.md"
         ]
       },
-      "n": 21,
+      "n": 22,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -20901,7 +21480,7 @@
           "op": "add-textbox",
           "slide": "example-ghost",
           "id": "t24",
-          "text": "21",
+          "text": "22",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -21471,7 +22050,7 @@
           "sources.md"
         ]
       },
-      "n": 22,
+      "n": 23,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -21932,7 +22511,7 @@
           "op": "add-textbox",
           "slide": "example-bunching",
           "id": "t24",
-          "text": "22",
+          "text": "23",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -22524,7 +23103,7 @@
           "sources.md"
         ]
       },
-      "n": 23,
+      "n": 24,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -22985,7 +23564,7 @@
           "op": "add-textbox",
           "slide": "dashboard",
           "id": "t24",
-          "text": "23",
+          "text": "24",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -23503,7 +24082,7 @@
       "accent": "ochre",
       "source_in_notes": true,
       "title": "Ask the network: the analyst went from 18 to 30 of 30 on its eval",
-      "subtitle": "Claude writes read-only DuckDB SQL over the public extract; graded by execution match on 30 Nov to 6 Dec data; no public endpoint at launch",
+      "subtitle": "Claude writes read-only DuckDB SQL over the public extract, graded by execution match on 30 Nov to 6 Dec data",
       "question": "Can a reader ask the data a question in plain words and trust the answer?",
       "figures": [
         {
@@ -23526,7 +24105,7 @@
           "x": 0.93,
           "y": 0.3,
           "title": "One query behind each answer",
-          "text": "The answer cites the **one query** that produced it, and that query must run."
+          "text": "The answer cites the **one query** that produced it, and that query must run. No public endpoint at launch."
         },
         {
           "figure": "an",
@@ -23548,7 +24127,7 @@
           "sources.md"
         ]
       },
-      "n": 24,
+      "n": 25,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -23572,7 +24151,7 @@
           "insight_heading": "Says when it can't answer",
           "insight_anchor": {
             "text": "Says when it can't answer",
-            "y": 355.4
+            "y": 368.9
           }
         }
       ],
@@ -23938,7 +24517,7 @@
           "op": "add-textbox",
           "slide": "analyst",
           "id": "t20",
-          "text": "Claude writes read-only DuckDB SQL over the public extract; graded by execution match on 30 Nov to 6 Dec data; no public endpoint at launch",
+          "text": "Claude writes read-only DuckDB SQL over the public extract, graded by execution match on 30 Nov to 6 Dec data",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -23952,7 +24531,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 139,
+          "end": 109,
           "line_spacing": 135
         },
         {
@@ -24009,7 +24588,7 @@
           "op": "add-textbox",
           "slide": "analyst",
           "id": "t24",
-          "text": "24",
+          "text": "25",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -24379,7 +24958,7 @@
           "op": "add-textbox",
           "slide": "analyst",
           "id": "t45",
-          "text": "The answer cites the one query that produced it,\nand that query must run.",
+          "text": "The answer cites the one query that produced it,\nand that query must run. No public endpoint at\nlaunch.",
           "x": 680.8,
           "y": 309.2,
           "width": 245.4,
@@ -24393,7 +24972,7 @@
           "op": "style-paragraph",
           "element": "t45",
           "start": 0,
-          "end": 73,
+          "end": 103,
           "line_spacing": 135
         },
         {
@@ -24447,7 +25026,7 @@
           "id": "r49",
           "shape_type": "ELLIPSE",
           "x": 668,
-          "y": 357.03999999999996,
+          "y": 371.53999999999996,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -24458,7 +25037,7 @@
           "id": "t50",
           "text": "3",
           "x": 660.8,
-          "y": 349.84,
+          "y": 364.34,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -24474,7 +25053,7 @@
           "id": "t51",
           "text": "Says when it can't answer",
           "x": 680.8,
-          "y": 348.2,
+          "y": 361.7,
           "width": 245.4,
           "height": 61.4,
           "font_size": 12,
@@ -24502,9 +25081,9 @@
           "id": "t52",
           "text": "The data has no ridership, so it declines instead of\nguessing.",
           "x": 680.8,
-          "y": 368.4,
+          "y": 381.9,
           "width": 245.4,
-          "height": 114.80000000000004,
+          "height": 101.30000000000004,
           "font_size": 10,
           "font_family": "Google Sans",
           "color": "#5A6370",
@@ -24582,7 +25161,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md"
         ]
       },
-      "n": 25,
+      "n": 26,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -25043,7 +25622,7 @@
           "op": "add-textbox",
           "slide": "risks",
           "id": "t24",
-          "text": "25",
+          "text": "26",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -25607,7 +26186,7 @@
       },
       "caption": "",
       "source_in_notes": true,
-      "n": 26,
+      "n": 27,
       "takeaways": [],
       "marker_pairs": [],
       "chapter_badges": [
@@ -26026,7 +26605,7 @@
           "op": "add-textbox",
           "slide": "angles",
           "id": "t24",
-          "text": "26",
+          "text": "27",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -26111,7 +26690,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "n": 27,
+      "n": 28,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -26572,7 +27151,7 @@
           "op": "add-textbox",
           "slide": "mvp",
           "id": "t24",
-          "text": "27",
+          "text": "28",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -27149,7 +27728,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md"
         ]
       },
-      "n": 28,
+      "n": 29,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -27610,7 +28189,7 @@
           "op": "add-textbox",
           "slide": "questions",
           "id": "t24",
-          "text": "28",
+          "text": "29",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -28160,7 +28739,7 @@
         "path": "assets/project/next-steps.png",
         "alt": "Four steps in order. 1, 11 to 19 December, now: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, and peak latency at most 34.9 s; still to do: the live gate, earliest pass 18 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final; still to do: the decks' final edition and the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner."
       },
-      "n": 29,
+      "n": 30,
       "takeaways": [],
       "marker_pairs": [],
       "chapter_badges": [
@@ -28579,7 +29158,7 @@
           "op": "add-textbox",
           "slide": "next",
           "id": "t24",
-          "text": "29",
+          "text": "30",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -28642,7 +29221,7 @@
           "sources.md"
         ]
       },
-      "n": 30,
+      "n": 31,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -28810,7 +29389,7 @@
           "op": "add-textbox",
           "slide": "thanks",
           "id": "t11",
-          "text": "30",
+          "text": "31",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -28854,7 +29433,7 @@
           "sources.md"
         ]
       },
-      "n": 31,
+      "n": 32,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -29063,7 +29642,7 @@
           "op": "add-textbox",
           "slide": "appendix-toc",
           "id": "t13",
-          "text": "31",
+          "text": "32",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -29129,7 +29708,7 @@
         "alt": "Phase 0 checklist grouped into five parts, all 19 done. Setup, all 6 done: repo scaffold and CI, API token guide, API key in .env, decisions log, open decisions settled (D-014), plan reconciled (D-019). Collector, all 5 done: polling positions every 15 s and trips every 30 s with backoff; fetch-time stamps, dedupe and gzip landing; first live run with 6 paths returning 200; timetable and alerts collected; light rail (L1) and ferries live at 70% of the quota (D-025). Hosting, all 3 done: VM bootstrap and deploy guide; AWS t3.small in Sydney with an 80 GB disk; collector on the always-on host. Checks and quota, all 3 done: capture and freshness checks with a stuck-feed warning; the 24-hour report tool; the 24-hour report committed, 46% of the quota with 0 rejections (D-024). Gate, both done: a clean week at 99% capture with the lowest feed at 99.84%, and the gate passed on 28 Nov and recorded as a decision. Now Phase 1: an always-on light worker builds bronze and silver from the raw files, Redpanda and Spark run on demand on the same feeds, and the 8 to 16 GB host is re-decided before the AWS credits end."
       },
       "caption": "",
-      "n": 32,
+      "n": 33,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -29338,7 +29917,7 @@
           "op": "add-textbox",
           "slide": "progress",
           "id": "t13",
-          "text": "32",
+          "text": "33",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -29382,7 +29961,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase-tasks-draft.png",
-        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table built; public quality page planned); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card planned); gate: one story across every product, with 30 days of disk."
+        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table and public quality page built); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card planned); gate: one story across every product, with 30 days of disk."
       },
       "notes": {
         "purpose": "Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.",
@@ -29399,7 +29978,7 @@
           "sources.md"
         ]
       },
-      "n": 33,
+      "n": 34,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -29608,7 +30187,7 @@
           "op": "add-textbox",
           "slide": "phase-tasks",
           "id": "t13",
-          "text": "33",
+          "text": "34",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -29630,7 +30209,7 @@
           "op": "add-image",
           "id": "im14",
           "path": "assets/project/phase-tasks-draft.png",
-          "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table built; public quality page planned); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card planned); gate: one story across every product, with 30 days of disk.",
+          "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table and public quality page built); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card planned); gate: one story across every product, with 30 days of disk.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,
@@ -29678,7 +30257,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/666a2f0/docs/reports/phase1-gate-pass-20261129.md"
         ]
       },
-      "n": 34,
+      "n": 35,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -29887,7 +30466,7 @@
           "op": "add-textbox",
           "slide": "phase1-plan",
           "id": "t13",
-          "text": "34",
+          "text": "35",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -29944,7 +30523,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/pull/73"
         ]
       },
-      "n": 35,
+      "n": 36,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -30153,7 +30732,7 @@
           "op": "add-textbox",
           "slide": "bench",
           "id": "t13",
-          "text": "35",
+          "text": "36",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -30211,7 +30790,7 @@
           "sources.md"
         ]
       },
-      "n": 36,
+      "n": 37,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -30420,7 +30999,7 @@
           "op": "add-textbox",
           "slide": "phase2-plan",
           "id": "t13",
-          "text": "36",
+          "text": "37",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -30504,7 +31083,7 @@
           "sources.md"
         ]
       },
-      "n": 37,
+      "n": 38,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -30755,7 +31334,7 @@
           "op": "add-textbox",
           "slide": "gold-dryrun",
           "id": "t13",
-          "text": "37",
+          "text": "38",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -31302,7 +31881,7 @@
           "sources.md"
         ]
       },
-      "n": 38,
+      "n": 39,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -31511,7 +32090,7 @@
           "op": "add-textbox",
           "slide": "phase3-plan",
           "id": "t13",
-          "text": "38",
+          "text": "39",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -31570,7 +32149,7 @@
           "sources.md"
         ]
       },
-      "n": 39,
+      "n": 40,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -31779,7 +32358,7 @@
           "op": "add-textbox",
           "slide": "phase4-plan",
           "id": "t13",
-          "text": "39",
+          "text": "40",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -31841,7 +32420,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
         ]
       },
-      "n": 40,
+      "n": 41,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -32050,7 +32629,7 @@
           "op": "add-textbox",
           "slide": "arch-full",
           "id": "t13",
-          "text": "40",
+          "text": "41",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -32113,7 +32692,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
         ]
       },
-      "n": 41,
+      "n": 42,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -32322,7 +32901,7 @@
           "op": "add-textbox",
           "slide": "medallion",
           "id": "t13",
-          "text": "41",
+          "text": "42",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -32407,7 +32986,7 @@
       ],
       "caption": "",
       "takeaway": "Bronze is **append only**: partitioned by feed, date and hour in UTC, every file kept in S3.",
-      "n": 42,
+      "n": 43,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -32658,7 +33237,7 @@
           "op": "add-textbox",
           "slide": "layer-bronze",
           "id": "t13",
-          "text": "42",
+          "text": "43",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -33225,7 +33804,7 @@
       ],
       "caption": "",
       "takeaway": "Silver is **trusted and rebuildable**; bus predictions are the next thing to slim.",
-      "n": 43,
+      "n": 44,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -33476,7 +34055,7 @@
           "op": "add-textbox",
           "slide": "layer-silver",
           "id": "t13",
-          "text": "43",
+          "text": "44",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -34006,7 +34585,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/7_data_model.md"
         ]
       },
-      "subtitle": "The answer tables the products read, and the rules that keep them honest",
+      "subtitle": "Three fact tables at their natural grain, rolled up into two marts",
       "figures": [
         {
           "id": "L",
@@ -34021,7 +34600,7 @@
           "x": 0.47,
           "y": 0.28,
           "title": "Why three facts, three grains?",
-          "text": "Each answers one question at its own grain: **trip \u00d7 day** (did it run?), **trip \u00d7 stop \u00d7 lead time** (was the prediction right?), **bus pair \u00d7 stop** (bunched?)."
+          "text": "One question per grain:\n\u2022 **trip \u00d7 day**: did it run?\n\u2022 **trip \u00d7 stop \u00d7 lead time**: was the prediction right?\n\u2022 **bus pair \u00d7 stop**: bunched?"
         },
         {
           "figure": "L",
@@ -34040,7 +34619,7 @@
       ],
       "caption": "",
       "takeaway": "Facts keep events at their **natural grain**; marts roll them up by route, hour and day for the products.",
-      "n": 44,
+      "n": 45,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -34056,7 +34635,7 @@
           "insight_heading": "Why not say the bus did not run?",
           "insight_anchor": {
             "text": "Why not say the bus did not run?",
-            "y": 309.7
+            "y": 323.2
           }
         },
         {
@@ -34064,7 +34643,7 @@
           "insight_heading": "Why separate dimensions?",
           "insight_anchor": {
             "text": "Why separate dimensions?",
-            "y": 368.9
+            "y": 382.4
           }
         }
       ],
@@ -34220,7 +34799,7 @@
           "op": "add-textbox",
           "slide": "layer-gold",
           "id": "t9",
-          "text": "The answer tables the products read, and the rules that keep them honest",
+          "text": "Three fact tables at their natural grain, rolled up into two marts",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -34234,7 +34813,7 @@
           "op": "style-paragraph",
           "element": "t9",
           "start": 0,
-          "end": 72,
+          "end": 66,
           "line_spacing": 135
         },
         {
@@ -34291,7 +34870,7 @@
           "op": "add-textbox",
           "slide": "layer-gold",
           "id": "t13",
-          "text": "44",
+          "text": "45",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -34526,7 +35105,7 @@
           "op": "add-textbox",
           "slide": "layer-gold",
           "id": "t27",
-          "text": "Each answers one question at its own grain: trip \u00d7\nday (did it run?), trip \u00d7 stop \u00d7 lead time (was the\nprediction right?), bus pair \u00d7 stop (bunched?).",
+          "text": "One question per grain:\n\u2022 trip \u00d7 day: did it run?\n\u2022 trip \u00d7 stop \u00d7 lead time: was the prediction right?\n\u2022 bus pair \u00d7 stop: bunched?",
           "x": 680.8,
           "y": 250.0,
           "width": 245.4,
@@ -34540,35 +35119,28 @@
           "op": "style-paragraph",
           "element": "t27",
           "start": 0,
-          "end": 150,
+          "end": 130,
           "line_spacing": 135
         },
         {
           "op": "style-text",
           "element": "t27",
-          "start": 44,
-          "end": 50,
+          "start": 26,
+          "end": 36,
           "bold": true
         },
         {
           "op": "style-text",
           "element": "t27",
-          "start": 51,
-          "end": 54,
+          "start": 52,
+          "end": 75,
           "bold": true
         },
         {
           "op": "style-text",
           "element": "t27",
-          "start": 70,
-          "end": 93,
-          "bold": true
-        },
-        {
-          "op": "style-text",
-          "element": "t27",
-          "start": 123,
-          "end": 138,
+          "start": 105,
+          "end": 120,
           "bold": true
         },
         {
@@ -34615,7 +35187,7 @@
           "id": "r31",
           "shape_type": "ELLIPSE",
           "x": 668,
-          "y": 312.34,
+          "y": 324.84,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -34626,7 +35198,7 @@
           "id": "t32",
           "text": "2",
           "x": 660.8,
-          "y": 305.14,
+          "y": 317.64,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -34642,7 +35214,7 @@
           "id": "t33",
           "text": "Why not say the bus did not run?",
           "x": 680.8,
-          "y": 302.5,
+          "y": 316.0,
           "width": 245.4,
           "height": 61.4,
           "font_size": 12,
@@ -34670,9 +35242,9 @@
           "id": "t34",
           "text": "A tracker can fail, so never seen carries a\nconfidence level built from the evidence.",
           "x": 680.8,
-          "y": 322.7,
+          "y": 336.2,
           "width": 245.4,
-          "height": 160.50000000000003,
+          "height": 147.00000000000003,
           "font_size": 10,
           "font_family": "Google Sans",
           "color": "#5A6370",
@@ -34736,7 +35308,7 @@
           "id": "r38",
           "shape_type": "ELLIPSE",
           "x": 668,
-          "y": 371.53999999999996,
+          "y": 384.03999999999996,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -34747,7 +35319,7 @@
           "id": "t39",
           "text": "3",
           "x": 660.8,
-          "y": 364.34,
+          "y": 376.84,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -34763,7 +35335,7 @@
           "id": "t40",
           "text": "Why separate dimensions?",
           "x": 680.8,
-          "y": 361.7,
+          "y": 375.2,
           "width": 245.4,
           "height": 61.4,
           "font_size": 12,
@@ -34791,9 +35363,9 @@
           "id": "t41",
           "text": "Routes and stops change; as SCD2 each fact joins\nthe version true that day (slide 41).",
           "x": 680.8,
-          "y": 381.9,
+          "y": 395.4,
           "width": 245.4,
-          "height": 101.30000000000004,
+          "height": 87.80000000000004,
           "font_size": 10,
           "font_family": "Google Sans",
           "color": "#5A6370",
@@ -34842,7 +35414,7 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md"
         ]
       },
-      "n": 45,
+      "n": 46,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -35051,7 +35623,7 @@
           "op": "add-textbox",
           "slide": "scd2",
           "id": "t13",
-          "text": "45",
+          "text": "46",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -35137,7 +35709,7 @@
         ]
       },
       "header_style": "appendix",
-      "n": 46,
+      "n": 47,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -35174,18 +35746,18 @@
       "figure_marks": [
         {
           "number": 1,
-          "cx": 134.475,
-          "cy": 223.2708
+          "cx": 151.4191176470588,
+          "cy": 220.83
         },
         {
           "number": 2,
-          "cx": 377.07500000000005,
-          "cy": 330.5
+          "cx": 374.6544117647059,
+          "cy": 319.5
         },
         {
           "number": 3,
-          "cx": 607.5450000000001,
-          "cy": 278.26013333333333
+          "cx": 586.7279411764707,
+          "cy": 271.43
         }
       ],
       "ops": [
@@ -35394,7 +35966,7 @@
           "op": "add-textbox",
           "slide": "cost",
           "id": "t13",
-          "text": "46",
+          "text": "47",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -35445,10 +36017,10 @@
           "id": "im15",
           "path": "assets/project/cost-runway.png",
           "alt": "Three panels. Where USD 37.58 went, to 13 December: EC2 instances USD 24.87, EC2 other, mostly disk, USD 8.00, VPC, the public IPv4 address, USD 3.43, and S3, raw hour tars and the public extract, USD 1.28; November USD 14.86 and December to 13 December USD 22.72, before credits, with December including the Spark benchmark host from 3 to 9 December. How long the USD 82.42 of credits left lasts: to about 25 January 2027 at December's rate, or to about 1 March at November's rate; the free-plan account then closes unless it is upgraded to a paid plan. After the credits, for the always-on host: AWS on a paid plan at USD 40 to 57 a month, over the AUD 30 budget, or a Hetzner VM at about AUD 7 a month, inside it; decide by mid-January 2027, with Spark kept on demand only. Logos of AWS and Hetzner mark each provider.",
-          "x": 43.5,
-          "y": 193.02666666666667,
-          "width": 606.5,
-          "height": 274.94666666666666
+          "x": 67.70588235294116,
+          "y": 193.0,
+          "width": 558.0882352941177,
+          "height": 253.0
         },
         {
           "op": "add-textbox",
@@ -35594,8 +36166,8 @@
           "slide": "cost",
           "id": "r22",
           "shape_type": "ELLIPSE",
-          "x": 127.475,
-          "y": 216.2708,
+          "x": 144.4191176470588,
+          "y": 213.83,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -35605,8 +36177,8 @@
           "slide": "cost",
           "id": "r23",
           "shape_type": "ELLIPSE",
-          "x": 128.475,
-          "y": 217.2708,
+          "x": 145.4191176470588,
+          "y": 214.83,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -35616,8 +36188,8 @@
           "slide": "cost",
           "id": "t24",
           "text": "1",
-          "x": 121.27499999999999,
-          "y": 210.07080000000002,
+          "x": 138.21911764705882,
+          "y": 207.63000000000002,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -35722,8 +36294,8 @@
           "slide": "cost",
           "id": "r29",
           "shape_type": "ELLIPSE",
-          "x": 370.07500000000005,
-          "y": 323.5,
+          "x": 367.6544117647059,
+          "y": 312.5,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -35733,8 +36305,8 @@
           "slide": "cost",
           "id": "r30",
           "shape_type": "ELLIPSE",
-          "x": 371.07500000000005,
-          "y": 324.5,
+          "x": 368.6544117647059,
+          "y": 313.5,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -35744,8 +36316,8 @@
           "slide": "cost",
           "id": "t31",
           "text": "2",
-          "x": 363.87500000000006,
-          "y": 317.3,
+          "x": 361.4544117647059,
+          "y": 306.3,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -35850,8 +36422,8 @@
           "slide": "cost",
           "id": "r36",
           "shape_type": "ELLIPSE",
-          "x": 600.5450000000001,
-          "y": 271.26013333333333,
+          "x": 579.7279411764707,
+          "y": 264.43,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -35861,8 +36433,8 @@
           "slide": "cost",
           "id": "r37",
           "shape_type": "ELLIPSE",
-          "x": 601.5450000000001,
-          "y": 272.26013333333333,
+          "x": 580.7279411764707,
+          "y": 265.43,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -35872,8 +36444,8 @@
           "slide": "cost",
           "id": "t38",
           "text": "3",
-          "x": 594.345,
-          "y": 265.06013333333334,
+          "x": 573.5279411764707,
+          "y": 258.23,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -36034,7 +36606,7 @@
         ]
       },
       "header_style": "appendix",
-      "n": 47,
+      "n": 48,
       "takeaways": [],
       "marker_pairs": [
         {
@@ -36063,13 +36635,13 @@
       "figure_marks": [
         {
           "number": 1,
-          "cx": 422.0131578947369,
-          "cy": 308.5
+          "cx": 415.9921052631579,
+          "cy": 299.26
         },
         {
           "number": 2,
-          "cx": 356.1578947368421,
-          "cy": 363.5
+          "cx": 355.40526315789475,
+          "cy": 349.86
         }
       ],
       "ops": [
@@ -36278,7 +36850,7 @@
           "op": "add-textbox",
           "slide": "platforms-cost",
           "id": "t13",
-          "text": "47",
+          "text": "48",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -36329,10 +36901,10 @@
           "id": "im15",
           "path": "assets/project/platform-cost.png",
           "alt": "Range chart with each platform's logo beside its name of estimated monthly cost for the same workload. Our budget stack, a VM with Iceberg on S3, DuckDB and dbt, about USD 33. AWS-native with Athena and Glue on the same Iceberg on S3, USD 35 to 60. BigQuery, with raw crossing from AWS, USD 35 to 55. Snowflake Standard in AWS Sydney, USD 120 to 200. Databricks serverless jobs and SQL on Premium, USD 120 to 250. Every total keeps the USD 28 collector VM. Workload: 12 feeds, about 150 GB of raw a month, about 730 hourly loads and one nightly gold build.",
-          "x": 111.55263157894737,
+          "x": 130.3684210526316,
           "y": 193.0,
-          "width": 470.39473684210526,
-          "height": 275.0
+          "width": 432.7631578947368,
+          "height": 252.99999999999997
         },
         {
           "op": "add-textbox",
@@ -36464,8 +37036,8 @@
           "slide": "platforms-cost",
           "id": "r22",
           "shape_type": "ELLIPSE",
-          "x": 415.0131578947369,
-          "y": 301.5,
+          "x": 408.9921052631579,
+          "y": 292.26,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -36475,8 +37047,8 @@
           "slide": "platforms-cost",
           "id": "r23",
           "shape_type": "ELLIPSE",
-          "x": 416.0131578947369,
-          "y": 302.5,
+          "x": 409.9921052631579,
+          "y": 293.26,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -36486,8 +37058,8 @@
           "slide": "platforms-cost",
           "id": "t24",
           "text": "1",
-          "x": 408.8131578947369,
-          "y": 295.3,
+          "x": 402.7921052631579,
+          "y": 286.06,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -36585,8 +37157,8 @@
           "slide": "platforms-cost",
           "id": "r29",
           "shape_type": "ELLIPSE",
-          "x": 349.1578947368421,
-          "y": 356.5,
+          "x": 348.40526315789475,
+          "y": 342.86,
           "width": 14,
           "height": 14,
           "background_color": "#FFFFFF"
@@ -36596,8 +37168,8 @@
           "slide": "platforms-cost",
           "id": "r30",
           "shape_type": "ELLIPSE",
-          "x": 350.1578947368421,
-          "y": 357.5,
+          "x": 349.40526315789475,
+          "y": 343.86,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -36607,8 +37179,8 @@
           "slide": "platforms-cost",
           "id": "t31",
           "text": "2",
-          "x": 342.9578947368421,
-          "y": 350.3,
+          "x": 342.20526315789476,
+          "y": 336.66,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -36736,7 +37308,7 @@
         "alt": "Each row shows the platform's logo. Table of five platforms; strengths are bullets with green ticks, weaknesses bullets with red crosses. Budget stack, about USD 33: open formats, no lock-in, cheapest, shows the engineering; but one 2 GB host, we run upgrades and recovery, single-node limit; fits now, one person, about 5 GB a day. AWS-native, USD 35 to 60: same S3 and Iceberg, pay per TB scanned, Glue catalog free to 1M objects; but Glue Spark bills 2 DPU minimum and 1 minute each run, AWS lock-in for jobs; fits as the first upgrade if the host gets tight. BigQuery, USD 35 to 55: first 1 TiB of queries free each month, batch loads free, no servers; but raw has to leave AWS, a second cloud to secure and bill; fits a Google Cloud employer or team. Snowflake, USD 120 to 200: easiest SQL warehouse, per-second billing, reads Iceberg on S3; but a 60 s minimum per resume makes hourly small loads costly; fits many analysts, concurrency, data sharing. Databricks, USD 120 to 250: Spark, streaming and notebooks in one, matches the Spark benchmark; but complex DBU pricing, overkill at about 5 GB a day; fits streaming at scale, ML, a Spark team."
       },
       "caption": "",
-      "n": 48,
+      "n": 49,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -36945,7 +37517,7 @@
           "op": "add-textbox",
           "slide": "platforms-fit",
           "id": "t13",
-          "text": "48",
+          "text": "49",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -37011,7 +37583,7 @@
         "alt": "Table of free offers per tool with logos. AWS, our host now: USD 100 credit at sign-up and up to USD 100 more for trying services; catch: the plan ends 6 months after sign-up and allows only free-tier instance types; use: claim the extra USD 100 so hosting is paid to about mid-May, not early March. Databricks: Free Edition at no cost and a 14-day trial with up to USD 400 credit; catch: Free Edition is not for commercial use and has a daily compute quota; use: run the one-day Spark benchmark on the trial. Snowflake: 30 days of trial credit, no card needed; catch: the clock starts at sign-up and AI features need a card; use: one week reading our Iceberg tables once they are backfilled. BigQuery: 1 TiB of queries a month and 10 GiB storage with no card; catch: sandbox tables expire after 60 days and the USD 300 trial needs a card; use: load a gold mart sample and compare SQL for free. Open source, the rest of our stack: DuckDB, dbt Core, Iceberg, Spark, Redpanda and Evidence are free; catch: we run and upgrade them and only the host costs money; use: keep using them with zero licence cost. Free items have green ticks, catches red crosses."
       },
       "caption": "",
-      "n": 49,
+      "n": 50,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -37220,7 +37792,7 @@
           "op": "add-textbox",
           "slide": "free-offers",
           "id": "t13",
-          "text": "49",
+          "text": "50",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -37277,7 +37849,7 @@
       },
       "source_in_notes": true,
       "header_style": "appendix",
-      "n": 50,
+      "n": 51,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -37486,7 +38058,7 @@
           "op": "add-textbox",
           "slide": "deploy",
           "id": "t13",
-          "text": "50",
+          "text": "51",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -37543,7 +38115,7 @@
         "alt": "Four changes from the 17 Nov deploy: the static GTFS timetable polled every 6 hours and kept only when it changes; Service Alerts every 60 s with a 300 s freshness SLA; a stuck-feed warning after 5 minutes of identical snapshots; and the quota at 8 feeds, about 27,364 calls a day, 46% of 60,000."
       },
       "caption": "",
-      "n": 51,
+      "n": 52,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -37752,7 +38324,7 @@
           "op": "add-textbox",
           "slide": "deploy-adds",
           "id": "t13",
-          "text": "51",
+          "text": "52",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -37824,7 +38396,7 @@
         "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, decided 20 Nov to 14 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027."
       },
       "caption": "",
-      "n": 52,
+      "n": 53,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -38033,7 +38605,7 @@
           "op": "add-textbox",
           "slide": "decisions",
           "id": "t13",
-          "text": "52",
+          "text": "53",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -38090,7 +38662,7 @@
       },
       "caption": "",
       "source_in_notes": true,
-      "n": 53,
+      "n": 54,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -38299,7 +38871,7 @@
           "op": "add-textbox",
           "slide": "borrowed",
           "id": "t13",
-          "text": "53",
+          "text": "54",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -38322,6 +38894,270 @@
           "id": "im14",
           "path": "assets/project/appx-borrowed.png",
           "alt": "Three practices: from Project 15, freeze comparisons and trace every claim to a register row; from Active Fire, one STATUS file and a decision log, already in the repo; from the Airbnb warehouse, medallion layers, SCD Type 2 and visible retries, applied to silver alerts, the replay gate and the deploy runbook.",
+          "x": 43.5,
+          "y": 131,
+          "width": 875.5,
+          "height": 337
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "layout": "full_width_figure",
+      "section": "Appendix",
+      "topic": "Glossary",
+      "accent": "slate",
+      "header_style": "appendix",
+      "title": "Glossary: every term the deck uses",
+      "subtitle": "Plain words first; the repo's own names in brackets, as in docs/14_data_dictionary.md",
+      "caption": "",
+      "question": "What does each term mean?",
+      "image": {
+        "path": "assets/project/glossary.png",
+        "alt": "Glossary in three groups. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked, from the poll log. Judging a trip: service day, the timetable day, after midnight counts as the day before; checked trip (judged), due while the feeds were watching; not judged, capture missed it, its feed froze, or no realtime; showed up, cancelled, no trace, ran, cancelled, never seen, one per checked trip; ghost trip, missing (never showed up) or vanished (left early); measured time, a real arrival time, trains sent as 0 min late are not. Gaps and build: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw, cleaned, answers, bronze, silver and gold layers; phase gate, a pass mark set before a phase, the next waits for it."
+      },
+      "source_in_notes": true,
+      "notes": {
+        "purpose": "Full glossary for readers of the appendix.",
+        "script": [
+          "17 Dec (v113, Mike): glossary in the appendix; terms from docs/14_data_dictionary.md, D-007 (capture from the manifest), D-059 (trains never early), quota from the TfNSW FAQ. Drawn by scripts/fig_glossary.py."
+        ],
+        "references": [
+          "sources.md"
+        ]
+      },
+      "n": 55,
+      "takeaways": [],
+      "marker_pairs": [],
+      "ops": [
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t1",
+          "text": "APPENDIX",
+          "x": 36.3,
+          "y": 22.3,
+          "width": 66.23333333333333,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t1",
+          "start": 0,
+          "end": 8,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t1",
+          "start": 0,
+          "end": 8,
+          "bold": true
+        },
+        {
+          "op": "add-line",
+          "slide": "glossary",
+          "id": "l2",
+          "x": 101.33333333333334,
+          "y": 31,
+          "width": 0.0,
+          "height": 11,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t3",
+          "text": "Glossary",
+          "x": 102.13333333333334,
+          "y": 22.3,
+          "width": 780.0666666666666,
+          "height": 28.4,
+          "font_size": 10,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t3",
+          "start": 0,
+          "end": 8,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-shape",
+          "slide": "glossary",
+          "id": "r4",
+          "shape_type": "RECTANGLE",
+          "x": 43.5,
+          "y": 43,
+          "width": 28,
+          "height": 2,
+          "background_color": "#526174"
+        },
+        {
+          "op": "add-image",
+          "id": "im5",
+          "path": "assets/brand/uts-logo.svg",
+          "alt": "University of Technology Sydney",
+          "x": 887,
+          "y": 20,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "op": "add-line",
+          "slide": "glossary",
+          "id": "l6",
+          "x": 879,
+          "y": 22,
+          "width": 0,
+          "height": 28,
+          "color": "#D8DEE3",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-image",
+          "id": "im7",
+          "path": "assets/project/tfnsw/tfnsw-logo.png",
+          "alt": "NSW Government and Transport for NSW logo",
+          "x": 776,
+          "y": 24.0,
+          "width": 99,
+          "height": 24
+        },
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t8",
+          "text": "Glossary: every term the deck uses",
+          "x": 36.3,
+          "y": 51.8,
+          "width": 889.9,
+          "height": 48.4,
+          "font_size": 24,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": true
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t8",
+          "start": 0,
+          "end": 34,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t8",
+          "start": 0,
+          "end": 34,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t9",
+          "text": "Plain words first; the repo's own names in brackets, as in docs/14_data_dictionary.md",
+          "x": 36.3,
+          "y": 92.8,
+          "width": 889.9,
+          "height": 42.4,
+          "font_size": 12,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t9",
+          "start": 0,
+          "end": 85,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-line",
+          "slide": "glossary",
+          "id": "l10",
+          "x": 0,
+          "y": 492,
+          "width": 960,
+          "height": 0,
+          "color": "#1B2430",
+          "line_weight": 0.75
+        },
+        {
+          "op": "add-shape",
+          "slide": "glossary",
+          "id": "r11",
+          "shape_type": "RECTANGLE",
+          "x": 0,
+          "y": 489,
+          "width": 43.5,
+          "height": 3,
+          "background_color": "#526174"
+        },
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t12",
+          "text": "Sydney Transport Live Lakehouse",
+          "x": 36.3,
+          "y": 493.8,
+          "width": 834.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#1B2430",
+          "bold": false
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t12",
+          "start": 0,
+          "end": 31,
+          "line_spacing": 135
+        },
+        {
+          "op": "style-text",
+          "element": "t12",
+          "start": 0,
+          "end": 31,
+          "bold": true
+        },
+        {
+          "op": "add-textbox",
+          "slide": "glossary",
+          "id": "t13",
+          "text": "55",
+          "x": 881.8,
+          "y": 493.8,
+          "width": 44.4,
+          "height": 27.4,
+          "font_size": 8,
+          "font_family": "Google Sans",
+          "color": "#5A6370",
+          "bold": false,
+          "alignment": "right"
+        },
+        {
+          "op": "style-paragraph",
+          "element": "t13",
+          "start": 0,
+          "end": 2,
+          "line_spacing": 135
+        },
+        {
+          "op": "add-image",
+          "id": "im14",
+          "path": "assets/project/glossary.png",
+          "alt": "Glossary in three groups. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked, from the poll log. Judging a trip: service day, the timetable day, after midnight counts as the day before; checked trip (judged), due while the feeds were watching; not judged, capture missed it, its feed froze, or no realtime; showed up, cancelled, no trace, ran, cancelled, never seen, one per checked trip; ghost trip, missing (never showed up) or vanished (left early); measured time, a real arrival time, trains sent as 0 min late are not. Gaps and build: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw, cleaned, answers, bronze, silver and gold layers; phase gate, a pass mark set before a phase, the next waits for it.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,
@@ -38380,7 +39216,7 @@
       "section": "Appendix",
       "topic": "Sources",
       "header_style": "appendix",
-      "n": 54,
+      "n": 56,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -38589,7 +39425,7 @@
           "op": "add-textbox",
           "slide": "references",
           "id": "t13",
-          "text": "54",
+          "text": "56",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -38826,7 +39662,7 @@
       "section": "Appendix",
       "topic": "Sources",
       "header_style": "appendix",
-      "n": 55,
+      "n": 57,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -39035,7 +39871,7 @@
           "op": "add-textbox",
           "slide": "references-storm",
           "id": "t13",
-          "text": "55",
+          "text": "57",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
@@ -39209,7 +40045,7 @@
           "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg"
         }
       ],
-      "n": 56,
+      "n": 58,
       "takeaways": [],
       "marker_pairs": [],
       "ops": [
@@ -39418,7 +40254,7 @@
           "op": "add-textbox",
           "slide": "credits",
           "id": "t13",
-          "text": "56",
+          "text": "58",
           "x": 881.8,
           "y": 493.8,
           "width": 44.4,
