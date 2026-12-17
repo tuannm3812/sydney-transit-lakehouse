@@ -77,7 +77,7 @@ G=[('The feeds',V[1],[
  ('judged','Trip we could check','judged','Capture covered its whole run; operator in feed'),
  ('notjudged','Not judged','','Capture missed it, its feed froze, or no realtime'),
  ('outcomes','Trip outcome','ran, cancelled, never seen, partial','Showed up, cancelled, no trace, or vanished'),
- ('ghost','Ghost trip','missing or vanished','Never seen or left early: a candidate, not proof'),
+ ('ghost','Ghost trip','missing or vanished','No trace, or vanished: a candidate, not proof'),
  ('measured','Measured time','time_known','A real arrival time; trains sent as 0 min late aren\'t')]),
  ('Gaps and layers',V[2],[
  ('headway','Gap between buses','headway','Time between two vehicles at one stop'),
