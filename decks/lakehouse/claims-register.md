@@ -542,3 +542,4 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Sydney Trains sends most trains as 0 min late, not counted as a measured time (glossary) | D-059; fct_stop_arrival.time_known in docs/14_data_dictionary.md |
 
 - Slide 5 layer strip (17 Dec): "Newest 14 days kept" = silver realtime retention, D-090 (docs/7_data_model.md storage plan). "Every file kept on S3" = raw offload, D-026.
+- Slide 5 layer strip example (17 Dec, Mike picked "both"): route 292 trip 2744542, timetabled 9:00-10:02 am Mon 23 Nov towards City Sussex St, outcome never_seen, confidence high (decks/lakehouse/scripts/data/ghost_route292_20261123.csv, same morning as the route 292 slide). Before the 30 Nov-10 Dec window, so not one of the 400.

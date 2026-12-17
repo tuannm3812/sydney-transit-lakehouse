@@ -81,15 +81,17 @@ d.line([(lend,y-66),(PX-6,552)],fill=V[2],width=3)
 
 # bottom strip: three layers
 y=690; d.rounded_rectangle([0,y,W-3,H-3],radius=14,fill=SOFT)
-items=[(BRONZE,'Raw','bronze',['Feed files as received, unparsed','Every file kept on S3 for replay']),
-       (SILVER,'Cleaned','silver',['One row per change to a trip or stop','Newest 14 days kept, in Iceberg']),
-       (GOLD,'Answers','gold',['Trip outcomes, ghosts and gaps','Rebuilt nightly; read by every product'])]
+items=[(BRONZE,'Raw','bronze',['Feed files as received, kept on S3','Route 292, 23 Nov 9:00 am: in no file']),
+       (SILVER,'Cleaned','silver',['One row per change to a trip or stop','Timetable row only: no feed row beside it']),
+       (GOLD,'Answers','gold',['Trip outcomes, ghosts and gaps, nightly','Never seen, high confidence'])]
 x=30; gap=70; bw=(W-60-2*gap)/3
 for j,(c,n,r,ls) in enumerate(items):
     d.rounded_rectangle([x,y+34,x+bw,H-37],radius=12,fill='white',outline=c,width=4)
     d.text((x+28,y+48),n,font=f(30,True),fill=c); d.text((x+28,y+86),r.upper(),font=f(19,True),fill=BODY)
     for k,l in enumerate(ls):
-        yy=y+118+k*32; d.ellipse([x+30,yy+11,x+40,yy+21],fill=c); d.text((x+52,yy),l,font=f(24),fill=INK)
+        yy=y+118+k*32
+        if k==0: d.ellipse([x+30,yy+11,x+40,yy+21],fill=c); d.text((x+52,yy),l,font=f(24),fill=INK)
+        else: d.ellipse([x+30,yy+11,x+40,yy+21],outline=V[0],width=2); d.text((x+52,yy),l,font=f(24,True),fill=V[0])
     if j<2: d.polygon([(x+bw+22,y+104),(x+bw+48,y+118),(x+bw+22,y+132)],fill=BODY)
     x+=bw+gap
 im.save(A+'project/terms.png'); print('terms.png',W,H)
