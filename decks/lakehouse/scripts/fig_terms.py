@@ -81,12 +81,11 @@ d.line([(lend,y-66),(PX-6,552)],fill=V[2],width=3)
 
 # bottom strip: three layers
 y=690; d.rounded_rectangle([0,y,W-3,H-3],radius=14,fill=SOFT)
-label(30,y+70,'Raw, cleaned, answers','bronze, silver, gold')
-items=[(BRONZE,'Raw','feed bytes as received'),(SILVER,'Cleaned','one row per event'),(GOLD,'Answers','tables the products read')]
-x=RX0; gap=56; bw=(W-30-RX0-2*gap)/3
-for j,(c,n,t) in enumerate(items):
+items=[(BRONZE,'Raw','bronze','feed bytes as received'),(SILVER,'Cleaned','silver','one row per event'),(GOLD,'Answers','gold','tables the products read')]
+x=30; gap=70; bw=(W-60-2*gap)/3
+for j,(c,n,r,t) in enumerate(items):
     d.rounded_rectangle([x,y+34,x+bw,H-37],radius=12,fill='white',outline=c,width=4)
-    d.text((x+28,y+60),n,font=f(32,True),fill=c); d.text((x+28,y+108),t,font=f(26),fill=BODY)
-    if j<2: d.polygon([(x+bw+16,y+104),(x+bw+40,y+118),(x+bw+16,y+132)],fill=BODY)
+    d.text((x+28,y+54),n,font=f(32,True),fill=c); d.text((x+28,y+96),r.upper(),font=f(19,True),fill=BODY); d.text((x+28,y+128),t,font=f(26),fill=BODY)
+    if j<2: d.polygon([(x+bw+22,y+104),(x+bw+48,y+118),(x+bw+22,y+132)],fill=BODY)
     x+=bw+gap
 im.save(A+'project/terms.png'); print('terms.png',W,H)
