@@ -1562,7 +1562,7 @@ Exact face text:
 - APPENDIX
 - Glossary
 - Glossary: every term the deck uses
-- Plain words first; the repo's own names in brackets, as in docs/14_data_dictionary.md
+- Plain words first, the repo's own name beside it in small caps, as in docs/14_data_dictionary.md
 - Sydney Transport Live Lakehouse
 - 55
 
