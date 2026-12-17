@@ -11,6 +11,18 @@ check of the cause against outside reports.
   10 pm to 1:30 am (service-day seconds 79200 to 91800).
 - **Times:** Sydney time. Trains after midnight still belong to the
   service day of 15 Dec.
+- **Screenshots:** each step ends with the session from a read-only
+  re-run on the collector, 16 Dec 2026 about 21:52 UTC at b38d354 (gold
+  image, data mounted read-only). The text is in
+  `decks/tools/assets/terminal/case/`; the tools deck shows the same.
+
+**Correction, 17 Dec 2026.** The first version of step 2 showed a time
+each train left and said 15 of the 22 trains that ran were reported 0
+minutes late. Those times came from an earlier quick query that did
+not check `time_known`, not from `01`: run on the same gold, `01` has a
+measured time for only 3 of the 22. Step 2 and the case-study page now
+show what `01` returns. Every count of trains that ran, were cancelled
+or were never seen is unchanged.
 
 ## Step 1. Find the stations (`00_find_station.sql`)
 
@@ -24,6 +36,8 @@ set variable station_name = 'Strathfield';
 | 213510 | Strathfield Station |
 
 The same with `'Central'` gives `200060`, Central Station.
+
+![Step 1 on the collector](img/00.png)
 
 ## Step 2. Every train from Strathfield to Central (`01_trains_between_stations.sql`)
 
@@ -39,46 +53,57 @@ set variable to_s = 25 * 3600 + 30 * 60;
 
 It finds 40 trains. The rows from 10:45 pm:
 
-| due | line | towards | platform | result | left_at |
-|---|---|---|---|---|---|
-| 22:46 | T2 | City Circle via Granville | 7 | ran | 22:45 |
-| 22:49 | T9 | Central | 5 | cancelled | |
-| 22:52 | T2 | City Circle via Town Hall | 7 | ran | 22:51 |
-| 22:56 | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 23:04 | Blue Mountains | Central | 2 | ran | |
-| 23:04 | T9 | Central | 5 | cancelled | |
-| 23:07 | T3 | City Circle via Regents Park | 7 | ran | 23:06 |
-| 23:11 | T1 | Lindfield via Central | 4 | cancelled | |
-| 23:12 | Central Coast | Central | 1 | ran | |
-| 23:16 | T2 | City Circle via Granville | 7 | ran | 23:15 |
-| 23:19 | T9 | Central | 5 | cancelled | |
-| 23:22 | T2 | City Circle via Town Hall | 7 | ran | 23:21 |
-| 23:26 | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 23:34 | T9 | Central | 5 | cancelled | |
-| 23:37 | T3 | City Circle via Regents Park | 7 | ran | 23:36 |
-| 23:41 | T1 | Lindfield via Central | 4 | cancelled | |
-| 23:46 | T2 | City Circle via Granville | 7 | ran | 23:45 |
-| 23:49 | T9 | Central | 5 | never seen | |
-| 23:52 | T2 | City Circle via Town Hall | 7 | ran | 23:51 |
-| 23:56 | T1 | Hornsby via Gordon | 4 | cancelled | |
-| 00:04 | T9 | Central | 5 | cancelled | |
-| 00:07 | T3 | City Circle via Regents Park | 7 | ran | 00:06 |
-| 00:11 | T1 | Berowra via Gordon | 4 | cancelled | |
-| 00:15 | Central Coast | Central | 1 | ran | |
-| 00:16 | T2 | City Circle via Granville | 7 | ran | 00:15 |
-| 00:29 | Blue Mountains | Central | 1 | ran | |
+| due | line | towards | platform | result |
+|---|---|---|---|---|
+| 22:46 | T2 | City Circle via Granville | 7 | ran |
+| 22:49 | T9 | Central | 5 | cancelled |
+| 22:52 | T2 | City Circle via Town Hall | 7 | ran |
+| 22:56 | T1 | Hornsby via Gordon | 4 | cancelled |
+| 23:04 | Blue Mountains | Central | 2 | ran |
+| 23:04 | T9 | Central | 5 | cancelled |
+| 23:07 | T3 | City Circle via Regents Park | 7 | ran |
+| 23:11 | T1 | Lindfield via Central | 4 | cancelled |
+| 23:12 | Central Coast | Central | 1 | ran |
+| 23:16 | T2 | City Circle via Granville | 7 | ran |
+| 23:19 | T9 | Central | 5 | cancelled |
+| 23:22 | T2 | City Circle via Town Hall | 7 | ran |
+| 23:26 | T1 | Hornsby via Gordon | 4 | cancelled |
+| 23:34 | T9 | Central | 5 | cancelled |
+| 23:37 | T3 | City Circle via Regents Park | 7 | ran |
+| 23:41 | T1 | Lindfield via Central | 4 | cancelled |
+| 23:46 | T2 | City Circle via Granville | 7 | ran |
+| 23:49 | T9 | Central | 5 | never seen |
+| 23:52 | T2 | City Circle via Town Hall | 7 | ran |
+| 23:56 | T1 | Hornsby via Gordon | 4 | cancelled |
+| 00:04 | T9 | Central | 5 | cancelled |
+| 00:07 | T3 | City Circle via Regents Park | 7 | ran |
+| 00:11 | T1 | Berowra via Gordon | 4 | cancelled |
+| 00:15 | Central Coast | Central | 1 | ran |
+| 00:16 | T2 | City Circle via Granville | 7 | ran |
+| 00:29 | Blue Mountains | Central | 1 | ran |
+
+`left_at` and `delay_min` are empty on every one of these rows. Counted over all 40 trains:
+
+| result | trains | with left_at |
+|---|---|---|
+| ran | 22 | 3 |
+| cancelled | 15 | 1 |
+| never seen | 3 | 0 |
 
 **How to read it.** `result` is the trip's outcome in
 `gold.fct_trip_outcome`: cancelled is what the feed said; never seen
-means the trip never appeared in the feed at all. `left_at` is empty
-where the feed gave no measured time at Strathfield. Of the 22 trains
-that ran, 15 were reported 0 minutes late, 3 were measured up to 1.4
-minutes late and 4 gave no time. Sydney Trains never reports a train
-early (D-059), so 0 means on time or early, not measured.
+means the trip never appeared in the feed at all. `left_at` is filled
+only where `gold.fct_stop_arrival` has a measured time at the stop
+(`time_known`). Sydney Trains sends most trains as 0 minutes late and
+never early (D-059), and gold does not treat that as a measured time,
+so only 3 of the 22 trains that ran have one at Strathfield. How late
+the others left can't be told from the feed.
 
 One row before 10:45 pm is odd: a T1 due at 10:41 pm is cancelled in
 the feed but has a time at Strathfield of 10:51 pm. It counts as
 cancelled, as the feed said.
+
+![Step 2 on the collector](img/01.png)
 
 ## Step 3. Totals by line and hour (`02_trains_by_line_and_hour.sql`)
 
@@ -101,6 +126,8 @@ cancelled, as the feed said.
 (platform 5) train failed; every other line ran. These counts matched an
 independent count made the same morning.
 
+![Step 3 on the collector](img/02.png)
+
 ## Step 4. Waits between trains (`03_gaps_between_trains.sql`)
 
 On platform 7, the trains that ran were timetabled 6 to 15 minutes
@@ -117,6 +144,8 @@ that ran:
 The feed gave measured times for too few of them to time the real gaps,
 so `reported_gap_min` was empty. A rider on platform 4 or 5 had no train
 at all; one who moved to platform 7 waited at most about 15 minutes.
+
+![Step 4 on the collector](img/03.png)
 
 ## Step 5. The feed's own reason (`04_alerts_at_the_time.sql`)
 
@@ -139,6 +168,8 @@ query's comment explains.
 pattern: trains from the north via Waitara were ending at Strathfield,
 so T1 and T9 trains towards Central did not run, while lines from the
 west and south-west (T2, T3, intercity) were not affected.
+
+![Step 5 on the collector](img/04.png)
 
 ## Step 6. Check the cause against outside reports
 
