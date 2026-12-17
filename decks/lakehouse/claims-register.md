@@ -540,3 +540,5 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Bunched = gap under a third of the timetabled gap, overtakes count (slides 5, 20, glossary) | docs/14_data_dictionary.md fct_headway.bunched (bunching_ratio 1/3 of the absolute timetabled gap) |
 | Vehicle positions polled every 15 to 30 s (ferries and NSW TrainLink 30 s, config/feeds.toml); 60,000 calls a day per key (glossary) | config/feeds.toml cadence; quota slide 7 sources (TfNSW FAQ) |
 | Sydney Trains sends most trains as 0 min late, not counted as a measured time (glossary) | D-059; fct_stop_arrival.time_known in docs/14_data_dictionary.md |
+
+- Slide 5 layer strip (17 Dec): "Newest 14 days kept" = silver realtime retention, D-090 (docs/7_data_model.md storage plan). "Every file kept on S3" = raw offload, D-026.
