@@ -1,61 +1,92 @@
-"""Main slide 5 'Six terms to read the rest of this deck' (Mike, 17 Dec 2026): plain name first, the repo's term underneath,
-one sentence and one example each. Wording follows docs/14_data_dictionary.md (fct_trip_outcome, fct_ghost_trip, fct_headway)."""
+"""Main slide 5 'Six terms to read the rest of this deck' as one picture, 'One route, one morning' (Mike, 17 Dec 2026).
+Four trips on one drawn route show the outcomes; a bracket marks the checked trips, a brace the ghosts, the bus pair the gap and
+bunching, and a strip underneath the three layers. Wording follows docs/14_data_dictionary.md; numbers are R4-01's, as on slides 3 and 21."""
 import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys; sys.path.insert(0,ROOT+'/scripts')
-from icons import paste
-from colours import V
-from PIL import Image, ImageDraw, ImageFont
+from colours import V, MODE
+from PIL import Image, ImageDraw, ImageFont, ImageColor
 A=ROOT+'/assets/'
 FR=A+'fonts/GoogleSans-Regular.ttf'; FB=A+'fonts/GoogleSans-Bold.ttf'
-INK='#1B2430'; BODY='#5A6370'; HAIR='#D8DEE3'
-BRONZE='#9C6430'; SILVER='#7A858F'; GOLD='#A27C10'
+INK='#1B2430'; BODY='#5A6370'; HAIR='#D8DEE3'; SOFT='#F4F5F6'; TT='#8A939C'
+BRONZE='#9C6430'; SILVER='#7A858F'; GOLD='#A27C10'; BUS=MODE['Bus']
 f=lambda s,b=False: ImageFont.truetype(FB if b else FR,s)
-
-def wrap(d,text,font,width):
-    out=[]; line=''
-    for w in text.split():
-        t=(line+' '+w).strip()
-        if d.textlength(t,font=font)<=width: line=t
-        else: out.append(line); line=w
-    out.append(line); return out
-
-TERMS=[
- ('check_circle',V[2],'Trip we could check','judged trip',
-  ['Due while the feeds were watching','So its outcome can be judged'],
-  'About 82% of timetabled trips'),
- ('query_stats',V[1],'Showed up, cancelled, no trace','ran, cancelled, never seen',
-  ['Showed up: reached its last stops','Cancelled: the feed said so','No trace: in no update or position'],
-  'One outcome per checked trip'),
- ('warning',V[0],'Ghost trip','missing or vanished',
-  ['Missing: never showed up','Vanished: left the feed with stops to go','A candidate, not proof'],
-  '400 of 490,857 checked trips, 0.08%'),
- ('schedule',V[1],'Gap between buses','headway',
-  ['Time between two vehicles at one stop','Set against the timetable\'s gap'],
-  'Skipped where the feed gave no real time'),
- ('directions_bus',V[2],'Buses arriving together','bunching',
-  ['Gap under a third of the timetabled gap','A bus overtaking the one ahead counts'],
-  '2.9% of bus gaps'),
- ('layers',None,'Raw, cleaned, answers','bronze, silver, gold',
-  ['Raw: feed bytes as received','Cleaned: one row per event','Answers: tables the dashboard reads'],
-  'The three layers of the lakehouse'),
-]
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-G=28; TW=(W-2*G)/3; TH=(H-G-4)/2
-for i,(ic,col,name,term,text,eg) in enumerate(TERMS):
-    x=(i%3)*(TW+G); y=(i//3)*(TH+G)
-    d.rounded_rectangle([x,y,x+TW,y+TH],radius=16,outline=HAIR,width=3)
-    bx,by=x+30,y+30
-    if col is None:   # layers tile: three stacked layer swatches
-        for j,c in enumerate((GOLD,SILVER,BRONZE)): d.rounded_rectangle([bx,by+j*28,bx+84,by+j*28+22],radius=6,fill=c)
-        acc=GOLD
-    else:
-        d.rounded_rectangle([bx,by,bx+84,by+84],radius=16,fill=col); paste(im,ic,'white',56,bx+14,by+14); acc=col
-    tx=bx+112
-    d.text((tx,by-2),name,font=f(40,True),fill=INK)
-    d.text((tx,by+52),term.upper(),font=f(24,True),fill=BODY)
-    ty=by+128
-    for j,l in enumerate(text):
-        d.ellipse([x+34,ty+j*50+14,x+46,ty+j*50+26],fill=acc); d.text((x+62,ty+j*50),l,font=f(32),fill=INK)
-    d.line([(x+30,y+TH-78),(x+TW-30,y+TH-78)],fill=HAIR,width=2)
-    d.text((x+30,y+TH-62),eg,font=f(31,True),fill=acc)
+
+def fade(c,a): return tuple(int(255-(255-v)*a) for v in ImageColor.getrgb(c))
+def bus(x,y,c=BUS,a=1.0,dashed=False,w=74,h=34):
+    if dashed:
+        for i in range(0,w,12): d.line([(x+i,y),(x+min(i+6,w),y)],fill=BODY,width=3); d.line([(x+i,y+h),(x+min(i+6,w),y+h)],fill=BODY,width=3)
+        for j in range(0,h,12): d.line([(x,y+j),(x,y+min(j+6,h))],fill=BODY,width=3); d.line([(x+w,y+j),(x+w,y+min(j+6,h))],fill=BODY,width=3)
+        return
+    d.rounded_rectangle([x,y,x+w,y+h],radius=8,fill=fade(c,a))
+    for k in range(3): d.rectangle([x+9+k*21,y+7,x+23+k*21,y+17],fill='white')
+def arrow(x0,x1,y,c,width=3):
+    d.line([(x0,y),(x1,y)],fill=c,width=width)
+    for xx,s in ((x0,1),(x1,-1)): d.polygon([(xx,y),(xx+s*13,y-8),(xx+s*13,y+8)],fill=c)
+def mark(kind,x,y,r=17):
+    if kind=='ran': d.ellipse([x-r,y-r,x+r,y+r],fill=V[2])
+    elif kind=='can':
+        d.ellipse([x-r,y-r,x+r,y+r],fill=V[0]); d.line([(x-7,y-7),(x+7,y+7)],fill='white',width=4); d.line([(x+7,y-7),(x-7,y+7)],fill='white',width=4)
+    else: d.ellipse([x-r,y-r,x+r,y+r],fill='white',outline=BODY,width=3)
+def label(x,y,name,term,col=INK):
+    d.text((x,y),name,font=f(32,True),fill=col); d.text((x,y+42),term.upper(),font=f(19,True),fill=BODY)
+
+LX=150; RX0=600; RX1=1640; NS=7
+STOPS=[RX0+i*(RX1-RX0)/(NS-1) for i in range(NS)]
+def route(y):
+    d.line([(RX0,y),(RX1,y)],fill=HAIR,width=5)
+    for sx in STOPS: d.ellipse([sx-8,y-8,sx+8,y+8],fill='white',outline=HAIR,width=4)
+d.text((RX0-10,0),'FIRST STOP',font=f(20,True),fill=BODY); t='LAST STOP'; d.text((RX1+10-d.textlength(t,font=f(20,True)),0),t,font=f(20,True),fill=BODY)
+
+ROWS=[70,180,290,400]
+y=ROWS[0]; route(y); bus(RX1-92,y-17); mark('ran',RX1+46,y); label(LX,y-30,'Showed up','ran')
+d.text((STOPS[1],y-48),'reached its last stops',font=f(24),fill=BODY)
+y=ROWS[1]; route(y); mark('can',STOPS[0],y); label(LX,y-30,'Cancelled','cancelled')
+d.text((STOPS[0]+36,y-48),'the feed said so',font=f(24),fill=BODY)
+y=ROWS[2]; route(y); bus(STOPS[2]-37,y-17,dashed=True); mark('nev',RX1+46,y); label(LX,y-30,'No trace','never seen')
+d.text((STOPS[2]+52,y-48),'in no update or position',font=f(24),fill=BODY)
+y=ROWS[3]; route(y)
+for k,a in enumerate((1.0,0.6,0.28)): bus(STOPS[1]+k*90-37,y-17,c=V[0],a=a)
+label(LX,y-30,'Vanished','left early')
+d.text((STOPS[4]-30,y-48),'left the feed with stops to go',font=f(24),fill=BODY)
+
+# left bracket: rows 1-4 are checked trips
+bx=122; y0=ROWS[0]-28; y1=ROWS[3]+28; my=(y0+y1)/2
+d.line([(bx,y0),(bx,y1)],fill=V[2],width=5)
+for yy in (y0,y1): d.line([(bx,yy),(bx+16,yy)],fill=V[2],width=5)
+d.rounded_rectangle([0,my-64,106,my+64],radius=12,fill=V[2])
+for j,(l,s) in enumerate((('82%',32),('checked',19))): tw=d.textlength(l,font=f(s,True)); d.text((53-tw/2,my-46+j*52),l,font=f(s,True),fill='white')
+
+# right cards
+PX=1800
+def card(y,h,col,name,term,lines,num):
+    d.rounded_rectangle([PX,y,W-3,y+h],radius=14,outline=HAIR,width=3); d.rectangle([PX,y+12,PX+8,y+h-12],fill=col)
+    d.text((PX+28,y+14),name,font=f(31,True),fill=INK); d.text((PX+28,y+54),term.upper(),font=f(19,True),fill=BODY)
+    for j,l in enumerate(lines): d.text((PX+28,y+84+j*32),l,font=f(24),fill=BODY)
+    d.text((PX+28,y+h-46),num,font=f(26,True),fill=col)
+card(0,200,V[2],'Trip we could check','judged trip',['Due while the feeds were','watching; one outcome each'],'About 82% of timetabled trips')
+card(226,200,V[0],'Ghost trip','missing or vanished',['No trace, or vanished;','a candidate, not proof'],'400 of 490,857, 0.08%')
+card(452,200,V[2],'Buses arriving together','bunching',['Gap under a third of the','timetabled gap'],'2.9% of bus gaps')
+# brace: rows 3-4 are ghosts
+gx=RX1+86; d.line([(gx,ROWS[2]-26),(gx+20,ROWS[2]-26),(gx+20,ROWS[3]+26),(gx,ROWS[3]+26)],fill=V[0],width=4)
+d.line([(gx+20,(ROWS[2]+ROWS[3])/2),(PX-6,326)],fill=V[0],width=3)
+
+# bus pair: gap and bunching
+y=560; route(y)
+b1=STOPS[2]; bus(b1,y-44); bus(b1+120,y-44)
+arrow(b1+76,b1+118,y-62,V[2],width=4); lab='gap under a third: bunched'; d.text((b1+214,y-78),lab,font=f(24,True),fill=V[2]); lend=b1+214+d.textlength(lab,font=f(24,True))+14
+tx1=b1+74+(RX1-RX0)*0.45; arrow(b1+74,tx1,y+30,TT); d.text((tx1+14,y+16),'timetabled gap',font=f(24,True),fill=TT)
+label(LX,y-34,'Gap between buses','headway')
+d.line([(lend,y-66),(PX-6,552)],fill=V[2],width=3)
+
+# bottom strip: three layers
+y=690; d.rounded_rectangle([0,y,W-3,H-3],radius=14,fill=SOFT)
+label(30,y+70,'Raw, cleaned, answers','bronze, silver, gold')
+items=[(BRONZE,'Raw','feed bytes as received'),(SILVER,'Cleaned','one row per event'),(GOLD,'Answers','tables the dashboard reads')]
+x=RX0; gap=56; bw=(W-30-RX0-2*gap)/3
+for j,(c,n,t) in enumerate(items):
+    d.rounded_rectangle([x,y+34,x+bw,H-37],radius=12,fill='white',outline=c,width=4)
+    d.text((x+28,y+60),n,font=f(32,True),fill=c); d.text((x+28,y+108),t,font=f(26),fill=BODY)
+    if j<2: d.polygon([(x+bw+16,y+104),(x+bw+40,y+118),(x+bw+16,y+132)],fill=BODY)
+    x+=bw+gap
 im.save(A+'project/terms.png'); print('terms.png',W,H)

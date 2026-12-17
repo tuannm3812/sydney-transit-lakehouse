@@ -509,3 +509,4 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Text pass (Mike, 17 Dec: long prose, parallel items): terms slide and glossary rewritten as short bullets and phrases; term notes cut to one short line each; summary subtitle one idea (launch date stays in Next step); analyst subtitle two facts, 'no public endpoint' moved to the takeaway; gold layer subtitle no longer repeats its title.
 - PDF not yet rebuilt (needs the Mac kit).
 - Architecture figure (slide 11) and Phase 2 task list: the public quality page now shows as live (it has run since 10 Dec), redrawn by fig_arch.py and fig_phase_tasks.py.
+- Slide 5 redrawn as one picture, 'One route, one morning' (Mike's pick, 17 Dec): four trips on one route show the outcomes, a bracket the checked trips, a brace the ghosts, a bus pair the gap and bunching, a strip the three layers. PDF to rebuild.

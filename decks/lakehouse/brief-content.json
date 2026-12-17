@@ -323,18 +323,19 @@
       "topic": "Terms",
       "accent": "blue",
       "title": "Six terms to read the rest of this deck",
-      "subtitle": "Plain words first, the repo's own term underneath; every term is in the glossary at the back",
+      "subtitle": "One route, one morning: what can happen to a timetabled trip, plain words first and the repo's term underneath",
       "caption": "",
       "question": "What do ghost, judged and bunched mean here?",
       "image": {
         "path": "assets/project/terms.png",
-        "alt": "Six tiles, each a plain name, the repo's term and short bullets. Trip we could check (judged trip): due while the feeds were watching, so its outcome can be judged; about 82% of timetabled trips. Showed up, cancelled, no trace (ran, cancelled, never seen): showed up means it reached its last stops, cancelled means the feed said so, no trace means it was in no update or position; one outcome per checked trip. Ghost trip (missing or vanished): missing never showed up, vanished left the feed with stops to go, a candidate not proof; 400 of 490,857 checked trips, 0.08%. Gap between buses (headway): time between two vehicles at one stop, set against the timetable's gap; skipped where the feed gave no real time. Buses arriving together (bunching): a gap under a third of the timetabled gap, and a bus overtaking the one ahead counts; 2.9% of bus gaps. Raw, cleaned, answers (bronze, silver, gold): raw feed bytes as received, cleaned one row per event, answers are the tables the dashboard reads; the three layers of the lakehouse."
+        "alt": "One drawn route from first stop to last stop, with five rows. Showed up (ran): a bus reaches the last stops, filled teal dot. Cancelled: a cross at the first stop, the feed said so. No trace (never seen): a dashed empty bus outline, in no update or position, empty dot. Vanished (left early): a bus fades out partway, it left the feed with stops to go. A bracket over these four rows reads 82% checked; a card says trip we could check, judged trip, due while the feeds were watching, one outcome each, about 82% of timetabled trips. A brace over no trace and vanished leads to a card: ghost trip, missing or vanished, a candidate not proof, 400 of 490,857, 0.08%. The last row, gap between buses (headway), shows two buses close together, the gap under a third of the timetabled gap marked as bunched, against a longer grey timetabled-gap arrow; a card says buses arriving together, bunching, 2.9% of bus gaps. A strip underneath: raw, cleaned, answers (bronze, silver, gold): raw feed bytes as received, cleaned one row per event, answers the tables the dashboard reads."
       },
       "source_in_notes": true,
       "notes": {
         "purpose": "Give readers the six words the results slides use before they meet them.",
         "script": [
-          "17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py."
+          "17 Dec (v113, Mike): new main slide after the problem slide; title and plain names chosen by Mike. Wording follows docs/14_data_dictionary.md (fct_trip_outcome outcome, fct_ghost_trip, fct_headway bunched = observed gap under 1/3 of the absolute timetabled gap). 82%, 400 / 490,857 (0.08%) and 2.9% are R4-01 figures already on slide 20. Drawn by scripts/fig_terms.py.",
+          "17 Dec: redrawn as one picture, 'One route, one morning' (Mike chose it over six tiles with a drawing each). Marks match slide 21: filled teal dot ran, purple cross cancelled, empty dot never seen."
         ],
         "references": [
           "sources.md"
