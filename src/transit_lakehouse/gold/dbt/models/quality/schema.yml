@@ -44,7 +44,7 @@ models:
         config:
           meta: {unit: "count"}
       - name: unlisted_trips
-        description: Train trip ids no published timetable lists, left out (modes in unlisted_trip_modes).
+        description: Train and metro trip ids no published timetable lists, left out (modes in unlisted_trip_modes).
         data_type: BIGINT
         config:
           meta: {unit: "count"}

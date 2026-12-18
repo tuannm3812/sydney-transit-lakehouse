@@ -12,10 +12,12 @@
 -- the feed replaces at once).
 -- A third kind is counted apart for unlisted_trip_modes only (Mike,
 -- 28 Nov 2026): trip ids that are in no published timetable version
--- at all (about 6% of train runs on 25-26 Nov 2026, D-059). Bus,
--- ferry, light rail and metro ids missing from every timetable still
--- count against the share, as do train ids that some timetable lists
--- but not for that day.
+-- at all (about 6% of train runs on 25-26 Nov 2026, D-059). Metro
+-- joined on 18 Dec 2026 (D-099, I-51): since 16 Dec the metro feed
+-- cancels runs under ids ending ":X" that no timetable lists. Bus,
+-- ferry and light rail ids missing from every timetable still count
+-- against the share, as do train and metro ids that some timetable
+-- lists but not for that day.
 {{ per_day() }}
 select * from (
 with listed as (

@@ -8,6 +8,10 @@ Second 25 Nov Antigravity review, finding 3:
 2. A trip seen only in the vehicle positions of an operator that is not
    in the trip-update feed that day is not judged, like a never_seen
    trip of that operator, instead of counting as partial.
+
+Also: a metro run the feed cancels under an id no timetable lists
+(the ":X" ids since 16 Dec 2026) is counted apart in trip match, not
+against its share (D-099).
 """
 
 from __future__ import annotations
@@ -129,11 +133,20 @@ def metro_tu(t: datetime) -> bytes:
         ent.trip_update.trip.schedule_relationship = (
             gtfs_realtime_pb2.TripDescriptor.CANCELED
         )
+    if t >= at("07:50:00"):
+        ent = msg.entity.add()
+        ent.id = "MX"
+        ent.trip_update.trip.trip_id = "M1-O-BNK_UP-CMP_UP-1-20261118:X"
+        ent.trip_update.trip.start_date = "20261118"
+        if t >= at("08:00:00"):  # listed for 10 min, then cancelled
+            ent.trip_update.trip.schedule_relationship = (
+                gtfs_realtime_pb2.TripDescriptor.CANCELED
+            )
     return msg.SerializeToString()
 
 
 @pytest.fixture(scope="module")
-def outcomes(tmp_path_factory) -> dict[str, tuple]:
+def gold_db(tmp_path_factory) -> str:
     data_dir = tmp_path_factory.mktemp("modes") / "data"
     lander = Lander(data_dir)
     lander.land(
@@ -152,7 +165,12 @@ def outcomes(tmp_path_factory) -> dict[str, tuple]:
     run_timetable(data_dir, catalog)
     run_once(data_dir, catalog, [BUS_TU, BUS_VP, METRO_TU])
     assert build(data_dir, None, {"outcome_grace_minutes": 20}, None) == 0
-    with duckdb.connect(str(gold_paths(data_dir)["db"])) as con:
+    return str(gold_paths(data_dir)["db"])
+
+
+@pytest.fixture(scope="module")
+def outcomes(gold_db) -> dict[str, tuple]:
+    with duckdb.connect(gold_db) as con:
         rows = con.execute(
             "select trip_id, outcome, operator_covered, positions"
             " from gold.fct_trip_outcome"
@@ -171,3 +189,12 @@ def test_positions_only_trip_of_an_uncovered_operator_is_not_judged(
     outcome, covered, positions = outcomes["V1"]
     assert positions > 0  # the scenario: seen in positions only
     assert (outcome, covered) == ("not_judged", False)
+
+
+def test_a_metro_id_no_timetable_lists_is_counted_apart(gold_db) -> None:
+    with duckdb.connect(gold_db) as con:
+        row = con.execute(
+            "select realtime_trips, matched_trips, unlisted_trips"
+            " from gold.dq_trip_match where mode = 'metro'"
+        ).fetchone()
+    assert row == (1, 1, 1)

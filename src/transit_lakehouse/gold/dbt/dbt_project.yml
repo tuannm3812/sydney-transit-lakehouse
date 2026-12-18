@@ -63,8 +63,8 @@ vars:
   unplanned_route_prefix: "RTTA"
   min_trip_seen_minutes: 5
   # ...and, for these modes, trip ids no published timetable lists
-  # (Mike, 28 Nov 2026, D-059).
-  unlisted_trip_modes: ["train"]
+  # (Mike, 28 Nov 2026, D-059; metro from 18 Dec 2026, D-099).
+  unlisted_trip_modes: ["train", "metro"]
   # Feeds that never report a vehicle early, so a zero delay is on time
   # or early; and modes whose origin arrival is a stale departure
   # estimate. Neither gives a real arrival time (D-059).
