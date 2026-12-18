@@ -748,7 +748,7 @@ Replaced per service day (D-060).
 | `match_share` | DOUBLE | share 0-1 | matched_trips / realtime_trips. |
 | `unplanned_trips` | BIGINT | count | Sydney Trains unplanned runs (route id starting RTTA), left out. |
 | `blip_trips` | BIGINT | count | Trip ids seen for under min_trip_seen_minutes (5), left out. |
-| `unlisted_trips` | BIGINT | count | Train trip ids no published timetable lists, left out (modes in unlisted_trip_modes). |
+| `unlisted_trips` | BIGINT | count | Train and metro trip ids no published timetable lists, left out (modes in unlisted_trip_modes). |
 
 ### `gold.dq_stop_arrival`
 
@@ -1046,7 +1046,7 @@ From gold.dq_trip_match.
 | `match_share` | DOUBLE | share 0-1 | matched_trips / realtime_trips. |
 | `unplanned_trips` | BIGINT | count | Sydney Trains unplanned runs (route id starting RTTA), left out. |
 | `blip_trips` | BIGINT | count | Trip ids seen for under min_trip_seen_minutes (5), left out. |
-| `unlisted_trips` | BIGINT | count | Train trip ids no published timetable lists, left out (modes in unlisted_trip_modes). |
+| `unlisted_trips` | BIGINT | count | Train and metro trip ids no published timetable lists, left out (modes in unlisted_trip_modes). |
 
 ### `gold/public/briefs.parquet`
 
