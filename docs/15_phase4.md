@@ -23,10 +23,10 @@ Nothing here changes the collector host without Mike's approval naming the actio
 ## 1. Ops before launch
 
 - [x] **Disk.** Measured read-only on 11 Dec 06:44 UTC at 2c7c236: 21 GB free of 77 GB, about 1 GB a day of growth, so the 10 GB alert would fire around 22 Dec. Silver 18 GB (stop predictions 15 GB), raw 16 GB and steady (3-day prune), gold `transit.duckdb` 8.9 GB, Docker build cache 5.8 GB (2.8 GB reclaimable).
-- [ ] **Silver retention, 14 days (Mike chose it on 11 Dec, D-090).** `run --loop` drops the days of `silver.stop_prediction`, `silver.trip_status` and `silver.vehicle_position` older than 14 days once a UTC day, and expiry then deletes the files. Deploy needs Mike's approval naming the host and commit: rebuild the worker image, preview with `worker retain --dry-run`, restart the worker, and re-measure `df -h` the next day (estimate: about 7 to 8 GB freed, silver then steady at about 9 to 10 GB). Older days are rebuilt from S3 raw by replay if a rebuild or hand-check ever needs them. Optional extra: prune the Docker build cache again (2.8 GB, never `image prune -a`).
+- [x] **Silver retention, 14 days (Mike chose it on 11 Dec, D-090).** `run --loop` drops the days of `silver.stop_prediction`, `silver.trip_status` and `silver.vehicle_position` older than 14 days once a UTC day, and expiry then deletes the files. Deploy needs Mike's approval naming the host and commit: rebuild the worker image, preview with `worker retain --dry-run`, restart the worker, and re-measure `df -h` the next day (estimate: about 7 to 8 GB freed, silver then steady at about 9 to 10 GB). Older days are rebuilt from S3 raw by replay if a rebuild or hand-check ever needs them. Optional extra: prune the Docker build cache again (2.8 GB, never `image prune -a`). Deployed 11 Dec 09:39 UTC (506e29f); runs daily in the worker.
 - [ ] Build-cache prune after each image rebuild in the deploy runbook (`docker builder prune -f`, never `image prune -a`).
 - [ ] STATUS still shows the 8 Dec rebuild (I-42, D-088) open; the host reported the live gate green 30 Nov to 8 Dec on 9 Dec. Confirm on the latest `gate.json` and tick it.
-- [ ] Weekday peak latency to the committed row (`worker latency` over a Monday 7 to 10 am, STATUS Phase 1), Monday 14 Dec; needs Mike's SSH approval naming the commit.
+- [x] Weekday peak latency to the committed row (`worker latency` over a Monday 7 to 10 am, STATUS Phase 1), Monday 14 Dec; needs Mike's SSH approval naming the commit. Done: Monday 14 Dec, slowest p95 34.9 s to the committed row, all 11 feeds under 60 s (R4-01, PR 110).
 - [ ] Alerts and crons checked once more before launch: collector, offload, prune, nightly gold, 01:00 UTC publish, 13:00 Sydney site deploy.
 
 ## 2. "Ask the network" analyst (D-089)
@@ -58,7 +58,7 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 - [ ] Every number on a page matches the gold tables and R2-02, R3-02; the About page states the data window, the D-037 allowance and the known gaps (light rail arrivals O-04, trains under the agreement minimum D-080).
 - [ ] Link the analyst's README section, the repo, the final report and the data dictionary.
 - [ ] Stale replay days in S3 (the host role has no delete): Mike removes them or they stay listed as known.
-- [ ] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091).
+- [x] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091). Live since PR 96 (12 Dec).
 - [ ] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works.
 
 ## 4. README and final report
