@@ -526,3 +526,4 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 ## v114, 19 Dec 2026: live gate passed, launch readiness
 
 - Built from main 07f1cba (PRs 125 to 130 merged). Slides 3 summary (status 19 Dec, next line), 16 phases (pin at 19 Dec, Phase 4 card "Live gate passed 19 Dec"), 24 dashboard (rebuild times 1:37 and 5:43 pm), 30 next (step 1 done, title now the portfolio card), 40 phase4-plan (live gate done, read-through fixes, card text ready, deploy times), 53 decisions (98, to 18 Dec, D-099 in the feed-faults row). Figures: fig_phases.py, fig_next.py, fig_phase_plan.py, fig_table.py; phase1-3 plans and appx-borrowed re-rendered byte-identical. PDF to rebuild.
+- Review fixes (Mac build check, 19 Dec): slide 3 replay figure is now the Phase 1 gate replay, 672 of 672 table-hours (R1-03), not the earlier 30 of 30 rehearsal; slide 40 ticks the decks (poster still to do), matching slide 30. PDF to rebuild.
