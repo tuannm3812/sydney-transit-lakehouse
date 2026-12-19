@@ -86,7 +86,7 @@ Exact face text:
 - OVERVIEW
 - Project summary
 - Build the archive Sydney's realtime transit data doesn't have
-- Status 16 December 2026: all four phase gates passed and the final report R4-01 is out
+- Status 19 December 2026: all four phase gates and the live gate passed; the final report R4-01 is out
 - Sydney Transport Live Lakehouse
 - 3
 - The problem
@@ -102,7 +102,7 @@ Exact face text:
 - 400 ghost trips in 490,857
 - Over 11 clean days the ghost-trip tracker flagged / 0.08% of judged trips; the bunching radar found / 27,076 bus bunches.
 - NEXT STEP
-- Launch about 20 Dec: decks and the portfolio card; pick the long-term host by mid-January 2027.
+- Launch about 20 Dec: the portfolio card goes on the site; pick the long-term host by mid-January 2027.
 
 ## 4. Riders see the problem every day, but nobody keeps the record
 
@@ -559,7 +559,7 @@ Exact face text:
 - TRACKER
 - Plan and status
 - Where the build is heading: launch about 20 December
-- Plan revised 24 November, status at 16 December 2026: all four gates passed and the final report is out; launch about 20 December
+- Plan revised 24 November, status at 19 December 2026: all four gates and the live gate passed; launch about 20 December
 - Sydney Transport Live Lakehouse
 - 16
 
@@ -856,7 +856,7 @@ Exact face text:
 - 2
 - 2
 - Rebuilt every day
-- The host publishes at 01:00 UTC; the site rebuilds / at 13:00 Sydney with the newest complete day.
+- The host publishes at 01:00 UTC; the site rebuilds / at 1:37 and 5:43 pm Sydney with the newest / complete day.
 - 3
 - 3
 - Built for a phone too
@@ -1032,7 +1032,7 @@ Exact face text:
 - Decisions with a deadline
 - The host choice must land by mid-January, before / the credits run out.
 
-## 30. Next: the live gate and the portfolio card, launch about 20 December
+## 30. Next: the portfolio card on the site, launch about 20 December
 
 Layout: full_width_figure
 
@@ -1049,7 +1049,7 @@ Exact face text:
 - 5
 - IDEAS
 - Next step
-- Next: the live gate and the portfolio card, launch about 20 December
+- Next: the portfolio card on the site, launch about 20 December
 - Order from the Phase 4 launch checklist; the long-term host is due by mid-January 2027
 - Sydney Transport Live Lakehouse
 - 30
@@ -1234,7 +1234,7 @@ Exact face text:
 - APPENDIX
 - Later phases
 - Phase 4 is nearly done: the final report is out, launch about 20 December
-- Launch checklist by part, status at 16 December 2026; the gate is one consistent story, not a single score
+- Launch checklist by part, status at 19 December 2026; the gate is one consistent story, not a single score
 - Sydney Transport Live Lakehouse
 - 40
 
@@ -1515,7 +1515,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 52
 
-## 53. 96 decisions logged; the long-term host is the one still open
+## 53. 98 decisions logged; the long-term host is the one still open
 
 Layout: full_width_figure
 
@@ -1527,8 +1527,8 @@ Exact face text:
 
 - APPENDIX
 - Decisions, risks
-- 96 decisions logged; the long-term host is the one still open
-- Logged in the repo's docs/3_decisions.md, to 14 December 2026
+- 98 decisions logged; the long-term host is the one still open
+- Logged in the repo's docs/3_decisions.md, to 18 December 2026
 - Sydney Transport Live Lakehouse
 - 53
 
