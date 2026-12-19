@@ -34,11 +34,11 @@ PLANS={
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
-'phase4-plan.png':('Launch about 20 Dec; status at 16 Dec',BLUE,[
-  ('Ops','dns',[('Disk headroom','14 days of silver kept on the host since 11 Dec (D-090)',1),('Weekday peak latency','Mon 14 Dec, 7 to 10 am: slowest p95 at most 34.9 s to the committed row',1),('Live gate','Green again from 12 Dec after the empty metro feed; earliest pass 18 Dec'),('Alerts and crons','Empty-feed alert live since 12 Dec (D-093); last check before launch')]),
+'phase4-plan.png':('Launch about 20 Dec; status at 19 Dec',BLUE,[
+  ('Ops','dns',[('Disk headroom','14 days of silver kept on the host since 11 Dec (D-090)',1),('Weekday peak latency','Mon 14 Dec, 7 to 10 am: slowest p95 at most 34.9 s to the committed row',1),('Live gate','Passed 19 Dec: 12 to 18 Dec green, 7 days in a row',1),('Alerts and crons','Empty-feed alert (D-093); site deploy 1:37 and 5:43 pm; last check')]),
   ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','18, then 28, then 30 of 30 after fixes; tuned on these questions',1),('CLI only','No public endpoint at launch (D-089)',1)]),
-  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('Redesign, daily brief','New design and a /brief page written each day (D-091)',1),('Links','Repo, final report and data dictionary')]),
-  ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost',1),('Final report R4-01','Final 14 Dec: 400 ghosts in 490,857 judged trips',1),('Decks and poster','Final edition from the R4-01 numbers'),('Portfolio card','Drafted 14 Dec: dashboard, repo and report links (D-096)')])],
+  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('Redesign, daily brief','New design and a /brief page written each day (D-091)',1),('Read-through fixes','404 page, phone table hint, story menu, hour labels',1),('Links','Repo, final report and data dictionary')]),
+  ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost',1),('Final report R4-01','Final 14 Dec: 400 ghosts in 490,857 judged trips',1),('Decks and poster','Decks final edition 19 Dec; poster still to do'),('Portfolio card text','Ready to paste 19 Dec, with the live gate line',1)])],
   'Dashboard, README, report and portfolio card tell one story; 30 days of disk on launch day')}
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
