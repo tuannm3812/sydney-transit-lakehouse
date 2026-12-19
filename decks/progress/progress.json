@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-16",
-    "as_of_label": "16 December 2026, 04:30 UTC (3:30 pm Sydney)",
-    "version": "v48",
-    "repo_commit": "01f03d3",
+    "as_of": "2026-12-19",
+    "as_of_label": "19 December 2026, 03:30 UTC (2:30 pm Sydney)",
+    "version": "v49",
+    "repo_commit": "07f1cba",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "launch_target": "2026-12-20"
   },
@@ -126,7 +126,7 @@
       "id": "4",
       "name": "Analyst, launch",
       "state": "groundwork",
-      "gate": "80% on a 30-question test",
+      "gate": "Launch bar: site, README, report and card agree",
       "target": "~20 Dec",
       "points": [
         "**Analyst built**, command line only",
@@ -139,11 +139,11 @@
           "done": true
         },
         {
-          "text": "**README** rewritten for the launch",
+          "text": "**README** and **final report** R4-01 done",
           "done": true
         },
         {
-          "text": "**Final report** R4-01 done",
+          "text": "**Live gate:** 7 green days, 12 to 18 Dec",
           "done": true
         },
         {
@@ -165,7 +165,7 @@
       "when": "Every night",
       "what": [
         "**Gold build and gate** run at 23:30 UTC",
-        "Live gate: **4 of 7** green (12 to 15 Dec), earliest pass **18 Dec**"
+        "Live gate **passed** 19 Dec: 12 to 18 Dec green, 0 failed checks"
       ]
     },
     {
@@ -178,7 +178,7 @@
     {
       "when": "About 20 Dec",
       "what": [
-        "**Portfolio card**",
+        "**Card screenshot** from the live site",
         "**Launch**"
       ]
     }
@@ -879,6 +879,56 @@
           "kind": "done",
           "text": "Strathfield case study, 15 Dec 10 pm to 1:30 am towards Central: 22 of 40 trains ran, T1 and T9 0 of 18; TfNSW's alert named a tree at Waitara. Page /stories/strathfield-15-dec, saved SQL in docs/queries (PR #118)",
           "key": "**Strathfield case study:** 22 of 40 trains ran, T1 and T9 none"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Campsie case study: one rider's M1 delay report on 16 Dec; all 22 trains towards Central ran from 6:30 to 9 pm, no alert named Campsie or M1 (PR #124)",
+          "key": "**Campsie case study:** all 22 M1 trains ran"
+        },
+        {
+          "kind": "problem",
+          "text": "17 Dec gold ran out of its 300 MB: the timetable now changes daily, so every build reads two (I-50)",
+          "key": "**Gold out of memory:** two timetables every day"
+        },
+        {
+          "kind": "problem",
+          "text": "17 Dec rebuild failed metro trip match: 27 cancelled M1 runs under ids no timetable lists (I-51)",
+          "key": "**Metro match failed:** cancelled runs under unknown ids"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "items": [
+        {
+          "kind": "decision",
+          "text": "Gold DuckDB limit raised from 300 MB to 350 MB (D-098, PR #125)",
+          "key": "**Gold memory limit 350 MB** (D-098)"
+        },
+        {
+          "kind": "decision",
+          "text": "Metro trip ids no timetable lists are counted apart, as train ids are (D-099, PR #126); 17 Dec rebuilt green",
+          "key": "**Unlisted metro ids** counted apart (D-099)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "items": [
+        {
+          "kind": "done",
+          "text": "LIVE GATE PASSED at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (PR #127)",
+          "key": "**Live gate passed:** 7 green days, 0 failed checks"
+        },
+        {
+          "kind": "done",
+          "text": "Launch readiness: site deploy at 1:37 and 5:43 pm Sydney (PR #128), dashboard read-through fixes incl. a 404 page (PR #129), portfolio card ready (PR #130)",
+          "key": "**Launch readiness:** deploy twice a day, site fixes, card ready"
         }
       ]
     }
@@ -1825,6 +1875,18 @@
       "date": "14 Dec",
       "text": "Untracked-train rule matches a run's ends by station, not platform",
       "state": "active"
+    },
+    {
+      "id": "D-098",
+      "date": "18 Dec",
+      "text": "Gold build DuckDB memory limit 300 to 350 MB",
+      "state": "active"
+    },
+    {
+      "id": "D-099",
+      "date": "18 Dec",
+      "text": "Metro trip ids no timetable lists counted apart, as trains",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2453,6 +2515,12 @@
       "area": "reports"
     },
     {
+      "n": 107,
+      "date": "14 Dec",
+      "title": "Portfolio card; no demo video (D-096)",
+      "area": "docs"
+    },
+    {
       "n": 108,
       "date": "14 Dec",
       "title": "Progress deck v46: ghost hand-check and D-094 rebuild",
@@ -2469,12 +2537,6 @@
       "date": "14 Dec",
       "title": "R4-01: weekday peak latency",
       "area": "reports"
-    },
-    {
-      "n": 107,
-      "date": "14 Dec",
-      "title": "Portfolio card; no demo video (D-096)",
-      "area": "docs"
     },
     {
       "n": 111,
@@ -2517,6 +2579,78 @@
       "date": "16 Dec",
       "title": "Strathfield 15 Dec case study and saved queries",
       "area": "dashboard"
+    },
+    {
+      "n": 119,
+      "date": "16 Dec",
+      "title": "Progress deck v48",
+      "area": "deck"
+    },
+    {
+      "n": 120,
+      "date": "16 Dec",
+      "title": "Presentation deck v110: Strathfield case study",
+      "area": "decks"
+    },
+    {
+      "n": 121,
+      "date": "17 Dec",
+      "title": "Strathfield departure times corrected",
+      "area": "dashboard"
+    },
+    {
+      "n": 122,
+      "date": "17 Dec",
+      "title": "Presentation deck v112",
+      "area": "decks"
+    },
+    {
+      "n": 123,
+      "date": "17 Dec",
+      "title": "Presentation deck v113: glossary and text pass",
+      "area": "decks"
+    },
+    {
+      "n": 124,
+      "date": "17 Dec",
+      "title": "Campsie 16 Dec case study",
+      "area": "dashboard"
+    },
+    {
+      "n": 125,
+      "date": "18 Dec",
+      "title": "Gold memory 350 MB (I-50, D-098)",
+      "area": "gold"
+    },
+    {
+      "n": 126,
+      "date": "18 Dec",
+      "title": "Unlisted metro ids counted apart (I-51, D-099)",
+      "area": "gold"
+    },
+    {
+      "n": 127,
+      "date": "18 Dec",
+      "title": "Live gate pass recorded",
+      "area": "docs"
+    },
+    {
+      "n": 128,
+      "date": "19 Dec",
+      "title": "Dashboard deploy twice a day",
+      "area": "deploy"
+    },
+    {
+      "n": 129,
+      "date": "19 Dec",
+      "title": "Dashboard read-through fixes",
+      "area": "dashboard"
+    },
+    {
+      "n": 130,
+      "date": "19 Dec",
+      "title": "Portfolio card for launch",
+      "area": "docs"
     }
   ],
   "evidence": [
@@ -2934,6 +3068,11 @@
       "version": "v48",
       "date": "16 Dec 2026",
       "text": "15-16 Dec: gold memory fixes I-47 to I-49 (PRs 114, 115, 117), presentation deck v109 (PR 116), Strathfield case study (PR 118)."
+    },
+    {
+      "version": "v49",
+      "date": "19 Dec 2026",
+      "text": "Live gate passed (12 to 18 Dec green, 0 failed checks); I-50, I-51, D-098, D-099; Campsie case study; launch readiness PRs 128 to 130."
     }
   ],
   "incident_source": {
@@ -3877,6 +4016,8 @@
     "I-46": "rule",
     "I-47": "memory",
     "I-48": "memory",
-    "I-49": "memory"
+    "I-49": "memory",
+    "I-50": "memory",
+    "I-51": "rule"
   }
 }
