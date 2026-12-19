@@ -98,7 +98,7 @@ Exact face text:
 - 4.9 GB a day on disk
 - Measured over a full day; 68% is bus trip updates. / Raw files move to S3 every hour; 3 days stay on / disk.
 - Every layer can be rebuilt
-- Raw snapshots stay untouched, and a replay already / rebuilt 30 of 30 silver table-hours identically.
+- Raw snapshots stay untouched, and a replay of a full / day rebuilt 672 of 672 silver table-hours identically.
 - 400 ghost trips in 490,857
 - Over 11 clean days the ghost-trip tracker flagged / 0.08% of judged trips; the bunching radar found / 27,076 bus bunches.
 - NEXT STEP
