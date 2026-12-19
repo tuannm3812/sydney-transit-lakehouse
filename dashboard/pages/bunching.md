@@ -122,7 +122,12 @@ order by local_hour
 
 ```sql bunch_peak
 select
-    lpad(local_hour::varchar, 2, '0') || ':00' as hour_label,
+    case
+        when local_hour = 0 then 'midnight'
+        when local_hour = 12 then 'noon'
+        when local_hour < 12 then local_hour::int::varchar || ' am'
+        else (local_hour - 12)::int::varchar || ' pm'
+    end as hour_label,
     sum(bunched) / sum(headways) as bunched_share
 from transit.bunching_by_hour
 where day_type like '${inputs.day_type.value}'
@@ -156,7 +161,7 @@ limit 1
   <div class="figure">
     <span class="label">Worst hour</span>
     <span class="value">{bunch_peak[0].hour_label}</span>
-    <span class="note"><Value data={bunch_peak} column=bunched_share fmt=pct1 /> of its gaps bunched, the most of any hour</span>
+    <span class="note"><Value data={bunch_peak} column=bunched_share fmt=pct1 /> of its gaps bunched, the most of any hour, for the modes and days chosen above</span>
     <svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={spark(bunch_hours, 'bunched_share')} /></svg>
   </div>
   {/if}

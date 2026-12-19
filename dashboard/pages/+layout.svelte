@@ -21,9 +21,13 @@
 		{ path: '/about', name: 'About', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' }
 	];
 	$: here = $page.url.pathname.replace(/\/$/, '') || '/';
-	// A dated brief (/brief/2026-12-10) is still the Daily brief page.
+	// A dated brief (/brief/2026-12-10) is still the Daily brief page,
+	// and a case study (/stories/...) is reached from About.
 	$: current =
 		chapters.find((c) => c.path === here) ??
+		(here.startsWith('/stories/')
+			? chapters.find((c) => c.path === '/about')
+			: undefined) ??
 		chapters.find((c) => c.path !== '/' && here.startsWith(c.path + '/')) ??
 		chapters[0];
 
@@ -1360,6 +1364,18 @@
 	:global(.markdown .table-container) {
 		overflow-x: auto;
 		max-width: 100%;
+	}
+	/* A hint above a wide table, shown only where it scrolls. */
+	:global(.swipe-hint) {
+		display: none;
+		margin: 0 0 4px;
+		font-size: 0.8rem;
+		color: var(--muted, #5f6b7a);
+	}
+	@media (max-width: 640px) {
+		:global(.swipe-hint) {
+			display: block;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

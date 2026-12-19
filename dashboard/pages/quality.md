@@ -82,6 +82,8 @@ from transit.trip_match
 order by service_date desc, mode_name
 ```
 
+<p class="swipe-hint">Swipe the table sideways for the trip counts.</p>
+
 <DataTable data={match} emptySet=pass emptyMessage="No trip-match results in this edition" rows=10 sortable=false>
   <Column id=service_date title="Day" />
   <Column id=mode_name title="Mode" />
@@ -91,7 +93,7 @@ order by service_date desc, mode_name
   <Column id=set_aside title="Set aside" fmt=num0 />
 </DataTable>
 
-A live trip is checked unless it is one the timetable could not hold, and those are set aside: Sydney Trains' unplanned runs, trip ids seen for only a moment, and train trip ids in no published timetable (D-059).
+A live trip is checked unless it is one the timetable could not hold, and those are set aside: Sydney Trains' unplanned runs, trip ids seen for only a moment, and train and metro trip ids in no published timetable (D-059, D-099).
 
 ## Checks that failed
 
