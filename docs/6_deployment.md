@@ -111,6 +111,10 @@ docker compose run --rm checks capture --window 15m
 - After 24 h: `docker compose run --rm checks quota --window 24h --out docs/reports/quota-24h.md`, then copy the report into the repo and update D-004 and D-013.
 - Day 7: `docker compose run --rm checks capture --window 7d --gate`. Exit code 0 means the gate passed.
 
+## Updating an image
+
+After `docker compose build <service>` and a restart, free the build cache: `docker builder prune -f`. Never run `docker image prune -a`: it deletes the tagged rollback images (`pre-<commit>`) as well. Check `df -h` after a rebuild; four image rebuilds in two days took the disk from 74% to 84% on 16 Dec.
+
 ## Cost
 
 AWS: t3.small, 30 GB gp3 and a public IPv4 come to about USD 23/month (the USD 100 sign-up credit lasts about 4 months), covered by Free plan credits. Hetzner: about AUD 7/month for CAX11 plus IPv4. Oracle: $0 inside Always Free (4 OCPU, 24 GB, 200 GB block storage, 10 TB/month egress). Overnight raw volume was about 0.5 GB/day (D-013), so 7 days of Phase 0 fit easily on the boot volume.

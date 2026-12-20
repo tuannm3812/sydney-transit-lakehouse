@@ -24,10 +24,10 @@ Nothing here changes the collector host without Mike's approval naming the actio
 
 - [x] **Disk.** Measured read-only on 11 Dec 06:44 UTC at 2c7c236: 21 GB free of 77 GB, about 1 GB a day of growth, so the 10 GB alert would fire around 22 Dec. Silver 18 GB (stop predictions 15 GB), raw 16 GB and steady (3-day prune), gold `transit.duckdb` 8.9 GB, Docker build cache 5.8 GB (2.8 GB reclaimable).
 - [x] **Silver retention, 14 days (Mike chose it on 11 Dec, D-090).** `run --loop` drops the days of `silver.stop_prediction`, `silver.trip_status` and `silver.vehicle_position` older than 14 days once a UTC day, and expiry then deletes the files. Deploy needs Mike's approval naming the host and commit: rebuild the worker image, preview with `worker retain --dry-run`, restart the worker, and re-measure `df -h` the next day (estimate: about 7 to 8 GB freed, silver then steady at about 9 to 10 GB). Older days are rebuilt from S3 raw by replay if a rebuild or hand-check ever needs them. Optional extra: prune the Docker build cache again (2.8 GB, never `image prune -a`). Deployed 11 Dec 09:39 UTC (506e29f); runs daily in the worker.
-- [ ] Build-cache prune after each image rebuild in the deploy runbook (`docker builder prune -f`, never `image prune -a`).
+- [x] Build-cache prune after each image rebuild in the deploy runbook (`docker builder prune -f`, never `image prune -a`). In docs/6_deployment.md ("Updating an image").
 - [x] STATUS still shows the 8 Dec rebuild (I-42, D-088) open; the host reported the live gate green 30 Nov to 8 Dec on 9 Dec. Confirm on the latest `gate.json` and tick it. Done: the live gate passed on 19 Dec, 12 to 18 Dec green (STATUS).
 - [x] Weekday peak latency to the committed row (`worker latency` over a Monday 7 to 10 am, STATUS Phase 1), Monday 14 Dec; needs Mike's SSH approval naming the commit. Done: Monday 14 Dec, slowest p95 34.9 s to the committed row, all 11 feeds under 60 s (R4-01, PR 110).
-- [ ] Alerts and crons checked once more before launch: collector, offload, prune, nightly gold, 01:00 UTC publish, 13:00 Sydney site deploy.
+- [x] Alerts and crons checked once more before launch: collector, offload, prune, nightly gold, 01:00 UTC publish, 13:00 Sydney site deploy. Done 19 Dec at b9380ad, read-only: all six collector crons on schedule and a test alert reached Mike's phone. GitHub started the site deploy 6 to 19 h late every day; PR 128 moved it to odd minutes, but on 19 Dec it still ran at 08:28 and 12:44 UTC (open).
 
 ## 2. "Ask the network" analyst (D-089)
 
@@ -50,22 +50,22 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 - [x] Third run on the fixed setup, 11 Dec Sydney at 772333a: **30 of 30** execution match, about USD 0.59 (`docs/reports/analyst-eval-20261211.md`). Quote all three: 18 (strict first run), 28 (after fixing reference bugs), 30 (after the Codex review fixes). The 30 questions were tuned against, so a fresh held-out set would be the honest next measure.
 - [x] The eval design: questions a rider, planner or journalist would ask, each with a hand-written reference SQL and expected answer on a fixed set of days; score execution match (the answer query's result, not its prose) and report failures by kind.
 - [x] Where it runs at launch: CLI only (D-089; no demo video, D-096).
-- [ ] Eval results in R4-01, and the analyst on the dashboard's About page and in the README.
+- [x] Eval results in R4-01, and the analyst on the dashboard's About page and in the README.
 
 ## 3. Dashboard final pass
 
-- [ ] Read every page as a first-time visitor on desktop and phone, light and dark; fix the phone table overflow (left from PR 47).
+- [x] Read every page as a first-time visitor on desktop and phone, light and dark; fix the phone table overflow (left from PR 47). Done 19 Dec at 390 and 1440 px: all 10 pages load, nothing overflows; fixes in PR 129 (not-found page, phone table hint, story menu, hour labels). Live and rechecked 20 Dec. The site has no dark mode (it stays light whatever the device setting), so this was light only.
 - [ ] Every number on a page matches the gold tables and R2-02, R3-02; the About page states the data window, the D-037 allowance and the known gaps (light rail arrivals O-04, trains under the agreement minimum D-080).
-- [ ] Link the analyst's README section, the repo, the final report and the data dictionary.
+- [x] Link the analyst's README section, the repo, the final report and the data dictionary (About, "How it is built").
 - [ ] Stale replay days in S3 (the host role has no delete): Mike removes them or they stay listed as known.
 - [x] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091). Live since PR 96 (12 Dec).
-- [ ] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works.
+- [x] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works. 20 Dec, at 1.6 Mbit/s and 150 ms with an empty cache: Overview numbers in 1.5 s, Ghost trips about 19 s, Bunching about 52 s (fully loaded about 86 s), and Map replay keeps loading positions for minutes. A data page's first visit is about 3.5 MB plus the 5.2 MB DuckDB engine (cached for a year). The engine redirect to jsDelivr (`@duckdb/duckdb-wasm@1.32.0`) works: 302, then served in 0.3 s. Lighter Bunching and replay pages after launch.
 
 ## 4. README and final report
 
 - [x] README rewritten from "Phase 0 in progress" to the finished project: what it is, the live link, the architecture, the results in five lines, how to run it, the repository map with every package, and the cost.
 - [x] **R4-01, final project report**, following the report standard (`docs/reports/README.md`, front block, `--check`, PDF): what was built, each gate and its evidence (R0-02, R1-03, R1-04, R2-02, R3-02), the analyst eval, the incidents and what they taught (docs/10), real cost to date from the AWS bill, what breaks at 10x, and what is left.
-- [ ] STATUS.md gets a Phase 4 section; this file's checklist is ticked as items land.
+- [x] STATUS.md gets a Phase 4 section; this file's checklist is ticked as items land.
 
 ## 5. Decks and poster
 
@@ -77,8 +77,8 @@ Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends 
 
 ## 6. Portfolio card and launch
 
-- [ ] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report). Drafted here; the site repo is Mike's. Draft card text: [docs/16_portfolio_card.md](16_portfolio_card.md).
-- [ ] Launch post text (LinkedIn or similar), if Mike wants one.
+- [x] Portfolio card for tuannm3812.github.io: title, one-line pitch, three results, links (live dashboard, repo, report). Drafted here; the site repo is Mike's. Card text: [docs/16_portfolio_card.md](16_portfolio_card.md), ready 19 Dec (PR 130), with a 1200 × 630 screenshot. Posting it is Mike's.
+- [x] Launch post text (LinkedIn or similar), if Mike wants one. Drafted 19 Dec; continues in its own thread.
 
 ## 7. After launch: the long-term host (D-015, D-041)
 

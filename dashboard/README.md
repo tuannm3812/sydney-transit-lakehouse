@@ -47,6 +47,7 @@ Nothing deploys until the repository variable `DASHBOARD_DEPLOY` is `on`. A manu
 | GitHub, repository secrets | `DASHBOARD_AWS_ACCESS_KEY_ID`, `DASHBOARD_AWS_SECRET_ACCESS_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
 | GitHub, repository variables | `PUBLIC_BUCKET`; `CF_PAGES_PROJECT` if not `sydney-transit-lakehouse`; `DASHBOARD_DEPLOY=on` to go live |
 | Collector host | `git pull && docker compose --profile gold build gold && docker compose --profile tools build offload`, one run by hand (`PUBLIC_BUCKET=<bucket> scripts/dashboard_publish.sh`), then the cron line: `(crontab -l; echo '0 1 * * * cd ~/sydney-transit-lakehouse && PUBLIC_BUCKET=<bucket> scripts/dashboard_publish.sh') \| crontab -` |
+| Collector host, optional | `DEPLOY_DISPATCH_TOKEN=<token>` in `.env` (a fine-grained token for this repository with Actions: read and write) so the publish starts the deploy itself; without it the schedule runs it, often hours late |
 
 The publish shares the nightly build's lock and waits up to an hour for it. The replay folder is about 90 MB a day, so 7 days keep the site near 650 MB. Undo: set `DASHBOARD_DEPLOY` off (the site stays at its last deploy) or delete the Pages project; remove the cron line on the host.
 

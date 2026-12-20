@@ -79,6 +79,13 @@ from transit.quality
 
 Raw snapshots land in object storage by feed and hour. A small worker decodes them into Apache Iceberg tables (vehicle positions, stop predictions, trip states, alerts and the timetable), and dbt on DuckDB builds the marts this site reads. The site itself is static: it reads a public extract of those marts and nothing else. The code, the decisions log and every report are in the [GitHub repository](https://github.com/tuannm3812/sydney-transit-lakehouse).
 
+A command-line analyst, "ask the network", answers questions in plain English with SQL over the same public extract, and always shows the query behind its answer. On a 30-question eval it scored 18 of 30 on the first strict run, 28 after fixing reference bugs and 30 after an external review's fixes. The questions were tuned against, so a fresh held-out set is the honest next measure.
+
+- [Final report](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/final-report-20261214.md): results for 30 Nov to 10 Dec 2026, each gate and its evidence, cost and limits
+- [Data dictionary](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/14_data_dictionary.md): every column of every table
+- [The analyst](https://github.com/tuannm3812/sydney-transit-lakehouse#readme): how to run it and its eval
+- [Saved queries](https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md): the case-study queries, step by step
+
 </details>
 
 ## Cite this project

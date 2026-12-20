@@ -122,3 +122,18 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 - [x] Dashboard live at https://sydney-transit-lakehouse.pages.dev (10 Dec 2026): 29 Nov to 9 Dec, 7 replay days; rebuilt daily at 13:00 Sydney from the 01:00 UTC publish (D-086)
 - [ ] Portfolio link to the dashboard
 - [x] **Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02):** 20 ghost trips sampled from 27 and 28 Nov, all 20 hold (17 vanished, 3 missing), 0 pipeline miss; Mike agreed with every verdict. The first run on 28 Nov alone found 6 Central Coast & Newcastle trains still listed but read as vanished, and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged)
+
+## Phase 4, launch (docs/15_phase4.md)
+
+Launch target about 20 Dec 2026. Live on b9380ad since 18 Dec.
+
+- [x] Silver retention, 14 days (D-090), and disk at about 70% after the 16 Dec cleanup
+- [x] "Ask the network" analyst, CLI only (D-089): eval 18, 28 and 30 of 30 (tuned against)
+- [x] Final report R4-01, Final (PR 113): 400 ghosts in 490,857 judged trips, 30 Nov to 10 Dec
+- [x] Daily brief page (D-091) and two case studies (Strathfield 15 Dec, Campsie 16 Dec)
+- [x] Live gate passed 19 Dec: 12 to 18 Dec green (see Phase 2)
+- [x] Crons and alerts checked, test alert received (19 Dec); dashboard read-through and fixes (PR 129)
+- [x] Portfolio card ready (docs/16, PR 130); launch post in its own thread
+- [ ] Site deploy starts on time: GitHub ran it 6 to 19 h late, still late after PR 128
+- [ ] Bunching page needs about 52 s for its numbers on a slow phone link, Map replay longer (after launch)
+- [ ] Long-term host decision by mid-January 2027 (D-015)
