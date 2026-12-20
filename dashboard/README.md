@@ -63,7 +63,7 @@ CI builds the site against the synthetic route in `tests/test_gold_products.py` 
 | `/brief` | the daily brief: the newest service day written up (summary, top ghost routes, most bunched routes, data-quality flags), and the archive of every day; `/brief/<day>` is one day (D-091) | `briefs` |
 | `/ghosts` | ghost trips by hour, route and operator, and every ghost trip | `ghost_trips`, `route_honesty` |
 | `/bunching` | hot-spot map, bunched share by hour, routes that bunch most, every bunch | `bunching_hotspots`, `bunching_by_hour`, `bunching_events` |
-| `/punctuality` | arrivals on time and mean delay by mode, hour and day, bus bunching by delay fifth, train and metro lines, bus routes and operators (shares weighted by trips ran, as the extract has no arrival count) | `route_hour`, `service_days` |
+| `/punctuality` | arrivals on time and mean delay by mode, hour and day, bus bunching by delay fifth, train and metro lines, bus routes and operators (shares weighted by trips ran, as the extract has no arrival count) | `punctuality_hour`, `punctuality_route`, `punctuality_bunch` (route_hour pre-summed, so no query result nears the 25 MiB Pages file cap) |
 | `/replay` | the map replay (`static/replay-map/index.html`, deck.gl on MapLibre) | replay JSON |
 | `/quality` | the last build's checks and trip match by mode | `quality`, `trip_match` |
 | `/about` | the data, its licence, the method and its limits | `service_days`, `quality` |
