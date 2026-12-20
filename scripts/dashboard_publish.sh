@@ -13,6 +13,13 @@
 # from that copy (.github/workflows/dashboard-deploy.yml); this host
 # never builds or serves the site. It needs no TfNSW key and never
 # prints one. Logs to docs/reports/dashboard-publish.log.
+#
+# If DEPLOY_DISPATCH_TOKEN is set (a fine-grained GitHub token for this
+# repository with Actions: read and write, kept in .env only), the
+# script starts that workflow itself once the upload is done, because
+# GitHub ran its schedule 6 to 19 h late every day 12-19 Dec 2026. The
+# schedule stays as a backup. The token is passed to curl on stdin,
+# never on the command line, and is never logged.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -46,4 +53,24 @@ gold replay --day "$DAY" --out /data/gold/public/replay \
 say "upload to s3://${PUBLIC_BUCKET}/public/"
 docker compose --profile tools run --rm offload public \
   --bucket "$PUBLIC_BUCKET"
+
+# From the environment, else from .env (read, never printed).
+if [ -z "${DEPLOY_DISPATCH_TOKEN:-}" ] && [ -f .env ]; then
+  DEPLOY_DISPATCH_TOKEN=$(sed -n 's/^DEPLOY_DISPATCH_TOKEN=//p' .env |
+    tail -n 1)
+fi
+if [ -n "${DEPLOY_DISPATCH_TOKEN:-}" ]; then
+  REPO=${DEPLOY_REPO:-tuannm3812/sydney-transit-lakehouse}
+  url="https://api.github.com/repos/${REPO}/actions/workflows/dashboard-deploy.yml/dispatches"
+  code=$(printf 'header = "Authorization: Bearer %s"\n' \
+      "$DEPLOY_DISPATCH_TOKEN" |
+    curl -sS -o /dev/null -w '%{http_code}' -K - -X POST \
+      -H "Accept: application/vnd.github+json" \
+      -d '{"ref":"main"}' "$url") || code=000
+  if [ "$code" = 204 ]; then
+    say "site deploy started"
+  else
+    say "site deploy not started (HTTP ${code}); the schedule will run it"
+  fi
+fi
 say "done"
