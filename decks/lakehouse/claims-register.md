@@ -543,3 +543,13 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 
 - Slide 5 layer strip (17 Dec): "Newest 14 days kept" = silver realtime retention, D-090 (docs/7_data_model.md storage plan). "Every file kept on S3" = raw offload, D-026.
 - Slide 5 layer strip example (17 Dec, Mike picked "both"): route 292 trip 2744542, timetabled 9:00-10:02 am Mon 23 Nov towards City Sussex St, outcome never_seen, confidence high (decks/lakehouse/scripts/data/ghost_route292_20261123.csv, same morning as the route 292 slide). Before the 30 Nov-10 Dec window, so not one of the 400.
+
+## v114, 19 Dec 2026: live gate passed, launch readiness
+
+| Claim | Source |
+|---|---|
+| Live gate passed 19 Dec: 12 to 18 Dec green, 7 days in a row (slides 3, 16, 30, 40) | STATUS.md Phase 2 section, "Live gate passed 19 Dec 2026 at b9380ad" (PR 127, main 183974b) |
+| Site rebuilds at 1:37 and 5:43 pm Sydney (slides 24, 40) | .github/workflows/dashboard-deploy.yml cron 37 2 and 43 6 UTC (PR 128); AEDT = UTC+11 |
+| Read-through fixes: 404 page, phone table hint, story menu, hour labels (slide 40) | PR 129, e3dd742 |
+| Portfolio card text ready to paste 19 Dec with the live gate line (slides 30, 40) | docs/16_portfolio_card.md (PR 130, 66d0163) |
+| 98 decisions logged to 18 Dec; unlisted metro ids counted apart (slide 53) | docs/3_decisions.md D-001 to D-099, no D-050; D-099 |

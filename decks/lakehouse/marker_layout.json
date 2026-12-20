@@ -1,5 +1,5 @@
 {
-  "source_html_sha256": "71d7038c8b5ffa3439583845a538b7845ee243168c7393abd6707a62f567a1cf",
+  "source_html_sha256": "a024942d7572400980721f738eef6b6bada73983b3a5c12ba9e054e35407c695",
   "adjustments": {
     "street": [
       {
@@ -314,7 +314,7 @@
       {
         "x": 668,
         "number": 3,
-        "dy": 1.6399999999999864
+        "dy": 2.6399999999999864
       }
     ],
     "analyst": [

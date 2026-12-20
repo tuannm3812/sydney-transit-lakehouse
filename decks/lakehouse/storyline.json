@@ -2012,7 +2012,7 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 16 December 2026:** all four phase gates passed and the final report R4-01 is out",
+      "subtitle": "**Status 19 December 2026:** all four phase gates and the live gate passed; the final report R4-01 is out",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10\u201315 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "\u2022 An always-on collector lands raw files; a light worker builds Iceberg bronze and silver\n\u2022 dbt builds reliability marts; products sit on top (Spark: benchmark only)",
       "findings": [
@@ -2036,7 +2036,7 @@
         },
         {
           "headline": "Every layer can be rebuilt",
-          "text": "Raw snapshots stay untouched, and a replay already rebuilt **30 of 30** silver table-hours identically.",
+          "text": "Raw snapshots stay untouched, and a replay of a full day rebuilt **672 of 672** silver table-hours identically.",
           "accent": "plum",
           "figure": {
             "path": "assets/project/sum-replay.png",
@@ -2053,7 +2053,7 @@
           }
         }
       ],
-      "next": "Launch about 20 Dec: decks and the portfolio card; pick the long-term host by mid-January 2027.",
+      "next": "Launch about 20 Dec: the portfolio card goes on the site; pick the long-term host by mid-January 2027.",
       "question": "What is the project, in one page?",
       "notes": {
         "purpose": "Give the whole project on one page.",
@@ -2071,7 +2071,8 @@
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
           "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
           "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md",
@@ -2466,7 +2467,7 @@
           "op": "add-textbox",
           "slide": "summary",
           "id": "t20",
-          "text": "Status 16 December 2026: all four phase gates passed and the final report R4-01 is out",
+          "text": "Status 19 December 2026: all four phase gates and the live gate passed; the final report R4-01 is out",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -2480,7 +2481,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 86,
+          "end": 101,
           "line_spacing": 135
         },
         {
@@ -2914,7 +2915,7 @@
           "op": "add-textbox",
           "slide": "summary",
           "id": "t43",
-          "text": "Raw snapshots stay untouched, and a replay already\nrebuilt 30 of 30 silver table-hours identically.",
+          "text": "Raw snapshots stay untouched, and a replay of a full\nday rebuilt 672 of 672 silver table-hours identically.",
           "x": 48.3,
           "y": 349.1,
           "width": 252.15,
@@ -2928,14 +2929,14 @@
           "op": "style-paragraph",
           "element": "t43",
           "start": 0,
-          "end": 99,
+          "end": 107,
           "line_spacing": 135
         },
         {
           "op": "style-text",
           "element": "t43",
-          "start": 59,
-          "end": 67,
+          "start": 65,
+          "end": 75,
           "bold": true
         },
         {
@@ -3101,7 +3102,7 @@
           "op": "add-textbox",
           "slide": "summary",
           "id": "t52",
-          "text": "Launch about 20 Dec: decks and the portfolio card; pick the long-term host by mid-January 2027.",
+          "text": "Launch about 20 Dec: the portfolio card goes on the site; pick the long-term host by mid-January 2027.",
           "x": 147.3,
           "y": 442.05,
           "width": 761.9,
@@ -3115,7 +3116,7 @@
           "op": "style-paragraph",
           "element": "t52",
           "start": 0,
-          "end": 95,
+          "end": 102,
           "line_spacing": 135
         }
       ]
@@ -15190,7 +15191,7 @@
       "topic": "Plan and status",
       "accent": "ochre",
       "title": "Where the build is heading: launch about 20 December",
-      "subtitle": "Plan revised 24 November, status at 16 December 2026: all four gates passed and the final report is out; launch about 20 December",
+      "subtitle": "Plan revised 24 November, status at 19 December 2026: all four gates and the live gate passed; launch about 20 December",
       "caption": "",
       "question": "What is the plan, and where are we in it?",
       "notes": {
@@ -15208,7 +15209,8 @@
           "10 Dec: main 6c67d43 (PR 83 a8a1608, PR 86). Phase 3 gate passed 9 Dec 02:00 UTC at 7354b15 (D-087, R3-02 docs/reports/phase3-gate-20261209.md, sheet docs/reports/handcheck-20261127-28.md): 20 ghost trips sampled from 27 and 28 Nov as one pool, all 20 hold (17 consistent vanish, 3 consistent ghost), 0 pipeline_miss, 0 no_raw; Mike agreed with every verdict. First run on 28 Nov alone (8 Dec, f38fc3b) read 6 Central Coast & Newcastle trains still listed as vanished and 5 buses due inside a frozen bus feed (I-41); fixed by D-085 (a trip vanishes only if it leaves the feed; trips during a frozen trip-update feed are not judged). Decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
           "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
           "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md",
@@ -15222,7 +15224,7 @@
       },
       "image": {
         "path": "assets/project/phased-plan-wide.png",
-        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 16 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December, launch about 20 December."
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 19 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December, launch about 20 December."
       },
       "source_in_notes": true,
       "n": 16,
@@ -15573,7 +15575,7 @@
           "op": "add-textbox",
           "slide": "phases",
           "id": "t20",
-          "text": "Plan revised 24 November, status at 16 December 2026: all four gates passed and the final report is out; launch about 20 December",
+          "text": "Plan revised 24 November, status at 19 December 2026: all four gates and the live gate passed; launch about 20 December",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -15587,7 +15589,7 @@
           "op": "style-paragraph",
           "element": "t20",
           "start": 0,
-          "end": 129,
+          "end": 119,
           "line_spacing": 135
         },
         {
@@ -15666,7 +15668,7 @@
           "op": "add-image",
           "id": "im25",
           "path": "assets/project/phased-plan-wide.png",
-          "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 16 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December, launch about 20 December.",
+          "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 19 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December, launch about 20 December.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,
@@ -23082,7 +23084,7 @@
           "x": 0.565,
           "y": 0.425,
           "title": "Rebuilt every day",
-          "text": "The host publishes at **01:00 UTC**; the site rebuilds at **13:00 Sydney** with the newest complete day."
+          "text": "The host publishes at **01:00 UTC**; the site rebuilds at **1:37 and 5:43 pm Sydney** with the newest complete day."
         },
         {
           "figure": "dl",
@@ -23099,7 +23101,8 @@
         "script": [
           "Source: STATUS.md on main 2f4453b (dashboard live 10 Dec 2026, rebuilt daily at 13:00 Sydney from the 01:00 UTC publish, 7 replay days), D-086 (Cloudflare Pages free plan, built by a GitHub Actions workflow from the public S3 copy), dashboard/README.md and .github/workflows/dashboard-deploy.yml (02:00 UTC = 13:00 Sydney in summer time), docs/12_phase3.md item 8; PRs 79 and 85.",
           "Screenshots of the live site, taken on Mike's Mac (the cloud build cannot reach pages.dev); the numbers visible in them are the live edition on the capture date and are not separate claims on this slide. Drawn by scripts/fig_dashboard.py from scripts/data/dashboard/.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md"
@@ -23129,7 +23132,7 @@
           "insight_heading": "Built for a phone too",
           "insight_anchor": {
             "text": "Built for a phone too",
-            "y": 355.4
+            "y": 368.9
           }
         }
       ],
@@ -23922,7 +23925,7 @@
           "op": "add-textbox",
           "slide": "dashboard",
           "id": "t45",
-          "text": "The host publishes at 01:00 UTC; the site rebuilds\nat 13:00 Sydney with the newest complete day.",
+          "text": "The host publishes at 01:00 UTC; the site rebuilds\nat 1:37 and 5:43 pm Sydney with the newest\ncomplete day.",
           "x": 680.8,
           "y": 309.2,
           "width": 245.4,
@@ -23936,7 +23939,7 @@
           "op": "style-paragraph",
           "element": "t45",
           "start": 0,
-          "end": 96,
+          "end": 107,
           "line_spacing": 135
         },
         {
@@ -23950,7 +23953,7 @@
           "op": "style-text",
           "element": "t45",
           "start": 54,
-          "end": 66,
+          "end": 77,
           "bold": true
         },
         {
@@ -23997,7 +24000,7 @@
           "id": "r49",
           "shape_type": "ELLIPSE",
           "x": 668,
-          "y": 357.03999999999996,
+          "y": 371.53999999999996,
           "width": 12,
           "height": 12,
           "background_color": "#B8452E"
@@ -24008,7 +24011,7 @@
           "id": "t50",
           "text": "3",
           "x": 660.8,
-          "y": 349.84,
+          "y": 364.34,
           "width": 26.4,
           "height": 26.4,
           "font_size": 8,
@@ -24024,7 +24027,7 @@
           "id": "t51",
           "text": "Built for a phone too",
           "x": 680.8,
-          "y": 348.2,
+          "y": 361.7,
           "width": 245.4,
           "height": 61.4,
           "font_size": 12,
@@ -24052,9 +24055,9 @@
           "id": "t52",
           "text": "Every page has a phone layout; the map replay\nkeeps the newest 7 days.",
           "x": 680.8,
-          "y": 368.4,
+          "y": 381.9,
           "width": 245.4,
-          "height": 114.80000000000004,
+          "height": 101.30000000000004,
           "font_size": 10,
           "font_family": "Google Sans",
           "color": "#5A6370",
@@ -28698,7 +28701,7 @@
       "id": "next",
       "layout": "full_width_figure",
       "section": "Ideas",
-      "title": "Next: the live gate and the portfolio card, launch about 20 December",
+      "title": "Next: the portfolio card on the site, launch about 20 December",
       "subtitle": "Order from the Phase 4 launch checklist; the long-term host is due by mid-January 2027",
       "accent": "slate",
       "question": "What happens next?",
@@ -28721,7 +28724,8 @@
           "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
           "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
           "11 Dec, main e47adf6: D-090 (Mike, 11 Dec): the host keeps 14 days of the three large realtime silver tables, older days rebuilt from S3 raw if needed; read-only check 11 Dec 06:44 UTC found 21 GB free of 77 GB and about 1 GB a day of growth (docs/15_phase4.md \u00a71). Deploy still needs Mike's approval. Decisions D-001 to D-090 without D-050: 89.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md",
@@ -28739,7 +28743,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/next-steps.png",
-        "alt": "Four steps in order. 1, 11 to 19 December, now: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, and peak latency at most 34.9 s; still to do: the live gate, earliest pass 18 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final; still to do: the decks' final edition and the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner."
+        "alt": "Four steps in order. 1, 11 to 19 December, done: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, peak latency at most 34.9 s, and the live gate passed on 19 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final, and the decks and portfolio card text ready; still to do: the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner."
       },
       "n": 30,
       "takeaways": [],
@@ -29061,7 +29065,7 @@
           "op": "add-textbox",
           "slide": "next",
           "id": "t19",
-          "text": "Next: the live gate and the portfolio card, launch about 20 December",
+          "text": "Next: the portfolio card on the site, launch about 20 December",
           "x": 36.3,
           "y": 51.8,
           "width": 889.9,
@@ -29075,14 +29079,14 @@
           "op": "style-paragraph",
           "element": "t19",
           "start": 0,
-          "end": 68,
+          "end": 62,
           "line_spacing": 135
         },
         {
           "op": "style-text",
           "element": "t19",
           "start": 0,
-          "end": 68,
+          "end": 62,
           "bold": true
         },
         {
@@ -29182,7 +29186,7 @@
           "op": "add-image",
           "id": "im25",
           "path": "assets/project/next-steps.png",
-          "alt": "Four steps in order. 1, 11 to 19 December, now: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, and peak latency at most 34.9 s; still to do: the live gate, earliest pass 18 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final; still to do: the decks' final edition and the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner.",
+          "alt": "Four steps in order. 1, 11 to 19 December, done: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, peak latency at most 34.9 s, and the live gate passed on 19 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final, and the decks and portfolio card text ready; still to do: the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,
@@ -32130,13 +32134,13 @@
       "accent": "slate",
       "header_style": "appendix",
       "title": "Phase 4 is nearly done: the final report is out, launch about 20 December",
-      "subtitle": "Launch checklist by part, status at 16 December 2026; the gate is one consistent story, not a single score",
+      "subtitle": "Launch checklist by part, status at 19 December 2026; the gate is one consistent story, not a single score",
       "question": "What does this phase involve, task by task?",
       "caption": "",
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase4-plan.png",
-        "alt": "Phase 4 plan, launching, launch about 20 December, status at 16 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, still to do, green again from 12 December after the empty metro feed, earliest pass 18 December; alerts and crons, still to do, with the empty-feed alert live since 12 December (D-093) and a last check before launch. Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); links to the repo, final report and data dictionary, still to do. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks and poster final edition, and the portfolio card drafted on 14 December with dashboard, repo and report links (D-096), still to do. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day."
+        "alt": "Phase 4 plan, launching, launch about 20 December, status at 19 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, done, passed 19 December with 12 to 18 December green, 7 days in a row; alerts and crons, still to do, with the empty-feed alert (D-093), the site deploy at 1:37 and 5:43 pm Sydney, and a last check before launch. Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); read-through fixes, done: a 404 page, a phone table hint, a story menu and hour labels; links to the repo, final report and data dictionary, still to do. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks final edition, done on 19 December, poster still to do; portfolio card text ready to paste on 19 December with the live gate line, done. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day."
       },
       "notes": {
         "purpose": "Show what Phase 4 holds and what is already done.",
@@ -32145,7 +32149,8 @@
           "11 Dec: main 2f4453b plus PR 90 (branch claude/project-thread-18hzf2, b8677c8, open): docs/15_phase4.md launch checklist (order: ops 11-13 Dec, analyst and eval 11-16 Dec, dashboard pass 14-16 Dec, README and R4-01 16-18 Dec, decks and poster 18-19 Dec, demo and portfolio card, launch about 20 Dec; host by end of January 2027) and D-089 (analyst ships as a CLI with a 30-question eval graded by execution match, plus a demo video, no public endpoint). The first eval run (docs/reports/analyst-eval-20261210.md at b42be3b) is kept off the face: the grader was tightened in b8677c8 and a rerun is under way; its score goes on a slide once committed on main. The old 80% eval bar from the plan is not in D-089, so the Phase 4 gate is now the docs/15 launch bar.",
           "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
           "11 Dec, main e47adf6: D-090 (Mike, 11 Dec): the host keeps 14 days of the three large realtime silver tables, older days rebuilt from S3 raw if needed; read-only check 11 Dec 06:44 UTC found 21 GB free of 77 GB and about 1 GB a day of growth (docs/15_phase4.md \u00a71). Deploy still needs Mike's approval. Decisions D-001 to D-090 without D-050: 89.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md"
@@ -32289,7 +32294,7 @@
           "op": "add-textbox",
           "slide": "phase4-plan",
           "id": "t9",
-          "text": "Launch checklist by part, status at 16 December 2026; the gate is one consistent story, not a single score",
+          "text": "Launch checklist by part, status at 19 December 2026; the gate is one consistent story, not a single score",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -32382,7 +32387,7 @@
           "op": "add-image",
           "id": "im14",
           "path": "assets/project/phase4-plan.png",
-          "alt": "Phase 4 plan, launching, launch about 20 December, status at 16 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, still to do, green again from 12 December after the empty metro feed, earliest pass 18 December; alerts and crons, still to do, with the empty-feed alert live since 12 December (D-093) and a last check before launch. Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); links to the repo, final report and data dictionary, still to do. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks and poster final edition, and the portfolio card drafted on 14 December with dashboard, repo and report links (D-096), still to do. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day.",
+          "alt": "Phase 4 plan, launching, launch about 20 December, status at 19 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, done, passed 19 December with 12 to 18 December green, 7 days in a row; alerts and crons, still to do, with the empty-feed alert (D-093), the site deploy at 1:37 and 5:43 pm Sydney, and a last check before launch. Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); read-through fixes, done: a 404 page, a phone table hint, a story menu and hour labels; links to the repo, final report and data dictionary, still to do. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks final edition, done on 19 December, poster still to do; portfolio card text ready to paste on 19 December with the live gate line, done. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,
@@ -38362,8 +38367,8 @@
       "section": "Appendix",
       "topic": "Decisions, risks",
       "accent": "ochre",
-      "title": "96 decisions logged; the long-term host is the one still open",
-      "subtitle": "Logged in the repo's docs/3_decisions.md, to 14 December 2026",
+      "title": "98 decisions logged; the long-term host is the one still open",
+      "subtitle": "Logged in the repo's docs/3_decisions.md, to 18 December 2026",
       "question": "What still needs deciding?",
       "notes": {
         "purpose": "Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.",
@@ -38380,7 +38385,8 @@
           "10 Dec: main 6c67d43 (PR 83 a8a1608): D-087 records the Phase 3 gate pass; decisions D-001 to D-088, no D-050: 87 (docs/3_decisions.md).",
           "11 Dec, main 57d37ea (PR 90 merged): analyst eval on the 30 Nov to 6 Dec public extract, three runs on the same 30 questions: 18 of 30 strict first run (docs/reports/analyst-eval-20261210.md, b42be3b; 10 misses were the right top row returned as a top-5 list, 3 reference bugs: ties, a zero row, Sydney Trains vs NSW Trains, 1 rounding), 28 of 30 after fixing the reference bugs and asking for answer queries with only the stated rows (analyst-eval-20261210-rerun.md, b8677c8), 30 of 30 after the Codex review fixes (analyst-eval-20261211.md, 772333a, about USD 0.59). docs/15_phase4.md: quote all three; the questions were tuned against, so a fresh held-out set is the honest next measure. Decisions D-001 to D-089 without D-050: 88.",
           "11 Dec, main e47adf6: D-090 (Mike, 11 Dec): the host keeps 14 days of the three large realtime silver tables, older days rebuilt from S3 raw if needed; read-only check 11 Dec 06:44 UTC found 21 GB free of 77 GB and about 1 GB a day of growth (docs/15_phase4.md \u00a71). Deploy still needs Mike's approval. Decisions D-001 to D-090 without D-050: 89.",
-          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96."
+          "16 Dec (v109, final edition): main 03586b5. R4-01 Final (PR 113, 4d0f0e9; docs/reports/final-report-20261214.md): 30 Nov to 10 Dec, 490,857 of 595,660 scheduled trips judged, 400 ghost trips (0.08%; 44 missing, 356 vanished; bus 387, trains 12, light rail 1) after the D-094 rebuild took the first count from 541 (I-46), 27,076 bus bunching events (route 333 2,100), weekday bus bunched share 4.94% at 4 and 5 pm against 2.78% at 7 am (by-hour table 29 Nov to 12 Dec). Monday 14 Dec 7 to 10 am peak: slowest p95 at most 34.9 s to the committed row (bus trip updates), all 11 feeds under 60 s (PR 110). AWS USD 37.58 before credits to 13 Dec, USD 82.42 of credits left, about USD 57 a month at December's rate; credits run out late Jan to early March 2027; host decision by mid-January 2027 (R4-01 section 3.7 and Next steps). D-096 (PR 107): no demo video at launch; the portfolio card (docs/16_portfolio_card.md) links the dashboard, repo and report. PRs 106 to 115 merged; I-47 and I-48 (gold build memory) fixed by PRs 114 and 115; 14 Dec rebuilt on 03586b5 and published 15 Dec, live gate earliest pass 18 Dec (I-48 row, docs/10_incidents.md). Decisions D-001 to D-097, no D-050: 96.",
+          "19 Dec (v114): main 07f1cba. Live gate passed 19 Dec at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day (STATUS.md, PR 127). I-50: gold DuckDB limit 300 to 350 MB (D-098, PR 125). I-51: metro trip ids no timetable lists counted apart (D-099, PR 126). Site deploy at 02:37 and 06:43 UTC, 1:37 and 5:43 pm Sydney (PR 128); dashboard read-through fixes (PR 129); portfolio card ready to paste (PR 130). Decisions D-001 to D-099, no D-050: 98."
         ],
         "references": [
           "sources.md",
@@ -38395,7 +38401,7 @@
       "header_style": "appendix",
       "image": {
         "path": "assets/project/appx-decisions.png",
-        "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, decided 20 Nov to 14 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027."
+        "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, metro trip ids no timetable lists counted apart, decided 20 Nov to 18 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027."
       },
       "caption": "",
       "n": 53,
@@ -38508,7 +38514,7 @@
           "op": "add-textbox",
           "slide": "decisions",
           "id": "t8",
-          "text": "96 decisions logged; the long-term host is the one still open",
+          "text": "98 decisions logged; the long-term host is the one still open",
           "x": 36.3,
           "y": 51.8,
           "width": 889.9,
@@ -38536,7 +38542,7 @@
           "op": "add-textbox",
           "slide": "decisions",
           "id": "t9",
-          "text": "Logged in the repo's docs/3_decisions.md, to 14 December 2026",
+          "text": "Logged in the repo's docs/3_decisions.md, to 18 December 2026",
           "x": 36.3,
           "y": 92.8,
           "width": 889.9,
@@ -38629,7 +38635,7 @@
           "op": "add-image",
           "id": "im14",
           "path": "assets/project/appx-decisions.png",
-          "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, decided 20 Nov to 14 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027.",
+          "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, metro trip ids no timetable lists counted apart, decided 20 Nov to 18 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027.",
           "x": 43.5,
           "y": 131,
           "width": 875.5,

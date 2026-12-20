@@ -74,8 +74,8 @@
       {
         "icon": "sync",
         "title": "Gates, feed faults",
-        "what": "Short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts",
-        "chip": "Decided 20 Nov–14 Dec",
+        "what": "Short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged; unlisted metro ids apart",
+        "chip": "Decided 20 Nov–18 Dec",
         "kind": "done"
       },
       {
