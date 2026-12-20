@@ -27,6 +27,8 @@ sidebar_position: 4
     return v.map((x, i) => `${(100 * i / (v.length - 1)).toFixed(1)},${(26 - 24 * x / max).toFixed(1)}`).join(' ');
   };
   const chartFont = { textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' } };
+  // Day labels thin out on a phone instead of collapsing to an ellipsis.
+  const dayAxis = { ...chartFont, xAxis: { axisLabel: { interval: 'auto', hideOverlap: true } } };
 </script>
 
 <div class="lede">
@@ -304,7 +306,7 @@ order by service_date
   yMax=1
   title="Arrivals on time, by day"
   subtitle="Each mode, each service day"
-  echartsOptions={chartFont}
+  echartsOptions={dayAxis}
 />
 
 ## Late buses bunch
