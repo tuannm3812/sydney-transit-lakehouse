@@ -47,21 +47,18 @@ from transit.service_days
 <p class="edition"><span>Edition: <b>{edition[0].first_label} to {edition[0].last_label}</b></span><a href="#how-punctuality-is-measured">How punctuality is measured</a></p>
 {/if}
 
-```sql day_types
-select distinct day_type from transit.service_days order by day_type desc
-```
-
-```sql regions
-select distinct region from transit.route_hour order by region desc
-```
-
 <div class="toolbar">
 
-<Dropdown name=day_type data={day_types} value=day_type title="Days">
+<Dropdown name=day_type title="Days" defaultValue="%">
   <DropdownOption value="%" valueLabel="Weekdays and weekends" />
+  <DropdownOption value="weekday" valueLabel="Weekdays" />
+  <DropdownOption value="weekend" valueLabel="Weekends" />
 </Dropdown>
 
-<Dropdown name=region data={regions} value=region title="Region" defaultValue="sydney" />
+<Dropdown name=region title="Region" defaultValue="sydney">
+  <DropdownOption value="sydney" valueLabel="Sydney" />
+  <DropdownOption value="regional" valueLabel="Regional" />
+</Dropdown>
 
 </div>
 
@@ -202,7 +199,7 @@ order by fifth
 <div class="takeaway">
   <span class="tk-label">Takeaway</span>
   <ol>
-    <li><span class="mk">1</span><span><b>Buses are least punctual around {bus_worst_hour[0].hour_label}:</b> <Value data={bus_worst_hour} column=on_time_share fmt=pct0 /> of arrivals on time.{#if early_late.length > 0 && early_late[0].early_share !== null} For trips starting at 3 pm, <Value data={early_late} column=early_share fmt=pct0 /> ran over a minute early on average and <Value data={early_late} column=late_share fmt=pct0 /> over five minutes late, weighted by trips.{/if}</span></li>
+    <li><span class="mk">1</span><span><b>Buses are least punctual around {bus_worst_hour[0].hour_label}:</b> <Value data={bus_worst_hour} column=on_time_share fmt=pct0 /> of arrivals on time.{' '}{#if early_late.length > 0 && early_late[0].early_share !== null} For trips starting at 3 pm, <Value data={early_late} column=early_share fmt=pct0 /> ran over a minute early on average and <Value data={early_late} column=late_share fmt=pct0 /> over five minutes late, weighted by trips.{/if}</span></li>
     <li><span class="mk">2</span><span><b>Late buses bunch.</b> In the least punctual fifth of bus route-hours, <Value data={bunch_by_delay} row=4 column=bunched_share fmt=pct1 /> of gaps were bunched, against <Value data={bunch_by_delay} row=0 column=bunched_share fmt=pct1 /> in the most punctual fifth.</span></li>
   </ol>
 </div>
@@ -241,8 +238,9 @@ order by hour
   handleMissing=gap
   echartsOptions={hourAxis}
   yFmt=pct0
+  yMax=1
   title="Arrivals on time, by hour"
-  subtitle="Sydney hour of the trip's scheduled start; hours under 50 trips left blank"
+  subtitle="Hour of the trip's start; under 50 trips left blank"
 />
 
 </div>
@@ -274,7 +272,7 @@ order by hour
   echartsOptions={hourAxis}
   yFmt=num1
   title="Mean delay, minutes, by hour"
-  subtitle="Above zero is late; early running pulls it down"
+  subtitle="Above zero is late"
 />
 
 </div>
@@ -303,8 +301,9 @@ order by service_date
   sort=false
   markers=true
   yFmt=pct0
+  yMax=1
   title="Arrivals on time, by day"
-  subtitle="A dip in trains on 15 Dec is the Strathfield storm"
+  subtitle="Each mode, each service day"
   echartsOptions={chartFont}
 />
 
@@ -323,7 +322,7 @@ When a bus falls behind, more riders are waiting at each stop, it slows further 
   fillColor="#2a788e"
   yFmt=pct1
   title="Bus gaps bunched, by how late the route-hour ran"
-  subtitle="Bus route-hours with 20 or more gaps, in fifths by their 90th percentile delay"
+  subtitle="Route-hours with 20+ gaps, by 90th percentile delay"
   echartsOptions={chartFont}
 />
 
@@ -363,7 +362,7 @@ Intercity lines (Central Coast and Newcastle, South Coast, Blue Mountains) run l
   <Column id=mode_icon title=" " contentType=image height=20 alt=mode_name />
   <Column id=line title="Line" />
   <Column id=on_time_share title="On time" fmt=pct1 />
-  <Column id=mean_delay_min title="Mean delay, min" fmt=num1 />
+  <Column id=mean_delay_min title="Delay, min" fmt=num1 />
   <Column id=trips title="Trips" fmt=num0 />
 </DataTable>
 
@@ -384,15 +383,14 @@ having sum(trips_ran) >= 200
 order by on_time_share
 ```
 
-Routes with at least 200 trips in the selection, least punctual first. A negative mean delay means the route ran early on average, which is also off time. Search finds any route.
+Routes with at least 200 trips in the selection, least punctual first. Delay is the mean, and a negative one means the route ran early on average, which is also off time. Search finds any route.
 
 <DataTable data={routes} rows=10 search=true sortable=false emptySet=pass emptyMessage="No bus route has 200 trips in this selection">
   <Column id=route title="Route" />
   <Column id=on_time_share title="On time" fmt=pct1 />
-  <Column id=mean_delay_min title="Mean delay, min" fmt=num1 />
-  <Column id=p90_delay_min title="90th percentile delay, min" fmt=num1 />
+  <Column id=mean_delay_min title="Delay, min" fmt=num1 />
   <Column id=trips title="Trips" fmt=num0 />
-  <Column id=operator title="Operator" wrap=true />
+  <Column id=operator title="Operator" />
 </DataTable>
 
 <details>
