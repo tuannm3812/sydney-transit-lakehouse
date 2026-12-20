@@ -135,5 +135,5 @@ Launch target about 20 Dec 2026. Live on b9380ad since 18 Dec.
 - [x] Crons and alerts checked, test alert received (19 Dec); dashboard read-through and fixes (PR 129)
 - [x] Portfolio card ready (docs/16, PR 130); launch post in its own thread
 - [ ] Site deploy starts on time: GitHub ran it 6 to 19 h late, still late after PR 128
-- [ ] Bunching page loads data for about 45 s on a phone (after launch)
+- [ ] Bunching page needs about 52 s for its numbers on a slow phone link, Map replay longer (after launch)
 - [ ] Long-term host decision by mid-January 2027 (D-015)

@@ -54,12 +54,12 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 
 ## 3. Dashboard final pass
 
-- [x] Read every page as a first-time visitor on desktop and phone, light and dark; fix the phone table overflow (left from PR 47). Done 19 Dec at 390 and 1440 px: all 10 pages load, nothing overflows; fixes in PR 129 (not-found page, phone table hint, story menu, hour labels).
+- [x] Read every page as a first-time visitor on desktop and phone, light and dark; fix the phone table overflow (left from PR 47). Done 19 Dec at 390 and 1440 px: all 10 pages load, nothing overflows; fixes in PR 129 (not-found page, phone table hint, story menu, hour labels). Live and rechecked 20 Dec. The site has no dark mode (it stays light whatever the device setting), so this was light only.
 - [ ] Every number on a page matches the gold tables and R2-02, R3-02; the About page states the data window, the D-037 allowance and the known gaps (light rail arrivals O-04, trains under the agreement minimum D-080).
 - [x] Link the analyst's README section, the repo, the final report and the data dictionary (About, "How it is built").
 - [ ] Stale replay days in S3 (the host role has no delete): Mike removes them or they stay listed as known.
 - [x] Daily brief page `/brief`: the newest service day written up from fixed templates, with an archive of every day (D-091). Live since PR 96 (12 Dec).
-- [x] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works. 19 Dec: content shows in under half a second on every page; Bunching keeps loading data for about 45 s (after launch).
+- [x] Page weight and first load on a phone connection; the DuckDB-WASM redirect from jsDelivr (PR 85) still works. 20 Dec, at 1.6 Mbit/s and 150 ms with an empty cache: Overview numbers in 1.5 s, Ghost trips about 19 s, Bunching about 52 s (fully loaded about 86 s), and Map replay keeps loading positions for minutes. A data page's first visit is about 3.5 MB plus the 5.2 MB DuckDB engine (cached for a year). The engine redirect to jsDelivr (`@duckdb/duckdb-wasm@1.32.0`) works: 302, then served in 0.3 s. Lighter Bunching and replay pages after launch.
 
 ## 4. README and final report
 
