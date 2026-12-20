@@ -575,6 +575,10 @@ def days_left(p):
             - date.fromisoformat(m["as_of"])).days
 
 
+def days_text(n):
+    return f"{n} day" if n == 1 else f"{n} days"
+
+
 def s_glance(p, inc):
     """Phase cards on one grid, so every row lines up across them."""
     names = {"running": "Running", "passed": "Gate passed",
@@ -607,7 +611,7 @@ def s_glance(p, inc):
     left = days_left(p)
     nums = [(f'{passed} of {len(p["phases"])}', "gates passed",
              p["phases_note"]),
-            (f"~{left} days", "to launch",
+            (f"~{days_text(left)}", "to launch",
              f'target ~{d_short(p["meta"]["launch_target"])}'),
             (str(inc["counts"]["open"]), "open problems",
              "each with a plan"),
@@ -1517,13 +1521,13 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
-    ("Overview", "Four gates passed on live data; Phase 4 is under way",
+    ("Overview", "Four gates passed on live data; the live gate held 7 days",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: final report, review fixes and a Strathfield case study",
+    ("Overview", "This week: live gate passed, two case studies, launch ready",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
-    ("Overview", "Four of five gates passed, about {days} days to launch",
+    ("Overview", "Four of five gates passed, about {days} to launch",
      "Where each phase stands against its gate", s_glance),
     ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
      "Planned window and pass date of each phase gate",
@@ -1988,7 +1992,7 @@ def build(repo, pdf):
     for ch, title, sub, fn in SLIDES:
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]),
-            days=days_left(p), inc=inc["counts"]["total"],
+            days=days_text(days_left(p)), inc=inc["counts"]["total"],
             fixed=inc["counts"]["fixed"], handled=inc["counts"]["handled"],
             pending=(f', {inc["counts"]["pending"]} awaiting a fix'
                      if inc["counts"]["pending"] else ""))
@@ -2016,7 +2020,7 @@ def build(repo, pdf):
             items.append((lab, i, i))
     total = len(pages) + 2
     done = sum(x["state"] == "passed" for x in p["phases"])
-    facts = {"Overview": (f"~{days_left(p)} days", "to launch"),
+    facts = {"Overview": (f"~{days_text(days_left(p))}", "to launch"),
              "Gates": (f'{done} of {len(p["phases"])}', "gates passed"),
              "Incidents": (f'{inc["counts"]["fixed"]} of '
                            f'{inc["counts"]["total"]}', "incidents fixed"),
