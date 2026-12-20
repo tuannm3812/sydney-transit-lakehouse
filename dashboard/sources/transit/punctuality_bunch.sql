@@ -40,4 +40,11 @@ select
     sum(headways) as gaps
 from x
 group by all
+-- Evidence cannot load an empty source, so a build with no such
+-- route-hours keeps one placeholder row that no filter matches.
+union all
+select
+    'none', 'none', null::bigint, null, null::double, null::double,
+    null::double, null::double
+where not exists (select 1 from x)
 order by day_scope, region, fifth
