@@ -1,7 +1,7 @@
 ---
 title: About
 hide_title: true
-sidebar_position: 6
+sidebar_position: 7
 hide_toc: true
 ---
 
@@ -52,6 +52,7 @@ from transit.quality
 2. A trip is judged only if its operator published live data that day, and the feed was captured from ten minutes before its start until three hours after its scheduled end. A gap in our own collection makes a trip unjudged, never a ghost.
 3. A judged trip that no trip update or vehicle position ever named is **never seen**. One that left the feed with more than two stops to go, more than ten minutes before its scheduled end, **vanished**. Everything else **ran**, or was cancelled in the feed.
 4. Bunching compares each pair of consecutive vehicles at each stop with the gap the timetable planned between the same two trips. A gap under a third of the plan is bunched, and a pair bunched at three or more stops is a **bunch**. A bus that overtakes the one ahead counts.
+5. Punctuality takes the feed's last arrival time at each stop before the vehicle passed it. An arrival is **on time** from one minute early to five minutes late; the [Punctuality](/punctuality) page weights each route and hour by the trips that ran in it.
 
 ## Case studies
 
