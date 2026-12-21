@@ -1,7 +1,7 @@
 ---
 title: Data quality
 hide_title: true
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 <div class="lede">

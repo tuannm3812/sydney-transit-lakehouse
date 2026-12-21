@@ -16,6 +16,7 @@
 		{ path: '/brief', name: 'Daily brief', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/ghosts', name: 'Ghost trips', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/bunching', name: 'Bunching radar', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
+		{ path: '/punctuality', name: 'Punctuality', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/replay', name: 'Map replay', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/quality', name: 'Data quality', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' },
 		{ path: '/about', name: 'About', dark: '#B48FD9', ink: '#482677', pale: '#EDE7F6' }
