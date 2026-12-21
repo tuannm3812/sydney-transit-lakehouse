@@ -60,14 +60,25 @@ active as (
     from exceptions where exception_type = 1
 ),
 
+-- Only the patterns the days' versions use. pattern_stop keeps every
+-- pattern any version ever used, and TfNSW now publishes a timetable a
+-- day, so summing all of it grew with every build and ran out of the
+-- build's memory on 19 Dec (I-52).
+day_pattern as (
+    select distinct pattern_id
+    from {{ source('silver', 'timetable_trip') }}
+    where version in (select version from day)
+),
+
 pattern as (
     select
-        pattern_id,
-        arg_min(stop_id, stop_sequence) as first_stop_id,
-        arg_max(stop_id, stop_sequence) as last_stop_id,
-        max(coalesce(arrival_s, departure_s)) as last_arrival_s
-    from {{ source('silver', 'timetable_pattern_stop') }}
-    group by pattern_id
+        ps.pattern_id,
+        arg_min(ps.stop_id, ps.stop_sequence) as first_stop_id,
+        arg_max(ps.stop_id, ps.stop_sequence) as last_stop_id,
+        max(coalesce(ps.arrival_s, ps.departure_s)) as last_arrival_s
+    from {{ source('silver', 'timetable_pattern_stop') }} ps
+    semi join day_pattern dp on dp.pattern_id = ps.pattern_id
+    group by ps.pattern_id
 ),
 
 -- A platform's station (D-097), for the versions the days read. One row
