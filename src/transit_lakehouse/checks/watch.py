@@ -211,21 +211,40 @@ def find_problems(
     return problems
 
 
-def gold_build_failure(result: dict, day: str | None = None) -> str | None:
-    """The failed-build detail for ``day``, or for the newest closed day.
+def nightly_day(result: dict) -> str | None:
+    """The service day the nightly built when it wrote ``result``.
 
-    ``result`` is a ``gold gate --json`` result. Returns None when that
-    day's build check passed, or the day is still open or not listed.
+    The nightly builds yesterday, Sydney time (scripts/gold_nightly.sh).
     """
-    days = [d for d in result.get("days", []) if d.get("status") != "open"]
-    if day is not None:
-        days = [d for d in days if d.get("service_date") == day]
-    if not days:
+    checked = result.get("checked_at")
+    if not checked:
         return None
-    newest = max(days, key=lambda d: d["service_date"])
-    for c in newest.get("checks", []):
+    local = datetime.fromisoformat(checked).astimezone(SERVICE_TZ)
+    return (local.date() - timedelta(days=1)).isoformat()
+
+
+def gold_build_failure(result: dict, day: str | None = None) -> str | None:
+    """Why ``day``'s gold build failed, or None if it did not.
+
+    ``result`` is a ``gold gate --json`` result; ``day`` defaults to the
+    day the nightly built. A day missing from the result failed too: the
+    gate lists days from trip outcomes, so a build that stops before
+    them (19 Dec, I-52) leaves its day out. An open day is not judged.
+    """
+    day = day or nightly_day(result)
+    if day is None:
+        return None
+    row = next(
+        (d for d in result.get("days", []) if d.get("service_date") == day),
+        None,
+    )
+    if row is None:
+        return f"{day}: no result (the build stopped before trip outcomes)"
+    if row.get("status") == "open":
+        return None
+    for c in row.get("checks", []):
         if c.get("check") == "build" and c.get("status") == "fail":
-            return f"{newest['service_date']}: {c.get('detail') or 'failed'}"
+            return f"{day}: {c.get('detail') or 'failed'}"
     return None
 
 
@@ -256,8 +275,14 @@ def find_gold_problems(data_dir: Path, now: datetime) -> list[Problem]:
             )
     failed = gold_build_failure(result)
     if failed:
+        # One key per day, so a second failed night alerts again.
+        day = failed.split(":", 1)[0]
         problems.append(
-            Problem("gold-build", f"gold build failed for {failed}", False)
+            Problem(
+                f"gold-build:{day}",
+                f"gold build failed for {failed}",
+                remind=False,
+            )
         )
     return problems
 
@@ -267,7 +292,8 @@ def gold_built_main(argv: list[str] | None = None) -> int:
 
     ``scripts/dashboard_publish.sh`` calls this so a failed build is not
     published over the last good extract (I-52). Exits 0 when the day
-    passed or is not in the result, and 2 when there is no result.
+    passed or is still open, 1 when it failed or is missing from the
+    result, and 3 when there is no result at all.
     """
     parser = argparse.ArgumentParser(prog="checks gold-built")
     parser.add_argument("--day", required=True)
@@ -282,7 +308,7 @@ def gold_built_main(argv: list[str] | None = None) -> int:
         result = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"gold-built: no gate result at {path} ({exc})")
-        return 2
+        return 3
     failed = gold_build_failure(result, args.day)
     if failed:
         print(f"gold-built: build failed for {failed}")

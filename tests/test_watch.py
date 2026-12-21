@@ -285,7 +285,11 @@ def test_empty_feed_silent_past_the_lookback_has_not_recovered(
     assert msg and "RECOVERED" not in msg
 
 
-def _gate(tmp: Path, days: list[tuple[str, str, str]], at=NOW) -> None:
+# The nightly ran at 10:45 Sydney on 20 Nov, so it built 19 Nov.
+GATE_AT = datetime(2026, 11, 19, 23, 45, tzinfo=UTC)
+
+
+def _gate(tmp: Path, days: list[tuple[str, str, str]], at=GATE_AT) -> None:
     """days: (service_date, day status, build check status)."""
     path = tmp / "gold" / "gate.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -317,18 +321,23 @@ def test_a_good_night_is_no_gold_problem(tmp_path: Path) -> None:
     assert find_gold_problems(tmp_path, NOW) == []
 
 
-def test_a_failed_build_alerts_once(tmp_path: Path) -> None:
+def test_a_failed_build_alerts_once_per_day(tmp_path: Path) -> None:
     _gate(
         tmp_path,
-        [
-            ("2026-11-18", "pass", "pass"),
-            ("2026-11-19", "fail", "fail"),
-            ("2026-11-20", "open", "fail"),
-        ],
+        [("2026-11-18", "pass", "pass"), ("2026-11-19", "fail", "fail")],
     )
     (p,) = find_gold_problems(tmp_path, NOW)
-    assert p.key == "gold-build" and not p.remind
+    assert p.key == "gold-build:2026-11-19" and not p.remind
     assert "2026-11-19" in p.text
+
+
+def test_a_build_that_left_no_outcomes_alerts(tmp_path: Path) -> None:
+    # 19 Dec (I-52): the build stopped before fct_trip_outcome, so the
+    # gate result had no row for the day at all.
+    _gate(tmp_path, [("2026-11-18", "pass", "pass")])
+    (p,) = find_gold_problems(tmp_path, NOW)
+    assert p.key == "gold-build:2026-11-19"
+    assert "no result" in p.text
 
 
 def test_an_old_failure_is_not_news(tmp_path: Path) -> None:
@@ -345,22 +354,23 @@ def test_a_missed_night_alerts(tmp_path: Path) -> None:
         [("2026-11-18", "pass", "pass")],
         at=NOW - timedelta(hours=40),
     )
-    (p,) = find_gold_problems(tmp_path, NOW)
-    assert p.key == "gold-stale"
+    keys = {p.key for p in find_gold_problems(tmp_path, NOW)}
+    assert "gold-stale" in keys
 
 
 def test_gold_built_exit_codes(tmp_path: Path) -> None:
     _gate(
         tmp_path,
-        [("2026-11-18", "pass", "pass"), ("2026-11-19", "fail", "fail")],
+        [
+            ("2026-11-17", "open", "fail"),
+            ("2026-11-18", "pass", "pass"),
+            ("2026-11-19", "fail", "fail"),
+        ],
     )
     args = ["--data-dir", str(tmp_path), "--day"]
     assert gold_built_main([*args, "2026-11-19"]) == 1
     assert gold_built_main([*args, "2026-11-18"]) == 0
     assert gold_built_main([*args, "2026-11-17"]) == 0
-    assert (
-        gold_built_main(
-            ["--data-dir", str(tmp_path / "x"), "--day", "2026-11-19"]
-        )
-        == 2
-    )
+    assert gold_built_main([*args, "2026-11-16"]) == 1
+    missing = ["--data-dir", str(tmp_path / "x"), "--day", "2026-11-19"]
+    assert gold_built_main(missing) == 3

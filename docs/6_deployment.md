@@ -121,7 +121,7 @@ AWS: t3.small, 30 GB gp3 and a public IPv4 come to about USD 23/month (the USD 1
 
 ## Live alerts (D-034, D-093)
 
-`checks watch` runs every 5 minutes and pushes a phone alert when a feed goes silent (no successful poll for 4 intervals), stays empty (polls succeed but carry no trips or vehicles for 15 minutes, 07:00 to 22:00 Sydney), or the disk drops below 10 GB free. It also alerts once when the nightly gold build of the newest day failed, or when the nightly has written no gate result for 28 hours (D-101). It alerts again when the problem clears, and reminds you every 3 hours while one stays open.
+`checks watch` runs every 5 minutes and pushes a phone alert when a feed goes silent (no successful poll for 4 intervals), stays empty (polls succeed but carry no trips or vehicles for 15 minutes, 07:00 to 22:00 Sydney), or the disk drops below 10 GB free. It also alerts once for each night whose gold build failed or left no result for its day, and when the nightly has written no gate result for 28 hours (D-101, D-103). Rebuild a day with `scripts/gold_nightly.sh <day>`, which refreshes that result; a bare `gold build` does not. It alerts again when the problem clears, and reminds you every 3 hours while one stays open.
 
 1. Install the **ntfy** app (iOS or Android) and subscribe to a new topic with a long random name, for example `transit-` followed by 20 random letters. Anyone who knows the name can read the alerts, so treat it like a password.
 2. On the server, add the topic to `.env` yourself. Start with a newline, in case `.env` doesn't end with one (otherwise the line is glued onto the API key line, I-17), then list the variable names, which never shows values:

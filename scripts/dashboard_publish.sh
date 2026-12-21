@@ -12,7 +12,9 @@
 # role (`offload public`). A GitHub Actions workflow builds the site
 # from that copy (.github/workflows/dashboard-deploy.yml); this host
 # never builds or serves the site. It stops before publishing when the
-# gate result says the day's build failed (I-52). It needs no TfNSW key and never
+# gate result does not show the day built (I-52, D-101). A rebuild
+# through a bare `gold build` does not refresh that result: rebuild a
+# day with scripts/gold_nightly.sh <day>, which runs the gate after. It needs no TfNSW key and never
 # prints one. Logs to docs/reports/dashboard-publish.log.
 #
 # If DEPLOY_DISPATCH_TOKEN is set (a fine-grained GitHub token for this
@@ -55,11 +57,15 @@ if [ "${PUBLISH_FORCE:-0}" != 1 ]; then
   docker compose --profile tools run --rm checks gold-built --day "$DAY"
   ok=$?
   set -e
-  if [ "$ok" -eq 1 ]; then
-    say "gold build for ${DAY} failed, not publishing (site keeps the last good day)"
+  # 0 = built, 3 = no gate result on this host; anything else (a
+  # failed or missing day, or the check itself failing) stops.
+  if [ "$ok" -eq 3 ]; then
+    say "no gate result to check, publishing"
+  elif [ "$ok" -ne 0 ]; then
+    say "gold build for ${DAY} not confirmed (exit ${ok}), not publishing"
+    say "the site keeps the last good day; PUBLISH_FORCE=1 overrides"
     exit 5
   fi
-  [ "$ok" -eq 0 ] || say "no gate result to check (exit ${ok}), publishing"
 fi
 
 say "publish ${PUBLIC_FROM} to ${DAY}"
@@ -75,6 +81,11 @@ docker compose --profile tools run --rm offload public \
 if [ -z "${DEPLOY_DISPATCH_TOKEN:-}" ] && [ -f .env ]; then
   DEPLOY_DISPATCH_TOKEN=$(sed -n 's/^DEPLOY_DISPATCH_TOKEN=//p' .env |
     tail -n 1)
+  # One pair of surrounding quotes is allowed, as in most .env files.
+  DEPLOY_DISPATCH_TOKEN=${DEPLOY_DISPATCH_TOKEN%\"}
+  DEPLOY_DISPATCH_TOKEN=${DEPLOY_DISPATCH_TOKEN#\"}
+  DEPLOY_DISPATCH_TOKEN=${DEPLOY_DISPATCH_TOKEN%\'}
+  DEPLOY_DISPATCH_TOKEN=${DEPLOY_DISPATCH_TOKEN#\'}
 fi
 if [ -n "${DEPLOY_DISPATCH_TOKEN:-}" ]; then
   REPO=${DEPLOY_REPO:-tuannm3812/sydney-transit-lakehouse}
