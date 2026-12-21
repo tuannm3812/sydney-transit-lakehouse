@@ -45,6 +45,7 @@ select
 from transit.service_days
 ```
 
+
 {#if edition.length > 0 && edition[0].service_days > 0}
 <p class="edition"><span>Edition: <b>{edition[0].first_label} to {edition[0].last_label}</b></span><a href="#how-punctuality-is-measured">How punctuality is measured</a></p>
 {/if}
@@ -66,38 +67,16 @@ from transit.service_days
 
 <p class="caption">Both filters apply to everything on this page. Light rail is left out: its feed gives no stop arrivals.</p>
 
-```sql rh
--- Route-hours with measured arrivals. The public extract carries no
--- arrival count, so shares are weighted by trips ran (close, not exact).
-select
-    r.*,
-    d.day_type
-from transit.route_hour r
-join (select service_date, day_type from transit.service_days) d
-    using (service_date)
-where r.on_time_share is not null
-    and r.trips_ran > 0
-    and d.day_type like '${inputs.day_type.value}'
-    and r.region like '${inputs.region.value}'
-```
 
-```sql by_mode
-select
-    mode_name,
-    sum(trips_ran) as trips,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share,
-    sum(mean_delay_s * trips_ran) / sum(trips_ran) / 60 as mean_delay_min
-from ${rh}
-group by mode_name
-order by trips desc
-```
 
 ```sql bus_daily
 select
     service_date,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share
-from ${rh}
-where mode = 'bus'
+    sum(on_time_w) / sum(trips) as on_time_share
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode = 'bus'
 group by service_date
 order by service_date
 ```
@@ -110,27 +89,29 @@ select
         when local_hour < 12 then local_hour::int::varchar || ' am'
         else (local_hour - 12)::int::varchar || ' pm'
     end as hour_label,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share,
-    sum(trips_ran) as trips
-from ${rh}
-where mode = 'bus'
+    sum(on_time_w) / sum(trips) as on_time_share,
+    sum(trips) as trips
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode = 'bus'
 group by local_hour
-having sum(trips_ran) >= 500
+having sum(trips) >= 500
 order by on_time_share
 limit 1
 ```
 
 ```sql headline
 select
-    max(case when mode = 'bus' then s end) as bus_share,
-    max(case when mode = 'train' then s end) as train_share,
-    max(case when mode = 'metro' then s end) as metro_share,
-    max(case when mode = 'ferry' then s end) as ferry_share
-from (
-    select mode, sum(on_time_share * trips_ran) / sum(trips_ran) as s
-    from ${rh}
-    group by mode
-)
+    sum(on_time_w) filter (where mode = 'bus')
+        / sum(trips) filter (where mode = 'bus') as bus_share,
+    sum(on_time_w) filter (where mode = 'train')
+        / sum(trips) filter (where mode = 'train') as train_share,
+    sum(on_time_w) filter (where mode = 'metro')
+        / sum(trips) filter (where mode = 'metro') as metro_share
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
 ```
 
 {#if headline.length > 0 && headline[0].bus_share !== null}
@@ -162,38 +143,24 @@ from (
 {/if}
 
 ```sql early_late
--- Bus route-hours whose mean arrival was over a minute early or over
--- five minutes late, in the worst hour and at 11 am for comparison.
+-- Bus trips at 3 pm in route-hours whose mean arrival was over a
+-- minute early or over five minutes late.
 select
-    sum(trips_ran) filter (where mean_delay_s < -60) / sum(trips_ran) as early_share,
-    sum(trips_ran) filter (where mean_delay_s > 300) / sum(trips_ran) as late_share
-from ${rh}
-where mode = 'bus'
+    sum(early_trips) / sum(trips) as early_share,
+    sum(late_trips) / sum(trips) as late_share
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode = 'bus'
     and local_hour = 15
 ```
 
 ```sql bunch_by_delay
--- Bus route-hours with 20 or more gaps, split into fifths by their
--- 90th percentile delay.
-with x as (
-    select *, ntile(5) over (order by p90_delay_s) as fifth
-    from ${rh}
-    where mode = 'bus' and headways >= 20 and p90_delay_s is not null
-        and bunched_share is not null
-)
-select
-    fifth,
-    case fifth
-        when 1 then 'Most punctual fifth'
-        when 5 then 'Least punctual fifth'
-        else 'Fifth ' || fifth::varchar
-    end as fifth_label,
-    round(min(p90_delay_s) / 60, 1) as p90_from_min,
-    round(max(p90_delay_s) / 60, 1) as p90_to_min,
-    sum(bunched_share * headways) / sum(headways) as bunched_share,
-    sum(headways) as gaps
-from x
-group by fifth
+-- Fifths are worked out per filter in the source (punctuality_bunch).
+select *
+from transit.punctuality_bunch
+where day_scope = '${inputs.day_type.value}'
+    and region = '${inputs.region.value}'
 order by fifth
 ```
 
@@ -218,10 +185,12 @@ order by fifth
 select
     local_hour as hour,
     mode_name,
-    sum(trips_ran) as trips,
-    case when sum(trips_ran) >= 50
-        then sum(on_time_share * trips_ran) / sum(trips_ran) end as on_time_share
-from ${rh}
+    sum(trips) as trips,
+    case when sum(trips) >= 50
+        then sum(on_time_w) / sum(trips) end as on_time_share
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
 group by all
 order by hour
 ```
@@ -252,9 +221,11 @@ order by hour
 select
     local_hour as hour,
     mode_name,
-    case when sum(trips_ran) >= 50
-        then sum(mean_delay_s * trips_ran) / sum(trips_ran) / 60 end as mean_delay_min
-from ${rh}
+    case when sum(trips) >= 50
+        then sum(delay_w) / sum(trips) / 60 end as mean_delay_min
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
 group by all
 order by hour
 ```
@@ -285,8 +256,10 @@ select
     service_date,
     strftime(service_date, '%-d/%-m') as service_day,
     mode_name,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share
-from ${rh}
+    sum(on_time_w) / sum(trips) as on_time_share
+from transit.punctuality_hour
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
 group by all
 order by service_date
 ```
@@ -347,14 +320,16 @@ When a bus falls behind, more riders are waiting at each stop, it slows further 
 select
     route_short_name as line,
     mode_name,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share,
-    sum(mean_delay_s * trips_ran) / sum(trips_ran) / 60 as mean_delay_min,
-    sum(trips_ran) as trips,
+    sum(on_time_w) / sum(trips) as on_time_share,
+    sum(delay_w) / sum(trips) / 60 as mean_delay_min,
+    sum(trips) as trips,
     '/modes/' || case mode when 'metro' then 'metro' else 'train' end || '.png' as mode_icon
-from ${rh}
-where mode in ('train', 'metro')
+from transit.punctuality_route
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode in ('train', 'metro')
 group by all
-having sum(trips_ran) >= 50
+having sum(trips) >= 50
 order by on_time_share
 ```
 
@@ -374,14 +349,15 @@ Intercity lines (Central Coast and Newcastle, South Coast, Blue Mountains) run l
 select
     route_short_name as route,
     agency_name as operator,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share,
-    sum(mean_delay_s * trips_ran) / sum(trips_ran) / 60 as mean_delay_min,
-    sum(p90_delay_s * trips_ran) / sum(trips_ran) / 60 as p90_delay_min,
-    sum(trips_ran) as trips
-from ${rh}
-where mode = 'bus'
+    sum(on_time_w) / sum(trips) as on_time_share,
+    sum(delay_w) / sum(trips) / 60 as mean_delay_min,
+    sum(trips) as trips
+from transit.punctuality_route
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode = 'bus'
 group by all
-having sum(trips_ran) >= 200
+having sum(trips) >= 200
 order by on_time_share
 ```
 
@@ -401,13 +377,15 @@ Routes with at least 200 trips in the selection, least punctual first. Delay is 
 ```sql operators
 select
     agency_name as operator,
-    sum(on_time_share * trips_ran) / sum(trips_ran) as on_time_share,
-    sum(mean_delay_s * trips_ran) / sum(trips_ran) / 60 as mean_delay_min,
-    sum(trips_ran) as trips
-from ${rh}
-where mode = 'bus'
+    sum(on_time_w) / sum(trips) as on_time_share,
+    sum(delay_w) / sum(trips) / 60 as mean_delay_min,
+    sum(trips) as trips
+from transit.punctuality_route
+where day_type like '${inputs.day_type.value}'
+    and region like '${inputs.region.value}'
+    and mode = 'bus'
 group by all
-having sum(trips_ran) >= 2000
+having sum(trips) >= 2000
 order by on_time_share
 ```
 
