@@ -18,6 +18,7 @@ COMMANDS = {
     "profile": profile.main,
     "watch": watch.main,
     "gate-report": gate_report.main,
+    "gold-built": watch.gold_built_main,
 }
 
 
@@ -26,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argv or argv[0] not in COMMANDS:
         print(
             "usage: python -m transit_lakehouse.checks "
-            "capture|quota|profile|watch|gate-report ..."
+            "capture|quota|profile|watch|gate-report|gold-built ..."
         )
         return 2
     return COMMANDS[argv[0]](argv[1:])

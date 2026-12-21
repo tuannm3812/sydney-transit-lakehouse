@@ -69,6 +69,10 @@ SERVICE_HOURS = range(7, 22)  # every polled mode runs, any day of the week
 DEFAULT_MIN_FREE_GB = 10.0
 DEFAULT_REMIND = "3h"
 NTFY_SERVER = "https://ntfy.sh"
+# The nightly gold build writes data/gold/gate.json once a day (D-069).
+# It runs at 23:30 UTC, waits up to an hour for memory and builds in
+# under 20 min, so a result older than this means a night was missed.
+GOLD_STALE_AFTER = timedelta(hours=28)
 
 
 @dataclass(frozen=True)
@@ -207,6 +211,86 @@ def find_problems(
     return problems
 
 
+def gold_build_failure(result: dict, day: str | None = None) -> str | None:
+    """The failed-build detail for ``day``, or for the newest closed day.
+
+    ``result`` is a ``gold gate --json`` result. Returns None when that
+    day's build check passed, or the day is still open or not listed.
+    """
+    days = [d for d in result.get("days", []) if d.get("status") != "open"]
+    if day is not None:
+        days = [d for d in days if d.get("service_date") == day]
+    if not days:
+        return None
+    newest = max(days, key=lambda d: d["service_date"])
+    for c in newest.get("checks", []):
+        if c.get("check") == "build" and c.get("status") == "fail":
+            return f"{newest['service_date']}: {c.get('detail') or 'failed'}"
+    return None
+
+
+def find_gold_problems(data_dir: Path, now: datetime) -> list[Problem]:
+    """A failed or missing nightly gold build (I-52).
+
+    Reads the gate result the nightly writes. No file means gold is not
+    set up on this host, which is not a problem.
+    """
+    path = data_dir / "gold" / "gate.json"
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, json.JSONDecodeError):
+        return [Problem("gold", "gold gate result unreadable", remind=False)]
+    problems: list[Problem] = []
+    checked = result.get("checked_at")
+    if checked:
+        at = datetime.fromisoformat(checked)
+        if now - at > GOLD_STALE_AFTER:
+            problems.append(
+                Problem(
+                    "gold-stale",
+                    f"gold nightly has not run since {at:%Y-%m-%d %H:%M} UTC",
+                    remind=False,
+                )
+            )
+    failed = gold_build_failure(result)
+    if failed:
+        problems.append(
+            Problem("gold-build", f"gold build failed for {failed}", False)
+        )
+    return problems
+
+
+def gold_built_main(argv: list[str] | None = None) -> int:
+    """Exit 1 if the gate result says ``--day``'s gold build failed.
+
+    ``scripts/dashboard_publish.sh`` calls this so a failed build is not
+    published over the last good extract (I-52). Exits 0 when the day
+    passed or is not in the result, and 2 when there is no result.
+    """
+    parser = argparse.ArgumentParser(prog="checks gold-built")
+    parser.add_argument("--day", required=True)
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path(os.environ.get("DATA_DIR", "data")),
+    )
+    args = parser.parse_args(argv)
+    path = args.data_dir / "gold" / "gate.json"
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"gold-built: no gate result at {path} ({exc})")
+        return 2
+    failed = gold_build_failure(result, args.day)
+    if failed:
+        print(f"gold-built: build failed for {failed}")
+        return 1
+    print(f"gold-built: {args.day} not failed")
+    return 0
+
+
 def _free_bytes(path: Path) -> int:
     return shutil.disk_usage(path).free
 
@@ -299,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
         now,
         args.min_free_gb,
         already_open=state.get("open", {}),
-    )
+    ) + find_gold_problems(args.data_dir, now)
     message, new_state = decide(
         state, problems, now, parse_window(args.remind)
     )

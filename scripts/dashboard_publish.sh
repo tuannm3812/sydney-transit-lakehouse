@@ -11,7 +11,8 @@
 # data/gold/public/ to s3://PUBLIC_BUCKET/public/ with the instance
 # role (`offload public`). A GitHub Actions workflow builds the site
 # from that copy (.github/workflows/dashboard-deploy.yml); this host
-# never builds or serves the site. It needs no TfNSW key and never
+# never builds or serves the site. It stops before publishing when the
+# gate result says the day's build failed (I-52). It needs no TfNSW key and never
 # prints one. Logs to docs/reports/dashboard-publish.log.
 #
 # If DEPLOY_DISPATCH_TOKEN is set (a fine-grained GitHub token for this
@@ -44,6 +45,22 @@ if ! flock -w 3600 9; then
 fi
 
 gold() { docker compose --profile gold run --rm --no-deps gold "$@"; }
+
+# Never publish a night whose build failed over the last good extract
+# (I-52): the site keeps the day before until the day is rebuilt. The
+# nightly writes the gate result after every build, failed or not.
+# PUBLISH_FORCE=1 skips this check.
+if [ "${PUBLISH_FORCE:-0}" != 1 ]; then
+  set +e
+  docker compose --profile tools run --rm checks gold-built --day "$DAY"
+  ok=$?
+  set -e
+  if [ "$ok" -eq 1 ]; then
+    say "gold build for ${DAY} failed, not publishing (site keeps the last good day)"
+    exit 5
+  fi
+  [ "$ok" -eq 0 ] || say "no gate result to check (exit ${ok}), publishing"
+fi
 
 say "publish ${PUBLIC_FROM} to ${DAY}"
 gold publish --from "$PUBLIC_FROM" --to "$DAY"

@@ -4,7 +4,13 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from transit_lakehouse.checks.watch import Problem, decide, find_problems
+from transit_lakehouse.checks.watch import (
+    Problem,
+    decide,
+    find_gold_problems,
+    find_problems,
+    gold_built_main,
+)
 from transit_lakehouse.collector.config import Feed
 
 NOW = datetime(2026, 11, 20, 14, 40, tzinfo=UTC)
@@ -277,3 +283,84 @@ def test_empty_feed_silent_past_the_lookback_has_not_recovered(
     assert {x.key for x in now_open} == {f"empty:{METRO}", f"silent:{METRO}"}
     msg, _ = decide(state, now_open, later, timedelta(hours=3))
     assert msg and "RECOVERED" not in msg
+
+
+def _gate(tmp: Path, days: list[tuple[str, str, str]], at=NOW) -> None:
+    """days: (service_date, day status, build check status)."""
+    path = tmp / "gold" / "gate.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    result = {
+        "checked_at": at.isoformat(),
+        "days": [
+            {
+                "service_date": d,
+                "status": status,
+                "checks": [
+                    {"check": "build", "status": build, "detail": "1 failed"}
+                ],
+            }
+            for d, status, build in days
+        ],
+    }
+    path.write_text(json.dumps(result), encoding="utf-8")
+
+
+def test_no_gate_result_is_no_gold_problem(tmp_path: Path) -> None:
+    assert find_gold_problems(tmp_path, NOW) == []
+
+
+def test_a_good_night_is_no_gold_problem(tmp_path: Path) -> None:
+    _gate(
+        tmp_path,
+        [("2026-11-18", "fail", "pass"), ("2026-11-19", "pass", "pass")],
+    )
+    assert find_gold_problems(tmp_path, NOW) == []
+
+
+def test_a_failed_build_alerts_once(tmp_path: Path) -> None:
+    _gate(
+        tmp_path,
+        [
+            ("2026-11-18", "pass", "pass"),
+            ("2026-11-19", "fail", "fail"),
+            ("2026-11-20", "open", "fail"),
+        ],
+    )
+    (p,) = find_gold_problems(tmp_path, NOW)
+    assert p.key == "gold-build" and not p.remind
+    assert "2026-11-19" in p.text
+
+
+def test_an_old_failure_is_not_news(tmp_path: Path) -> None:
+    _gate(
+        tmp_path,
+        [("2026-11-18", "fail", "fail"), ("2026-11-19", "pass", "pass")],
+    )
+    assert find_gold_problems(tmp_path, NOW) == []
+
+
+def test_a_missed_night_alerts(tmp_path: Path) -> None:
+    _gate(
+        tmp_path,
+        [("2026-11-18", "pass", "pass")],
+        at=NOW - timedelta(hours=40),
+    )
+    (p,) = find_gold_problems(tmp_path, NOW)
+    assert p.key == "gold-stale"
+
+
+def test_gold_built_exit_codes(tmp_path: Path) -> None:
+    _gate(
+        tmp_path,
+        [("2026-11-18", "pass", "pass"), ("2026-11-19", "fail", "fail")],
+    )
+    args = ["--data-dir", str(tmp_path), "--day"]
+    assert gold_built_main([*args, "2026-11-19"]) == 1
+    assert gold_built_main([*args, "2026-11-18"]) == 0
+    assert gold_built_main([*args, "2026-11-17"]) == 0
+    assert (
+        gold_built_main(
+            ["--data-dir", str(tmp_path / "x"), "--day", "2026-11-19"]
+        )
+        == 2
+    )
