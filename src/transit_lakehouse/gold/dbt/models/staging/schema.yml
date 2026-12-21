@@ -9,6 +9,11 @@ models:
       - unique_combination:
           arguments:
             columns: [service_date, mode]
+  - name: stg_scheduled_trip_version
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [service_date, version, trip_id]
   - name: stg_scheduled_trip
     tests:
       - unique_combination:
