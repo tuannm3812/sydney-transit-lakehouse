@@ -26,12 +26,11 @@ code and, where it could, against the collector (read-only).
 | 5 | Medium | 133 | `scripts/dashboard_publish.sh:76`: a quoted `.env` value (`DEPLOY_DISPATCH_TOKEN="..."`) keeps its quotes and breaks curl's header line, so the dispatch fails and the schedule deploys late | Confirmed in the code. Not live: the collector's line is unquoted, and the dispatch returned 204 on 20 Dec | To fix: strip one pair of surrounding quotes, and document an unquoted value |
 | 6 | Medium | 137 | `punctuality_hour.sql:33`, `punctuality_route.sql:25`: if an extract has no measured arrivals, both sources return no rows and Evidence writes no file, so the site build fails. Only `punctuality_bunch.sql` keeps a placeholder row | Plausible: PR 137 added that placeholder for the same reason. Not seen live; the 20 Dec deploy built | To fix: a placeholder row in both, as in `punctuality_bunch.sql` |
 
-## What Codex found sound
+## Not flagged
 
-- The deploy token goes to curl on stdin (`-K -`), never on the command
-  line or in a URL, and is never printed.
-- The deploy workflow's schedule, dispatch trigger and permissions.
-- `GOLD_MEMORY_LIMIT` 350 MB then 400 MB under the 900 MB container cap.
-- Metro in `unlisted_trip_modes` (D-099), `dq_trip_match` and its tests.
-- The 404 page, the menu highlight for case studies, and the Bunching hour
-  labels.
+Codex raised nothing on the other files in scope, among them the deploy
+workflow, the gold memory limit, metro in `unlisted_trip_modes` (D-099)
+and `dq_trip_match`, the 404 page, the menu highlight and the Bunching
+hour labels. Claude checked separately that the deploy token goes to curl
+on stdin (`-K -`), never on the command line or in a URL, and is not
+printed.
