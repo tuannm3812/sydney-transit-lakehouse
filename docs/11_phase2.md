@@ -53,6 +53,7 @@ A day is `open` until trip updates were captured past its last trip's end plus t
 | Layer | Model | One row per | Notes |
 |---|---|---|---|
 | staging | `stg_service_day` | service day | UTC origin of the GTFS clock; timetable version in effect |
+| staging | `stg_scheduled_trip_version` | scheduled trip × timetable version × service day | every version the day reads, before each mode's pick (D-102) |
 | staging | `stg_scheduled_trip` | scheduled trip × service day | calendar and exceptions applied; mode, region, UTC start and end |
 | staging | `stg_rt_trip_state` | realtime trip state | service day fixed for after-midnight trips (D-035) |
 | staging | `stg_pattern_stop` | pattern stop | position from the end, to tell which stops a trip has passed |
