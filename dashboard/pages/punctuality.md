@@ -12,12 +12,17 @@ sidebar_position: 4
     'Ferries': ['#5AB031', '#5AB031'], 'NSW TrainLink': ['#B9C0C7', '#B9C0C7'],
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
-  // Integer hours on a 0 to 23 axis (LineChart has no xMin or xMax).
+  // One mode order for every chart's legend, as in the cards above.
+  const modeOrder = ['Bus', 'Trains', 'Metro', 'Ferries', 'Light rail', 'NSW TrainLink', 'Coaches'];
+  // Integer hours on a 0 to 23 axis (LineChart has no xMin or xMax),
+  // labelled as the page's text writes them ("3 pm", as bunching.md).
+  const hourLabel = (h) =>
+    h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} am` : `${h - 12} pm`;
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
     xAxis: { min: -1, max: 24, interval: 3,
       axisLabel: { showMinLabel: false, showMaxLabel: false,
-        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
+        formatter: (h) => (h < 0 || h > 23 ? '' : hourLabel(h)) } }
   };
   // A small trend line: one point per service day (see ghosts.md).
   const spark = (rows, key) => {
@@ -203,6 +208,7 @@ order by hour
   y=on_time_share
   series=mode_name
   seriesColors={modeColours}
+  seriesOrder={modeOrder}
   xType=value
   sort=false
   markers=true
@@ -238,6 +244,7 @@ order by hour
   y=mean_delay_min
   series=mode_name
   seriesColors={modeColours}
+  seriesOrder={modeOrder}
   xType=value
   sort=false
   markers=true
@@ -272,6 +279,7 @@ order by service_date
   y=on_time_share
   series=mode_name
   seriesColors={modeColours}
+  seriesOrder={modeOrder}
   xType=category
   sort=false
   markers=true
