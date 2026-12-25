@@ -17,10 +17,14 @@ sidebar_position: 2
   // Narrow charts: hours on a numeric axis padded by an hour each side,
   // labelled every three hours (Evidence resets label settings on
   // category axes); days on a date axis, which thins its own labels.
+  // Hours as the page's text writes them: midnight, 3 am, noon, 3 pm.
+  const hourLabel = (h) => (h < 0 || h > 23 ? ''
+    : h === 0 ? 'midnight' : h === 12 ? 'noon'
+    : h < 12 ? `${h} am` : `${h - 12} pm`);
   const hourLabels = { ...chartFont,
     xAxis: { min: -1, max: 24, interval: 3,
       axisLabel: { showMinLabel: false, showMaxLabel: false,
-        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } } };
+        formatter: hourLabel } } };
   // A small trend line: one point per service day, scaled to 0..100 by
   // 0..28, drawn with a non-scaling stroke so it stays crisp at any width.
   const spark = (rows, key) => {
