@@ -14,11 +14,15 @@ sidebar_position: 3
     'Coaches': ['#B9C0C7', '#B9C0C7']
   };
   // Integer hours on a 0 to 23 axis (LineChart has no xMin or xMax).
+  // Hours as the page's text writes them: midnight, 3 am, noon, 3 pm.
+  const hourLabel = (h) => (h < 0 || h > 23 ? ''
+    : h === 0 ? 'midnight' : h === 12 ? 'noon'
+    : h < 12 ? `${h} am` : `${h - 12} pm`);
   const hourAxis = {
     textStyle: { fontFamily: '"Google Sans", Inter, sans-serif' },
     xAxis: { min: -1, max: 24, interval: 3,
       axisLabel: { showMinLabel: false, showMaxLabel: false,
-        formatter: (h) => (h < 0 || h > 23 ? '' : String(h).padStart(2, '0') + ':00') } }
+        formatter: hourLabel } }
   };
   // A small trend line: one point per service day (see ghosts.md).
   const spark = (rows, key) => {

@@ -5,6 +5,10 @@ sidebar_position: 1
 ---
 
 <script>
+  // Hours as the page's text writes them: midnight, 3 am, noon, 3 pm.
+  const hourLabel = (h) => (h < 0 || h > 23 ? ''
+    : h === 0 ? 'midnight' : h === 12 ? 'noon'
+    : h < 12 ? `${h} am` : `${h - 12} pm`);
   // Home page as Mike's chosen Sample D (11 Dec 2026): the ghost leads,
   // one finding per tile, tiles sized by importance (dashboard/DESIGN.md).
   // Official TfNSW mode symbols (static/modes/, as in the decks).
@@ -242,7 +246,7 @@ limit 2
       {#each bus_hours as h}
         <div class="tb" class:peak={h.hour === bus_peak[0].hour}>
           <span class="tb-bar" style="height: {Math.max(2, 120 * h.share / bus_peak[0].share)}px"></span>
-          <span class="tb-label">{h.hour % 6 === 0 ? String(h.hour).padStart(2, '0') + ':00' : ''}</span>
+          <span class="tb-label">{h.hour % 6 === 0 ? hourLabel(h.hour) : ''}</span>
         </div>
       {/each}
     </div>
