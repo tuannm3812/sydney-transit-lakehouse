@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-12-19 (live gate passed: 12 to 18 Dec green, 7 days in a row, at b9380ad; I-47 to I-51, D-097 to D-099).*
+*Rewritten in place. Last updated 2026-12-26 (gold and checks at 9776982 since 21 Dec; 12 to 24 Dec green, 13 days in a row; the nightly publish starts the site deploy; I-52, D-100 to D-103).*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -97,6 +97,7 @@ Built on silver tables replayed from real hour tars; nothing is deployed. Gate: 
 - [x] **Phase 2 gate passed 7 Dec 01:39 UTC at a8fc0c2 (D-082, R2-02):** 30 Nov to 6 Dec green, 7 days in a row, after D-073 and D-075 to D-081 and a rebuild of every day. 6 Dec is green with the TfNSW outage of that afternoon (I-34) bridged under the D-037 allowance (D-081). Warnings: light rail has no arrivals yet (O-04), train timetable agreement under 100 rows (D-080)
 - [x] Live gate after the pass: the 7 Dec nightly run read 29 Nov to 6 Dec red because a model added later made older builds look partial (I-38), and 7 Dec red because a frozen ferry feed broke capture though every poll succeeded (I-39, D-084). Both fixed (PR 80) and 7 Dec rebuilt on 8 Dec: 30 Nov to 7 Dec green, 8 in a row. A later rebuild of 28 Nov reopened days built before the per-day capture existed (I-40), fixed in a PR
 - [x] **Live gate passed 19 Dec 2026 at b9380ad: 12 to 18 Dec green, 7 days in a row, 0 failed checks on any day** (read-only check after the 10:30 am Sydney nightly build of 18 Dec). On the way: 11 Dec red (metro feed empty, I-45, D-092); 14, 15 and 17 Dec failed to build until fixed (I-47 to I-50; the gold build's DuckDB limit is 350 MB since 18 Dec, D-098); 17 Dec then failed metro trip match on cancelled M1 runs under ids no timetable lists, now counted apart as for trains (I-51, D-099), and was rebuilt green.
+- [x] Live gate kept: 19 Dec ran out of memory in the timetable step and was not built (I-52); the gold limit went to 400 MB (D-100) and 19 Dec was rebuilt green on 20 Dec. The timetable step is now built in two steps and fits 200 MB (D-102, PR 139). A failed or missing nightly build now alerts and stops the publish (D-101, D-103, PR 140). Read-only check of the 24 Dec nightly at 9776982: 12 to 24 Dec green, 13 days in a row; builds took 856 to 1,091 s (20 to 24 Dec), finishing by 23:49 UTC
 - [x] 8 Dec red: metro matched no trip, because the day's single timetable version did not carry the renumbered metro trip ids (I-42). Each mode now reads its own version (D-088, PR 84, on the host since 9 Dec); rebuild 8 Dec; done 9 Dec
 - [ ] The volume test and the public quality page (wait for four weeks of silver and the dashboard host)
 - [x] Train timetable agreement: the feed sends its own scheduled time almost only for runs it altered, and the disagreements are those runs' own re-plans; the timetable version and stop mapping are ruled out (docs/reports/train-schedule-agree-20261206.md). The bar now judges only runs never altered before the stop, origins aside, so trains warn under the 100-row minimum until the feed sends times for normal runs (D-080)
@@ -125,15 +126,15 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 
 ## Phase 4, launch (docs/15_phase4.md)
 
-Launch target about 20 Dec 2026. Live on b9380ad since 18 Dec.
+Launch target about 20 Dec 2026. Live on b9380ad from 18 Dec; gold and checks images at 9776982 since 21 Dec 15:08 UTC.
 
 - [x] Silver retention, 14 days (D-090), and disk at about 70% after the 16 Dec cleanup
 - [x] "Ask the network" analyst, CLI only (D-089): eval 18, 28 and 30 of 30 (tuned against)
 - [x] Final report R4-01, Final (PR 113): 400 ghosts in 490,857 judged trips, 30 Nov to 10 Dec
 - [x] Daily brief page (D-091) and two case studies (Strathfield 15 Dec, Campsie 16 Dec)
 - [x] Live gate passed 19 Dec: 12 to 18 Dec green (see Phase 2)
-- [x] Crons and alerts checked, test alert received (19 Dec); dashboard read-through and fixes (PR 129)
+- [x] Crons and alerts checked, test alert received (19 Dec); dashboard read-throughs and fixes (PR 129; 22 Dec, PR 141: no console 404 on pages without queries, Punctuality hours as "3 pm")
 - [x] Portfolio card ready (docs/16, PR 130); launch post in its own thread
-- [ ] Site deploy starts on time: GitHub ran it 6 to 19 h late, still late after PR 128
+- [x] Site deploy starts on time: the 01:00 UTC publish starts it (PR 133). On 22 to 25 Dec it started at 01:18 to 01:22 UTC and finished within 3 min each day; GitHub's own schedule still runs it later in the day as a second deploy
 - [ ] Bunching page needs about 52 s for its numbers on a slow phone link, Map replay longer (after launch)
 - [ ] Long-term host decision by mid-January 2027 (D-015)
