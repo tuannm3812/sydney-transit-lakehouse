@@ -19,11 +19,11 @@ PH=[('Phase 1','Build the lakehouse','Weeks 2 to 3','stream',True,[
       'DQ page green for 7 straight days'),
     ('Phase 3','Headline product','Week 6','directions_bus',True,[
       ('Product',['+Ghost-trip tracker','+Hand-check sheet','+Bunching hot spots','Live bunching radar','+Map replay']),
-      ('Serving',['+Public dashboard, live 10 Dec','Gold marts by 04:00'])],
+      ('Serving',['+Public dashboard, live 10 Dec','+Gold nightly, 10:30 am Sydney'])],
       'Ghost flags hand-checked on 20 trips'),
     ('Phase 4','Analyst, launch','Weeks 7 to 8','psychology',True,[
       ('Analyst',['+Text-to-SQL CLI','+Guardrails','+30-question eval set','+Eval on real data']),
-      ('Launch',['+README rewrite','+Final report R4-01','Decks, portfolio card'])],
+      ('Launch',['+README rewrite','+Final report R4-01','+Decks, portfolio card'])],
       'One story across every product; 30 days of disk')]
 TEAL='#2E6B66'
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)

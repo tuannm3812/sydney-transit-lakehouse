@@ -22,18 +22,18 @@ d.line([(kx+6,ky-2),(kx+6,ky+32)],fill=RED,width=5); d.text((kx+20,ky),'SLA line
 
 CW,CH=888,452; GX=26; TOP=60
 cards=[
- dict(t='Capture rate',ic='check_circle',sev=('Fails the check','fail'),sla='At least 99% of scheduled polls, per feed',
+ dict(t='Capture rate',ic='check_circle',sev=('Failed on day 3','fail'),sla='At least 99% of scheduled polls, per feed',
       kind='bar',lo=93,hi=100,lim=99,val=(93,93.82),lab='93.82%',bad=True,ticks=[93,94,95,96,97,98,99,100],unit='%',good='right',
       verdict='Failed on day 3 in a TfNSW outage; clock restarted',state='bad'),
- dict(t='Freshness, p95',ic='schedule',sev=('Fails the check','fail'),sla='Positions 60 s, trip updates 90 s, alerts 300 s',
-      kind='bar',lo=0,hi=90,lim=60,val=(6,15),lab='6 to 15 s',ticks=[0,15,30,45,60,75,90],unit=' s',good='left',
-      verdict='At least 4 times faster than the SLA, day 1',state='ok'),
- dict(t='Stuck feed',ic='sync',sev=('Warns only','warn'),sla='Same SHA-256 for over 5 minutes',
+ dict(t='Queryable, p95',ic='schedule',sev=('Passes','pass'),sla='Every feed queryable within 60 s of its fetch',
+      kind='bar',lo=0,hi=90,lim=60,val=(0,34.9),lab='34.9 s',ticks=[0,15,30,45,60,75,90],unit=' s',good='left',
+      verdict='Slowest feed, Mon 14 Dec peak; all 11 pass',state='ok'),
+ dict(t='Stuck feed',ic='sync',sev=('Warned once','warn'),sla='Same SHA-256 for over 5 minutes',
       kind='text',big='1',biglab='warning: light rail trips, 27 min',
       verdict='Warn only: a frozen upstream is TfNSW\'s, not ours',state='ok'),
- dict(t='Referential integrity',ic='account_tree',sev=('Fails the mart','fail'),sla='trip_id and stop_id match that day\'s timetable',
+ dict(t='Referential integrity',ic='account_tree',sev=('Passes','pass'),sla='trip_id and stop_id match that day\'s timetable',
       kind='bar',lo=90,hi=100,lim=95,val=(90,99.71),lab='99.7%',ticks=[90,92,94,96,98,100],unit='%',good='right',
-      verdict='Bus trips, two real hours; other modes next',state='ok'),
+      verdict='Two bus hours; every mode checked nightly',state='ok'),
 ]
 for i,c in enumerate(cards):
     x=(i%2)*(CW+GX); y=TOP+(i//2)*(CH+26); plan=c['state']=='plan'
@@ -43,8 +43,9 @@ for i,c in enumerate(cards):
     d.rounded_rectangle([x+26,y+26,x+86,y+86],radius=12,fill=col); paste(im,c['ic'],'white',44,x+34,y+34)
     d.text((x+106,y+22),c['t'],font=f(40,True),fill=INK)
     sl,sk=c['sev']; sw=d.textlength(sl,font=f(22,True))+56; sx=x+CW-26-sw
-    d.rounded_rectangle([sx,y+30,sx+sw,y+70],radius=20,fill='white',outline=RED if sk=='fail' else OCHRE,width=2)
-    paste(im,'cancel' if sk=='fail' else 'warning',RED if sk=='fail' else OCHRE,24,sx+12,y+38); d.text((sx+42,y+37),sl,font=f(22,True),fill=RED if sk=='fail' else OCHRE)
+    pc={'fail':RED,'warn':OCHRE,'pass':TEAL}[sk]; pi={'fail':'cancel','warn':'warning','pass':'check_circle'}[sk]
+    d.rounded_rectangle([sx,y+30,sx+sw,y+70],radius=20,fill='white',outline=pc,width=2)
+    paste(im,pi,pc,24,sx+12,y+38); d.text((sx+42,y+37),sl,font=f(22,True),fill=pc)
     d.text((x+106,y+72),'SLA: '+c['sla'],font=f(27),fill=BODY)
     bx0,bx1,by=x+40,x+CW-40,y+190
     if c['kind']=='bar':

@@ -75,7 +75,7 @@
         "icon": "sync",
         "title": "Gates, feed faults",
         "what": "Short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged; unlisted metro ids apart",
-        "chip": "Decided 20 Nov–18 Dec",
+        "chip": "Decided 20 Nov–21 Dec",
         "kind": "done"
       },
       {
@@ -113,7 +113,7 @@
         "icon": "menu_book",
         "title": "Active Fire (36126)",
         "what": "One STATUS file holds now, a decision log holds history, and numbers are anchored to receipts",
-        "note": "Already in the repo: STATUS.md and D-001 to D-060",
+        "note": "Already in the repo: STATUS.md and D-001 to D-103",
         "kind": "done"
       },
       {

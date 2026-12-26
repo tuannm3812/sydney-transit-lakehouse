@@ -34,16 +34,16 @@ PLANS={
   ('Map replay','location_on',[('Replay a service day','48 Sydney hours, positions every 30 s',1)]),
   ('Serving','dashboard',[('Public dashboard','Live 10 Dec at sydney-transit-lakehouse.pages.dev, rebuilt daily',1),('Portfolio link','Flagship card on the portfolio site')])],
   'Passed 9 Dec: 20 of 20 hand-checked ghost trips held, none a pipeline miss'),
-'phase4-plan.png':('Launch about 20 Dec; status at 19 Dec',BLUE,[
-  ('Ops','dns',[('Disk headroom','14 days of silver kept on the host since 11 Dec (D-090)',1),('Weekday peak latency','Mon 14 Dec, 7 to 10 am: slowest p95 at most 34.9 s to the committed row',1),('Live gate','Passed 19 Dec: 12 to 18 Dec green, 7 days in a row',1),('Alerts and crons','Empty-feed alert (D-093); site deploy 1:37 and 5:43 pm; last check')]),
+'phase4-plan.png':('Launch-ready 19 Dec; status at 26 Dec',BLUE,[
+  ('Ops','dns',[('Disk headroom','14 days of silver kept on the host since 11 Dec (D-090)',1),('Weekday peak latency','Mon 14 Dec, 7 to 10 am: slowest p95 at most 34.9 s to the committed row',1),('Live gate','Passed 19 Dec; 13 green days in a row, 12 to 24 Dec',1),('Alerts and crons','Checked 19 Dec; a failed nightly build now alerts (D-101)',1)]),
   ('Analyst','psychology',[('Ask the network, CLI','Claude writes read-only DuckDB SQL over the public extract',1),('30-question eval','Graded by execution match on the 30 Nov to 6 Dec week',1),('Eval on real data','18, then 28, then 30 of 30 after fixes; tuned on these questions',1),('CLI only','No public endpoint at launch (D-089)',1)]),
-  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('Redesign, daily brief','New design and a /brief page written each day (D-091)',1),('Read-through fixes','404 page, phone table hint, story menu, hour labels',1),('Links','Repo, final report and data dictionary')]),
+  ('Dashboard','dashboard',[('Live, rebuilt daily','Cloudflare Pages since 10 Dec',1),('Redesign, daily brief','New design and a /brief page written each day (D-091)',1),('Read-through fixes','404 page, phone table hint, story menu, hour labels',1),('Links','Repo, final report and data dictionary on About',1)]),
   ('Launch','newspaper',[('README rewrite','Live link, architecture, results in five lines, cost',1),('Final report R4-01','Final 14 Dec: 400 ghosts in 490,857 judged trips',1),('Decks final edition','19 Dec, from the R4-01 numbers; poster still to do',1),('Portfolio card text','Ready to paste 19 Dec, with the live gate line',1)])],
   'Dashboard, README, report and portfolio card tell one story; 30 days of disk on launch day')}
 for name,(weeks,cc,parts,gate) in PLANS.items():
     c=cc
     W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
-    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png','phase4-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Launching') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
+    p1=name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png','phase4-plan.png'); bl=('Passed' if name in ('phase1-plan.png','phase2-plan.png','phase3-plan.png') else 'Launch-ready') if p1 else 'Planned'; bw=d.textlength(bl,font=f(27,True))+48
     d.rounded_rectangle([0,4,bw,44],radius=20,fill='white',outline=c,width=3); d.text((24,8),bl,font=f(27,True),fill=c)
     if p1:
         lx=bw+22; d.text((lx,8),weeks+'.',font=f(29),fill=BODY); lx+=d.textlength(weeks+'.',font=f(29))+30

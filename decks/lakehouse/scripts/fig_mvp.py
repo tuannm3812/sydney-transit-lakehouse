@@ -1,4 +1,4 @@
-"""MVP: four product cards with what each is, the skills it proves and the phase that ships it."""
+"""MVP: four product cards with what each is, the skills it proves and its live status."""
 import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys; sys.path.insert(0,ROOT+'/scripts')
 from icons import paste
@@ -35,6 +35,6 @@ for i,(n,t,ic,what,skills,ph,reads) in enumerate(cards):
         w=d.textlength(sk,font=f(26,True))+36
         if cx+w>x+CW-30: break
         d.rounded_rectangle([cx,yy,cx+w,yy+46],radius=23,fill=PALE); d.text((cx+18,yy+8),sk,font=f(26,True),fill=TEAL); cx+=w+12
-    pw=d.textlength('Ships in '+ph,font=f(24,True))+30; d.rounded_rectangle([x+CW-30-pw,y+CH-56,x+CW-30,y+CH-20],radius=18,fill=SOFT)
-    d.text((x+CW-30-pw+15,y+CH-52),'Ships in '+ph,font=f(24,True),fill=BODY)
+    lbl={'Phase 3':'Live on the dashboard','Phase 4':'Live as a CLI'}[ph]; pw=d.textlength(lbl,font=f(24,True))+30; d.rounded_rectangle([x+CW-30-pw,y+CH-56,x+CW-30,y+CH-20],radius=18,fill='#2E6B66')
+    d.text((x+CW-30-pw+15,y+CH-52),lbl,font=f(24,True),fill='white')
 im.save(A+'project/mvp-cards.png'); print(W,H)

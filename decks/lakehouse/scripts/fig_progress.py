@@ -17,7 +17,7 @@ def wrap(d,text,font,width):
         else: out.append(line); line=w
     return out+[line]
 # (task, done, due, need)
-GROUPS=[('Setup','engineering',[('Repo scaffold, Docker Compose, CI',1),('API token guide',1),('API key in .env (Mike)',1),('Decisions log',1),('Open decisions settled (D-014)',1),('Plan received and reconciled (D-019)',1)]),
+GROUPS=[('Setup','engineering',[('Repo scaffold, Docker Compose, CI',1),('API token guide',1),('API key in .env',1),('Decisions log',1),('Open decisions settled (D-014)',1),('Plan received and reconciled (D-019)',1)]),
  ('Collector','stream',[('Polling: positions 15 s, trips 30 s, backoff',1),('Fetch-time stamps, dedupe, gzip landing',1),('First live run: 6 paths return 200',1),('Timetable and alerts collected',1),('Light rail (L1) and ferries live: 70% (D-025)',1)]),
  ('Hosting','cloud',[('VM bootstrap script and deploy guide',1),('AWS t3.small in Sydney, 80 GB disk',1),('Collector on the always-on host',1)]),
  ('Checks and quota','query_stats',[('Capture and freshness checks, stuck-feed warning',1),('24-hour quota and size report tool',1),('Commit the 24-hour report: 46%, 0 rejections (D-024)',1)]),
@@ -59,8 +59,8 @@ for gi,(name,ic,items) in enumerate(GROUPS):
     print(name,y)
 # after the gate
 y0=CB+24; d.rounded_rectangle([0,y0,W-4,H-4],radius=14,fill=SOFT)
-paste(im,'arrow_forward' if False else 'layers',BLUE,40,24,y0+24); d.text((76,y0+24),'Now: Phase 1, build the lakehouse',font=f(32,True),fill=BLUE)
-NEXT=[('Worker','An always-on light worker builds bronze and silver from raw files'),('Bench','Redpanda and Spark run on demand on the same feeds'),('Host','Choose the host for after the AWS credits end')]
+paste(im,'check_circle','#2E6B66',40,24,y0+24); d.text((76,y0+24),'Since then: every later gate passed',font=f(32,True),fill='#2E6B66')
+NEXT=[('Phase 1','Passed 29 Nov: a replayed day matched 672 of 672 table-hours'),('2 and 3','Passed 7 and 9 Dec; the dashboard went live 10 Dec'),('Phase 4','Live gate passed 19 Dec; 13 green days to 24 Dec')]
 nw=(W-4-48-40)/3
 for i,(k,t) in enumerate(NEXT):
     xx=24+i*(nw+20); d.text((xx,y0+88),k,font=f(28,True),fill=INK)

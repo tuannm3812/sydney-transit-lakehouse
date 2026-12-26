@@ -553,3 +553,15 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Read-through fixes: 404 page, phone table hint, story menu, hour labels (slide 40) | PR 129, e3dd742 |
 | Portfolio card text ready to paste 19 Dec with the live gate line (slides 30, 40) | docs/16_portfolio_card.md (PR 130, 66d0163) |
 | 98 decisions logged to 18 Dec; unlisted metro ids counted apart (slide 53) | docs/3_decisions.md D-001 to D-099, no D-050; D-099 |
+
+## v115, 26 Dec 2026: review fixes (poster thread review)
+
+| Claim | Source |
+|---|---|
+| Live gate: 13 green days in a row, 12 to 24 Dec (slides 3, 10, 16, 30, 33, 40) | STATUS.md, "Read-only check of the 24 Dec nightly at 9776982: 12 to 24 Dec green, 13 days in a row" (PR 143, main efe5f31) |
+| Launch-ready 19 Dec, no launch date claimed (slides 3, 10, 16, 30, 40) | STATUS.md Phase 4 section and docs/15_phase4.md ticks; Mike picked "Not launched yet" on 26 Dec |
+| Gold built nightly from 10:30 am Sydney (slides 14, 34, 41) | D-072, gold cron 23:30 UTC; builds took 856 to 1,091 s (STATUS.md) |
+| Queryable p95 34.9 s, slowest feed, Mon 14 Dec 7 to 10 am peak; all 11 within 60 s (slide 14) | PR 110 (98b9902), peak latency check, as registered for slide 30 in v109 |
+| 102 decisions logged to 21 Dec (slides 53, 54, 56) | docs/3_decisions.md D-001 to D-103, no D-050 (main efe5f31) |
+| A failed nightly build now alerts and is not published (slide 40) | D-101 (PR 136), D-103 (PR 140) |
+| The Spark benchmark ran Wednesday 2 Dec (bench slide) | docs/13_spark_benchmark.md; 2 Dec 2026 was a Wednesday |

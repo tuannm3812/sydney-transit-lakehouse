@@ -56,7 +56,7 @@ for i,(nm,col,tbl,sub,fields,verb) in enumerate(L):
         d.line([(qx+10,py+102),(qx+36,py+128)],fill=RED,width=4); d.line([(qx+36,py+102),(qx+10,py+128)],fill=RED,width=4)
         w=d.textlength('150 km/h',font=f(28,True)); d.text((qx+23-w/2,py+52),'150 km/h',font=f(28,True),fill=RED)
         w=d.textlength('quarantined',font=f(25,True)); d.text((qx+23-w/2,py+150),'quarantined',font=f(25,True),fill=RED)
-        rule=['Dedupe on (vehicle_id, event_ts);','quarantine implausible rows']; ph='Phase 1, built'; pc=PLUM
+        rule=['Dedupe on (vehicle_id, event_ts);','quarantine implausible rows']; ph='Phase 1, live'; pc=PLUM
     else:
         d.text((x+26,py),'Actual gap against the promise',font=f(28,True),fill=INK)
         ry=py+178; d.line([(x+30,ry),(x+CW-30,ry)],fill=SLATE,width=6)
@@ -70,7 +70,7 @@ for i,(nm,col,tbl,sub,fields,verb) in enumerate(L):
         for tx in (x+96,x+400): d.line([(tx,ry+76),(tx,ry+96)],fill=SLATE,width=4)
         d.text((x+240,ry+44),'scheduled',font=f(25),fill=SLATE)
         pw=d.textlength('bunching',font=f(24,True))+32; d.rounded_rectangle([x+96,ry-100,x+96+pw,ry-62],radius=19,fill=RED); d.text((x+112,ry-96),'bunching',font=f(24,True),fill='white')
-        rule=['Output: headway_s against','scheduled, and a bunching flag']; ph='Phase 2, planned'; pc=PLUM
+        rule=['Output: headway_s against','scheduled, and a bunching flag']; ph='Phase 2, nightly'; pc=PLUM
     ry0=BOT-176; d.rounded_rectangle([x+26,ry0,x+CW-26,BOT-20],radius=12,fill=SOFT)
     d.text((x+46,ry0+16),rule[0],font=f(27,True),fill=INK); d.text((x+46,ry0+52),rule[1],font=f(27,True),fill=INK)
     w=d.textlength(ph,font=f(22,True))+28; d.rounded_rectangle([x+CW-46-w,ry0+104,x+CW-46,ry0+136],radius=16,fill=pc); d.text((x+CW-46-w+14,ry0+107),ph,font=f(22,True),fill='white')
