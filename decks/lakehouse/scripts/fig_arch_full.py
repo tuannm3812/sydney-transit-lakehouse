@@ -104,7 +104,7 @@ C.arrow([(CX+120,by[1]+bh[1]+1),(CX+120,gy-1)],SILVER,5,hs=12)
 # upkeep column
 C.box(UX,by[0],X1-P,by[1]+bh[1],SLATE,fill=SOFT,w=2,r=12)
 C.text(UX+16,by[0]+14,'Storage and upkeep',22,SLATE,True)
-ups=[('storage','zstd Parquet, partitioned by service date and mode'),('sync','Compaction and snapshot expiry on a schedule'),('history','Snapshots give time travel and rollback'),('cloud','Raw files move to a cheaper class after 30 days'),('database','DuckDB reads the tables in place'),('schedule','Gold complete by 04:00 Sydney time')]
+ups=[('storage','zstd Parquet, partitioned by service date and mode'),('sync','Compaction and snapshot expiry on a schedule'),('history','Snapshots give time travel and rollback'),('cloud','Raw files move to a cheaper class after 30 days'),('database','DuckDB reads the tables in place'),('schedule','Gold built nightly from 10:30 am Sydney')]
 slot=(by[1]+bh[1]-P-(by[0]+52))/len(ups); y=by[0]+50
 for ic,t in ups:
     C.icon(ic,SLATE,30,UX+16,y+6); C.para(UX+58,y+2,t,X1-P-UX-72,19,INK,lh=24); y+=slot

@@ -18,18 +18,18 @@ def wrap(d,text,font,width):
     return out+[line]
 STEPS=[
  ('Ops before launch','engineering','11 to 19 Dec',BLUE,'Disk, peak latency and the live gate',
-  [('done','Disk: 14 days of silver kept'),('done','Peak latency: at most 34.9 s'),('done','Live gate: passed 19 Dec')]),
+  [('done','Disk: 14 days of silver kept'),('done','Peak latency: at most 34.9 s'),('done','Live gate: 13 green days')]),
  ('Ask the network','psychology','11 to 16 Dec',BLUE,'Claude answers in SQL over the public data',
   [('done','CLI analyst, read-only'),('done','30-question eval written'),('done','Eval: 18, 28, then 30 of 30')]),
- ('Launch','public','About 20 Dec',BLUE,'Dashboard, README, final report and portfolio card tell one story',
-  [('done','Dashboard, README, R4-01 Final'),('done','Decks and card text ready'),('todo','Portfolio card on the site')]),
- ('Pick the long-term host','cloud','By mid-Jan 2027',GREY,'Credits run out late Jan to early March 2027',
+ ('Launch-ready','public','Ready 19 Dec',BLUE,'Dashboard, README, final report and portfolio card tell one story',
+  [('done','Dashboard, README, R4-01 Final'),('done','Decks and card text ready'),('todo','Card live on the portfolio site')]),
+ ('Pick the long-term host','cloud','By mid-Jan 2027',BLUE,'Credits run out late Jan to early March 2027',
   [('done','Bill read: USD 37.58, all credits'),('todo','Paid AWS or Hetzner')]),
 ]
 W,H=2464,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # key, one row on top
 kx=0; ky=6
-for c,lab in ((BLUE,'Now and next'),(GREY,'Later')):
+for c,lab in ((BLUE,'Now and next'),):
     d.rounded_rectangle([kx,ky+6,kx+40,ky+30],radius=6,fill=c); d.text((kx+52,ky),lab,font=f(30),fill=BODY); kx+=52+d.textlength(lab,font=f(30))+48
 paste(im,'check_box',TEAL,34,kx,ky+2); d.text((kx+44,ky),'In hand',font=f(30),fill=BODY); kx+=44+d.textlength('In hand',font=f(30))+48
 d.rounded_rectangle([kx+4,ky+8,kx+28,ky+32],radius=5,outline=BODY,width=3); d.text((kx+44,ky),'Still to do',font=f(30),fill=BODY)

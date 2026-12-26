@@ -86,7 +86,7 @@ Exact face text:
 - OVERVIEW
 - Project summary
 - Build the archive Sydney's realtime transit data doesn't have
-- Status 19 December 2026: all four phase gates and the live gate passed; the final report R4-01 is out
+- Status 26 December 2026: all four phase gates passed, and the live gate has 13 green days in a row (12 to 24 Dec)
 - Sydney Transport Live Lakehouse
 - 3
 - The problem
@@ -102,7 +102,7 @@ Exact face text:
 - 400 ghost trips in 490,857
 - Over 11 clean days the ghost-trip tracker flagged / 0.08% of judged trips; the bunching radar found / 27,076 bus bunches.
 - NEXT STEP
-- Launch about 20 Dec: the portfolio card goes on the site; pick the long-term host by mid-January 2027.
+- Launch-ready since 19 Dec: dashboard, README, final report and portfolio card. Next: pick the long-term host by mid-January 2027.
 
 ## 4. Riders see the problem every day, but nobody keeps the record
 
@@ -399,7 +399,7 @@ Layout: figure_evidence
 
 Reader question: How does one poll become a reliability measure?
 
-Message: Now the worker is live, follow **one real bus** through these tables and replace this sketch.
+Message: Every layer is **live**: slide 5 follows one real ghost trip through raw, cleaned and answers.
 
 Exact face text:
 
@@ -411,12 +411,12 @@ Exact face text:
 - DESIGN
 - Architecture
 - One vehicle poll becomes a bronze row, a silver event and a headway
-- Tables and rules from the project plan; bronze and silver are live, gold is built ahead
+- Tables and rules from the project plan; all three layers are live, gold is built nightly
 - Sydney Transport Live Lakehouse
 - 12
 - 
 - TAKEAWAY
-- Now the worker is live, follow one real / bus through these tables and replace / this sketch.
+- Every layer is live: slide 5 follows one real / ghost trip through raw, cleaned and / answers.
 - 1
 - 1
 - Keep the evidence untouched
@@ -473,7 +473,7 @@ Layout: figure_evidence
 
 Reader question: How do we know the data can be trusted?
 
-Message: Published SLAs: queryable **within 60 s**, gold complete **by 04:00** Sydney time, **99%** daily capture.
+Message: Published SLAs: queryable **within 60 s**, gold built **nightly from 10:30 am** Sydney, **99%** daily capture.
 
 Exact face text:
 
@@ -490,7 +490,7 @@ Exact face text:
 - 14
 - 
 - TAKEAWAY
-- Published SLAs: queryable within 60 s, / gold complete by 04:00 Sydney time, / 99% daily capture.
+- Published SLAs: queryable within 60 s, / gold built nightly from 10:30 am / Sydney, 99% daily capture.
 - 1
 - 1
 - The check did its job
@@ -502,7 +502,7 @@ Exact face text:
 - 3
 - 3
 - The join holds for buses
-- 99.7% of 9,639 realtime bus trips matched on real / data; other modes come next.
+- 99.7% of 9,639 realtime bus trips matched on real / data; every mode is now checked nightly.
 
 ## 15. Each layer picks the cheap open tool that still scales
 
@@ -541,7 +541,7 @@ Exact face text:
 - Scale is a swap, not a rewrite
 - Each tool has a managed equivalent, at roughly 10 / to 50 times the single-VM cost.
 
-## 16. Where the build is heading: launch about 20 December
+## 16. Four gated phases, then launch-ready on 19 December
 
 Layout: full_width_figure
 
@@ -558,8 +558,8 @@ Exact face text:
 - 5
 - TRACKER
 - Plan and status
-- Where the build is heading: launch about 20 December
-- Plan revised 24 November, status at 19 December 2026: all four gates and the live gate passed; launch about 20 December
+- Four gated phases, then launch-ready on 19 December
+- Plan revised 24 November, status at 26 December 2026: all four gates passed; the live gate has 13 green days in a row
 - Sydney Transport Live Lakehouse
 - 16
 
@@ -786,7 +786,7 @@ Exact face text:
 - 3
 - 3
 - Checked by hand
-- Sampled trips were absent from every raw / snapshot; Mike agreed with all 40 readings.
+- Sampled trips were absent from every raw / snapshot; a second reader agreed with all 40.
 
 ## 23. Example: two route 309 buses 20 minutes apart ran as one
 
@@ -831,7 +831,7 @@ Layout: figure_evidence
 
 Reader question: Can someone outside the project use the results?
 
-Message: The tracker is **public now**; launch adds the analyst CLI, the final report and the portfolio card.
+Message: The tracker is **public**; the analyst CLI, the final report and the portfolio card complete the launch set.
 
 Exact face text:
 
@@ -848,7 +848,7 @@ Exact face text:
 - 24
 - 
 - TAKEAWAY
-- The tracker is public now; launch adds / the analyst CLI, the final report and the / portfolio card.
+- The tracker is public; the analyst CLI, the / final report and the portfolio card / complete the launch set.
 - 1
 - 1
 - Public, free to host
@@ -962,7 +962,7 @@ Exact face text:
 
 Layout: figure_evidence
 
-Reader question: What will the first release include?
+Reader question: What did the first release include?
 
 Message: All four MVP angles **shipped**; anything else stays **stretch** after launch.
 
@@ -1032,7 +1032,7 @@ Exact face text:
 - Decisions with a deadline
 - The host choice must land by mid-January, before / the credits run out.
 
-## 30. Next: the portfolio card on the site, launch about 20 December
+## 30. Next: pick the long-term host by mid-January 2027
 
 Layout: full_width_figure
 
@@ -1049,7 +1049,7 @@ Exact face text:
 - 5
 - IDEAS
 - Next step
-- Next: the portfolio card on the site, launch about 20 December
+- Next: pick the long-term host by mid-January 2027
 - Order from the Phase 4 launch checklist; the long-term host is due by mid-January 2027
 - Sydney Transport Live Lakehouse
 - 30
@@ -1151,7 +1151,7 @@ Exact face text:
 - APPENDIX
 - Later phases
 - Spark matched the worker's tables, at 6 times the memory
-- Benchmark day: Tuesday 2 December replayed from S3 on an 8 GB instance, Spark against the light worker
+- Benchmark day: Wednesday 2 December replayed from S3 on an 8 GB instance, Spark against the light worker
 - Sydney Transport Live Lakehouse
 - 36
 
@@ -1221,7 +1221,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 39
 
-## 40. Phase 4 is nearly done: the final report is out, launch about 20 December
+## 40. Phase 4 is launch-ready: every checklist part is done but the poster
 
 Layout: full_width_figure
 
@@ -1233,8 +1233,8 @@ Exact face text:
 
 - APPENDIX
 - Later phases
-- Phase 4 is nearly done: the final report is out, launch about 20 December
-- Launch checklist by part, status at 19 December 2026; the gate is one consistent story, not a single score
+- Phase 4 is launch-ready: every checklist part is done but the poster
+- Launch checklist by part, status at 26 December 2026; the gate is one consistent story, not a single score
 - Sydney Transport Live Lakehouse
 - 40
 
@@ -1515,7 +1515,7 @@ Exact face text:
 - Sydney Transport Live Lakehouse
 - 52
 
-## 53. 98 decisions logged; the long-term host is the one still open
+## 53. 102 decisions logged; the long-term host is the one still open
 
 Layout: full_width_figure
 
@@ -1527,8 +1527,8 @@ Exact face text:
 
 - APPENDIX
 - Decisions, risks
-- 98 decisions logged; the long-term host is the one still open
-- Logged in the repo's docs/3_decisions.md, to 18 December 2026
+- 102 decisions logged; the long-term host is the one still open
+- Logged in the repo's docs/3_decisions.md, to 21 December 2026
 - Sydney Transport Live Lakehouse
 - 53
 
@@ -1582,14 +1582,14 @@ Exact face text:
 - Public sources and the project repository; provenance in sources.md
 - Sydney Transport Live Lakehouse
 - 56
-- sydney-transit-lakehouse repository: brief, architecture, decisions and status (commit c37969f)
-- TfNSW Open Data Hub FAQ
-- TfNSW GTFS and GTFS-R Implementation Specification v2, June 2025
-- Open Data Forum: API quota and 503 errors (thread 1006)
-- Boudabbous et al., Scalable Transit Delay Prediction at City Scale (2026)
-- Sun et al., Real-time and Predictive Analytics for Smart Public Transportation (2016)
-- Moreira-Matias et al., Operational Planning and Control using Streaming Data
-- Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture
+- Project repo, slides 3 to 54: code, STATUS, 102 decisions and reports R0-01 to R4-01 (commit efe5f31, 26 Dec 2026)
+- Feed terms, slide 6: TfNSW Open Data Hub FAQ, for API keys, quotas and the CC BY 4.0 licence
+- Feed format, slides 6 and 12: TfNSW GTFS and GTFS-R Implementation Specification v2 (June 2025)
+- Feed limits, slide 7: Open Data Forum thread 1006 on quota 503s, why polling stays at 1 call a second
+- Prior work, slide 8: Boudabbous et al. (2026), Montreal delay prediction from 7 months of positions
+- Prior work, slide 8: Sun et al. (2016), Nashville Transit-Hub, realtime and predictive analytics
+- Prior work, slide 8: Moreira-Matias et al., Porto bunching alerts from streaming data
+- Standards and archives, slide 8: GTFS-realtime launch (Google, 22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra
 
 ## 57. Sources: the 15 December storm
 
@@ -1607,11 +1607,11 @@ Exact face text:
 - The Strathfield case study (slide 20): TfNSW’s own alert is the main source; news reports back it
 - Sydney Transport Live Lakehouse
 - 57
-- Strathfield case study, with TfNSW’s service alert of 15 Dec 2026 (“Now ending at Strathfield due to a tree … at Waitara”)
-- Query walkthrough: the SQL and output behind slide 20
-- N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)
-- News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026
-- The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)
+- Main source: the Strathfield case study, with TfNSW’s service alert of 15 Dec 2026 (“Now ending at Strathfield due to a tree … at Waitara”)
+- Method: the query walkthrough, with the SQL and real output behind slide 20
+- News, backs the tree: N Globe, Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)
+- News, backs the trains: News USA Today, Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026
+- News, weather only: The Watchers, Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)
 
 ## 58. Image credits
 
@@ -1629,11 +1629,11 @@ Exact face text:
 - Photos via Wikimedia Commons, crops under the same licence. Mode symbols and logo © State of New South Wales (Transport for NSW).
 - Sydney Transport Live Lakehouse
 - 58
-- Cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped
-- Bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped
-- Waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped
-- Only now: MDRX, Central Station Departures Board Sydney, CC BY-SA 4.0, cropped
-- Journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted
-- Commuters: Purplecubeinc, 130 and 140 bus line overcrowding Image 2, CC BY-SA 4.0, cropped and tinted
-- Planners: AccuCities, 2019 City of London 3D model, CC BY-SA 4.0, cropped and tinted
-- Closing photo: -wuppertaler, AUS Sydney, Central Business District, Druitt Street 004, CC BY 4.0, cropped
+- Slide 1, cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped
+- Slide 4, bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped
+- Slide 4, waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped
+- Slide 4, only now: MDRX, Central Station Departures Board Sydney, CC BY-SA 4.0, cropped
+- Slide 9, journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted
+- Slide 9, commuters: Purplecubeinc, 130 and 140 bus line overcrowding Image 2, CC BY-SA 4.0, cropped and tinted
+- Slide 9, planners: AccuCities, 2019 City of London 3D model, CC BY-SA 4.0, cropped and tinted
+- Slide 31, closing photo: -wuppertaler, AUS Sydney, Central Business District, Druitt Street 004, CC BY 4.0, cropped

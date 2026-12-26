@@ -25,7 +25,7 @@ def arrow(x0,y,x1,c=SLATE):
     d.line([(x0,y),(x1-14,y)],fill=c,width=4); d.polygon([(x1,y),(x1-16,y-9),(x1-16,y+9)],fill=c)
 # legend
 d.rounded_rectangle([0,672,26,698],radius=6,outline=TEAL,width=4); d.text((38,670),'Live on AWS since 17 Nov',font=f(22,True),fill=TEAL)
-dashed_rect([0,722,26,748],PLUM,3,7,5); d.text((38,720),'Planned, Phases 1 to 3',font=f(22,True),fill=PLUM)
+dashed_rect([0,722,26,748],PLUM,3,7,5); d.text((38,720),'Planned',font=f(22,True),fill=PLUM)
 T,B=80,590; MID=(T+B)/2
 # sources
 sx0,sx1=0,250
@@ -36,9 +36,9 @@ for i,(h,sub,c) in enumerate([('TfNSW realtime','11 feeds, 15 to 60 s',BLUE),('S
     arrow(sx1+4,y+80,300)
 cols=[ # x0,x1,logos,title,lines,chip,live,colour
  (300,560,[('python',70),('aws',60)],'Collector',['Python on EC2','skips repeats by hash'],'about 41,800 calls a day',True,TEAL),
- (620,860,[('python',70),('redpanda',60)],'Light worker',['Always on, 2 GB;','Redpanda on demand'],'replays raw',False,PLUM),
- (920,1210,[('spark',70),('iceberg',58)],'Bronze and silver',['Worker writes;','Spark benchmark'],'exactly-once',False,PLUM),
- (1270,1530,[('dbt',58),('duckdb',50)],'Gold marts',['dbt on DuckDB,','Trino later'],'quality gate',False,PLUM)]
+ (620,860,[('python',70),('redpanda',60)],'Light worker',['Always on, 2 GB;','Redpanda on demand'],'replays raw',True,PLUM),
+ (920,1210,[('spark',70),('iceberg',58)],'Bronze and silver',['Worker writes;','Spark benchmark'],'exactly-once',True,PLUM),
+ (1270,1530,[('dbt',58),('duckdb',50)],'Gold marts',['dbt on DuckDB,','Trino later'],'quality gate',True,PLUM)]
 MED={'BRONZE':('#9A6334','raw protobuf'),'SILVER':('#7D8791','clean events'),'GOLD':('#A8822A','marts')}
 def medal(x0,x1,y0,y1,name,sub):
     col,_=MED[name]; d.rounded_rectangle([x0,y0,x1,y1],radius=10,fill=col)
@@ -59,18 +59,18 @@ for i,(x0,x1,lgs,title,lines,ch,live,c) in enumerate(cols):
             col=MED['GOLD'][0]; d.rounded_rectangle([x0+20,T+84,x1-20,T+378],radius=10,fill=col)
             d.ellipse([x0+34,T+106,x0+70,T+142],outline='white',width=4); d.text((x0+82,T+106),'GOLD',font=f(28,True),fill='white')
             for k,l in enumerate(['marts:','headways','delay by stop','ghost trips']): d.text((x0+40,T+160+k*52),('· '+l) if k else l,font=f(26,k==0),fill='white')
-        ctext({2:'Phase 1',3:'Phase 2'}[i],cx,B-98,f(24,True),PLUM); chip(ch,cx,B-52,c); continue
+        ctext({2:'Phase 1, live',3:'Phase 2, nightly'}[i],cx,B-98,f(24,True),PLUM); chip(ch,cx,B-52,c); continue
     for k,(nm,h) in enumerate(lgs):
         logo(nm,cx,T+60+k*92 if n>1 else T+100,(x1-x0)-60,h*1.0 if n>1 else 120)
     ty=T+214
     ctext(title,cx,ty,f(34,True),INK)
     for k,l in enumerate(lines): ctext(l,cx,ty+50+k*36,f(24),BODY)
-    ctext('Phase 0, live' if live else 'Phase 1',cx,B-98,f(24,True),c); chip(ch,cx,B-54,c)
+    ctext('Phase 0, live' if i==0 else 'Phase 1, live',cx,B-98,f(24,True),c); chip(ch,cx,B-54,c)
 for a,b in [(560,620),(860,920),(1210,1270)]: arrow(a+4,MID,b-2)
 # products
 px0,px1=1590,1826
 for i,(h,sub) in enumerate([('Reliability','dashboard'),('Ghost bus and','bunching radar'),('Ask the','network (AI)')]):
-    y=T+i*175; dashed_rect([px0,y,px1,y+160],PLUM)
+    y=T+i*175; d.rounded_rectangle([px0,y,px1,y+160],radius=12,outline=TEAL,width=3)
     d.text((px0+22,y+40),h,font=f(28,True),fill=INK); d.text((px0+22,y+84),sub,font=f(28,True),fill=INK)
     arrow(1534,MID,px0-4) if i==1 else None
 # category headers
@@ -85,7 +85,7 @@ def band(y,ic,c,title,text,taps,live=False,bx=300):
     d.text((bx+88,y+12),title,font=f(29,True),fill=INK); d.text((bx+88,y+54),text,font=f(26),fill=BODY)
     for tx in taps:
         for yy in range(B+6,y,16): d.line([(tx,yy),(tx,min(yy+8,y))],fill=c,width=3)
-band(642,'schedule',PLUM,'Orchestration (planned)','Dagster or GitHub Actions cron: dbt builds, Iceberg compaction, benchmark runs.',[740,1065,1400],bx=620)
+band(642,'schedule',PLUM,'Orchestration (live)','Cron on the host: nightly dbt build, raw offload and prune; GitHub Actions deploys the site.',[740,1065,1400],True,bx=620)
 band(774,'query_stats',TEAL,'Quality and monitoring (live)','Daily SLA check and live push alerts; every build\'s dbt tests on a public quality page.',[430],True)
-band(906,'history',TEAL,'Replay and recovery (live in part)','Raw protobuf kept, about 4.9 GB a day gzipped; a parser fix rebuilds silver and gold.',[],True)
+band(906,'history',TEAL,'Replay and recovery (live)','Raw protobuf kept, about 4.9 GB a day gzipped; a parser fix rebuilds silver and gold.',[],True)
 im.save(A+'project/architecture-wide.png')

@@ -171,7 +171,7 @@
       "topic": "Project summary",
       "accent": "slate",
       "title": "Build the archive Sydney's realtime transit data doesn't have",
-      "subtitle": "**Status 19 December 2026:** all four phase gates and the live gate passed; the final report R4-01 is out",
+      "subtitle": "**Status 26 December 2026:** all four phase gates passed, and the live gate has 13 green days in a row (12 to 24 Dec)",
       "problem": "TfNSW publishes live vehicle and trip feeds every 10–15 s but keeps no continuous public history (buses: 5 days of 2021), so nobody can measure reliability over time.",
       "approach": "• An always-on collector lands raw files; a light worker builds Iceberg bronze and silver\n• dbt builds reliability marts; products sit on top (Spark: benchmark only)",
       "findings": [
@@ -212,7 +212,7 @@
           }
         }
       ],
-      "next": "Launch about 20 Dec: the portfolio card goes on the site; pick the long-term host by mid-January 2027.",
+      "next": "Launch-ready since 19 Dec: dashboard, README, final report and portfolio card. Next: pick the long-term host by mid-January 2027.",
       "question": "What is the project, in one page?",
       "notes": {
         "purpose": "Give the whole project on one page.",
@@ -487,7 +487,7 @@
         {
           "id": "pw",
           "path": "assets/project/prior-work.png",
-          "alt": "Prior work in four period rows (2011 to 2016, 2020 to 2022, 2023 to 2026, Nov 2026), cards side by side by date; the axis on the left keeps real dates within each period and marks the compressed gaps between periods with a break. Cards are coloured by stream (open standards and archives, research, Sydney records, this project); key work is filled. Each card has a flag, what it solved (tick) and its limit (cross). Aug 2011 GTFS-realtime standard: one open format, history left to users. c. 2013 Porto bunching alerts: 13.8 stops ahead, 52.5% precision. 2016 Nashville Transit-Hub: 47% lower error at 15 min, streaming capture left as future work. Jun 2020 Xian et al. Sydney buses: 25 months, 518 GB every minute, ending June 2022 with no positions or alerts. Aug 2020 TransitMatters Boston: public on-time record for 4 rapid transit lines. Mar 2021 TfNSW historical API: Metro and Ferry history, buses only 5 days of 2021. By 2023 Cal-ITP California: statewide archive with dbt. Jan 2026 Montreal: trip-level error 1.85 min, needed 7 months of archive. Aug 2026 GTFS-Observations: polls every 60 s, raw data kept 14 days. Nov 2026 this project: 12 feeds, every poll kept, history from 17 Nov 2026. A gap card shows Sydney bus coverage from 2020 to 2027: the Xian et al. data from June 2020 to June 2022, TfNSW's 5 bus days in May 2021, then a hatched span of 4.4 years with no public bus archive until this project starts on 17 Nov 2026; a red pill proposes offering the archive to TfNSW Open Data as the bus realtime history.",
+          "alt": "Prior work in four period rows (2011 to 2016, 2020 to 2022, 2023 to 2026, Nov 2026), cards side by side by date; the axis on the left keeps real dates within each period and marks the compressed gaps between periods with a break. Cards are coloured by stream (open standards and archives, research, Sydney records, this project, in slate); key work is filled. Each card has a flag, what it solved (tick) and its limit (cross). Aug 2011 GTFS-realtime standard: one open format, history left to users. c. 2013 Porto bunching alerts: 13.8 stops ahead, 52.5% precision. 2016 Nashville Transit-Hub: 47% lower error at 15 min, streaming capture left as future work. Jun 2020 Xian et al. Sydney buses: 25 months, 518 GB every minute, ending June 2022 with no positions or alerts. Aug 2020 TransitMatters Boston: public on-time record for 4 rapid transit lines. Mar 2021 TfNSW historical API: Metro and Ferry history, buses only 5 days of 2021. By 2023 Cal-ITP California: statewide archive with dbt. Jan 2026 Montreal: trip-level error 1.85 min, needed 7 months of archive. Aug 2026 GTFS-Observations: polls every 60 s, raw data kept 14 days. Nov 2026 this project: 12 feeds, every poll kept, history from 17 Nov 2026. A gap card shows Sydney bus coverage from 2020 to 2027: the Xian et al. data from June 2020 to June 2022, TfNSW's 5 bus days in May 2021, then a hatched span of 4.4 years with no public bus archive until this project starts on 17 Nov 2026; a slate pill proposes offering the archive to TfNSW Open Data as the bus realtime history.",
           "title": ""
         }
       ],
@@ -604,7 +604,7 @@
       "title": "What this project proves, milestone by milestone",
       "image": {
         "path": "assets/project/milestones.png",
-        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December, Phase 4 and launch about 20 December, now current. Four lanes by work type and a We are here marker at 16 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages; the text-to-SQL analyst, its eval at 18, then 28, then 30 of 30. Running: report and launch, with the README and the final report R4-01 done on 14 December and the portfolio card to go. Running: the public quality page, live with every build check, capture next. Planned: the long-term host, paid AWS or Hetzner, by mid-January. Each milestone lists its tools, ticked when in use."
+        "alt": "Five-week milestone timeline, revised on 24 November, with phase bands ending at each gate: Phase 0 passed 28 November, Phase 1 passed 29 November, Phase 2 passed 7 December, Phase 3 passed 9 December, Phase 4 launch-ready on 19 December. Four lanes by work type and a status marker at 26 December. Done: collector with 12 feeds on EC2, light rail and ferries at 70% of the quota, raw snapshots about 4.9 GB a day, SLA checks with live alerts, the 7-day capture run with the gate passed on 28 November. Done: the light worker for bronze and silver, live since 29 November; dbt gold marts, nightly, gate passed 7 December; the Spark benchmark with Redpanda, done 7 December; ghost trips and bunching radar, gate passed 9 December, with Evidence; the public dashboard, live 10 December on Pages; the text-to-SQL analyst, its eval at 18, then 28, then 30 of 30. Done: report and launch-ready, with the README and the final report R4-01 on 14 December and the portfolio card ready on 19 December. Running: the public quality page, live with every build check, capture next. Planned: the long-term host, paid AWS or Hetzner, by mid-January. Each milestone lists its tools, ticked when in use."
       },
       "caption": "",
       "question": "What does the project prove to a hiring manager?",
@@ -670,7 +670,7 @@
           "id": "arch",
           "path": "assets/project/architecture-wide.png",
           "title": "",
-          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a planned light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a planned orchestration band (Dagster or GitHub Actions cron) runs dbt builds, Iceberg compaction and benchmark runs, and a quality and monitoring band, live, runs the daily SLA check and live push alerts and shows every build's dbt tests on a public quality page. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0 and live, light worker and storage Phase 1, gold marts Phase 2. A replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold."
+          "alt": "Architecture left to right: TfNSW realtime (11 feeds), static GTFS and planned context sources feed a live Python collector on AWS EC2 making about 41,800 calls a day; then a live light worker (Python, always on, 2 GB) that replays raw files, with Redpanda on demand; the worker writes Iceberg bronze and silver exactly once and Spark runs as a benchmark; dbt gold marts on DuckDB behind a quality gate, and three products.  Below, a live orchestration band: cron on the host runs the nightly dbt build, raw offload and prune, and GitHub Actions deploys the site; and a quality and monitoring band, live, runs the daily SLA check and live push alerts and shows every build's dbt tests on a public quality page. The storage column shows bronze (raw protobuf) flowing to silver (clean events); the transform column shows gold marts: headways and bunching, delay by stop, ghost trips. Each column names its phase: collector Phase 0, light worker and storage Phase 1, all live, gold marts Phase 2, built nightly. A live replay and recovery band notes raw protobuf is kept, about 4.9 GB a day gzipped, so a parser fix rebuilds silver and gold."
         }
       ],
       "annotations": [
@@ -714,14 +714,14 @@
       "topic": "Architecture",
       "accent": "plum",
       "title": "One vehicle poll becomes a bronze row, a silver event and a headway",
-      "subtitle": "Tables and rules from the project plan; bronze and silver are live, gold is built ahead",
+      "subtitle": "Tables and rules from the project plan; all three layers are live, gold is built nightly",
       "question": "How does one poll become a reliability measure?",
       "figures": [
         {
           "id": "w",
           "path": "assets/project/worked-flow.png",
           "title": "",
-          "alt": "Three columns, bronze, silver and gold, joined by arrows. Bronze, Land: raw_feed_snapshot, append only, one row per poll, with fields feed, fetched_at, payload protobuf bytes and sha256; each poll lands as a file and replay lets a parser fix rebuild silver; rule: never edited, a repeat sha256 is skipped; Phase 0, live. Silver, Clean: vehicle_position, one row per vehicle per poll, with vehicle_id, trip_id, event_ts, lat, lon, speed and a quarantined flag; two polls of the same vehicle become one event and a reading at 150 km/h is quarantined; rule: dedupe on vehicle_id and event_ts; Phase 1, built. Gold, Measure: fct_headway, consecutive vehicles at a stop, with stop_id, route, headway_s, scheduled_headway_s and a bunching flag; a drawing shows two buses closer than the scheduled gap, flagged as bunching; Phase 2, planned."
+          "alt": "Three columns, bronze, silver and gold, joined by arrows. Bronze, Land: raw_feed_snapshot, append only, one row per poll, with fields feed, fetched_at, payload protobuf bytes and sha256; each poll lands as a file and replay lets a parser fix rebuild silver; rule: never edited, a repeat sha256 is skipped; Phase 0, live. Silver, Clean: vehicle_position, one row per vehicle per poll, with vehicle_id, trip_id, event_ts, lat, lon, speed and a quarantined flag; two polls of the same vehicle become one event and a reading at 150 km/h is quarantined; rule: dedupe on vehicle_id and event_ts; Phase 1, live. Gold, Measure: fct_headway, consecutive vehicles at a stop, with stop_id, route, headway_s, scheduled_headway_s and a bunching flag; a drawing shows two buses closer than the scheduled gap, flagged as bunching; Phase 2, built nightly."
         }
       ],
       "annotations": [
@@ -748,7 +748,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "Now the worker is live, follow **one real bus** through these tables and replace this sketch.",
+      "takeaway": "Every layer is **live**: slide 5 follows one real ghost trip through raw, cleaned and answers.",
       "source_in_notes": true,
       "notes": {
         "purpose": "Follow one record through the medallion layers.",
@@ -831,7 +831,7 @@
           "id": "q",
           "path": "assets/project/quality-slas.png",
           "title": "",
-          "alt": "Four quality check cards against their SLAs. Capture rate, at least 99% of scheduled polls per feed, fails the check: the lowest feed fell to 93.82% on day 3 in a TfNSW outage, in red, so the 7-day clock restarted. Freshness p95, 60 s for positions, 90 s for trip updates and 300 s for alerts: measured 6 to 15 s on day 1, at least 4 times faster. Stuck feed, same SHA-256 for over 5 minutes, warns only: 1 warning, light rail trip updates unchanged for 27 minutes overnight on 21 Nov. Referential integrity, trip_id and stop_id match that day's timetable above 95%, fails the mart: 99.7% of real bus trips matched over two hours; other modes next."
+          "alt": "Four quality check cards against their SLAs. Capture rate, at least 99% of scheduled polls per feed, failed on day 3: the lowest feed fell to 93.82% on day 3 in a TfNSW outage, in red, so the 7-day clock restarted. Queryable p95, every feed within 60 s of its fetch: the slowest feed took 34.9 s at the Monday 14 December 7 to 10 am peak, and all 11 passed. Stuck feed, same SHA-256 for over 5 minutes, warned once: light rail trip updates unchanged for 27 minutes overnight on 21 Nov. Referential integrity, trip_id and stop_id match that day's timetable above 95%, passes: 99.7% of real bus trips matched over two hours; every mode is checked in each nightly build."
         }
       ],
       "annotations": [
@@ -854,11 +854,11 @@
           "x": 0.93,
           "y": 0.86,
           "title": "The join holds for buses",
-          "text": "**99.7%** of 9,639 realtime bus trips matched on real data; other modes come next."
+          "text": "**99.7%** of 9,639 realtime bus trips matched on real data; every mode is now checked nightly."
         }
       ],
       "caption": "",
-      "takeaway": "Published SLAs: queryable **within 60 s**, gold complete **by 04:00** Sydney time, **99%** daily capture.",
+      "takeaway": "Published SLAs: queryable **within 60 s**, gold built **nightly from 10:30 am** Sydney, **99%** daily capture.",
       "source_in_notes": true,
       "notes": {
         "purpose": "Show the quality contract.",
@@ -885,7 +885,7 @@
           "id": "st",
           "path": "assets/project/stack-cards.png",
           "title": "",
-          "alt": "Six cards with official logos: Ingest, live, Python collector on AWS EC2; Benchmark log, Redpanda on demand over Kafka or Kinesis; Processing, an always-on light worker that fits 2 GB, with Spark Structured Streaming over Flink; Table format, Apache Iceberg on object storage over Delta Lake or Hudi; Transform, dbt models and tests; Serve, DuckDB now and Trino later. Each card also shows its phase (Phase 0 live; Phases 1 and 2 planned) and the skill it shows; a key row explains the outline, the struck-through alternatives and the skill tags."
+          "alt": "Six cards with official logos: Ingest, live, Python collector on AWS EC2; Benchmark log, Redpanda on demand over Kafka or Kinesis; Processing, an always-on light worker that fits 2 GB, with Spark Structured Streaming over Flink; Table format, Apache Iceberg on object storage over Delta Lake or Hudi; Transform, dbt models and tests; Serve, DuckDB now and Trino later. Each card also shows its phase (Phases 0 to 2 live, gold built nightly; the Spark benchmark ran 7 December) and the skill it shows; a key row explains the solid outline for live, dashed for on demand, the struck-through alternatives and the skill tags."
         }
       ],
       "annotations": [
@@ -931,8 +931,8 @@
       "section": "Tracker",
       "topic": "Plan and status",
       "accent": "ochre",
-      "title": "Where the build is heading: launch about 20 December",
-      "subtitle": "Plan revised 24 November, status at 19 December 2026: all four gates and the live gate passed; launch about 20 December",
+      "title": "Four gated phases, then launch-ready on 19 December",
+      "subtitle": "Plan revised 24 November, status at 26 December 2026: all four gates passed; the live gate has 13 green days in a row",
       "caption": "",
       "question": "What is the plan, and where are we in it?",
       "notes": {
@@ -965,7 +965,7 @@
       },
       "image": {
         "path": "assets/project/phased-plan-wide.png",
-        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks 19 December. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4 now: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December, launch about 20 December."
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks the status date, 26 December, at the right edge. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4, launch-ready: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December; launch-ready on 19 December, with 13 green days in a row to 24 December."
       },
       "source_in_notes": true
     },
@@ -1314,7 +1314,7 @@
           "x": 0.2,
           "y": 0.86,
           "title": "Checked by hand",
-          "text": "Sampled trips were absent from **every raw snapshot**; Mike agreed with all 40 readings."
+          "text": "Sampled trips were absent from **every raw snapshot**; a second reader agreed with all 40."
         }
       ],
       "caption": "",
@@ -1428,7 +1428,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "The tracker is **public now**; launch adds the analyst CLI, the final report and the portfolio card.",
+      "takeaway": "The tracker is **public**; the analyst CLI, the final report and the portfolio card complete the launch set.",
       "notes": {
         "purpose": "Show that the products are public and usable today.",
         "script": [
@@ -1510,7 +1510,7 @@
           "id": "r",
           "path": "assets/project/risk-register.png",
           "title": "",
-          "alt": "Four risk cards with likelihood, cause, mitigations and when each bites. High: host cost after the credits, as December ran at about USD 57 a month, 3 times the budget; the bill read USD 37.58 to 13 December, all on credits, the worker fits a 900 MB cap on the t3.small, and Hetzner at about AUD 7 a month fits the budget; bites when the credits run out, late January to early March 2027. Medium: feed faults read as ghost trips, as a frozen, empty or capped feed looks like a missing bus; frozen, empty and short-outage feeds are not judged, the listing cap and untracked trains are not judged (D-094), and a hand-check comes before a ghost count is quoted; it bit on 11 December, when an empty metro feed made 129 false ghosts. Medium: scope creep before launch; the MVP shipped with ghosts, bunching, replay and the analyst, and other angles stay in the backlog; bites until launch, about 20 December. Medium: collector downtime loses history; a phone alert within 5 minutes of a silent feed, an alert on a feed empty in service hours, raw copied to S3 every hour; it bit on 20 November when a TfNSW outage reset the gate. Retired: quota, disk space and the timetable join, at 70% of the quota with 0 limit hits, 14 days of silver on disk and 99.6% or more of realtime trips matching the timetable in every mode."
+          "alt": "Four risk cards with likelihood, cause, mitigations and when each bites. High: host cost after the credits, as December ran at about USD 57 a month, 3 times the budget; the bill read USD 37.58 to 13 December, all on credits, the worker fits a 900 MB cap on the t3.small, and Hetzner at about AUD 7 a month fits the budget; bites when the credits run out, late January to early March 2027. Medium: feed faults read as ghost trips, as a frozen, empty or capped feed looks like a missing bus; frozen, empty and short-outage feeds are not judged, the listing cap and untracked trains are not judged (D-094), and a hand-check comes before a ghost count is quoted; it bit on 11 December, when an empty metro feed made 129 false ghosts. Medium: scope creep before launch; the MVP shipped with ghosts, bunching, replay and the analyst, and other angles stay in the backlog; bit until launch-ready on 19 December. Medium: collector downtime loses history; a phone alert within 5 minutes of a silent feed, an alert on a feed empty in service hours, raw copied to S3 every hour; it bit on 20 November when a TfNSW outage reset the gate. Retired: quota, disk space and the timetable join, at 70% of the quota with 0 limit hits, 14 days of silver on disk and 99.6% or more of realtime trips matching the timetable in every mode."
         }
       ],
       "annotations": [
@@ -1588,13 +1588,13 @@
       "accent": "teal",
       "title": "The MVP is three angles plus the AI analyst",
       "subtitle": "Angles that come almost free once the lakehouse exists",
-      "question": "What will the first release include?",
+      "question": "What did the first release include?",
       "figures": [
         {
           "id": "m",
           "path": "assets/project/mvp-cards.png",
           "title": "",
-          "alt": "Four MVP product cards. 1 Ghost buses and timetable honesty: scheduled trips that never appear or vanish mid-route, scored per route; reads trip updates, positions and the timetable; proves stream-to-batch joins, late data and idempotent upserts; ships in Phase 3. 2 Bunching radar: two buses on one route closer than a headway threshold, as an event log and heatmap; reads vehicle positions and stops; proves stateful streaming, windowing and geospatial joins; Phase 3. 8 Replay and time travel: scrub any past hour on a map from Iceberg snapshots; reads bronze and silver snapshots; proves table format internals and snapshot reads; Phase 3. 4 Ask the network: a command-line analyst where Claude writes read-only SQL over the public data, held to a 30-question eval; reads the public gold extract only; proves LLM tool use, a semantic layer, guardrails and evals; Phase 4."
+          "alt": "Four MVP product cards. 1 Ghost buses and timetable honesty: scheduled trips that never appear or vanish mid-route, scored per route; reads trip updates, positions and the timetable; proves stream-to-batch joins, late data and idempotent upserts; live on the dashboard. 2 Bunching radar: two buses on one route closer than a headway threshold, as an event log and heatmap; reads vehicle positions and stops; proves stateful streaming, windowing and geospatial joins; live on the dashboard. 8 Replay and time travel: scrub any past hour on a map from Iceberg snapshots; reads bronze and silver snapshots; proves table format internals and snapshot reads; live on the dashboard. 4 Ask the network: a command-line analyst where Claude writes read-only SQL over the public data, held to a 30-question eval; reads the public gold extract only; proves LLM tool use, a semantic layer, guardrails and evals; live as a CLI."
         }
       ],
       "annotations": [
@@ -1701,7 +1701,7 @@
       "id": "next",
       "layout": "full_width_figure",
       "section": "Ideas",
-      "title": "Next: the portfolio card on the site, launch about 20 December",
+      "title": "Next: pick the long-term host by mid-January 2027",
       "subtitle": "Order from the Phase 4 launch checklist; the long-term host is due by mid-January 2027",
       "accent": "slate",
       "question": "What happens next?",
@@ -1743,7 +1743,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/next-steps.png",
-        "alt": "Four steps in order. 1, 11 to 19 December, done: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, peak latency at most 34.9 s, and the live gate passed on 19 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, about 20 December, next: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final, and the decks and portfolio card text ready; still to do: the portfolio card on the site. 4, by mid-January 2027, later: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner."
+        "alt": "Four steps in order. 1, 11 to 19 December, done: ops before launch, disk, peak latency and the live gate; in hand: 14 days of silver kept, peak latency at most 34.9 s, and the live gate passed on 19 December, 13 green days in a row to 24 December. 2, 11 to 16 December, done: Ask the network, Claude answers in SQL over the public data; in hand: the read-only command-line analyst, the 30-question eval, and the eval scored on real data, 18, then 28, then 30 of 30 after fixes. 3, ready 19 December: launch, with the dashboard, README, final report and portfolio card telling one story; in hand: the dashboard, the README and R4-01 Final, and the decks and portfolio card text ready; still to do: the card live on the portfolio site. 4, by mid-January 2027, next: pick the long-term host, as the credits run out late January to early March 2027; in hand: the bill read, USD 37.58, all on credits; still to do: paid AWS or Hetzner."
       }
     },
     {
@@ -1839,7 +1839,7 @@
       },
       "image": {
         "path": "assets/project/progress-overview.png",
-        "alt": "Phase 0 checklist grouped into five parts, all 19 done. Setup, all 6 done: repo scaffold and CI, API token guide, API key in .env, decisions log, open decisions settled (D-014), plan reconciled (D-019). Collector, all 5 done: polling positions every 15 s and trips every 30 s with backoff; fetch-time stamps, dedupe and gzip landing; first live run with 6 paths returning 200; timetable and alerts collected; light rail (L1) and ferries live at 70% of the quota (D-025). Hosting, all 3 done: VM bootstrap and deploy guide; AWS t3.small in Sydney with an 80 GB disk; collector on the always-on host. Checks and quota, all 3 done: capture and freshness checks with a stuck-feed warning; the 24-hour report tool; the 24-hour report committed, 46% of the quota with 0 rejections (D-024). Gate, both done: a clean week at 99% capture with the lowest feed at 99.84%, and the gate passed on 28 Nov and recorded as a decision. Now Phase 1: an always-on light worker builds bronze and silver from the raw files, Redpanda and Spark run on demand on the same feeds, and the 8 to 16 GB host is re-decided before the AWS credits end."
+        "alt": "Phase 0 checklist grouped into five parts, all 19 done. Setup, all 6 done: repo scaffold and CI, API token guide, API key in .env, decisions log, open decisions settled (D-014), plan reconciled (D-019). Collector, all 5 done: polling positions every 15 s and trips every 30 s with backoff; fetch-time stamps, dedupe and gzip landing; first live run with 6 paths returning 200; timetable and alerts collected; light rail (L1) and ferries live at 70% of the quota (D-025). Hosting, all 3 done: VM bootstrap and deploy guide; AWS t3.small in Sydney with an 80 GB disk; collector on the always-on host. Checks and quota, all 3 done: capture and freshness checks with a stuck-feed warning; the 24-hour report tool; the 24-hour report committed, 46% of the quota with 0 rejections (D-024). Gate, both done: a clean week at 99% capture with the lowest feed at 99.84%, and the gate passed on 28 Nov and recorded as a decision. Since then every later gate passed: Phase 1 on 29 Nov, a replayed day matching 672 of 672 table-hours; Phases 2 and 3 on 7 and 9 Dec, the dashboard live 10 Dec; Phase 4 live gate on 19 Dec, with 13 green days to 24 Dec."
       },
       "caption": ""
     },
@@ -1857,7 +1857,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase-tasks-draft.png",
-        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table and public quality page built); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold marts by 04:00 planned); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, now: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card planned); gate: one story across every product, with 30 days of disk."
+        "alt": "Task tags for four phases; teal tags are built and tested on real data, outlined tags are planned. Phase 1 Build the lakehouse, weeks 2 to 3, gate passed: host (worker fits the small host and raw moves to object storage, both built), benchmark (Redpanda on demand, Spark Streaming on the same feeds, compare latency, cost and ops, all built), lakehouse (light worker writes bronze, silver positions and stop times, alerts SCD2 with a tolerant proto, compaction and snapshot expiry, all built); gate: replay of bronze rebuilds silver identically. Phase 2 Reliability marts, weeks 4 to 5, gate passed: models (dbt on DuckDB, stop arrivals and headways, trip outcomes, route reliability mart, all built), quality (match rate above 95%, plausibility and delay sanity, dq_results table and public quality page built); gate: DQ page green for 7 straight days. Phase 3 Headline product, week 6, gate passed: product (ghost-trip tracker, hand-check sheet, bunching hot spots and map replay built; live bunching radar planned), serving (public dashboard built, live 10 December; gold built nightly at 10:30 am Sydney); gate: ghost flags hand-checked on 20 trips. Phase 4 Analyst and launch, weeks 7 to 8, launch-ready: analyst (text-to-SQL command-line tool, guardrails, the 30-question eval set and the eval on real data built), launch (README rewrite and final report R4-01 built; decks and portfolio card built); gate: one story across every product, with 30 days of disk."
       },
       "notes": {
         "purpose": "Draft task list for the later phases, to turn into STATUS.md checklists as each phase starts.",
@@ -1924,11 +1924,11 @@
       "topic": "Later phases",
       "accent": "blue",
       "title": "Spark matched the worker's tables, at 6 times the memory",
-      "subtitle": "Benchmark day: Tuesday 2 December replayed from S3 on an 8 GB instance, Spark against the light worker",
+      "subtitle": "Benchmark day: Wednesday 2 December replayed from S3 on an 8 GB instance, Spark against the light worker",
       "question": "Was the light worker the right call over Spark?",
       "image": {
         "path": "assets/project/bench-result.png",
-        "alt": "Benchmark of Spark Structured Streaming on an 8 GB instance against the light worker under a 900 MB cap, both replaying Tuesday 2 December. Replaying the full day flat out: Spark 3.7 hours, the worker 47 minutes. Peak memory: Spark 6.0 GB, the worker 789 MiB. Commit latency p95 at real time: Spark 8.2 to 19.4 seconds per feed, the worker within 26.8 seconds at its gate. Same tables: 672 of 672 table-hours identical against both Spark runs. Spark ran flat out only at 50 snapshots a batch; at 400 and 100 it was killed at 6 GiB. Verdict: the light worker stays the production path and Spark stays an on-demand benchmark."
+        "alt": "Benchmark of Spark Structured Streaming on an 8 GB instance against the light worker under a 900 MB cap, both replaying Wednesday 2 December. Replaying the full day flat out: Spark 3.7 hours, the worker 47 minutes. Peak memory: Spark 6.0 GB, the worker 789 MiB. Commit latency p95 at real time: Spark 8.2 to 19.4 seconds per feed, the worker within 26.8 seconds at its gate. Same tables: 672 of 672 table-hours identical against both Spark runs. Spark ran flat out only at 50 snapshots a batch; at 400 and 100 it was killed at 6 GiB. Verdict: the light worker stays the production path and Spark stays an on-demand benchmark."
       },
       "caption": "",
       "source_in_notes": true,
@@ -2066,14 +2066,14 @@
       "topic": "Later phases",
       "accent": "slate",
       "header_style": "appendix",
-      "title": "Phase 4 is nearly done: the final report is out, launch about 20 December",
-      "subtitle": "Launch checklist by part, status at 19 December 2026; the gate is one consistent story, not a single score",
+      "title": "Phase 4 is launch-ready: every checklist part is done but the poster",
+      "subtitle": "Launch checklist by part, status at 26 December 2026; the gate is one consistent story, not a single score",
       "question": "What does this phase involve, task by task?",
       "caption": "",
       "source_in_notes": true,
       "image": {
         "path": "assets/project/phase4-plan.png",
-        "alt": "Phase 4 plan, launching, launch about 20 December, status at 19 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, done, passed 19 December with 12 to 18 December green, 7 days in a row; alerts and crons, still to do, with the empty-feed alert (D-093), the site deploy at 1:37 and 5:43 pm Sydney, and a last check before launch. Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); read-through fixes, done: a 404 page, a phone table hint, a story menu and hour labels; links to the repo, final report and data dictionary, still to do. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks final edition, done on 19 December, poster still to do; portfolio card text ready to paste on 19 December with the live gate line, done. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day."
+        "alt": "Phase 4 plan, launch-ready on 19 December, status at 26 December. Ops: disk headroom, done, with 14 days of silver kept on the host since 11 December (D-090); weekday peak latency, done, Monday 14 December 7 to 10 am, slowest p95 at most 34.9 s to the committed row; live gate, done, passed 19 December, 13 green days in a row from 12 to 24 December; alerts and crons, done, checked 19 December, and a failed nightly build now alerts (D-101). Analyst, all done: Ask the network as a command-line tool where Claude writes read-only DuckDB SQL over the public extract; the 30-question eval graded by execution match on the 30 November to 6 December week; the eval on real data, 18, then 28, then 30 of 30 after fixes, tuned on these questions; CLI only, no public endpoint at launch (D-089). Dashboard: live and rebuilt daily on Cloudflare Pages since 10 December, done; redesign and a daily brief page, done (D-091); read-through fixes, done: a 404 page, a phone table hint, a story menu and hour labels; links to the repo, final report and data dictionary on the About page, done. Launch: README rewrite, done; final report R4-01, Final on 14 December with 400 ghosts in 490,857 judged trips, done; decks final edition, done on 19 December, poster still to do; portfolio card text ready to paste on 19 December with the live gate line, done. Gate: dashboard, README, report and portfolio card tell one story, with 30 days of disk on launch day."
       },
       "notes": {
         "purpose": "Show what Phase 4 holds and what is already done.",
@@ -2604,8 +2604,8 @@
       "section": "Appendix",
       "topic": "Decisions, risks",
       "accent": "ochre",
-      "title": "98 decisions logged; the long-term host is the one still open",
-      "subtitle": "Logged in the repo's docs/3_decisions.md, to 18 December 2026",
+      "title": "102 decisions logged; the long-term host is the one still open",
+      "subtitle": "Logged in the repo's docs/3_decisions.md, to 21 December 2026",
       "question": "What still needs deciding?",
       "notes": {
         "purpose": "Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.",
@@ -2638,7 +2638,7 @@
       "header_style": "appendix",
       "image": {
         "path": "assets/project/appx-decisions.png",
-        "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, metro trip ids no timetable lists counted apart, decided 20 Nov to 18 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027."
+        "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, metro trip ids no timetable lists counted apart, decided 20 Nov to 21 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7, open, due by mid-January 2027."
       },
       "caption": ""
     },
@@ -2704,35 +2704,35 @@
       "accent": "slate",
       "items": [
         {
-          "label": "sydney-transit-lakehouse repository: brief, architecture, decisions and status (commit c37969f)",
-          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/tree/c37969f"
+          "label": "Project repo, slides 3 to 54: code, STATUS, 102 decisions and reports R0-01 to R4-01 (commit efe5f31, 26 Dec 2026)",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/tree/efe5f31"
         },
         {
-          "label": "TfNSW Open Data Hub FAQ",
+          "label": "Feed terms, slide 6: TfNSW Open Data Hub FAQ, for API keys, quotas and the CC BY 4.0 licence",
           "url": "https://opendata.transport.nsw.gov.au/faqs"
         },
         {
-          "label": "TfNSW GTFS and GTFS-R Implementation Specification v2, June 2025",
+          "label": "Feed format, slides 6 and 12: TfNSW GTFS and GTFS-R Implementation Specification v2 (June 2025)",
           "url": "https://opendata.transport.nsw.gov.au/sites/default/files/2025-09/TfNSW%20GTFS%20%20GTFS%20R%20Implementation%20Specification%20v2%20June%202025.pdf"
         },
         {
-          "label": "Open Data Forum: API quota and 503 errors (thread 1006)",
+          "label": "Feed limits, slide 7: Open Data Forum thread 1006 on quota 503s, why polling stays at 1 call a second",
           "url": "https://opendataforum.transport.nsw.gov.au/t/intermittent-http-503-response-your-api-quota-or-rate-limit-has-been-exceeded/1006"
         },
         {
-          "label": "Boudabbous et al., Scalable Transit Delay Prediction at City Scale (2026)",
+          "label": "Prior work, slide 8: Boudabbous et al. (2026), Montreal delay prediction from 7 months of positions",
           "url": "https://arxiv.org/html/2601.18521v1"
         },
         {
-          "label": "Sun et al., Real-time and Predictive Analytics for Smart Public Transportation (2016)",
+          "label": "Prior work, slide 8: Sun et al. (2016), Nashville Transit-Hub, realtime and predictive analytics",
           "url": "https://archive.isis.vanderbilt.edu/sites/default/files/smartcomp2016.pdf"
         },
         {
-          "label": "Moreira-Matias et al., Operational Planning and Control using Streaming Data",
+          "label": "Prior work, slide 8: Moreira-Matias et al., Porto bunching alerts from streaming data",
           "url": "https://core.ac.uk/download/143392743.pdf"
         },
         {
-          "label": "Google Developers Blog, Introducing GTFS-realtime (22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra architecture",
+          "label": "Standards and archives, slide 8: GTFS-realtime launch (Google, 22 Aug 2011); TransitMatters dashboard (Streetsblog, 11 Aug 2020); Cal-ITP data-infra",
           "url": "https://developers.googleblog.com/en/introducing-gtfs-realtime-to-exchange-realtime-transit-updates"
         }
       ],
@@ -2756,23 +2756,23 @@
       "accent": "slate",
       "items": [
         {
-          "label": "Strathfield case study, with TfNSW’s service alert of 15 Dec 2026 (“Now ending at Strathfield due to a tree … at Waitara”)",
+          "label": "Main source: the Strathfield case study, with TfNSW’s service alert of 15 Dec 2026 (“Now ending at Strathfield due to a tree … at Waitara”)",
           "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/dashboard/pages/stories/strathfield-15-dec.md"
         },
         {
-          "label": "Query walkthrough: the SQL and output behind slide 20",
+          "label": "Method: the query walkthrough, with the SQL and real output behind slide 20",
           "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/queries/WALKTHROUGH.md"
         },
         {
-          "label": "N Globe: Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)",
+          "label": "News, backs the tree: N Globe, Sydney severe thunderstorm, 15,000 without power, 15 Dec 2026 (trains suspended, Gordon to Hornsby)",
           "url": "https://nglobenews.com/en/article/sydney-severe-thunderstorm-15000-without-power-bankstown-2026-12-15"
         },
         {
-          "label": "News USA Today: Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026",
+          "label": "News, backs the trains: News USA Today, Severe storm slams Sydney, cuts power to 15,000 homes and halts trains, 15 Dec 2026",
           "url": "https://news-usa.today/severe-storm-slams-sydney-cuts-power-to-15000-homes-and-halts-trains/"
         },
         {
-          "label": "The Watchers: Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
+          "label": "News, weather only: The Watchers, Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
           "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/"
         }
       ],
@@ -2802,35 +2802,35 @@
       "question": "Who took the photos?",
       "items": [
         {
-          "label": "Cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped",
+          "label": "Slide 1, cover: Nick-D, Bus stops in front of the QVB (December 2021), CC BY-SA 4.0, cropped",
           "url": "https://commons.wikimedia.org/wiki/File:Bus_stops_in_front_of_the_QVB_December_2021.jpg"
         },
         {
-          "label": "Bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped",
+          "label": "Slide 4, bunching: -wuppertaler, AUS Sydney, Central Business District, York Street 002, CC BY 4.0, cropped",
           "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_York_Street_002.jpg"
         },
         {
-          "label": "Waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped",
+          "label": "Slide 4, waiting: -wuppertaler, AUS Sydney, Central Business District, York Street 008, CC BY 4.0, cropped",
           "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_York_Street_008.jpg"
         },
         {
-          "label": "Only now: MDRX, Central Station Departures Board Sydney, CC BY-SA 4.0, cropped",
+          "label": "Slide 4, only now: MDRX, Central Station Departures Board Sydney, CC BY-SA 4.0, cropped",
           "url": "https://commons.wikimedia.org/wiki/File:Central_Station_Departures_Board_Sydney.jpg"
         },
         {
-          "label": "Journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted",
+          "label": "Slide 9, journalists: Michal Bělka, BBC Broadcasting House newsroom 2013, CC BY-SA 4.0, cropped and tinted",
           "url": "https://commons.wikimedia.org/wiki/File:BBC_Broadcasting_House_newsroom_2013.jpg"
         },
         {
-          "label": "Commuters: Purplecubeinc, 130 and 140 bus line overcrowding Image 2, CC BY-SA 4.0, cropped and tinted",
+          "label": "Slide 9, commuters: Purplecubeinc, 130 and 140 bus line overcrowding Image 2, CC BY-SA 4.0, cropped and tinted",
           "url": "https://commons.wikimedia.org/wiki/File:130_and_140_bus_line_overcrowding_Image_2.jpg"
         },
         {
-          "label": "Planners: AccuCities, 2019 City of London 3D model, CC BY-SA 4.0, cropped and tinted",
+          "label": "Slide 9, planners: AccuCities, 2019 City of London 3D model, CC BY-SA 4.0, cropped and tinted",
           "url": "https://commons.wikimedia.org/wiki/File:2019_City_of_London_3D_model.jpg"
         },
         {
-          "label": "Closing photo: -wuppertaler, AUS Sydney, Central Business District, Druitt Street 004, CC BY 4.0, cropped",
+          "label": "Slide 31, closing photo: -wuppertaler, AUS Sydney, Central Business District, Druitt Street 004, CC BY 4.0, cropped",
           "url": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg"
         }
       ]

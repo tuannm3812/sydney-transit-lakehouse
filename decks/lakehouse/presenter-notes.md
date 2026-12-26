@@ -209,7 +209,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md
 
-## 16. Where the build is heading: launch about 20 December
+## 16. Four gated phases, then launch-ready on 19 December
 
 Show the phase plan and the current position.
 
@@ -416,7 +416,7 @@ References:
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/3_decisions.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/82e200b/docs/8_offload.md
 
-## 30. Next: the portfolio card on the site, launch about 20 December
+## 30. Next: pick the long-term host by mid-January 2027
 
 Close on the next concrete action.
 
@@ -573,7 +573,7 @@ Source: project plan §Architecture and stack, §Data model and data quality, §
 References:
 - sources.md
 
-## 40. Phase 4 is nearly done: the final report is out, launch about 20 December
+## 40. Phase 4 is launch-ready: every checklist part is done but the poster
 
 Show what Phase 4 holds and what is already done.
 
@@ -759,7 +759,7 @@ References:
 - sources.md
 - https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/3_decisions.md
 
-## 53. 98 decisions logged; the long-term host is the one still open
+## 53. 102 decisions logged; the long-term host is the one still open
 
 Track decisions. Mirror rows in the repo's docs/decisions log with D-NNN numbers.
 
