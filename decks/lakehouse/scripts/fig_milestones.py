@@ -13,14 +13,13 @@ W,H=2464,990; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 LX=262; x0,x1=LX,W-6; ww=(x1-x0)/5; X=lambda wk: x0+wk*ww
 for k in range(5):
     d.rectangle([X(k)+2,0,X(k+1)-2,36],fill=SOFT); t=f'Week {k+1}  ·  {(16+7*k-1)%30+1} {"Nov" if 16+7*k<=30 else "Dec"}'; w=d.textlength(t,font=f(25)); d.text((X(k)+(ww-w)/2,4),t,font=f(25),fill=BODY)
-ph=[('Phase 0  Collect',0,12/7,SLATE,'passed 28 Nov'),('Phase 1',12/7,16/7,SLATE,'passed 29 Nov'),('Phase 2  Marts',16/7,20/7,SLATE,'passed 7 Dec'),('Phase 3',20/7,23/7,SLATE,'passed 9 Dec'),('Phase 4  Analyst',23/7,34/7,BLUE,'launch-ready 19 Dec')]
-for name,a_,b_,c,gate in ph:
-    d.rounded_rectangle([X(a_)+4,42,X(b_)-4,80],radius=10,fill=c); d.text((X(a_)+16,47),name,font=f(25,True),fill='white')
-    gx=X(b_)-4; d.polygon([(gx,86),(gx+11,97),(gx,108),(gx-11,97)],fill=c)
-    w=d.textlength(gate,font=f(21)); tx=gx-w-16
-    gf=f(21)
-    if tx-6<X(24/7)<gx: gf=f(18); w=d.textlength(gate,font=gf); tx=X(24/7)+16  # between the 'we are here' line and the gate
-    d.text((tx,86),gate,font=gf,fill=BODY)
+d.text((10,59),'Gates passed',font=f(25,True),fill=INK)
+# gates on their real dates (phases overlapped, so no phase bands here; slide 31 draws those)
+d.line([(X(0)+4,74),(X(5)-4,74)],fill=HAIR,width=4)
+for name,when,day,c,left in [('Phase 0','28 Nov',12.5,SLATE,True),('Phase 1','29 Nov',13.5,SLATE,False),('Phase 2','7 Dec',21.5,SLATE,True),('Phase 3','9 Dec',23.5,SLATE,False),('Launch-ready','19 Dec',33.5,BLUE,True)]:
+    gx=X(day/7); d.polygon([(gx,60),(gx+14,74),(gx,88),(gx-14,74)],fill=c)
+    n,w=f(25,True),f(24); tw=d.textlength(name+' ',font=n)+d.textlength(when,font=w)+16; tx=gx-tw-14 if left else gx+20
+    d.rectangle([tx-4,58,tx+tw-4,92],fill='white'); d.text((tx,59),name,font=n,fill=c); d.text((tx+d.textlength(name+' ',font=n),60),when,font=w,fill=BODY)
 lanes=[('Ingest and streaming','stream',BLUE,2),('Storage and modelling','database',PLUM,1),('Quality, cost and ops','query_stats',OCHRE,2),('Products and AI','psychology',TEAL,2)]
 LT=124; P=110; LANE=[]; y=LT
 for nm,ic,c,rows in lanes:
@@ -54,21 +53,21 @@ def ms(lane,a,b,row,title,sub,tag,status,tools=()):
         paste(im,'check_box' if tick else 'check_box_outline_blank',c,22,tx+6,y+64)
         d.text((tx+32,y+63),t,font=f(20,True),fill=c if status!='plan' else BODY); tx+=w+6
 # Ingest and streaming
-ms(0,0,12/7,0,'Collector','12 feeds on EC2','Python','done',('Docker','EC2'))
-ms(0,12/7,3,0,'Light worker','live 29 Nov; gate passed','Lakehouse','done',('Iceberg','PyIceberg','S3 replay'))
-ms(0,16/7,23/7,1,'Spark benchmark','done 7 Dec',None,'done',('Redpanda','Spark'))
-ms(0,0,12/7,1,'Light rail and ferries','live 18 Nov, 70% of quota',None,'done',('GTFS-RT','quota budget'))
+ms(0,0,13/7,0,'Collector','12 feeds on EC2','Python','done',('Docker','EC2'))
+ms(0,13/7,3,0,'Light worker','live 29 Nov; gate passed','Lakehouse','done',('Iceberg','PyIceberg','S3 replay'))
+ms(0,16/7,22/7,1,'Spark benchmark','done 7 Dec',None,'done',('Redpanda','Spark'))
+ms(0,0,13/7,1,'Light rail and ferries','live 18 Nov, 70% of quota',None,'done',('GTFS-RT','quota budget'))
 # Storage and modelling
-ms(1,0,12/7,0,'Raw snapshots','~4.9 GB a day','Replay','done',('gzip','SHA-256'))
-ms(1,12/7,23/7,0,'dbt gold marts','nightly; gate passed 7 Dec','Incremental','done',('dbt','incremental models','DuckDB'))
+ms(1,0,13/7,0,'Raw snapshots','~4.9 GB a day','Replay','done',('gzip','SHA-256'))
+ms(1,13/7,22/7,0,'dbt gold marts','nightly; gate passed 7 Dec','Incremental','done',('dbt','incremental models','DuckDB'))
 # Quality, cost and ops
-ms(2,0,12/7,0,'SLA checks','daily, plus live alerts','Quality','done',('cron','pytest','CI'))
-ms(2,0,12/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture SLA','freshness p95'))
+ms(2,0,13/7,0,'SLA checks','daily, plus live alerts','Quality','done',('cron','pytest','CI'))
+ms(2,0,13/7,1,'7-day capture run','gate passed 28 Nov',None,'done',('99% capture SLA','freshness p95'))
 ms(2,16/7,5,0,'Long-term host','paid AWS or Hetzner, by mid-Jan','Cost','plan',('+AWS bill read','+prices checked'))
-ms(2,16/7,23/7,1,'Public quality page','live 10 Dec','Quality','done',('dbt tests','public page'))
+ms(2,16/7,25/7,1,'Public quality page','live 10 Dec','Quality','done',('dbt tests','public page'))
 # Products and AI
-ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
-ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
+ms(3,9/7,24/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','done',('maps','GTFS joins','Evidence'))
+ms(3,24/7,27/7,0,'Dashboard','live 10 Dec',None,'done',('Pages',))
 ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','done',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Report, launch-ready','R4-01 Final; card ready 19 Dec',None,'done',('+README','+report','+portfolio card'))
 t='Status at 28 Dec, after week 5'; px=W-6-d.textlength(t,font=f(24,True))-64  # the date falls after the last week drawn

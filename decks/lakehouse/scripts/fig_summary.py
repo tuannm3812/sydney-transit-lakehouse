@@ -20,7 +20,7 @@ for i,(lab,v) in enumerate(days):
 gy=yv(99)
 for x in range(x0-10,x0+n*(bw+gap)-gap+10,36): d.line([(x,gy),(x+20,gy)],fill=INK,width=6)
 d.text((x0,0),'99% gate',font=f(56,True),fill=INK)
-d.text((x0+n*(bw+gap)-gap+12,base-40),'90%',font=f(38),fill=BODY); d.text((x0+n*(bw+gap)-gap+12,top-6),'100%',font=f(38),fill=BODY)
+d.text((x0+n*(bw+gap)-gap+12,base-40),'90%',font=f(38),fill=BODY); d.text((x0+n*(bw+gap)-gap+12,top-34),'100%',font=f(38),fill=BODY)
 im.save(A+'project/sum-capture.png')
 
 # 2. Outcomes: 1,000 checked trips as dots (R4-01: 98.9% ran, 1.0% cancelled, 0.08% ghosts)
