@@ -1,5 +1,5 @@
 """Cost: the AWS bill to 13 Dec (USD 37.58 before credits), how long the USD 82.42 of credits left lasts, and the host after the credits.
-Source: docs/reports/final-report-20261214.md section 3.7 (R4-01, AWS Billing read 13 Dec 2026)."""
+Source: docs/reports/final-report-20261214.md section 3.7 (R4-01, AWS Billing read 13 Dec 2026); host prices docs/15_phase4.md section 7 (27 Dec 2026)."""
 import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
 A=ROOT+'/assets/'
@@ -45,9 +45,9 @@ para(x,ys+372,['Credits run out late January to','early March 2027; the free-pla
 # 3 after the credits
 x=1240; panel(x,'After the credits, always-on host')
 ys=120
-for i,(nm,val,c,sub) in enumerate([('AWS, paid plan','USD 40 to 57 / month',RED,'over the AUD 30 budget'),('Hetzner VM','about AUD 7 / month',TEAL,'inside the AUD 30 budget')]):
+for i,(nm,val,c,sub) in enumerate([('AWS, paid plan','about AUD 54 / month',RED,'USD 35; over the AUD 30 budget'),('Hetzner VM','AUD 26 to 40 / month',OCHRE,'AUD 26 plan may not be orderable')]):
     y=ys+i*215; d.rounded_rectangle([x,y,x+PW,y+195],radius=14,fill='#F6F7F9'); d.rectangle([x,y+12,x+10,y+183],fill=c)
     d.text((x+36,y+24),nm,font=f(32,True),fill=INK); logo({'AWS, paid plan':'logos/aws.png','Hetzner VM':'logos/hetzner.png'}[nm],x+PW-28,y+28,{'AWS, paid plan':44,'Hetzner VM':26}[nm],right=True); d.text((x+36,y+72),val,font=f(38,True),fill=c); d.text((x+36,y+134),sub,font=f(30),fill=BODY)
 d.line([(x,ys+440),(x+PW,ys+440)],fill=HAIR,width=2)
-para(x,ys+472,['Decide by mid-January 2027;','Spark stays on demand only.'])
+para(x,ys+472,['Prices checked 27 Dec 2026.','Decide by mid-January 2027.'])
 im.save(A+'project/cost-runway.png'); print(W,H)

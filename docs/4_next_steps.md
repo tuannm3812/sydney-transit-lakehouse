@@ -1,6 +1,6 @@
 # 4. Next steps
 
-*2026-11-16*
+*2026-11-16. Kept as the Phase 0 plan and the gate-day runbook; every step below is done. What runs today is in [17_workflow.md](17_workflow.md), and what is left is in [STATUS.md](../STATUS.md).*
 
 1. Mike creates the API key and puts it in `.env` (docs/5_api_token_setup.md).
 2. First live run from a machine that can reach `api.transport.nsw.gov.au`: `python -m transit_lakehouse.checks quota --probe`. Every enabled feed should answer 200. Fix any 404 path in `config/feeds.toml` and log it against D-004.

@@ -495,7 +495,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Every mode 99.6% or more of realtime trips in the timetable (slides 24, 27) | R4-01 §Volume (0.9999 bus, 0.9997 train and light rail, 0.9978 metro, 0.9960 ferry) |
 | 129 false metro ghosts on 11 Dec from the empty feed (slide 24) | R4-01 §Feed faults; I-45; D-092 |
 | AWS USD 37.58 to 13 Dec before credits: EC2 instances 24.87, EC2 other 8.00, VPC 3.43, S3 1.28; Nov 14.86, Dec 22.72; USD 82.42 of credits left; about 25 Jan at Dec rate, about 1 Mar at Nov rate; about USD 57 a month (slides 24, 27, 28, 45) | R4-01 §Cost |
-| Paid AWS about USD 40 to 57 a month or Hetzner about AUD 7; decide by mid-January 2027 (slides 3, 24, 27, 28, 45, 51) | R4-01 §Next steps |
+| Paid AWS about USD 35 (AUD 54) a month or Hetzner about AUD 26 to 40, the AUD 26 plan maybe not orderable; prices checked 27 Dec; decide by mid-January 2027 (slides 26, 29, 47, 53) | docs/15_phase4.md §7; replaces USD 40 to 57 and AUD 7 of R4-01 §Next steps |
 | No demo video at launch; portfolio card links the dashboard, repo and report, drafted 14 Dec (slides 22, 28, 32, 38, 51) | D-096 (PR 107); docs/16_portfolio_card.md |
 | README rewrite done (slides 32, 38) | docs/15_phase4.md §4 (ticked; PR 97) |
 | Redesign and daily brief page (slide 38) | D-091; PR 95 |
@@ -549,7 +549,8 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Claim | Source |
 |---|---|
 | Live gate passed 19 Dec: 12 to 18 Dec green, 7 days in a row (slides 3, 16, 30, 40) | STATUS.md Phase 2 section, "Live gate passed 19 Dec 2026 at b9380ad" (PR 127, main 183974b) |
-| Site rebuilds at 1:37 and 5:43 pm Sydney (slides 24, 40) | .github/workflows/dashboard-deploy.yml cron 37 2 and 43 6 UTC (PR 128); AEDT = UTC+11 |
+| Site live about 12:25 pm Sydney, build started by the noon publish (slide 24) | docs/17_workflow.md; dashboard-deploy.yml runs 25 to 28 Dec finished 01:24 to 01:26 UTC; AEDT = UTC+11 |
+| Map replay holds the last 7 days (slides 28, 38) | docs/17_workflow.md; dashboard replay page |
 | Read-through fixes: 404 page, phone table hint, story menu, hour labels (slide 40) | PR 129, e3dd742 |
 | Portfolio card text ready to paste 19 Dec with the live gate line (slides 30, 40) | docs/16_portfolio_card.md (PR 130, 66d0163) |
 | 98 decisions logged to 18 Dec; unlisted metro ids counted apart (slide 53) | docs/3_decisions.md D-001 to D-099, no D-050; D-099 |

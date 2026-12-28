@@ -117,7 +117,7 @@ After `docker compose build <service>` and a restart, free the build cache: `doc
 
 ## Cost
 
-AWS: t3.small, 30 GB gp3 and a public IPv4 come to about USD 23/month (the USD 100 sign-up credit lasts about 4 months), covered by Free plan credits. Hetzner: about AUD 7/month for CAX11 plus IPv4. Oracle: $0 inside Always Free (4 OCPU, 24 GB, 200 GB block storage, 10 TB/month egress). Overnight raw volume was about 0.5 GB/day (D-013), so 7 days of Phase 0 fit easily on the boot volume.
+AWS: t3.small, 30 GB gp3 and a public IPv4 come to about USD 23/month (the USD 100 sign-up credit lasts about 4 months), covered by Free plan credits. Hetzner: was about AUD 7/month for CAX11 plus IPv4 in November; prices rose in 2026 and that plan may not be orderable (see [15_phase4.md](15_phase4.md), section 7). Oracle: $0 inside Always Free (4 OCPU, 24 GB, 200 GB block storage, 10 TB/month egress). Overnight raw volume was about 0.5 GB/day (D-013), so 7 days of Phase 0 fit easily on the boot volume.
 
 ## Live alerts (D-034, D-093)
 

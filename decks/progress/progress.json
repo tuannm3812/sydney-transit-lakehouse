@@ -5,14 +5,14 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-19",
-    "as_of_label": "19 December 2026, 03:30 UTC (2:30 pm Sydney)",
-    "version": "v49",
-    "repo_commit": "07f1cba",
+    "as_of": "2026-12-28",
+    "as_of_label": "28 December 2026, 10:00 UTC (9 pm Sydney)",
+    "version": "v50",
+    "repo_commit": "42e4df4",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
-    "launch_target": "2026-12-20"
+    "ready_since": "2026-12-19"
   },
-  "headline": "Phases 0 to 3 passed their gates: 20 of 20 hand-checked ghost trips hold, 0 pipeline misses (D-087). Public dashboard live 10 Dec",
+  "headline": "Launch-ready since 19 Dec: four phase gates and the live gate passed, 13 green days in a row to 24 Dec. Not launched yet",
   "phases": [
     {
       "id": "0",
@@ -125,13 +125,13 @@
     {
       "id": "4",
       "name": "Analyst, launch",
-      "state": "groundwork",
+      "state": "ready",
       "gate": "Launch bar: site, README, report and card agree",
       "target": "~20 Dec",
       "points": [
         "**Analyst built**, command line only",
-        "Test: **30 of 30** after fixes, 18 on the first run",
-        "Dashboard **already public**"
+        "Live gate: **13 green days**, 12 to 24 Dec",
+        "Launch date **not set**"
       ],
       "tasks": [
         {
@@ -139,18 +139,19 @@
           "done": true
         },
         {
-          "text": "**README** and **final report** R4-01 done",
+          "text": "**README**, **final report** and card done",
           "done": true
         },
         {
-          "text": "**Live gate:** 7 green days, 12 to 18 Dec",
+          "text": "**Live gate:** 13 green days, 12 to 24 Dec",
           "done": true
         },
         {
-          "text": "**Launch** ~20 Dec",
+          "text": "**Launch:** date not set",
           "done": false
         }
-      ]
+      ],
+      "ready": "19 Dec"
     }
   ],
   "kpis": [
@@ -162,24 +163,24 @@
   ],
   "next_steps": [
     {
-      "when": "Every night",
+      "when": "Every day",
       "what": [
-        "**Gold build and gate** run at 23:30 UTC",
-        "Live gate **passed** 19 Dec: 12 to 18 Dec green, 0 failed checks"
+        "**Gold build** 10:30 am, **site live** about 12:25 pm Sydney",
+        "Hands-off since **22 Dec**"
       ]
     },
     {
-      "when": "Next",
+      "when": "Launch",
       "what": [
-        "**Live bunching radar**",
-        "Portfolio link to the **live dashboard**"
+        "Mike picks the **launch date**",
+        "Card goes on the **portfolio site**"
       ]
     },
     {
-      "when": "About 20 Dec",
+      "when": "By mid-January",
       "what": [
-        "**Card screenshot** from the live site",
-        "**Launch**"
+        "**Long-term host:** paid AWS or Hetzner",
+        "Upgrade AWS to **paid** before the credits end"
       ]
     }
   ],
@@ -929,6 +930,112 @@
           "kind": "done",
           "text": "Launch readiness: site deploy at 1:37 and 5:43 pm Sydney (PR #128), dashboard read-through fixes incl. a 404 page (PR #129), portfolio card ready (PR #130)",
           "key": "**Launch readiness:** deploy twice a day, site fixes, card ready"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "19 Dec gold ran out of its 350 MB and the broken day was published, with no alert (I-52)",
+          "key": "**A failed day was published** (I-52)"
+        },
+        {
+          "kind": "done",
+          "text": "19 Dec rebuilt green at 400 MB; the publish now starts the site deploy itself (PRs #133, #135)",
+          "key": "**Publish starts the deploy** itself"
+        },
+        {
+          "kind": "done",
+          "text": "Punctuality page and a cancellations hand-check (PR #134)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "Site deploys failed twice: the Punctuality page made files over 25 MiB (I-53); fixed by pre-summed tables (PR #137)",
+          "key": "**Site deploy failed** twice (I-53)"
+        },
+        {
+          "kind": "decision",
+          "text": "Gold limit 400 MB (D-100); a failed or missing build alerts and is not published (D-101, D-103); timetable step in two parts fits 200 MB (D-102)",
+          "key": "**Failed builds never publish** (D-101, D-103)"
+        },
+        {
+          "kind": "done",
+          "text": "Codex review of PRs #125 to #137: 1 high and 5 medium findings, all fixed (PR #140); deployed at 9776982"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "items": [
+        {
+          "kind": "done",
+          "text": "First fully unattended day: gold, guard, publish and site deploy ran in turn, live 12:21 pm Sydney",
+          "key": "**Daily run hands-off:** build to live site, no one touching it"
+        },
+        {
+          "kind": "done",
+          "text": "Page and chart fixes on the dashboard: no 404s, hours as \"3 pm\" (PR #141)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "items": [
+        {
+          "kind": "problem",
+          "text": "Low-disk alert at 7.3 GB free during the noon publish; 21.2 GB free 36 minutes later (I-54)",
+          "key": "**Low-disk alert** during the publish, cleared by itself"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Two old images removed, 23.8 GB free; hour labels on every chart (PR #142)",
+          "key": "**Disk back to 23.8 GB free**"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Live gate read: 12 to 24 Dec green, 13 days in a row (PR #143); presentation deck v115 (PR #144)",
+          "key": "**13 green days** in a row, 12 to 24 Dec"
+        },
+        {
+          "kind": "decision",
+          "text": "Mike: say launch-ready since 19 Dec, with no launch date yet",
+          "key": "**No launch date yet:** say launch-ready since 19 Dec"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Long-term host priced: AWS about AUD 54 a month, Hetzner CX33 about AUD 26 if it can be ordered (docs/15)",
+          "key": "**Host options priced:** AWS AUD 54, Hetzner AUD 26 to 40"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Workflow page and as-built architecture diagram; site covers 29 Nov to 27 Dec, 27 of 27 checks passed"
         }
       ]
     }
@@ -1887,6 +1994,30 @@
       "date": "18 Dec",
       "text": "Metro trip ids no timetable lists counted apart, as trains",
       "state": "active"
+    },
+    {
+      "id": "D-100",
+      "date": "21 Dec",
+      "text": "Gold build DuckDB memory limit 350 to 400 MB",
+      "state": "active"
+    },
+    {
+      "id": "D-101",
+      "date": "21 Dec",
+      "text": "A failed nightly build alerts and is not published",
+      "state": "active"
+    },
+    {
+      "id": "D-102",
+      "date": "21 Dec",
+      "text": "Timetable step built in two steps, fits 200 MB",
+      "state": "active"
+    },
+    {
+      "id": "D-103",
+      "date": "21 Dec",
+      "text": "A day missing from the gate result counts as failed",
+      "state": "active"
     }
   ],
   "prs": [
@@ -2651,6 +2782,84 @@
       "date": "19 Dec",
       "title": "Portfolio card for launch",
       "area": "docs"
+    },
+    {
+      "n": 131,
+      "date": "20 Dec",
+      "title": "Progress deck v49",
+      "area": "decks"
+    },
+    {
+      "n": 132,
+      "date": "19 Dec",
+      "title": "Presentation deck v114",
+      "area": "decks"
+    },
+    {
+      "n": 133,
+      "date": "20 Dec",
+      "title": "Publish starts the site deploy; Phase 4 wrap-up",
+      "area": "deploy"
+    },
+    {
+      "n": 134,
+      "date": "21 Dec",
+      "title": "Punctuality page, cancellations hand-check",
+      "area": "dashboard"
+    },
+    {
+      "n": 135,
+      "date": "20 Dec",
+      "title": "Gold memory 400 MB (I-52, D-100)",
+      "area": "gold"
+    },
+    {
+      "n": 136,
+      "date": "21 Dec",
+      "title": "Failed build alerts and skips its publish (D-101)",
+      "area": "checks"
+    },
+    {
+      "n": 137,
+      "date": "21 Dec",
+      "title": "Punctuality page under the 25 MiB limit (I-53)",
+      "area": "dashboard"
+    },
+    {
+      "n": 139,
+      "date": "21 Dec",
+      "title": "Timetable step in two steps (D-102)",
+      "area": "gold"
+    },
+    {
+      "n": 140,
+      "date": "21 Dec",
+      "title": "Codex fixes to the failed-build guard (D-103)",
+      "area": "checks"
+    },
+    {
+      "n": 141,
+      "date": "22 Dec",
+      "title": "Dashboard: no 404s, hours as \"3 pm\"",
+      "area": "dashboard"
+    },
+    {
+      "n": 142,
+      "date": "25 Dec",
+      "title": "Hour labels on every chart",
+      "area": "dashboard"
+    },
+    {
+      "n": 143,
+      "date": "25 Dec",
+      "title": "STATUS: 13 green days to 24 Dec",
+      "area": "docs"
+    },
+    {
+      "n": 144,
+      "date": "26 Dec",
+      "title": "Presentation deck v115",
+      "area": "decks"
     }
   ],
   "evidence": [
@@ -2814,13 +3023,39 @@
       "date": "14 Dec",
       "kind": "Phase report",
       "status": "Final: info"
+    },
+    {
+      "id": "cancel-check",
+      "title": "Cancellations checked by hand",
+      "date": "20 Dec",
+      "kind": "Analysis",
+      "status": "Done"
+    },
+    {
+      "id": "codex-dec",
+      "title": "Codex reviews (11, 17 and 21 Dec)",
+      "date": "21 Dec",
+      "kind": "Review",
+      "status": "All findings fixed or recorded"
+    },
+    {
+      "id": "live-site",
+      "title": "Public dashboard, 29 Nov to 27 Dec",
+      "date": "28 Dec",
+      "kind": "Live data",
+      "status": "27 of 27 checks passed"
     }
   ],
   "open_items": [
     {
-      "what": "Re-decide the long-term host before AWS credits run out",
+      "what": "Choose the long-term host: paid AWS or Hetzner (docs/15)",
       "owner": "Mike",
       "when": "By mid-Jan 2027"
+    },
+    {
+      "what": "Set the launch date and put the card on the portfolio site",
+      "owner": "Mike",
+      "when": "Open"
     },
     {
       "what": "Verify the NSW TrainLink regional feed and other light rail lines (O-03)",
@@ -3073,6 +3308,11 @@
       "version": "v49",
       "date": "19 Dec 2026",
       "text": "Live gate passed (12 to 18 Dec green, 0 failed checks); I-50, I-51, D-098, D-099; Campsie case study; launch readiness PRs 128 to 130."
+    },
+    {
+      "version": "v50",
+      "date": "28 Dec 2026",
+      "text": "Launch-ready wording, results to 27 Dec, how a normal day runs, I-52 to I-54, D-100 to D-103, PRs to #144, host options."
     }
   ],
   "incident_source": {
@@ -3179,8 +3419,8 @@
         "ref": "D-080"
       },
       {
-        "item": "Volume test and public quality page",
-        "result": "Wait for four weeks of silver and the dashboard host",
+        "item": "Four-week volume test",
+        "result": "Still to come; the public quality page is live since 10 Dec",
         "ref": "",
         "open": true,
         "key": [
@@ -3240,8 +3480,8 @@
         "label": "Spark benchmark, one day"
       },
       {
-        "date": "2026-12-20",
-        "label": "Launch, moved from about 10 Jan 2027"
+        "date": "2026-12-19",
+        "label": "Launch-ready; the first plan said launch about 10 Jan 2027"
       }
     ],
     "note": "Targets set on 24 Nov 2026; bar start dates from the approved plan."
@@ -3513,11 +3753,11 @@
   },
   "takeaways": {
     "s_roadmap": {
-      "takeaway": "Overlapping the gates bought **three weeks**: launch moved from about 10 Jan to about 20 Dec.",
+      "takeaway": "Overlapping the gates bought **three weeks**: ready on 19 Dec, against a first plan of about 10 Jan.",
       "points": [
         {
           "title": "Gates on time",
-          "text": "Phases 0 to 3 each passed **on or before** their target."
+          "text": "Phases 0 to 3 passed and Phase 4 was ready **on or before** target."
         },
         {
           "title": "Products started early",
@@ -3538,7 +3778,7 @@
         },
         {
           "title": "{ops} from the platform",
-          "text": "Hosting, storage and tooling problems; all but one fixed by a change that **prevents a repeat**."
+          "text": "Hosting, storage and tooling problems; all but two fixed by a change that **prevents a repeat**."
         },
         {
           "title": "Real data finds rule bugs",
@@ -3628,6 +3868,23 @@
         {
           "title": "First run found two bugs",
           "text": "6 pipeline misses on 28 Nov were **our own rules**; the rerun had none."
+        }
+      ]
+    },
+    "s_results": {
+      "takeaway": "On an average day **about 1 trip in 100** does not run, and nearly all of those are **announced cancellations**.",
+      "points": [
+        {
+          "title": "Cancelled beats ghost",
+          "text": "Cancellations outnumber ghost trips **about 8 to 1**."
+        },
+        {
+          "title": "Storm night shows",
+          "text": "15 Dec, when a tree cut the line at Waitara, was the **second worst** day."
+        },
+        {
+          "title": "Ghosts are rare",
+          "text": "Never above **0.3%** of checked trips on any day."
         }
       ]
     }
@@ -3947,7 +4204,7 @@
       }
     }
   },
-  "phases_note": "all four on or before target",
+  "phases_note": "all on or before target",
   "open_short": {
     "O-03": {
       "problem": "NSW TrainLink's **regional feed** and the other light rail lines are untested; its intercity trains are already in via the Sydney Trains feed",
@@ -4018,6 +4275,214 @@
     "I-48": "memory",
     "I-49": "memory",
     "I-50": "memory",
-    "I-51": "rule"
+    "I-51": "rule",
+    "I-52": "memory",
+    "I-53": "hosting",
+    "I-54": "hosting"
+  },
+  "results": {
+    "source": "Public extract of 28 Dec 2026, 01:22 UTC (service_days)",
+    "kpis": [
+      {
+        "value": "1,160,696",
+        "label": "trips checked",
+        "detail": "29 service days, 29 Nov to 27 Dec"
+      },
+      {
+        "value": "99.1%",
+        "label": "of them ran",
+        "detail": "1,149,889 trips"
+      },
+      {
+        "value": "1,244",
+        "label": "flagged as ghosts",
+        "detail": "0.11%; a lead, not proof"
+      },
+      {
+        "value": "59,680",
+        "label": "bunches",
+        "detail": "2.5% of measured gaps"
+      }
+    ],
+    "days": [
+      [
+        "2026-11-29",
+        26724,
+        125,
+        30
+      ],
+      [
+        "2026-11-30",
+        48249,
+        446,
+        26
+      ],
+      [
+        "2026-12-01",
+        48297,
+        425,
+        19
+      ],
+      [
+        "2026-12-02",
+        48458,
+        463,
+        35
+      ],
+      [
+        "2026-12-03",
+        48501,
+        711,
+        24
+      ],
+      [
+        "2026-12-04",
+        48454,
+        856,
+        54
+      ],
+      [
+        "2026-12-05",
+        31074,
+        170,
+        75
+      ],
+      [
+        "2026-12-06",
+        26689,
+        109,
+        29
+      ],
+      [
+        "2026-12-07",
+        48274,
+        546,
+        41
+      ],
+      [
+        "2026-12-08",
+        48272,
+        249,
+        21
+      ],
+      [
+        "2026-12-09",
+        46267,
+        378,
+        32
+      ],
+      [
+        "2026-12-10",
+        48322,
+        446,
+        44
+      ],
+      [
+        "2026-12-11",
+        48308,
+        476,
+        77
+      ],
+      [
+        "2026-12-12",
+        30183,
+        224,
+        36
+      ],
+      [
+        "2026-12-13",
+        26117,
+        205,
+        23
+      ],
+      [
+        "2026-12-14",
+        48261,
+        474,
+        88
+      ],
+      [
+        "2026-12-15",
+        48231,
+        719,
+        139
+      ],
+      [
+        "2026-12-16",
+        48138,
+        367,
+        104
+      ],
+      [
+        "2026-12-17",
+        48189,
+        376,
+        123
+      ],
+      [
+        "2026-12-18",
+        42630,
+        271,
+        19
+      ],
+      [
+        "2026-12-19",
+        30130,
+        98,
+        21
+      ],
+      [
+        "2026-12-20",
+        25801,
+        75,
+        12
+      ],
+      [
+        "2026-12-21",
+        42420,
+        226,
+        47
+      ],
+      [
+        "2026-12-22",
+        42321,
+        210,
+        25
+      ],
+      [
+        "2026-12-23",
+        42312,
+        386,
+        21
+      ],
+      [
+        "2026-12-24",
+        42344,
+        217,
+        42
+      ],
+      [
+        "2026-12-25",
+        24580,
+        147,
+        23
+      ],
+      [
+        "2026-12-26",
+        26688,
+        82,
+        6
+      ],
+      [
+        "2026-12-27",
+        26462,
+        86,
+        8
+      ]
+    ],
+    "notes": {
+      "2026-12-04": "4 Dec: 1.9%, the most",
+      "2026-12-15": "15 Dec: storm, Strathfield"
+    }
   }
 }

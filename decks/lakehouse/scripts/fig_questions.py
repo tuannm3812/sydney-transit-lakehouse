@@ -11,7 +11,7 @@ W,H=1806,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 G=24; CW=(W-4-2*G)/3
 cols=[('ANSWERED IN WEEK 1','check_circle',TEAL,[('~3 / s','Real burst limit; 429 after that','Now 1 request a second'),('15.8 GB','Raw a day; 4.9 GB gzipped','Raw to S3 hourly since 18 Nov'),('3 days','Local raw kept after the S3 check','First prune freed 8.06 GB'),('99.7%','Bus trips matching the timetable','Every mode now 99.6% or more')]),
  ('ANSWERED IN PHASES 1 TO 4','check_circle',PLUM,[('34.9 s','Weekday peak, fetch to committed row','Mon 14 Dec, under the 60 s SLA'),('Route 333','Bunches most: 2,100 of 27,076 events','Weekday bus peak 4.9% at 4 to 5 pm'),('0.08%','Ghost trips among judged trips','Only operators with realtime (D-038)')]),
- ('DECIDE BY MID-JANUARY 2027','warning',OCHRE,[('Host','Which host after the AWS credits?','Paid AWS USD 40 to 57, or Hetzner AUD 7'),('Retention','How long raw stays in S3 Standard','Glacier IR after 30 days; review cost')])]
+ ('DECIDE BY MID-JANUARY 2027','warning',OCHRE,[('Host','Which host after the AWS credits?','AWS AUD 54, or Hetzner 26 to 40'),('Retention','How long raw stays in S3 Standard','Glacier IR after 30 days; review cost')])]
 for i,(head,ic,c,items) in enumerate(cols):
     x=i*(CW+G)
     d.rounded_rectangle([x,0,x+CW,H-4],radius=16,fill=SOFT)

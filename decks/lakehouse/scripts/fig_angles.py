@@ -9,7 +9,7 @@ W,H=2400,1011; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # legend on top
 d.rounded_rectangle([0,6,56,40],radius=17,fill=TEAL); d.text((68,6),'MVP, first release',font=f(28),fill=BODY)
 lx=68+d.textlength('MVP, first release',font=f(28))+44
-d.rounded_rectangle([lx,6,lx+56,40],radius=17,fill='white',outline=TEAL,width=4); d.text((lx+68,6),'Stretch, waits for archive or new sources',font=f(28),fill=BODY)
+d.rounded_rectangle([lx,6,lx+56,40],radius=17,fill='white',outline=TEAL,width=4); d.text((lx+68,6),'Stretch, after the first release',font=f(28),fill=BODY)
 L,R,T,B=250,W-4,64,920
 cols=['Works on live data','Needs days of archive','Needs weeks of archive']
 rows=['High effort','Medium effort','Low effort']
@@ -35,8 +35,8 @@ def card(c,r,k,n,title,sub,mvp,of=1):
 card(0,1,0,2,'Bunching radar','buses closer than the headway',True)
 card(1,1,0,1,'Ghost buses','scheduled trips that never run',True,2)
 card(1,1,1,4,'Ask the network','text-to-SQL over the gold marts',True,2)
-card(1,2,0,8,'Replay and time travel','any past hour from Iceberg',True,2)
-card(1,2,1,7,'Daily network brief','grounded numbers, gold marts',False,2)
+card(1,2,0,8,'Replay and time travel','any hour of the last 7 days',True,2)
+card(1,2,1,7,'Daily network brief','live since 13 Dec, from gold',False,2)
 card(2,1,0,5,'Weather and events lens','needs BoM and hazard feeds',False)
 card(2,0,0,3,'Delay contagion map','graph model over weeks',False,2)
 card(2,0,1,6,'Missed connection predictor','streaming features, inference',False,2)
