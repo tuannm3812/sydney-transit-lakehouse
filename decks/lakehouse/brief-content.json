@@ -925,7 +925,7 @@
       ],
       "caption": "",
       "note": "¹ Before credits; the free plan's USD 120 of credits pay all of it. December includes the Spark benchmark host, so the always-on rate is likely lower.",
-      "takeaway": "December runs at about **three times the budget**: choose the host **by mid-January 2027**.",
+      "takeaway": "Choose the long-term host **by mid-January 2027**: the credits that pay for AWS run out **between late January and early March**.",
       "source_in_notes": true,
       "notes": {
         "purpose": "State the cost model and the scale story.",
@@ -1109,7 +1109,7 @@
         },
         {
           "figure": "q",
-          "x": 0.62,
+          "x": 0.64,
           "y": 0.466,
           "title": "Light rail and ferries are live",
           "text": "Enabled 18 Nov, they take use to **70%**, under the 80% guard."
