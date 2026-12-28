@@ -7,7 +7,7 @@
     "author": "Manh Tuan Nguyen",
     "as_of": "2026-12-28",
     "as_of_label": "28 December 2026, 10:00 UTC (9 pm Sydney)",
-    "version": "v50",
+    "version": "v51",
     "repo_commit": "42e4df4",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "ready_since": "2026-12-19"
@@ -3313,6 +3313,11 @@
       "version": "v50",
       "date": "28 Dec 2026",
       "text": "Launch-ready wording, results to 27 Dec, how a normal day runs, I-52 to I-54, D-100 to D-103, PRs to #144, host options."
+    },
+    {
+      "version": "v51",
+      "date": "28 Dec 2026",
+      "text": "Worked examples say which one repeated: route 292 did not, route 309 did. Data dictionary counts now 41 and 545."
     }
   ],
   "incident_source": {
@@ -3614,16 +3619,16 @@
       "aspect": 1.806
     }
   ],
-  "examples_note": "The tracker's numbers come from **real, checkable trips**. These are one route and one hour each, not the pattern.",
+  "examples_note": "By 27 Dec, route 292 **did not repeat** (0 ghosts in 3,150 trips), but route 309 **did** (1,753 bunches).",
   "dictionary": {
     "kpis": [
       {
-        "value": "40",
+        "value": "41",
         "label": "tables and files",
         "detail": "landing to public extract"
       },
       {
-        "value": "538",
+        "value": "545",
         "label": "columns documented",
         "detail": "type, unit, meaning and source"
       },
@@ -3697,10 +3702,10 @@
       },
       {
         "name": "Public",
-        "count": "9",
+        "count": "10",
         "parts": [
           [
-            "9",
+            "10",
             "extract files for the dashboard"
           ]
         ]
