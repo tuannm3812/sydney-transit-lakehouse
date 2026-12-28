@@ -11,10 +11,10 @@ W,H=1806,1000; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 C1,C2,C3=0,560,1200   # column starts
 for x,lab,c in [(C1,'ASSUMED',SLATE),(C2,'MEASURED LIVE',RED),(C3,'WHAT CHANGED',TEAL)]:
     d.text((x+20 if x else 20,4),lab,font=f(26,True),fill=c)
-rows=[('analytics','All modes fit|the quota','60,480','calls a day for 7 modes;','the cap is 60,000','6 feeds at 43%','of the daily quota'),
+rows=[('analytics','All modes fit|the quota','60,480','calls a day for 7 modes;','the cap is 60,000','12 feeds, 5 modes','at 70% of the quota'),
  ('sync','5 requests a second|is safe','~3 / s','then 429, with no','rate-limit headers','Throttle to','1 request a second'),
- ('storage','A 30 GB disk|lasts the gate','23 GB','raw a day; gzipped,','the disk fills in ~4 days','Gzip landing, 80 GB,','S3 in Phase 1'),
- ('warning','Official bindings|read TfNSW alerts','7 of 297','entities put a string','where a message belongs','Shallow parse;','raw bytes kept in full')]
+ ('storage','A 30 GB disk|lasts the first week','15.8 GB','raw a day; 68% of what lands','is bus trip updates','Gzip to 4.9 GB a day;','raw moves to S3 hourly'),
+ ('warning','Official bindings|read TfNSW alerts','7 of 297','entities put a string','where a message belongs','A tolerant parser;','raw bytes kept in full')]
 TOP=52; RH=(H-TOP-3*14)/4
 for i,(ic,asm,big,f1,f2,c1,c2) in enumerate(rows):
     y=TOP+i*(RH+14)

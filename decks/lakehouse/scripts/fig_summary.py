@@ -23,16 +23,21 @@ d.text((x0,0),'99% gate',font=f(56,True),fill=INK)
 d.text((x0+n*(bw+gap)-gap+12,base-40),'90%',font=f(38),fill=BODY); d.text((x0+n*(bw+gap)-gap+12,top-6),'100%',font=f(38),fill=BODY)
 im.save(A+'project/sum-capture.png')
 
-# 2. Volume: raw vs gzipped, with the bus trip-update share
-im,d=canvas(); L,R=0,880
-d.text((L,10),'Raw 15.8 GB',font=f(56,True),fill=INK)
-d.rounded_rectangle([L,76,R,150],radius=10,fill=C['ochre'])
-g=L+(R-L)*4.94/15.76
-d.text((L,190),'Gzipped 4.9 GB',font=f(56,True),fill=INK)
-d.rounded_rectangle([L,256,g,330],radius=10,fill='#D9C9A3')
-d.rounded_rectangle([L,256,L+(g-L)*0.68,330],radius=10,fill=C['ochre'])
-d.text((g+20,262),'68% bus trip updates',font=f(56),fill=BODY)
-im.save(A+'project/sum-volume.png')
+# 2. Outcomes: 1,000 checked trips as dots (R4-01: 98.9% ran, 1.0% cancelled, 0.08% ghosts)
+im,d=canvas(); cols,rows_=50,20; sx=W/cols; sy=15.5; r=5
+late={(7,3),(13,12),(19,6),(24,16),(28,2),(33,10),(38,5),(41,14),(45,8),(11,18)}; ghost=(22,9)
+for i in range(cols):
+    for j in range(rows_):
+        x=(i+.5)*sx; y=8+(j+.5)*sy
+        if (i,j)==ghost: continue
+        q=(i,j) in late; c='#E8A33D' if q else '#A9C6C2'; k=9 if q else r
+        d.ellipse([x-k,y-k,x+k,y+k],fill=c)
+gx=(ghost[0]+.5)*sx; gy=8+(ghost[1]+.5)*sy
+d.ellipse([gx-16,gy-16,gx+16,gy+16],fill='white'); d.ellipse([gx-12,gy-12,gx+12,gy+12],fill='#440154')
+x=0
+for c,t in [('#A9C6C2','989 ran'),('#E8A33D','10 cancelled'),('#440154','1 ghost')]:
+    d.ellipse([x,355,x+32,387],fill=c); d.text((x+44,340),t,font=f(48,True),fill=INK); x+=44+d.textlength(t,font=f(48,True))+44
+im.save(A+'project/sum-outcomes.png')
 
 # 3. Replay: raw to gold, rebuilt from raw
 im,d=canvas(); names=['Raw','Bronze','Silver','Gold']; bw2,gp=180,60; y0,y1=60,180
@@ -49,25 +54,20 @@ d.rectangle([(px0+px1)/2-tw/2-14,yb-30,(px0+px1)/2+tw/2+14,yb+30],fill=(0,0,0,0)
 d.text(((px0+px1)/2-tw/2,yb+16),'replay rebuilds every layer',font=f(44),fill=INK)
 im.save(A+'project/sum-replay.png')
 
-# 4. Products: a ghost bus and a bunched pair
-im,d=canvas()
-def bus(x,y,fill,dash=False):
-    if dash:
-        for k in range(x,x+260,40): d.line([(k,y),(min(k+22,x+260),y)],fill=C['teal'],width=6); d.line([(k,y+110),(min(k+22,x+260),y+110)],fill=C['teal'],width=6)
-        for k in range(y,y+110,36): d.line([(x,k),(x,min(k+20,y+110))],fill=C['teal'],width=6); d.line([(x+260,k),(x+260,min(k+20,y+110))],fill=C['teal'],width=6)
-    else:
-        d.rounded_rectangle([x,y,x+260,y+110],radius=18,fill=fill)
-        for k in range(3): d.rectangle([x+24+k*76,y+22,x+80+k*76,y+60],fill='white')
-d.line([(0,250),(880,250)],fill='#B9C9C6',width=8)
-bus(20,120,None,True); d.text((40,280),'ghost',font=f(56,True),fill=C['teal'])
-bus(330,120,C["teal"]); bus(610,120,C["teal"])
-d.text((470,280),'bunched',font=f(56,True),fill=C['teal'])
-im.save(A+'project/sum-products.png')
+# 4. Bunching by hour, weekdays (R4-01): the afternoon stands out
+im,d=canvas(); hrs=[0.81,2.78,3.88,3.32,2.19,1.91,2.15,2.42,2.50,4.11,4.94,4.94,4.84,2.92,1.64]
+bw=W/len(hrs); base=335; top=64
+for i,v in enumerate(hrs):
+    h=(base-top)*v/4.94; x=i*bw; d.rounded_rectangle([x+6,base-h,x+bw-6,base],radius=6,fill='#440154' if 9<=i<=12 else '#8FA3C4')
+d.text((bw*2.5,base-(base-top)*3.88/4.94-52),'3.9%',font=f(42,True),fill=INK,anchor='ma')
+d.text((bw*11,4),'4.9%',font=f(46,True),fill='#440154',anchor='ma')
+for i,t in [(0.5,'6 am'),(6.5,'noon'),(11,'4 to 5 pm'),]: d.text((i*bw if i>1 else 0,base+14),t,font=f(40),fill=BODY,anchor='ma' if i>1 else None)
+im.save(A+'project/sum-bunching.png')
 
 # Agenda strip: one route across the five chapters, with vehicles and poll ticks
 SW,SH=3502,288; im=Image.new('RGBA',(SW,SH),(0,0,0,0)); d=ImageDraw.Draw(im)
 seg=(SW-40)/5; ly=190
-for i,k in enumerate(['slate','blue','plum','ochre','teal']):
+for i,k in enumerate(['slate','blue','teal','plum','ochre']):
     x0=20+i*seg; d.line([(x0,ly),(x0+seg,ly)],fill=C[k],width=14)
     for s in range(3):
         cx=x0+seg*(0.18+0.32*s); d.ellipse([cx-20,ly-20,cx+20,ly+20],fill='white',outline=C[k],width=10)

@@ -89,7 +89,7 @@ for nm,c,items in [('Bronze',BRONZE,['snapshot: one row per','raw file']),('Silv
 x=card(4,'Gold tables',GOLD,'Phase 2'); logo('logos/dbt.png',x+16,T+72,36); logo('logos/duckdb.png',x+cw-16,T+72,36,right=True)
 cy=T+124 if LOGOS else T+76
 chip(x+16,cy,'Nightly, 10:30 am Sydney',GOLD,True)
-lines(x+16,cy+52,['Trip outcomes: ran, cancelled, partial or never seen','Ghost trips','Headways and bunching','Prediction error','Quality results for every test','Built by dbt on DuckDB, one service day at a time'],cw-32,col=INK)
+lines(x+16,cy+52,['Trip outcomes: ran, cancelled, partial or never seen','Ghost trips','Headways and bunching','Stop arrivals and delay','Quality results for every test','Built by dbt on DuckDB, one service day at a time'],cw-32,col=INK)
 # 6 products
 x=card(5,'Products',BLUE,'Live')
 chip(x+16,T+76,'Public, updated daily',BLUE,True)

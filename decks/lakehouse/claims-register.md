@@ -566,3 +566,27 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | 102 decisions logged to 21 Dec (slides 53, 54, 56) | docs/3_decisions.md D-001 to D-103, no D-050 (main efe5f31) |
 | A failed nightly build now alerts and is not published (slide 40) | D-101 (PR 136), D-103 (PR 140) |
 | The Spark benchmark ran Wednesday 2 Dec (bench slide) | docs/13_spark_benchmark.md; 2 Dec 2026 was a Wednesday |
+
+## v117, 28 Dec 2026: content review, 38 slides
+
+Slide numbers in the tables above are those of the version they were written for. The numbers below use v117.
+
+| Claim | Source |
+|---|---|
+| 98.9% ran, 485,658 of 490,857; 1.0% cancelled, 4,799; 0.08% ghosts, 400 (356 vanished, 44 missing); cancelled plus ghost 5,199, 1.06%, "about 1%" (slides 3, 6) | R4-01 Volume and Ghost trips |
+| 82% checked, 18% not; 595,660 scheduled (slides 6, 17) | R4-01 Volume, Limits |
+| Out of 1,000 checked trips: 989 ran, 10 cancelled, 1 ghost (slide 3) | rounded from the row above |
+| Cancelled share by mode: light rail 8.6%, trains 1.0%, bus 0.9%, metro 0.9%, ferries 0.2% (slide 6) | docs/reports/content-check-20261228.md |
+| Ghost share by mode: 0.03%, 0.04%, 0.09%, 0% (slide 6) | R4-01 Ghost trips |
+| 98 of the 400 ghosts not hand-checked (slides 6, 17) | R4-01 Next steps |
+| 1 bus gap in 20 in the afternoon peak (slide 6) | 4.9% of weekday bus gaps at 4 and 5 pm, R4-01 Bunching |
+| Route 309: 1,753 bunching events, 29 Nov to 27 Dec, fourth most (slide 9) | docs/reports/content-check-20261228.md |
+| Route 292: 3,150 checked, 3,083 ran, 67 cancelled, 0 ghosts, 29 Nov to 27 Dec; 66 of 98 on 23 Nov (slide 29) | docs/reports/content-check-20261228.md |
+| Site on 28 Dec: 1,160,696 checked, 99.1% ran, 991, 8 and 1 of 1,000; 29 days; 8 pages (slide 10) | screenshots in decks/tools/assets/shots, public extract of 28 Dec |
+| 129 false metro ghosts on 11 Dec (slide 12) | R4-01 Feed faults; D-092 |
+| 41,800 calls a day; 10 position and trip-update feeds plus 1 alerts feed; 14 days of silver (slide 11) | D-025, config/feeds.toml, D-090 |
+| 15.8 GB raw, 4.9 GB gzipped, 68% bus trip updates; 12 feeds, 5 modes, 70% (slide 13) | docs/reports/quota-24h.md, D-024, D-025 |
+| Latency bars from two runs: 8.2 to 19.4 s and 26.8 s (slide 14) | R1-04, R1-03 |
+| 41 tables and files, 545 columns: 1/13, 1/15, 5/89, 9/76, 15/228, 10/124 (slide 23) | docs/14_data_dictionary.md, Tables at a glance |
+| Table and column names, 7 dq tables (slides 22, 24 to 27) | docs/14_data_dictionary.md, docs/7_data_model.md |
+| Page numbers 1 to 38; 18 main, 20 appendix | builder |

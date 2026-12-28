@@ -14,7 +14,7 @@ cards=[
  ('INGEST · LIVE',TEAL,[('python',70),('aws',56)],'Python collector on EC2','live since 17 Nov','One always-on process, 2 GB'),
  ('BENCHMARK LOG',PLUM,[('redpanda',84)],'Redpanda, on demand','over Kafka or Kinesis','Kafka API in 1 GB, no ZooKeeper'),
  ('PROCESSING',PLUM,[('python',62),('spark',70)],'Light worker; Spark benchmark','over Flink','Worker fits 2 GB; Spark compared'),
- ('TABLE FORMAT',PLUM,[('iceberg',60)],'Iceberg on object storage','over Delta Lake or Hudi','Engine-neutral, time travel'),
+ ('TABLE FORMAT',PLUM,[('iceberg',60)],'Apache Iceberg tables','over Delta Lake or Hudi','Engine-neutral, time travel'),
  ('TRANSFORM',PLUM,[('dbt',56)],'dbt models and tests','gold marts behind tests','Tests and docs come free'),
  ('SERVE',PLUM,[('duckdb',52)],'DuckDB now, Trino later','queries the gold marts','Fast, free, reads Iceberg'),
 ]

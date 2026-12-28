@@ -114,7 +114,7 @@ def ghost():
         x=px(h*60); lab={12:'noon',24:'midnight'}.get(h,f"{h%12} {'am' if h<12 else 'pm'}")
         d.line([(x,base-6),(x,base+2)],fill=BODY,width=2); d.text((x,base+8),lab,font=f(23),fill=BODY,anchor='ma')
     # bottom: outcomes and when trips ran
-    y0=top+ph+G; panel(d,x0p,y0,W-2,H-4,'What the feed showed')
+    y0=top+ph+G; panel(d,x0p,y0,W-2,H-4,'What the feed showed that day')
     c=Counter((r['direction_id'],r['outcome']) for r in rows); tot=max(sum(c[(dr,o)] for o in col) for dr in '01')
     bx0=x0+0; bx1=x0p+620; yy=y0+92
     for dr,lab in lanes:
@@ -125,10 +125,13 @@ def ghost():
         ran=sorted(mins(r['start_local']) for r in rows if r['direction_id']==dr and r['outcome']=='ran')
         d.text((bx1+36,yy-2),f'Ran only {ampm(ran[0])} to {ampm(ran[-1])}',font=f(27,True),fill=V[2])
         d.text((bx1+36,yy+34),'every judged trip outside it missing',font=f(24),fill=BODY)
-        yy+=128
+        yy+=100
     judged=[r for r in rows if r['outcome']!='not_judged']; miss=sum(r['outcome']=='never_seen' for r in judged)
-    d.text((x0p+26,H-104),f"{miss} of {len(judged)} judged trips never appeared ({round(100*miss/len(judged))}%)",font=f(28,True),fill=V[0])
-    d.text((x0p+26,H-62),'All 66 belong to one timetabled service; 121 other trips of that service ran',font=f(25),fill=BODY)
+    # what happened after: the route's record in docs/reports/content-check-20261228.md
+    yb=H-160; d.rounded_rectangle([x0p+20,yb,W-22,H-20],radius=12,fill=SOFT)
+    d.text((x0p+44,yb+16),'It did not repeat: 0 ghosts in 3,150 later checked trips',font=f(29,True),fill=INK)
+    d.text((x0p+44,yb+58),'29 Nov to 27 Dec: 3,083 ran and 67 were cancelled in the feed',font=f(25),fill=BODY)
+    d.text((x0p+44,yb+94),f"On 23 Nov, all {miss} missing trips came from one timetable service",font=f(25),fill=BODY)
     im.save(A+'project/example-ghost.png'); return c,miss,len(judged)
 
 def bunching():

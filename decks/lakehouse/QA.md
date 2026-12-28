@@ -542,3 +542,11 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Slides 27 and 28: map replay is the last 7 days, not any past hour; the daily brief is marked live since 13 Dec. Slide 26: scope risk no longer names a launch date.
 - Figures redrawn in the cloud with Pillow: fig_cost.py, fig_risks.py, fig_questions.py, fig_mvp.py, fig_angles.py, fig_table.py. Unchanged: status pins (26 Dec) and the live gate line (13 green days, 12 to 24 Dec, the last gate read). PDF to rebuild.
 - After a first Mac build: slide 47 marker 3 moved clear of the longer price text and its note now compares the checked AWS price with the budget; slide 29 subtitle dated 28 Dec; slide 53 title no longer says the host is the only open decision (slide 29 also lists raw retention).
+
+## v117, 28 Dec 2026: content review, 58 slides to 38
+
+- Mike chose "Fix claims and shorten" after a content review. The main story is now 18 slides with results from slide 6; the appendix holds the method, the design as built, the plan and the sources.
+- Corrected: route 292 is shown as a one-day anomaly set aside, not a finding (slide 29); results lead with ran, cancelled and ghost shares and state what was not checked (slides 3, 6); the raw archive is described as private, the results as public (slides 1, 4, 5); the hand-check is the author's (slide 29); gold, silver and bronze tables use the real names, with no prediction-error fact, dimensions or prediction-accuracy product (slides 22, 24 to 27); Iceberg is on the server's disk, not object storage (slides 24, 28); dashboard shots are from 28 Dec (slide 10); the "10 to 50 times" cost claim is gone (slide 28); the data dictionary counts are 41 and 545 (slide 23); the benchmark latency bars are labelled as two runs (slide 14).
+- Cut: stakeholders, phase0, volume, risks, mvp, questions, next, progress, phase-tasks, phase1-plan, phase2-plan, phase3-plan, phase4-plan, gold-dryrun, medallion, scd2, platforms-fit, free-offers, deploy, deploy-adds, borrowed. New: limits (scripts/fig_limits.py).
+- Chapters: Overview, Context, Results, Design, Next. The README architecture image was redrawn too ("Prediction error" is now "Stop arrivals and delay").
+- Figures redrawn and viewed in the cloud with Pillow. PDF to rebuild.
