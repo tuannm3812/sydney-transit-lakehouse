@@ -58,7 +58,7 @@ im.save(A+'project/sum-replay.png')
 im,d=canvas(); hrs=[0.81,2.78,3.88,3.32,2.19,1.91,2.15,2.42,2.50,4.11,4.94,4.94,4.84,2.92,1.64]
 bw=W/len(hrs); base=335; top=64
 for i,v in enumerate(hrs):
-    h=(base-top)*v/4.94; x=i*bw; d.rounded_rectangle([x+6,base-h,x+bw-6,base],radius=6,fill='#440154' if 9<=i<=12 else '#8FA3C4')
+    h=(base-top)*v/4.94; x=i*bw; d.rounded_rectangle([x+6,base-h,x+bw-6,base],radius=6,fill='#440154' if i in (10,11) else '#8FA3C4')
 d.text((bw*2.5,base-(base-top)*3.88/4.94-52),'3.9%',font=f(42,True),fill=INK,anchor='ma')
 d.text((bw*11,4),'4.9%',font=f(46,True),fill='#440154',anchor='ma')
 for i,t in [(0.5,'6 am'),(6.5,'noon'),(11,'4 to 5 pm'),]: d.text((i*bw if i>1 else 0,base+14),t,font=f(40),fill=BODY,anchor='ma' if i>1 else None)

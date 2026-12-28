@@ -590,3 +590,8 @@ Slide numbers in the tables above are those of the version they were written for
 | 41 tables and files, 545 columns: 1/13, 1/15, 5/89, 9/76, 15/228, 10/124 (slide 23) | docs/14_data_dictionary.md, Tables at a glance |
 | Table and column names, 7 dq tables (slides 22, 24 to 27) | docs/14_data_dictionary.md, docs/7_data_model.md |
 | Page numbers 1 to 38; 18 main, 20 appendix | builder |
+| Spark used about 7 times the worker's memory flat out (6,030 / 827 MB = 7.3) and 5.8 times paced (4,809 / 827 MB), so "6 to 7 times" (slides 14, 24, README) | R1-04 peak memory table; replaces "6 times the memory" |
+| Snowflake USD 120 to 200 and Databricks USD 120 to 250 against our USD 33, about 4 to 8 times (3.6 to 7.6); AWS-native 35 to 60 and BigQuery 35 to 55 (slide 33) | list prices read 24 Nov 2026, sources.md Platform prices |
+| Run 1 of the analyst eval: 12 of 30 missed, 11 on the row count and 1 on a column (slide 15) | docs/reports/analyst-eval-20261210.md, Questions table |
+| 41,764 calls a day, 70%: 27,364 for the first 8 feeds plus 14,400 from the light rail and ferry schedule; both live since 18 Nov (slide 21) | D-025, config/feeds.toml |
+| Phases 0 to 3 passed their gates on 28 and 29 Nov, 7 and 9 Dec; the live gate passed on 19 Dec (slide 31) | STATUS.md, D-058, D-064, D-087 |

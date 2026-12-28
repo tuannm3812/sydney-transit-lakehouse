@@ -22,7 +22,7 @@ It runs on real live data only, never on a historical dump standing in for strea
 | **Gold** | dbt on DuckDB, built nightly one Sydney service day at a time (D-035, D-060): trip outcomes (ran, cancelled, partial or never seen, with a confidence level), ghost trips, headways and bunching, prediction error, and quality tables. Every model and test result is recorded. |
 | **Products** | The public [Evidence](https://evidence.dev) dashboard on Cloudflare Pages (D-086), with ghost trips, bunching, punctuality, a daily brief and a map replay of the newest 7 days; and "ask the network", a command-line analyst that answers questions in plain English with SQL over the dashboard's own public extract (D-089). |
 
-Redpanda and Spark Structured Streaming were run on the same feeds as a one-day benchmark. Spark built exactly the same tables, with lower latency but about six times the memory, so the light worker stays in production (D-083, R1-04).
+Redpanda and Spark Structured Streaming were run on the same feeds as a one-day benchmark. Spark built exactly the same tables, with lower latency but six to seven times the memory, so the light worker stays in production (D-083, R1-04).
 
 How a normal day runs, from the 10:30 am gold build to the live site at about 12:25 pm, and what happens when a step fails, is in [docs/17_workflow.md](docs/17_workflow.md):
 

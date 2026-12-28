@@ -24,7 +24,7 @@ W,H=1806,880; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 # left: three runs on the same 30 questions
 LW=860
 d.text((0,0),'Same 30 questions, 30 Nov to 6 Dec data',font=f(32,True),fill=INK)
-RUNS=[(18,'Run 1, strict','Mostly the right top row returned as a top-5 list (10 misses); reference bugs (3)',V[0]),
+RUNS=[(18,'Run 1, strict','Most misses: the right row in too long a list; some: errors in our reference answers',V[0]),
       (28,'Run 2','Reference bugs fixed; the answer query returns only the rows it states',V[2]),
       (30,'Run 3','After the Codex review fixes',V[3])]
 x0=0; bx=200; bw=LW-bx-110; y=80

@@ -12,8 +12,8 @@ S=json.load(open(ROOT+'/brief-content.json'))['slides']; N={x['id']:i for i,x in
 G=[('Data and method','stream','#32658A',[('live-data','What the live feeds are'),('quota','Twelve feeds inside the daily quota'),('worked','One poll through three layers'),('data-dictionary','Data dictionary')]),
    ('Design as built','layers','#825578',[('arch-full','The full lakehouse'),('layer-bronze','Bronze layer in detail'),('layer-silver','Silver layer in detail'),('layer-gold','Gold layer in detail'),('stack','Why these tools')]),
    ('Checks and ideas','query_stats','#2E6B66',[('example-ghost','Route 292: a ghost day set aside'),('angles','Eight product angles')]),
-   ('Plan, cost and decisions','analytics','#896521',[('phases','Four gated phases'),('proves','Milestones and skills'),('platforms-cost','Paid platforms: estimated cost'),('decisions','Decisions so far')]),
-   ('Sources','menu_book','#5A6370',[('glossary','Glossary'),('references','Sources'),('references-storm','Sources: the 15 December storm'),('credits','Image credits')])]
+   ('Plan, cost and decisions','analytics','#896521',[('phases','Five phases and their gates'),('proves','Milestones and skills'),('platforms-cost','Paid platforms: estimated cost'),('decisions','Decisions so far')]),
+   ('Sources','menu_book','#5A6370',[('glossary','Glossary'),('references','Sources'),('references-storm','Sources: storm, prior work, prices'),('credits','Image credits')])]
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 COLS=3; gap=60; cw=(W-gap*(COLS-1))/COLS; HEAD=84; ROW=72; SEP=40
 cols=[[] for _ in range(COLS)]; hts=[0]*COLS

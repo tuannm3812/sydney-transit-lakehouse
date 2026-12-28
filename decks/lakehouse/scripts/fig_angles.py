@@ -33,7 +33,7 @@ def card(c,r,k,n,title,sub,mvp,of=1):
     d.text((cx0+94,cy+14),title,font=f(34,True),fill='white' if mvp else INK)
     d.text((cx0+94,cy+60),sub,font=f(27),fill='#E3EEEC' if mvp else BODY)
 card(0,1,0,2,'Bunching radar','buses closer than the headway',True)
-card(1,1,0,1,'Ghost buses','scheduled trips that never run',True,2)
+card(1,1,0,1,'Ghost buses','timetabled trips missing from the feed',True,2)
 card(1,1,1,4,'Ask the network','text-to-SQL over the gold marts',True,2)
 card(1,2,0,8,'Replay and time travel','any hour of the last 7 days',True,2)
 card(1,2,1,7,'Daily network brief','live since 13 Dec, from gold',False,2)

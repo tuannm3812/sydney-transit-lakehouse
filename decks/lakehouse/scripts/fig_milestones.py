@@ -31,7 +31,6 @@ for nm,ic,c,rows in lanes:
 BOT=y-6
 for k in range(1,5):
     for yy in range(LT,BOT,14): d.line([(X(k),yy),(X(k),yy+6)],fill='#C5CCD3',width=2)
-hx=X(34.7/7); d.line([(hx,104),(hx,BOT+4)],fill=RED,width=4); d.polygon([(hx-11,100),(hx+11,100),(hx,114)],fill=RED)
 def ms(lane,a,b,row,title,sub,tag,status,tools=()):
     c=lanes[lane][2]; y=LANE[lane]+8+row*P; xa,xb=X(a)+7,X(b)-7
     if status=='done': d.rounded_rectangle([xa,y,xb,y+100],radius=12,fill=c); tc,sc='white','#EEF2F5'
@@ -72,8 +71,9 @@ ms(3,9/7,23/7,0,'Ghost trips, bunching radar','gate passed 9 Dec','Analytics','d
 ms(3,23/7,27/7,0,'Dashboard live','10 Dec',None,'done',('Pages',))
 ms(3,3,34/7,1,'Text-to-SQL analyst','eval 18, 28, then 30 of 30','Applied AI','done',('LLM','text-to-SQL','eval set'))
 ms(3,27/7,34/7,0,'Report, launch-ready','R4-01 Final; card ready 19 Dec',None,'done',('+README','+report','+portfolio card'))
-d.rounded_rectangle([hx-290,BOT+8,hx+8,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,hx-280,BOT+13)
-d.text((hx-244,BOT+15),'Status at 28 Dec',font=f(24,True),fill='white')
+t='Status at 28 Dec, after week 5'; px=W-6-d.textlength(t,font=f(24,True))-64  # the date falls after the last week drawn
+d.rounded_rectangle([px,BOT+8,W-6,BOT+48],radius=20,fill=RED); paste(im,'location_on','white',30,int(px)+10,BOT+13)
+d.text((px+46,BOT+15),t,font=f(24,True),fill='white')
 # legend on top, right-aligned (kit: legends sit above the figure)
 LG=Image.new('RGB',(W,40),'white'); ld=ImageDraw.Draw(LG); ly=6; lx=0
 ld.text((lx,ly),'Status:',font=f(24,True),fill=INK); lx+=96

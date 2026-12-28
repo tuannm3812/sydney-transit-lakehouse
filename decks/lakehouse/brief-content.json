@@ -13,7 +13,7 @@
   },
   "author": "Manh Tuan Nguyen",
   "affiliation": "TD School, University of Technology Sydney",
-  "date": "November 2026",
+  "date": "December 2026",
   "notes_label": "Notes and sources",
   "slides": [
     {
@@ -105,7 +105,7 @@
               "through": "terms"
             },
             {
-              "title": "Two worked examples",
+              "title": "Worked examples",
               "from": "strathfield",
               "through": "example-bunching"
             },
@@ -181,11 +181,11 @@
         },
         {
           "headline": "Bunching peaks at 4 and 5 pm",
-          "text": "**4.9%** of weekday bus gaps were bunched then, against **3.9%** at 8 am and 2.9% over all.",
+          "text": "**4.9%** of weekday bus gaps were bunched then, against **3.9%** at 8 am and 2.9% overall.",
           "accent": "plum",
           "figure": {
             "path": "assets/project/sum-bunching.png",
-            "alt": "Bars of the share of weekday bus gaps bunched by hour from 6 am to 8 pm: 3.9% at 8 am and 4.9% at 4 and 5 pm, with 3 to 6 pm highlighted."
+            "alt": "Bars of the share of weekday bus gaps bunched by hour from 6 am to 8 pm: 3.9% at 8 am and 4.9% at 4 and 5 pm, with 4 and 5 pm highlighted."
           }
         },
         {
@@ -365,11 +365,11 @@
       "id": "final-results",
       "layout": "figure_evidence",
       "section": "Results",
-      "topic": "Results",
+      "topic": "Eleven days",
       "accent": "teal",
       "source_in_notes": true,
       "title": "99% of checked trips ran; bunching is the everyday problem",
-      "subtitle": "Service days 30 November to 10 December 2026: 490,857 trips checked, 82% of the timetable (final report R4-01)",
+      "subtitle": "Service days 30 November to 10 December 2026: 490,857 trips checked (82% of the timetable), 400 ghosts¹ (final report R4-01)",
       "question": "What did the headline products find on real data?",
       "figures": [
         {
@@ -390,7 +390,7 @@
         {
           "figure": "g",
           "x": 0.315,
-          "y": 0.348,
+          "y": 0.447,
           "title": "Light rail was cancelled most",
           "text": "**8.6%** of its trips, against about **1%** for trains, buses and metro."
         },
@@ -403,7 +403,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "Cancelled and ghost¹ trips together are **about 1%** of checked trips; bunching touches **1 bus gap in 20** in the afternoon peak.",
+      "takeaway": "**About 1%** of checked trips were cancelled or ghosts¹; **1 bus gap in 20** bunches in the afternoon peak.",
       "notes": {
         "purpose": "Show what the headline products found over 11 clean days, with their limits.",
         "script": [
@@ -549,7 +549,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "It repeats: route 309 had **1,753 bunching events** from 29 November to 27 December, the **fourth most** of any bus route.",
+      "takeaway": "It repeats: **1,753 bunching events** on route 309 from 29 Nov to 27 Dec, the **fourth most** of any bus route.",
       "notes": {
         "purpose": "Make bunching concrete with one real pair of buses.",
         "script": [
@@ -808,7 +808,7 @@
       "section": "Design",
       "topic": "Engine choice",
       "accent": "plum",
-      "title": "Spark matched the worker's tables, at 6 times the memory",
+      "title": "Spark matched the worker's tables, at about 7 times the memory",
       "subtitle": "One real day, Wednesday 2 December, replayed through Spark on an 8 GB server and through the light worker",
       "question": "Was the light worker the right call over Spark?",
       "image": {
@@ -844,7 +844,7 @@
           "id": "an",
           "path": "assets/project/analyst-eval.png",
           "title": "",
-          "alt": "Left: three eval runs on the same 30 questions over 30 November to 6 December data. Run 1, strict: 18 of 30; most misses were the right top row returned as a top-5 list (10), plus 3 reference bugs. Run 2: 28 of 30 after fixing the reference bugs and asking the answer query to return only the rows it states. Run 3: 30 of 30 after the Codex review fixes. A warning box: tuned on these 30 questions, so 30 of 30 is not a held-out score; a fresh question set is the honest next measure. Right: two real answers. Asked what share of judged trips ran over the week, the analyst answers about 98.8%, 296,152 of 299,802 trips over 7 service days, the other 3,650 cancelled or ghosts, with one query; guardrails read-only SQL, public data only, 200 rows and 20 s. Asked how many passengers rode the 333, it declines: the data has no passenger figures, and Opal tap-on data would be needed."
+          "alt": "Left: three eval runs on the same 30 questions over 30 November to 6 December data. Run 1, strict: 18 of 30; most of the 12 misses were the right row inside too long a list, and some were errors in our own reference answers. Run 2: 28 of 30 after fixing the reference bugs and asking the answer query to return only the rows it states. Run 3: 30 of 30 after the Codex review fixes. A warning box: tuned on these 30 questions, so 30 of 30 is not a held-out score; a fresh question set is the honest next measure. Right: two real answers. Asked what share of judged trips ran over the week, the analyst answers about 98.8%, 296,152 of 299,802 trips over 7 service days, the other 3,650 cancelled or ghosts, with one query; guardrails read-only SQL, public data only, 200 rows and 20 s. Asked how many passengers rode the 333, it declines: the data has no passenger figures, and Opal tap-on data would be needed."
         }
       ],
       "annotations": [
@@ -890,13 +890,13 @@
       "topic": "Cost and host",
       "accent": "ochre",
       "title": "AWS has cost USD 37.58 so far, all paid by credits",
-      "subtitle": "AWS Billing, read 13 December 2026: 17 November to 13 December, before credits (R4-01); the budget is AUD 30 a month",
+      "subtitle": "AWS Billing, read 13 December 2026: 17 November to 13 December, before credits¹ (R4-01); the budget is AUD 30 a month",
       "question": "What does it cost to run?",
       "figures": [
         {
           "id": "co",
           "path": "assets/project/cost-runway.png",
-          "title": "The bill so far, the credit runway and the host after it¹",
+          "title": "",
           "alt": "Three panels. Where USD 37.58 went, to 13 December: EC2 instances USD 24.87, EC2 other, mostly disk, USD 8.00, VPC, the public IPv4 address, USD 3.43, and S3, raw hour tars and the public extract, USD 1.28; November USD 14.86 and December to 13 December USD 22.72, before credits, with December including the Spark benchmark host from 3 to 9 December. How long the USD 82.42 of credits left lasts: to about 25 January 2027 at December's rate, or to about 1 March at November's rate; the free-plan account then closes unless it is upgraded to a paid plan. After the credits, for the always-on host: AWS on a paid plan at about USD 35 (AUD 54) a month, over the AUD 30 budget, or a Hetzner VM at about AUD 26 to 40 a month, where the AUD 26 plan may not be orderable; prices checked 27 December; decide by mid-January 2027. Logos of AWS and Hetzner mark each provider."
         }
       ],
@@ -904,21 +904,21 @@
         {
           "figure": "co",
           "x": 0.15,
-          "y": 0.11,
+          "y": 0.126,
           "title": "Compute is two thirds of the bill",
           "text": "EC2 instances cost **USD 24.87**; S3 holds every raw hour for only **USD 1.28**."
         },
         {
           "figure": "co",
           "x": 0.55,
-          "y": 0.5,
+          "y": 0.505,
           "title": "A deadline, not a budget",
           "text": "At December's rate the credits run out **about 25 Jan**; the account then closes unless upgraded."
         },
         {
           "figure": "co",
           "x": 0.974,
-          "y": 0.296,
+          "y": 0.307,
           "title": "The host decision is due",
           "text": "Staying on AWS costs about **AUD 54 a month**, nearly twice the **AUD 30** budget."
         }
@@ -1052,19 +1052,7 @@
           "id": "polls",
           "path": "assets/project/poll-timeline.png",
           "alt": "Timeline of four minutes: before the collector starts, snapshots are served but not kept; after it starts, vehicle positions land every 15 s, trip updates every 30 s, service alerts every 60 s, and the static timetable as a zip when it changes.",
-          "title": "What a poller keeps, in a 3-minute slice¹",
-          "legend_items": [
-            {
-              "kind": "swatch",
-              "color": "#B9C0C7",
-              "label": "Served, not kept (outlined)"
-            },
-            {
-              "kind": "swatch",
-              "color": "#32658A",
-              "label": "Landed snapshot (filled, colour by feed)"
-            }
-          ]
+          "title": "What a poller keeps, in a 3-minute slice¹"
         }
       ],
       "annotations": [
@@ -1101,35 +1089,35 @@
       "topic": "Data and method",
       "accent": "blue",
       "title": "Twelve feeds use 70% of the daily quota",
-      "subtitle": "Calls per day against TfNSW's 60,000 quota: 8 feeds measured over 24 hours, light rail and ferries added 18 Nov (projected)",
+      "subtitle": "Calls a day¹ against TfNSW's 60,000 quota: 8 feeds measured over 24 hours; light rail and ferries live since 18 Nov, from their schedule",
       "question": "Can we poll often enough without breaking the quota?",
       "figures": [
         {
           "id": "q",
-          "title": "Daily budget and per-second limit¹",
+          "title": "",
           "path": "assets/project/quota-budget.png",
-          "alt": "Stacked bar: positions 17,280, trip updates 8,640 and alerts 1,440 calls a day for the original 8 feeds, 27,342 a day measured over 24 hours (46%). A teal-outlined segment adds Inner West light rail and Sydney Ferries, enabled 18 November: +14,400 to 41,764 a day, 70% projected, under a dashed 80% guard line. All 7 modes would need 60,480, over the 60,000 quota. Tiles: 60,000 calls a day quota; 70% projected for 12 feeds; 0 rate-limit hits since 17 Nov; 1 request a second. Below, one request a second has drawn no rate-limit hits, while a fourth request within one second returns 429."
+          "alt": "Stacked bar: positions 17,280, trip updates 8,640 and alerts 1,440 calls a day for the original 8 feeds, 27,342 a day measured over 24 hours (46%). A teal-outlined segment adds Inner West light rail and Sydney Ferries, enabled 18 November: +14,400 to 41,764 a day, 70% by schedule, under a dashed 80% guard line. All 7 modes would need 60,480, over the 60,000 quota. Tiles: 60,000 calls a day quota; 70% scheduled for 12 feeds; 0 rate-limit hits since 17 Nov; 1 request a second. Below, one request a second has drawn no rate-limit hits, while a fourth request within one second returns 429."
         }
       ],
       "annotations": [
         {
           "figure": "q",
           "x": 0.2,
-          "y": 0.47,
+          "y": 0.466,
           "title": "46% measured, 0 rejections in 24 h",
           "text": "The original 8 feeds: buses, trains and metro, plus alerts and the timetable."
         },
         {
           "figure": "q",
           "x": 0.66,
-          "y": 0.47,
+          "y": 0.466,
           "title": "Light rail and ferries are live",
           "text": "Enabled 18 Nov, they take use to **70%**, under the 80% guard."
         },
         {
           "figure": "q",
-          "x": 0.93,
-          "y": 0.8245762711864407,
+          "x": 0.835,
+          "y": 0.84,
           "title": "The real limit is per second",
           "text": "Bursts get 429 after about 3 requests, so the collector **staggers to 1 a second**."
         }
@@ -1161,7 +1149,7 @@
       "layout": "figure_evidence",
       "section": "Appendix",
       "topic": "Data and method",
-      "accent": "plum",
+      "accent": "blue",
       "title": "One vehicle poll becomes a bronze row, a silver event and a headway",
       "subtitle": "The real tables and rules; bronze and silver update all day, gold is built nightly",
       "question": "How does one poll become a reliability measure?",
@@ -1217,7 +1205,7 @@
       "layout": "figure_evidence",
       "section": "Appendix",
       "topic": "Data and method",
-      "accent": "plum",
+      "accent": "blue",
       "title": "A data dictionary covers every column, generated from the code",
       "subtitle": "Tables and columns per layer, what each column records, and the rules readers most often get wrong",
       "question": "Can someone else query the lakehouse without asking?",
@@ -1253,7 +1241,7 @@
         }
       ],
       "caption": "",
-      "takeaway": "Anyone can query the lakehouse without asking: **545 columns**, each with its type, unit and source.",
+      "takeaway": "Anyone can read what a column means without asking: **545 columns**, each with its type, unit and source.",
       "source_in_notes": true,
       "notes": {
         "purpose": "Show the lakehouse is documented for other people, not only built.",
@@ -1271,7 +1259,7 @@
     {
       "layout": "full_width_figure",
       "section": "Appendix",
-      "accent": "slate",
+      "accent": "plum",
       "header_style": "appendix",
       "caption": "",
       "source_in_notes": true,
@@ -1281,7 +1269,7 @@
       "question": "What runs in production, end to end?",
       "image": {
         "path": "assets/project/architecture-detail.png",
-        "alt": "The system as built on 28 December 2026, in six columns. TfNSW Open Data: 12 feeds, positions every 15 s, trip updates every 30 s, alerts every 60 s, timetable every 6 h, 60,000 calls a day. Collector, live on EC2 since 17 November: Python and Docker Compose, a global rate limit, skips unchanged snapshots, lands gzipped raw protobuf plus a poll manifest, 41,764 calls a day, 70%. Light worker, commits every 30 s: Python, DuckDB and PyIceberg; Redpanda and Spark ran once as a benchmark with the same tables and about 6 times the memory. Lakehouse tables in Apache Iceberg: bronze snapshot, and silver vehicle_position, stop_prediction, trip_status, alert and timetable tables. Gold tables, nightly from 10:30 am Sydney: trip outcomes, ghost trips, headways and bunching, stop arrivals and delay, quality results, built by dbt on DuckDB one service day at a time. Products, public and updated daily: ghost-trip tracker, bunching radar, punctuality, map replay of the last 7 days, daily brief, data quality page and the AI analyst on the command line. Below: cron starts the nightly build and noon publish and GitHub Actions rebuilds the site; a watch every 5 minutes with phone alerts, dbt tests and a guard that stops a failed day being published; raw snapshots go to S3 every hour and a replayed day matched 672 of 672 table-hours."
+        "alt": "The system as built on 28 December 2026, in six columns. TfNSW Open Data: 12 feeds, positions every 15 s, trip updates every 30 s, alerts every 60 s, timetable every 6 h, 60,000 calls a day. Collector, live on EC2 since 17 November: Python and Docker Compose, a global rate limit, skips unchanged snapshots, lands gzipped raw protobuf plus a poll manifest, 41,764 calls a day, 70%. Light worker, commits every 30 s: Python, DuckDB and PyIceberg; Redpanda and Spark ran once as a benchmark with the same tables and 6 to 7 times the memory. Lakehouse tables in Apache Iceberg: bronze snapshot, and silver vehicle_position, stop_prediction, trip_status, alert and timetable tables. Gold tables, nightly from 10:30 am Sydney: trip outcomes, ghost trips, headways and bunching, stop arrivals and delay, quality results, built by dbt on DuckDB one service day at a time. Products, public and updated daily: ghost-trip tracker, bunching radar, punctuality, map replay of the last 7 days, daily brief, data quality page and the AI analyst on the command line. Below: cron starts the nightly build and noon publish and GitHub Actions rebuilds the site; a watch every 5 minutes with phone alerts, dbt tests and a guard that stops a failed day being published; raw snapshots go to S3 every hour and a replayed day matched 672 of 672 table-hours."
       },
       "notes": {
         "purpose": "Show the whole target system in one picture, without phase labels.",
@@ -1300,7 +1288,7 @@
     {
       "layout": "figure_evidence",
       "section": "Appendix",
-      "accent": "slate",
+      "accent": "plum",
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-bronze",
@@ -1356,7 +1344,7 @@
     {
       "layout": "figure_evidence",
       "section": "Appendix",
-      "accent": "slate",
+      "accent": "plum",
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-silver",
@@ -1414,7 +1402,7 @@
     {
       "layout": "figure_evidence",
       "section": "Appendix",
-      "accent": "slate",
+      "accent": "plum",
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-gold",
@@ -1486,7 +1474,7 @@
       "annotations": [
         {
           "figure": "st",
-          "x": 0.17,
+          "x": 0.5,
           "y": 0.09,
           "title": "Fits a small VM",
           "text": "Redpanda speaks the Kafka API in **1 GB**, so the **benchmark** path starts on demand without ZooKeeper."
@@ -1526,7 +1514,7 @@
       "layout": "figure_evidence",
       "section": "Appendix",
       "topic": "Checks and ideas",
-      "accent": "ochre",
+      "accent": "teal",
       "source_in_notes": true,
       "title": "Checked and set aside: route 292’s missing day did not repeat",
       "subtitle": "Route 292, Busways North West, Monday 23 November: a one-day anomaly, more likely in the timetable or the feed than on the road",
@@ -1542,8 +1530,8 @@
       "annotations": [
         {
           "figure": "eg",
-          "x": 0.2,
-          "y": 0.2,
+          "x": 0.68,
+          "y": 0.09,
           "title": "A striking first result",
           "text": "On one Monday **66 of 98** checked trips never appeared, so it looked like the story to tell."
         },
@@ -1556,8 +1544,8 @@
         },
         {
           "figure": "eg",
-          "x": 0.2,
-          "y": 0.86,
+          "x": 0.745,
+          "y": 0.545,
           "title": "Not our capture",
           "text": "Sampled trips were absent from **every raw snapshot**, checked by hand by the author."
         }
@@ -1608,10 +1596,10 @@
       "id": "phases",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan and decisions",
+      "topic": "Plan, cost and decisions",
       "accent": "ochre",
-      "title": "Four gated phases, then launch-ready on 19 December",
-      "subtitle": "Plan revised 24 November, status at 26 December 2026: all four gates passed; the live gate has 13 green days in a row",
+      "title": "Five phases, each with a gate, and launch-ready on 19 December",
+      "subtitle": "Plan revised 24 November, status at 28 December 2026: Phases 0 to 3 passed their gates; the live gate has 13 green days in a row",
       "caption": "",
       "question": "What is the plan, and where are we in it?",
       "notes": {
@@ -1644,7 +1632,7 @@
       },
       "image": {
         "path": "assets/project/phased-plan-wide.png",
-        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red line marks the status date, 26 December, at the right edge. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4, launch-ready: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December; launch-ready on 19 December, with 13 green days in a row to 24 December."
+        "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 November to 2 December, Phase 2 30 November to 9 December, Phase 3 25 November to 9 December, Phase 4 7 to 20 December. A red label at the right gives the status date, 28 December, after week 5. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4, launch-ready: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December; launch-ready on 19 December, with 13 green days in a row to 24 December."
       },
       "source_in_notes": true,
       "header_style": "appendix"
@@ -1653,8 +1641,8 @@
       "id": "proves",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan and decisions",
-      "accent": "blue",
+      "topic": "Plan, cost and decisions",
+      "accent": "ochre",
       "title": "What this project proves, milestone by milestone",
       "image": {
         "path": "assets/project/milestones.png",
@@ -1697,31 +1685,31 @@
       "id": "platforms-cost",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Plan and decisions",
-      "accent": "plum",
-      "title": "Paid platforms would cost about 4 to 8 times our stack today",
-      "subtitle": "Estimated monthly cost for the same workload, from list prices read 24 November 2026",
+      "topic": "Plan, cost and decisions",
+      "accent": "ochre",
+      "title": "Snowflake or Databricks would cost about 4 to 8 times our stack",
+      "subtitle": "Estimated USD a month for the same workload¹, from list prices read 24 November 2026; AWS-native and BigQuery stay close to ours",
       "question": "What would Databricks or Snowflake cost?",
       "figures": [
         {
           "id": "pc",
           "path": "assets/project/platform-cost.png",
-          "title": "Estimated monthly cost, same workload, USD¹",
+          "title": "",
           "alt": "Range chart with each platform's logo beside its name of estimated monthly cost for the same workload. Our budget stack, a VM with Iceberg on S3, DuckDB and dbt, about USD 33. AWS-native with Athena and Glue on the same Iceberg on S3, USD 35 to 60. BigQuery, with raw crossing from AWS, USD 35 to 55. Snowflake Standard in AWS Sydney, USD 120 to 200. Databricks serverless jobs and SQL on Premium, USD 120 to 250. Every total keeps the USD 28 collector VM. Workload: 12 feeds, about 150 GB of raw a month, about 730 hourly loads and one nightly gold build."
         }
       ],
       "annotations": [
         {
           "figure": "pc",
-          "x": 0.66,
-          "y": 0.42,
+          "x": 0.54,
+          "y": 0.45,
           "title": "Cheap upgrades exist",
           "text": "Athena or BigQuery add only **a few dollars** because their free tiers cover our size."
         },
         {
           "figure": "pc",
-          "x": 0.52,
-          "y": 0.62,
+          "x": 0.565,
+          "y": 0.59,
           "title": "Minimums drive the bill",
           "text": "Snowflake bills **60 s per resume**; hourly small loads pay for idle time."
         }
@@ -1757,7 +1745,7 @@
       "id": "decisions",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan and decisions",
+      "topic": "Plan, cost and decisions",
       "accent": "ochre",
       "title": "102 decisions logged; the long-term host is still open",
       "subtitle": "Logged in the repo's docs/3_decisions.md, to 21 December 2026",
@@ -1810,7 +1798,7 @@
       "question": "What does each term mean?",
       "image": {
         "path": "assets/project/glossary.png",
-        "alt": "Glossary of 18 terms in three groups, each with a small mark matching slide 7. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 to 30 s; service alert, TfNSW's own notice of a disruption; timetable (static GTFS), the planned trips, stops and times; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked. Judging a trip: service day, after midnight counts as the day before; trip we could check (judged), capture covered its whole run and its operator was in the feed; not judged, capture missed it, its feed froze, or no realtime; trip outcome (ran, cancelled, never seen, partial), showed up, cancelled, no trace, or vanished; ghost trip (missing or vanished), no trace, or vanished, a candidate, not proof; measured time (time_known), a real arrival time, trains sent as 0 min late are not. Gaps and layers: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw (bronze), feed files as received, kept on S3; cleaned (silver), one row per change to a trip or stop; answers (gold), trip outcomes, ghosts and gaps, rebuilt nightly; phase gate, a pass mark set before a phase, the next waits for it."
+        "alt": "Glossary of 18 terms in three groups, each with a small mark matching slide 7. The feeds: trip update, each trip's expected stop times and any cancellation; vehicle position, where each vehicle is every 15 s; service alert, TfNSW's own notice of a disruption; timetable (static GTFS), the planned trips, stops and times; poll, one request to a feed, 60,000 a day per key; capture rate, share of planned polls that worked. Judging a trip: service day, after midnight counts as the day before; trip we could check (judged), capture covered its whole run and its operator was in the feed; not judged, capture missed it, its feed froze, or no realtime; trip outcome (ran, cancelled, never seen, partial), showed up, cancelled, no trace, or vanished; ghost trip (missing or vanished), no trace, or vanished, a candidate, not proof; measured time (time_known), a real arrival time, trains sent as 0 min late are not. Gaps and layers: gap between buses (headway), time between two vehicles at one stop; buses arriving together (bunching), gap under a third of the timetabled gap; raw (bronze), feed files as received, kept on S3; cleaned (silver), one row per change to a trip or stop; answers (gold), trip outcomes, ghosts and gaps, rebuilt nightly; phase gate, a pass mark set before a phase, the next waits for it."
       },
       "source_in_notes": true,
       "notes": {
@@ -1831,8 +1819,8 @@
       "accent": "slate",
       "items": [
         {
-          "label": "Project repo, slides 3 to 34: code, STATUS, 102 decisions and reports R0-01 to R4-01 (commit efe5f31, 26 Dec 2026)",
-          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/tree/efe5f31"
+          "label": "Project repo, slides 3 to 34: code, STATUS, 102 decisions, reports R0-01 to R4-01 and the 28 Dec content check (commit 5b39c0d)",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse/tree/5b39c0d"
         },
         {
           "label": "Feed terms, slide 20: TfNSW Open Data Hub FAQ, for API keys, quotas and the CC BY 4.0 licence",
@@ -1878,8 +1866,8 @@
     {
       "id": "references-storm",
       "layout": "references",
-      "title": "Sources: the 15 December storm",
-      "subtitle": "The Strathfield case study (slide 8): TfNSW’s own alert is the main source; news reports back it",
+      "title": "Sources: the storm, Sydney prior work and platform prices",
+      "subtitle": "The Strathfield case study (slide 8), earlier work on Sydney (slide 5) and the cost estimates (slide 33)",
       "accent": "slate",
       "items": [
         {
@@ -1901,9 +1889,21 @@
         {
           "label": "News, weather only: The Watchers, Sydney severe thunderstorm, 50 mm of rain in an hour, 15 Dec 2026 (storm only, no rail detail)",
           "url": "https://watchers.news/2026/12/15/sydney-severe-thunderstorm-flash-flooding/"
+        },
+        {
+          "label": "Sydney prior work, slide 5: Xian et al. (2024), Nature Scientific Data 11",
+          "url": "https://www.nature.com/articles/s41597-024-03873-1"
+        },
+        {
+          "label": "Sydney archives, slide 5: Open Data Forum thread 2052 on historical GTFS and GTFS-realtime",
+          "url": "https://opendataforum.transport.nsw.gov.au/t/historical-gtfs-and-gtfs-realtime/2052?page=2"
+        },
+        {
+          "label": "Platform prices, slide 33: Snowflake pricing guide; BigQuery, Athena, Glue and Databricks pages are listed in sources.md (read 24 Nov 2026)",
+          "url": "https://www.snowflake.com/pricing/pricing-guide/"
         }
       ],
-      "question": "What backs the Strathfield case study?",
+      "question": "What backs the Strathfield case, the Sydney prior work and the price estimates?",
       "notes": {
         "purpose": "Sources for the Strathfield case study.",
         "script": [

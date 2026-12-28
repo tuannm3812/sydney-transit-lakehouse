@@ -1,4 +1,4 @@
-"""Quota budget: 8 feeds measured (24 h report, D-024) plus light rail and ferries enabled 18 Nov (D-025, projected), against 60,000 calls a day."""
+"""Quota budget: 8 feeds measured (24 h report, D-024) plus light rail and ferries enabled 18 Nov (D-025, from their schedule), against 60,000 calls a day."""
 import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys; sys.path.insert(0,ROOT+'/scripts')
 from icons import paste
@@ -9,9 +9,9 @@ FR=A+'fonts/GoogleSans-Regular.ttf'; FB=A+'fonts/GoogleSans-Bold.ttf'
 INK='#1B2430'; BODY='#5A6370'; HAIR='#D8DEE3'; RED='#B23A2E'
 C={'slate':'#526174','blue':'#32658A','plum':'#825578','ochre':'#896521'}
 f=lambda s,b=False: ImageFont.truetype(FB if b else FR,s)
-W,H=1600,590; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
+W,H=1600,680; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 L,R=40,1560; MAX=62000; sx=lambda v: L+(R-L)*v/MAX
-OFF=140
+OFF=180
 y0,y1=80+OFF,200+OFF
 d.text((L,18+OFF),'Measured 27,342 a day (46%); with 12 feeds 41,764 (70%)',font=f(30,True),fill=INK)
 x=sx(0); acc=0
@@ -36,7 +36,7 @@ d.rectangle([q+3,y0+30,a+8,y1-30],fill=RED)
 t='All 7 modes: 60,480'; w=d.textlength(t,font=f(28,True)); d.text((a+8-w,y1+20),t,font=f(28,True),fill=RED)
 d.line([(L,y1),(R,y1)],fill=HAIR,width=2)
 # KPI tiles
-for k,(big,small,c) in enumerate([('60,000','calls a day, Bronze quota',INK),('70%','projected, 12 feeds',C['blue']),('0','rate-limit hits since 17 Nov','#2E7D4F'),('1 a second','staggered requests',C['slate'])]):
+for k,(big,small,c) in enumerate([('60,000','calls a day, Bronze quota',INK),('70%','scheduled, 12 feeds',C['blue']),('0','rate-limit hits since 17 Nov','#2E7D4F'),('1 a second','staggered requests',C['slate'])]):
     tx=L+k*385; d.rounded_rectangle([tx,0,tx+365,112],radius=12,fill='#F6F7F9'); d.rectangle([tx,12,tx+7,100],fill=c)
     d.text((tx+24,10),big,font=f(44,True),fill=c); d.text((tx+24,68),small,font=f(24),fill=BODY)
 # mode icons: in use (full colour) and next (faded)
@@ -47,7 +47,7 @@ for k,(ic,lab) in enumerate([('tram','Light rail'),('directions_boat','Ferries')
     xx=used+10+k*175; mode_badge(im,lab,xx,y1+16,48)
     d.text((xx+58,y1+24),lab,font=f(26,True),fill=INK)
 # per-second strip
-YS=330+OFF
+YS=370+OFF
 d.text((L,YS+6),'Per second',font=f(30,True),fill=INK)
 for i in range(12):
     xx=L+220+i*62; d.rounded_rectangle([xx,YS,xx+42,YS+42],radius=8,fill=FEED['Positions'])

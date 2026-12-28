@@ -55,7 +55,7 @@ def arrow(i,label=None):
 x=card(0,'TfNSW Open Data',GREY,None)
 if LOGOS:
     logo('project/tfnsw/tfnsw-logo.png',x+16,T+72,36)
-    for k,m in enumerate(['Bus','Trains','Metro']): mode_badge(im,m,x+16+k*52,T+124,42)
+    for k,m in enumerate(['Bus','Trains','Metro','Light rail','Ferries']): mode_badge(im,m,x+16+k*52,T+124,42)
 lines(x+16,T+180 if LOGOS else T+80,['12 feeds: bus, trains, metro, light rail and ferries','Vehicle positions every 15 s','Trip updates every 30 s','Service Alerts every 60 s','Static timetable checked every 6 h','GTFS-realtime protobuf, 60,000 calls a day'],cw-32)
 # 2 collector
 x=card(1,'Collector',TEAL,'Live',True); logo('logos/python.png',x+16,T+72,40); logo('logos/aws.png',x+cw-16,T+76,32,right=True)
@@ -73,7 +73,7 @@ d.text((x+26,bx+10),'Benchmark, one day',font=f(23,True),fill=PLUM)
 if LOGOS:
     w=logo('logos/redpanda.png',x+26,bx+46,32); logo('logos/spark.png',x+26+w+14,bx+46,32); ty=bx+90
 else: ty=bx+46
-lines(x+26,ty,['Redpanda and Spark on the same feeds: the same tables, about 6 times the memory'],cw-52,fs=22,gap=0)
+lines(x+26,ty,['Redpanda and Spark on the same feeds: the same tables, 6 to 7 times the memory'],cw-52,fs=22,gap=0)
 # 4 lakehouse
 x=card(3,'Lakehouse tables',BLUE,'Phase 1'); logo('logos/iceberg.png',x+16,T+72,38)
 cy=T+124 if LOGOS else T+76
@@ -88,7 +88,7 @@ for nm,c,items in [('Bronze',BRONZE,['snapshot: one row per','raw file']),('Silv
 # 5 gold
 x=card(4,'Gold tables',GOLD,'Phase 2'); logo('logos/dbt.png',x+16,T+72,36); logo('logos/duckdb.png',x+cw-16,T+72,36,right=True)
 cy=T+124 if LOGOS else T+76
-chip(x+16,cy,'Nightly, 10:30 am Sydney',GOLD,True)
+chip(x+16,cy,'Daily, 10:30 am Sydney',GOLD,True)
 lines(x+16,cy+52,['Trip outcomes: ran, cancelled, partial or never seen','Ghost trips','Headways and bunching','Stop arrivals and delay','Quality results for every test','Built by dbt on DuckDB, one service day at a time'],cw-32,col=INK)
 # 6 products
 x=card(5,'Products',BLUE,'Live')

@@ -67,7 +67,7 @@ def icon(k,cx,cy):
 
 G=[('The feeds',V[1],[
  ('update','Trip update','','Each trip\'s expected stop times, any cancellation'),
- ('position','Vehicle position','','Where each vehicle is, every 15 to 30 s'),
+ ('position','Vehicle position','','Where each vehicle is, every 15 s'),
  ('alert','Service alert','','TfNSW\'s own notice of a disruption'),
  ('timetable','Timetable','static GTFS','The planned trips, stops and times'),
  ('poll','Poll','','One request to a feed; 60,000 a day per key'),

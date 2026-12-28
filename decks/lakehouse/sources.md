@@ -54,3 +54,11 @@ Official project logos, used only to name the tool at each layer: Python (python
 ## Map backgrounds (slides 19-20)
 
 Street maps © OpenStreetMap contributors, ODbL (tile.openstreetmap.org standard tiles, fetched once 26 Nov 2026 and cached in scripts/data/tiles; shown in light grey). Route lines and stops from the TfNSW timetable of 23 Nov 2026.
+
+## Platform prices (slide 33, read 24 Nov 2026)
+
+- Snowflake: https://www.snowflake.com/pricing/pricing-guide/ and https://docs.snowflake.com/en/user-guide/cost-understanding-compute
+- BigQuery: https://cloud.google.com/bigquery/pricing
+- Athena: https://aws.amazon.com/athena/pricing/
+- Glue: https://aws.amazon.com/glue/pricing/
+- Databricks: https://www.databricks.com/product/pricing (the page is script-rendered, so the rates used come from secondary sources) and https://aws.amazon.com/marketplace/pp/prodview-wtyi5lgtce6n6
