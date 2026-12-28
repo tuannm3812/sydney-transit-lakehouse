@@ -925,7 +925,7 @@
       ],
       "caption": "",
       "note": "¹ Before credits; the free plan's USD 120 of credits pay all of it. December includes the Spark benchmark host, so the always-on rate is likely lower.",
-      "takeaway": "Choose the long-term host **by mid-January 2027**: the credits that pay for AWS run out **between late January and early March**.",
+      "takeaway": "Choose the host **by mid-January 2027**: the AWS credits run out **between late January and early March**.",
       "source_in_notes": true,
       "notes": {
         "purpose": "State the cost model and the scale story.",
