@@ -1645,7 +1645,7 @@
       "topic": "Open questions",
       "accent": "teal",
       "title": "Seven questions answered with evidence; two decisions stay open",
-      "subtitle": "Brainstorm list, updated 16 December 2026; answered items keep their evidence",
+      "subtitle": "Brainstorm list, updated 28 December 2026; answered items keep their evidence",
       "question": "What do we want to learn from the data?",
       "figures": [
         {
@@ -2390,10 +2390,10 @@
         },
         {
           "figure": "co",
-          "x": 0.93,
-          "y": 0.31,
+          "x": 0.974,
+          "y": 0.296,
           "title": "The host decision is due",
-          "text": "December's rate is about **USD 57 a month**, about three times the **AUD 30** budget."
+          "text": "Staying on AWS costs about **AUD 54 a month**, nearly twice the **AUD 30** budget."
         }
       ],
       "caption": "",
@@ -2607,7 +2607,7 @@
       "section": "Appendix",
       "topic": "Decisions, risks",
       "accent": "ochre",
-      "title": "102 decisions logged; the long-term host is the one still open",
+      "title": "102 decisions logged; the long-term host is still open",
       "subtitle": "Logged in the repo's docs/3_decisions.md, to 21 December 2026",
       "question": "What still needs deciding?",
       "notes": {

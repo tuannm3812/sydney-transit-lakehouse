@@ -541,3 +541,4 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Slide 24: the noon publish starts the site build, live about 12:25 pm Sydney (docs/17_workflow.md), replacing 1:37 and 5:43 pm.
 - Slides 27 and 28: map replay is the last 7 days, not any past hour; the daily brief is marked live since 13 Dec. Slide 26: scope risk no longer names a launch date.
 - Figures redrawn in the cloud with Pillow: fig_cost.py, fig_risks.py, fig_questions.py, fig_mvp.py, fig_angles.py, fig_table.py. Unchanged: status pins (26 Dec) and the live gate line (13 green days, 12 to 24 Dec, the last gate read). PDF to rebuild.
+- After a first Mac build: slide 47 marker 3 moved clear of the longer price text and its note now compares the checked AWS price with the budget; slide 29 subtitle dated 28 Dec; slide 53 title no longer says the host is the only open decision (slide 29 also lists raw retention).
