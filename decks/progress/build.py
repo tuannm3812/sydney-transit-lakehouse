@@ -52,6 +52,7 @@ STATUS = {  # chip label -> (ink, fill)
     "pass": ("done", "done_f"), "counted": ("done", "done_f"),
     "fail": ("risk", "risk_f"), "merged": ("done", "done_f"),
     "pending": ("pend", "pend_f"), "passed": ("done", "done_f"),
+    "ready": ("done", "done_f"),
 }
 KIND = {"done": "done", "problem": "risk", "decision": "cur"}
 
@@ -231,7 +232,8 @@ def phase_track(p):
     for x in p["phases"]:
         st = x["state"]
         ink, fill = STATUS.get(st, ("grey", "grey_f"))
-        word = {"passed": "Gate passed", "running": "Running",
+        word = {"passed": "Gate passed", "ready": "Launch-ready",
+                "running": "Running",
                 "groundwork": "In progress", "built": "Built",
                 "later": "Later"}.get(st, st)
         cells.append(
@@ -277,7 +279,8 @@ AGENDA_NOTE = {
 }
 AGENDA_LABEL = {
     "s_summary": "The project on one page",
-    "s_changes": "What changed this week",
+    "s_changes": "What changed this week", "s_results": "Results so far",
+    "s_daily": "How a normal day runs",
     "s_glance": "Where the project stands", "s_roadmap": "The revised plan",
     "s_timeline": "Day by day", "s_gate": "Phase 0: capture",
     "s_gate1": "Phase 1: replay and latency",
@@ -286,9 +289,9 @@ AGENDA_LABEL = {
     "s_outage": "Day 3 outage", "s_incmap": "Incident map",
     "s_incidents": "Every incident, in full",
     "s_open": "Open problems and the outage playbook",
-    "s_volume": "Quota, volume and storage",
+    "s_volume": "Quota and storage",
     "s_phase1": "Phase 1: the lakehouse", "s_phase2": "Phase 2: gold marts",
-    "s_phase3": "Phase 3: ghosts and bunching",
+    "s_phase3": "Phase 3: products",
     "s_examples": "Two real examples", "s_dictionary": "Data dictionary",
     "s_decisions": "Decisions", "s_prs": "Pull requests",
     "s_evidence": "Evidence", "s_open_items": "Open items",
@@ -516,6 +519,7 @@ def s_changes(p, inc, days=7, per=4):
       </div>{coming_up(p)}"""
 
 
+GATES = 4  # Phases 0 to 3 have a gate; Phase 4 has the launch bar
 MARK = "#B8452E"  # evidence marker red, as in the UTS kit
 
 
@@ -569,30 +573,23 @@ def modes_row():
         f'</figcaption></figure>' for k, n in names) + "</div>"
 
 
-def days_left(p):
-    m = p["meta"]
-    return (date.fromisoformat(m["launch_target"])
-            - date.fromisoformat(m["as_of"])).days
-
-
-def days_text(n):
-    return f"{n} day" if n == 1 else f"{n} days"
-
-
 def s_glance(p, inc):
     """Phase cards on one grid, so every row lines up across them."""
     names = {"running": "Running", "passed": "Gate passed",
+             "ready": "Launch-ready",
              "built": "Built, waiting", "groundwork": "Under way",
              "later": "Not started"}
     ph = ""
     for x in p["phases"]:
         st = x["state"]
         ink = C[STATUS[st][0]]
-        tick = TICK if st == "passed" else ""
+        tick = TICK if st in ("passed", "ready") else ""
         ch = (f'<span class="chip" style="color:{ink};background:'
               f'{C[STATUS[st][1]]}">{tick}{names[st]}</span>')
         when = (f'Passed <b>{e(x["passed"])}</b>, target {e(x["target"])}'
-                if x.get("passed") else f'Target <b>{e(x["target"])}</b>')
+                if x.get("passed") else
+                f'Ready <b>{e(x["ready"])}</b>, target {e(x["target"])}'
+                if x.get("ready") else f'Target <b>{e(x["target"])}</b>')
         # done tasks get a tick, pending ones a clock (Mike, 11 Dec)
         pts = "".join(
             f'<li class="{"dn" if t["done"] else "pd"}">'
@@ -608,11 +605,11 @@ def s_glance(p, inc):
           <ul class="php{" tk" if x.get("tasks") else ""}" style="--dot:{ink}">
           {pts}</ul></div>"""
     passed = sum(x["state"] == "passed" for x in p["phases"])
-    left = days_left(p)
-    nums = [(f'{passed} of {len(p["phases"])}', "gates passed",
+    nums = [(f'{passed} of {GATES}', "phase gates passed",
              p["phases_note"]),
-            (f"~{days_text(left)}", "to launch",
-             f'target ~{d_short(p["meta"]["launch_target"])}'),
+            ("Ready", "to launch",
+             f'since {d_short(p["meta"]["ready_since"])}; '
+             "no launch date set"),
             (str(inc["counts"]["open"]), "open problems",
              "each with a plan"),
             *[(x["value"], x["label"], x["detail"]) for x in p["kpis"]]]
@@ -649,7 +646,8 @@ def s_roadmap(p, inc):
     tx = x(today) + cw / 2
     out += (f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="{T-8}" y2="{yb}" '
             f'stroke="#B23A2E" stroke-width="2"/><text x="{tx:.1f}" '
-            f'y="{T-30}" class="axr" text-anchor="middle">today</text>')
+            f'y="{T-30}" class="axr" text-anchor="'
+            f'{"end" if tx > W - 30 else "middle"}">today</text>')
     ph = {q["id"]: q for q in p["phases"]}
     for j, bar in enumerate(r["bars"]):
         q = ph[bar["phase"]]
@@ -663,13 +661,15 @@ def s_roadmap(p, inc):
                 f'width="{x1-x0:.1f}" height="32" rx="4" fill="{C[fill]}" '
                 f'stroke="{C[ink]}" stroke-dasharray="4 3"/>')
         lab, sub = f"Target {d_short(bar['end'])}", ""
-        if q.get("passed"):
-            got = datetime.strptime(f"{q['passed']} {a.year}",
+        when = q.get("passed") or q.get("ready")
+        if when:
+            got = datetime.strptime(f"{when} {a.year}",
                                     "%d %b %Y").date()
             early = (end - got).days
             sub = (f"target {d_short(bar['end'])}, "
-                   + (f"{early} days early" if early else "on time"))
-            lab = f"✓ Passed {q['passed']}"
+                   + (f"{early} day{'s' * (early != 1)} early" if early
+                      else "on time"))
+            lab = f"✓ {'Passed' if q.get('passed') else 'Ready'} {when}"
             out += (f'<rect x="{x0:.1f}" y="{y}" width="'
                     f'{x(got)+cw-x0:.1f}" height="32" rx="4" '
                     f'fill="{C[ink]}"/>')
@@ -706,6 +706,66 @@ def s_roadmap(p, inc):
             f'<svg viewBox="0 0 {W} {H}" class="road" role="img" '
             f'aria-label="Phase roadmap">{out}</svg>'
             f'<p class="note">{e(r["note"])}</p>')
+
+
+def s_results(p, inc):
+    """Final figures: headline numbers and one stacked bar per day."""
+    q = p["results"]
+    W, H, L, top, base, vmax = 858, 360, 40, 16, 330, 2.2
+    light = "#7FA3C0"  # tint of the data blue, so ghosts stand out on it
+    n = len(q["days"])
+    bw = (W - L) / n
+    y = lambda v: base - (base - top) * v / vmax  # noqa: E731
+    out = ""
+    for v in (0, 0.5, 1, 1.5, 2):
+        out += (f'<line x1="{L}" x2="{W}" y1="{y(v):.1f}" y2="{y(v):.1f}" '
+                f'stroke="#D8DEE3"/><text x="{L-8}" y="{y(v)+4:.1f}" '
+                f'class="ax" text-anchor="end">{v:g}%</text>')
+    notes = ""
+    for i, (day, judged, canc, ghost) in enumerate(q["days"]):
+        x = L + i * bw + 3
+        a, b = 100 * canc / judged, 100 * (canc + ghost) / judged
+        out += (f'<rect x="{x:.1f}" y="{y(a):.1f}" width="{bw-6:.1f}" '
+                f'height="{base-y(a):.1f}" fill="{light}"/>'
+                f'<rect x="{x:.1f}" y="{y(b):.1f}" width="{bw-6:.1f}" '
+                f'height="{y(a)-y(b):.1f}" fill="{FIG["violet"]}"/>')
+        d = date.fromisoformat(day)
+        if d.weekday() == 6:
+            last = i == n - 1
+            out += (f'<text x="{W if last else x+(bw-6)/2:.1f}" '
+                    f'y="{base+18}" class="ax" text-anchor="'
+                    f'{"end" if last else "middle"}">{d_short(day)}</text>')
+        if day in q["notes"]:
+            notes += (f'<text x="{x+(bw-6)/2:.1f}" y="{y(b)-8:.1f}" '
+                      f'class="axb halo" text-anchor="middle">'
+                      f'{e(q["notes"][day])}</text>')
+        mk = {"2026-12-04": (1, y(a / 2)), "2026-12-15": (2, y(a / 2)),
+              "2026-12-17": (3, y(b) - 14)}.get(day)
+        if mk:
+            notes += svg_marker(mk[0], x + (bw - 6) / 2, mk[1])
+
+    def key(c, t):
+        return f'<span><i style="background:{c}"></i>{t}</span>'
+    return f"""{kpi_row(q["kpis"])}
+      <div class="legend" style="margin-top:10px">{key(light,
+      "Cancelled in the feed")}{key(FIG["violet"], "Ghost: never seen, or"
+      " left the feed mid-route")}</div>
+      <svg viewBox="0 0 {W} {H}" class="road" role="img"
+      aria-label="Share of checked trips that did not run, by day">{out}
+      {notes}</svg>
+      <p class="note">Labels mark Sundays. {e(q["source"])}.</p>"""
+
+
+def s_daily(p, inc):
+    """The workflow figure of docs/17_workflow.md, whole."""
+    src = b64(HERE.parent.parent / "docs/img/daily-workflow.png",
+              "image/png")
+    return (f'<img src="{src}" alt="All day: collect, build bronze and '
+            'silver, archive raw files, watch. Once a day: gold build at '
+            '10:30 am, quality gate, guarded publish at 12 pm, site rebuild, '
+            'live at about 12:25 pm. Then what happens when a step fails." '
+            'style="display:block;width:100%;height:100%;min-height:0;'
+            'object-fit:contain;object-position:left top">')
 
 
 def balanced(items, per):
@@ -1086,21 +1146,25 @@ def s_incmap(p, inc):
              ("From us", "hosting, storage, rules", inc["ops"])]
     first = date.fromisoformat(p["timeline"][0]["date"])
     last = date.fromisoformat(p["meta"]["as_of"])
-    nd = (last - first).days + 1
+    # past 36 days a column holds two days, so the numbers stay readable
+    step = 1 if (last - first).days < 36 else 2
+    nd = -(-((last - first).days + 1) // step)
     W, L, T = 858, 150, 46
     cw = (W - L) / nd
-    q = min(cw - 3, 27)
+    q = min(cw - 3, 27 if step == 1 else 19)
+    gap = 8 if step == 1 else 5
 
     def day_of(r):
-        return (date.fromisoformat(r["date (utc)"][:10]) - first).days
+        return (date.fromisoformat(r["date (utc)"][:10])
+                - first).days // step
     out, y = "", T
     types = p.get("incident_types", {})
     for i in range(nd):
-        d = first + timedelta(days=i)
+        d = first + timedelta(days=i * step)
         cx = L + (i + .5) * cw
         out += (f'<text x="{cx:.1f}" y="{T-12}" font-size="12" '
                 f'fill="#5A6370" text-anchor="middle">{d.day}</text>')
-        if i == 0 or d.day == 1:
+        if i == 0 or d.day <= step and d.month != first.month:
             out += (f'<text x="{L+i*cw+3:.1f}" y="{T-30}" font-size="13" '
                     f'font-weight="700" fill="#1B2430">{d.strftime("%b")}'
                     f'</text>')
@@ -1109,7 +1173,7 @@ def s_incmap(p, inc):
         for r in rows:
             per.setdefault(day_of(r), []).append(r)
         depth = max(map(len, per.values()))
-        lh = depth * (q + 8) + 34
+        lh = depth * (q + gap) + 30
         out += (f'<rect x="0" y="{y}" width="{W}" height="{lh}" fill="'
                 f'{"#F4F5F6" if n == 0 else "#fff"}"/><text x="10" '
                 f'y="{y+lh/2:.0f}" font-size="15" font-weight="700" '
@@ -1120,7 +1184,7 @@ def s_incmap(p, inc):
             for k, r in enumerate(rs):
                 ink = C[STATUS[r["status"].lower()][0]]
                 x = L + (i + .5) * cw - q / 2
-                yy = y + 20 + k * (q + 8)
+                yy = y + 17 + k * (q + gap)
                 t = re.sub(r"[`*]", "", r["what happened"])
                 kind = types.get(r["#"], "rule")
                 out += (f'<g><title>{e(r["#"])}: {e(t)}</title>'
@@ -1131,7 +1195,7 @@ def s_incmap(p, inc):
                         f'text-anchor="middle">{int(r["#"][2:])}</text></g>')
         out += svg_marker(n + 1, 126 if n == 0 else 92, y + lh / 2 - 5)
         if n == 1:
-            dec = (date(2026, 12, 1) - first).days
+            dec = (date(2026, 12, 1) - first).days / step
             xd = L + dec * cw
             out += (f'<path d="M{xd:.1f} {y+lh+6}v8H{W}v-8" fill="none" '
                     f'stroke="{MARK}" stroke-width="1.5"/>'
@@ -1154,8 +1218,9 @@ def s_incmap(p, inc):
         for k, lab in INC_TYPES if k in used) + "</div>"
     return (f'<div class="istrip">{tiles}</div><svg viewBox="0 0 {W} {H}" '
             f'style="width:100%" role="img" aria-label="Incidents by date '
-            f'and status">{out}</svg>{legend}<p class="note">The number is the '
-            f'incident\'s entry in the appendix (I-01 to I-'
+            f'and status">{out}</svg>{legend}<p class="note">'
+            + ("Each column is two days, labelled by the first. "
+               if step == 2 else "") + f'The number is the incident\'s entry in the appendix (I-01 to I-'
             f'{c["total"]:02d}).</p>')
 
 
@@ -1521,17 +1586,20 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
-    ("Overview", "Four gates passed on live data; the live gate held 7 days",
+    ("Overview", "Four gates passed on live data; the live gate held 13 days",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: live gate passed, two case studies, launch ready",
+    ("Overview", "This week: the daily run went hands-off, 13 green days",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
-    ("Overview", "Four of five gates passed, about {days} to launch",
+    ("Overview", "Four of four phase gates passed; launch-ready since 19 Dec",
      "Where each phase stands against its gate", s_glance),
-    ("Overview", "Revised plan: later phases run in parallel, launch about 20 Dec",
+    ("Overview", "The revised plan held: launch-ready on 19 Dec",
      "Planned window and pass date of each phase gate",
      s_roadmap),
+    ("Overview", "Results: 99.1% of 1.16 million checked trips ran",
+     "Share of checked trips that did not run, by service day, all modes",
+     s_results),
     ("Gates", "Phase 0: seven days at 99% capture, passed 28 Nov after a restart",
      "The lowest feed's capture each day, against the 99% gate",
      s_gate),
@@ -1551,6 +1619,9 @@ SLIDES = [
      "One mark per incident on its day (UTC): shape is the kind, colour the status", s_incmap),
     ("Incidents", "Open problems, each with a plan",
      "Two known gaps, and what we do when TfNSW has an outage", s_open),
+    ("Build", "A normal day: from raw polls to the live site, hands-off",
+     "What runs all day, the once-a-day chain, and what happens when a "
+     "step fails", s_daily),
     ("Build", "12 feeds use 70% of the quota; storage moves to S3 hourly",
      "Calls against the quota, data stored a day, and files moved to S3",
      s_volume),
@@ -1992,7 +2063,7 @@ def build(repo, pdf):
     for ch, title, sub, fn in SLIDES:
         title = title.format(n_dec=sum(
             d.get("state") != "proposed" for d in p["decisions"]),
-            days=days_text(days_left(p)), inc=inc["counts"]["total"],
+            inc=inc["counts"]["total"],
             fixed=inc["counts"]["fixed"], handled=inc["counts"]["handled"],
             pending=(f', {inc["counts"]["pending"]} awaiting a fix'
                      if inc["counts"]["pending"] else ""))
@@ -2020,8 +2091,9 @@ def build(repo, pdf):
             items.append((lab, i, i))
     total = len(pages) + 2
     done = sum(x["state"] == "passed" for x in p["phases"])
-    facts = {"Overview": (f"~{days_text(days_left(p))}", "to launch"),
-             "Gates": (f'{done} of {len(p["phases"])}', "gates passed"),
+    facts = {"Overview": ("Ready", "to launch, since "
+                          + d_short(p["meta"]["ready_since"])),
+             "Gates": (f"{done} of {GATES}", "phase gates passed"),
              "Incidents": (f'{inc["counts"]["fixed"]} of '
                            f'{inc["counts"]["total"]}', "incidents fixed"),
              "Build": (p["dictionary"]["kpis"][0]["value"],

@@ -495,7 +495,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Every mode 99.6% or more of realtime trips in the timetable (slides 24, 27) | R4-01 §Volume (0.9999 bus, 0.9997 train and light rail, 0.9978 metro, 0.9960 ferry) |
 | 129 false metro ghosts on 11 Dec from the empty feed (slide 24) | R4-01 §Feed faults; I-45; D-092 |
 | AWS USD 37.58 to 13 Dec before credits: EC2 instances 24.87, EC2 other 8.00, VPC 3.43, S3 1.28; Nov 14.86, Dec 22.72; USD 82.42 of credits left; about 25 Jan at Dec rate, about 1 Mar at Nov rate; about USD 57 a month (slides 24, 27, 28, 45) | R4-01 §Cost |
-| Paid AWS about USD 40 to 57 a month or Hetzner about AUD 7; decide by mid-January 2027 (slides 3, 24, 27, 28, 45, 51) | R4-01 §Next steps |
+| Paid AWS about USD 35 (AUD 54) a month or Hetzner about AUD 26 to 40, the AUD 26 plan maybe not orderable; prices checked 27 Dec; decide by mid-January 2027 (slides 26, 29, 47, 53) | docs/15_phase4.md §7; replaces USD 40 to 57 and AUD 7 of R4-01 §Next steps |
 | No demo video at launch; portfolio card links the dashboard, repo and report, drafted 14 Dec (slides 22, 28, 32, 38, 51) | D-096 (PR 107); docs/16_portfolio_card.md |
 | README rewrite done (slides 32, 38) | docs/15_phase4.md §4 (ticked; PR 97) |
 | Redesign and daily brief page (slide 38) | D-091; PR 95 |
@@ -549,7 +549,8 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Claim | Source |
 |---|---|
 | Live gate passed 19 Dec: 12 to 18 Dec green, 7 days in a row (slides 3, 16, 30, 40) | STATUS.md Phase 2 section, "Live gate passed 19 Dec 2026 at b9380ad" (PR 127, main 183974b) |
-| Site rebuilds at 1:37 and 5:43 pm Sydney (slides 24, 40) | .github/workflows/dashboard-deploy.yml cron 37 2 and 43 6 UTC (PR 128); AEDT = UTC+11 |
+| Site live about 12:25 pm Sydney, build started by the noon publish (slide 24) | docs/17_workflow.md; dashboard-deploy.yml runs 25 to 28 Dec finished 01:24 to 01:26 UTC; AEDT = UTC+11 |
+| Map replay holds the last 7 days (slides 28, 38) | docs/17_workflow.md; dashboard replay page |
 | Read-through fixes: 404 page, phone table hint, story menu, hour labels (slide 40) | PR 129, e3dd742 |
 | Portfolio card text ready to paste 19 Dec with the live gate line (slides 30, 40) | docs/16_portfolio_card.md (PR 130, 66d0163) |
 | 98 decisions logged to 18 Dec; unlisted metro ids counted apart (slide 53) | docs/3_decisions.md D-001 to D-099, no D-050; D-099 |
@@ -565,3 +566,32 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | 102 decisions logged to 21 Dec (slides 53, 54, 56) | docs/3_decisions.md D-001 to D-103, no D-050 (main efe5f31) |
 | A failed nightly build now alerts and is not published (slide 40) | D-101 (PR 136), D-103 (PR 140) |
 | The Spark benchmark ran Wednesday 2 Dec (bench slide) | docs/13_spark_benchmark.md; 2 Dec 2026 was a Wednesday |
+
+## v117, 28 Dec 2026: content review, 38 slides
+
+Slide numbers in the tables above are those of the version they were written for. The numbers below use v117.
+
+| Claim | Source |
+|---|---|
+| 98.9% ran, 485,658 of 490,857; 1.0% cancelled, 4,799; 0.08% ghosts, 400 (356 vanished, 44 missing); cancelled plus ghost 5,199, 1.06%, "about 1%" (slides 3, 6) | R4-01 Volume and Ghost trips |
+| 82% checked, 18% not; 595,660 scheduled (slides 6, 17) | R4-01 Volume, Limits |
+| Out of 1,000 checked trips: 989 ran, 10 cancelled, 1 ghost (slide 3) | rounded from the row above |
+| Cancelled share by mode: light rail 8.6%, trains 1.0%, bus 0.9%, metro 0.9%, ferries 0.2% (slide 6) | docs/reports/content-check-20261228.md |
+| Ghost share by mode: 0.03%, 0.04%, 0.09%, 0% (slide 6) | R4-01 Ghost trips |
+| 98 of the 400 ghosts not hand-checked (slides 6, 17) | R4-01 Next steps |
+| 1 bus gap in 20 in the afternoon peak (slide 6) | 4.9% of weekday bus gaps at 4 and 5 pm, R4-01 Bunching |
+| Route 309: 1,753 bunching events, 29 Nov to 27 Dec, fourth most (slide 9) | docs/reports/content-check-20261228.md |
+| Route 292: 3,150 checked, 3,083 ran, 67 cancelled, 0 ghosts, 29 Nov to 27 Dec; 66 of 98 on 23 Nov (slide 29) | docs/reports/content-check-20261228.md |
+| Site on 28 Dec: 1,160,696 checked, 99.1% ran, 991, 8 and 1 of 1,000; 29 days; 8 pages (slide 10) | screenshots in decks/tools/assets/shots, public extract of 28 Dec |
+| 129 false metro ghosts on 11 Dec (slide 12) | R4-01 Feed faults; D-092 |
+| 41,800 calls a day; 10 position and trip-update feeds plus 1 alerts feed; 14 days of silver (slide 11) | D-025, config/feeds.toml, D-090 |
+| 15.8 GB raw, 4.9 GB gzipped, 68% bus trip updates; 12 feeds, 5 modes, 70% (slide 13) | docs/reports/quota-24h.md, D-024, D-025 |
+| Latency bars from two runs: 8.2 to 19.4 s and 26.8 s (slide 14) | R1-04, R1-03 |
+| 41 tables and files, 545 columns: 1/13, 1/15, 5/89, 9/76, 15/228, 10/124 (slide 23) | docs/14_data_dictionary.md, Tables at a glance |
+| Table and column names, 7 dq tables (slides 22, 24 to 27) | docs/14_data_dictionary.md, docs/7_data_model.md |
+| Page numbers 1 to 38; 18 main, 20 appendix | builder |
+| Spark used about 7 times the worker's memory flat out (6,030 / 827 MB = 7.3) and 5.8 times paced (4,809 / 827 MB), so "6 to 7 times" (slides 14, 24, README) | R1-04 peak memory table; replaces "6 times the memory" |
+| Snowflake USD 120 to 200 and Databricks USD 120 to 250 against our USD 33, about 4 to 8 times (3.6 to 7.6); AWS-native 35 to 60 and BigQuery 35 to 55 (slide 33) | list prices read 24 Nov 2026, sources.md Platform prices |
+| Run 1 of the analyst eval: 12 of 30 missed, 11 on the row count and 1 on a column (slide 15) | docs/reports/analyst-eval-20261210.md, Questions table |
+| 41,764 calls a day, 70%: 27,364 for the first 8 feeds plus 14,400 from the light rail and ferry schedule; both live since 18 Nov (slide 21) | D-025, config/feeds.toml |
+| Phases 0 to 3 passed their gates on 28 and 29 Nov, 7 and 9 Dec; the live gate passed on 19 Dec (slide 31) | STATUS.md, D-058, D-064, D-087 |

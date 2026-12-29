@@ -5,8 +5,8 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-16",
-    "version": "v3",
+    "as_of": "2026-12-28",
+    "version": "v4",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "cover_shots": [
       "github-repo.jpg",
@@ -100,7 +100,7 @@
       "id": "ec2",
       "chapter": "Collect",
       "name": "AWS EC2",
-      "use": "The always-on Sydney host that runs the collector, worker and nightly gold build in Docker Compose.",
+      "use": "The always-on Sydney host that runs the collector, worker and daily gold build in Docker Compose.",
       "points": [
         "**t3.small** in ap-southeast-2 (Sydney), one instance",
         "Collector, worker, checks and gold share one box",
@@ -144,14 +144,14 @@
       "id": "ntfy",
       "chapter": "Collect",
       "name": "ntfy push alerts",
-      "use": "Sends a phone alert when a feed goes silent or the disk fills, from a 5-minute cron check.",
+      "use": "Sends a phone alert when a feed goes silent, the disk fills or a gold build fails, from a 5-minute cron check.",
       "points": [
         "**checks watch** runs every 5 minutes",
         "Alerts only **when the problem set changes**, reminder every 3 h",
         "The topic name is a secret and stays off the slide"
       ],
       "where": "ntfy app on Mike's phone",
-      "refs": "D-034, I-34",
+      "refs": "D-034, D-101, I-34",
       "frame": "phone",
       "shot": "ntfy-alerts.jpg",
       "status": "captured",
@@ -196,7 +196,7 @@
       "terminal": "iceberg.txt",
       "status": "captured",
       "capture": "Collector host, read-only SSH (Mike approved), 12 Dec 2026 14:01 UTC",
-      "headline": "Iceberg holds 842 million stop predictions, committed every 30 s",
+      "headline": "Iceberg held 842 million stop predictions by 12 Dec",
       "purpose": "silver",
       "logo": "kit:logos/iceberg.png",
       "chip": "Iceberg"
@@ -207,7 +207,7 @@
       "name": "dbt",
       "use": "Builds the gold marts and products from silver, and records every data test in gold.dq_results.",
       "points": [
-        "**32 models and 26 data tests**",
+        "**34 models and 27 data tests**",
         "Staging, marts, products and quality layers",
         "Runs nightly on the host, capped at 900 MiB"
       ],
@@ -216,8 +216,8 @@
       "frame": "terminal",
       "terminal": "dbt.txt",
       "status": "captured",
-      "capture": "Run in the cloud session on 12 Dec 2026",
-      "headline": "dbt builds 32 models and runs 26 data tests",
+      "capture": "Run in the cloud session on 28 Dec 2026",
+      "headline": "dbt builds 34 models and runs 27 data tests",
       "purpose": "gold",
       "logo": "kit:logos/dbt.png"
     },
@@ -230,7 +230,7 @@
         "Views over **live Parquet files** listed by PyIceberg",
         "The dashboard runs DuckDB in the browser (wasm)",
         "The analyst's SQL runs locked down, read only",
-        "x Output from 12 Dec, before the **D-094** ghost-rule rebuild; counts will change"
+        "x Output from 12 Dec, before the **D-094** ghost rules; not current counts"
       ],
       "where": "data/gold/transit.duckdb",
       "refs": "D-035, D-089",
@@ -269,8 +269,8 @@
       "name": "Evidence dashboard",
       "use": "The public read-only site: static pages generated from SQL over the gold DuckDB.",
       "points": [
-        "**Ghost trips first**, then bunching, replay and quality",
-        "Rebuilt nightly from the published gold extract",
+        "**Ghost trips first**, then bunching, punctuality, replay and quality",
+        "Rebuilt **once a day** from the published gold extract",
         "Live at sydney-transit-lakehouse.pages.dev"
       ],
       "where": "dashboard/",
@@ -279,7 +279,7 @@
       "url": "sydney-transit-lakehouse.pages.dev",
       "shot": "dashboard-home.jpg",
       "status": "captured",
-      "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
       "headline": "The public dashboard leads with ghost trips",
       "purpose": "prod",
       "chip": "Evidence"
@@ -300,7 +300,7 @@
       "url": "sydney-transit-lakehouse.pages.dev/ghosts",
       "shot": "dashboard-ghosts.jpg",
       "status": "captured",
-      "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
       "headline": "Which timetabled trips never showed up",
       "purpose": "prod",
       "chip": "Ghost tracker"
@@ -321,17 +321,37 @@
       "url": "sydney-transit-lakehouse.pages.dev/bunching",
       "shot": "dashboard-bunching.jpg",
       "status": "captured",
-      "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
       "headline": "Where and when buses arrive in pairs",
+      "purpose": "prod"
+    },
+    {
+      "id": "punctuality",
+      "chapter": "Products",
+      "name": "Punctuality",
+      "use": "The share of stop arrivals on time, by mode, route and hour, from the arrival times in the live feed.",
+      "points": [
+        "Pre-summed tables keep each file under the 25 MB limit (I-53)",
+        "**On time** is one minute early to five minutes late",
+        "x Light rail is left out: its feed gives **no stop arrivals**"
+      ],
+      "where": "dashboard/pages/punctuality.md",
+      "refs": "",
+      "frame": "browser",
+      "url": "sydney-transit-lakehouse.pages.dev/punctuality",
+      "shot": "dashboard-punctuality.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
+      "headline": "Do services arrive when the timetable says?",
       "purpose": "prod"
     },
     {
       "id": "replay",
       "chapter": "Products",
       "name": "Map replay",
-      "use": "Replays vehicle positions over a chosen hour, so a ghost or a bunch can be seen on the map.",
+      "use": "Replays vehicle positions over a chosen hour of the newest 7 days, so a ghost or a bunch can be seen on the map.",
       "points": [
-        "Positions **sampled every 30 s**, motion interpolated",
+        "The **newest 7 days** are on the site, sampled every 30 s",
         "Mode colours follow TfNSW",
         "Larger dots mark vehicles in a detected bunch"
       ],
@@ -341,7 +361,7 @@
       "url": "sydney-transit-lakehouse.pages.dev/replay",
       "shot": "dashboard-replay.jpg",
       "status": "captured",
-      "capture": "Live site, Mac signed-out browser, 12 Dec 2026",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
       "headline": "Watch an hour of the network on a map",
       "purpose": "prod"
     },
@@ -352,16 +372,16 @@
       "use": "A templated text summary of each day's network, written from the gold publish.",
       "points": [
         "One page a day with an **archive**",
-        "Text is templated, not generated",
-        "Merged 13 Dec (PR 96); live after the next site deploy"
+        "Text is **templated**, not generated, so every number comes from gold",
+        "Live since 13 Dec, written by each noon publish"
       ],
       "where": "dashboard/pages/brief",
       "refs": "D-091",
       "frame": "browser",
       "url": "sydney-transit-lakehouse.pages.dev/brief",
-      "shot": null,
-      "status": "todo",
-      "capture": "Live /brief page once the daily brief pull request is merged and deployed (today the site falls back to the home page)",
+      "shot": "dashboard-brief.jpg",
+      "status": "captured",
+      "capture": "Live site, Mac signed-out browser, 28 Dec 2026",
       "headline": "A short written brief for each service day",
       "purpose": "prod"
     },
@@ -369,11 +389,11 @@
       "id": "pages",
       "chapter": "Products",
       "name": "Cloudflare Pages",
-      "use": "Hosts the dashboard on the free plan; a GitHub Actions workflow builds and deploys it nightly.",
+      "use": "Hosts the dashboard on the free plan; a GitHub Actions workflow builds and deploys it once a day.",
       "points": [
         "**Free plan**, 25 MB per-file limit",
         "DuckDB wasm served from jsDelivr to fit that limit",
-        "Deploy runs at 13:00 Sydney"
+        "The noon publish starts the deploy; **live about 12:25 pm** Sydney"
       ],
       "where": "Cloudflare dashboard, Workers and Pages",
       "refs": "D-086",
@@ -412,7 +432,7 @@
       "id": "actions",
       "chapter": "Engineering",
       "name": "GitHub Actions",
-      "use": "CI on every pull request, and the nightly dashboard build and deploy.",
+      "use": "CI on every pull request, and the daily dashboard build and deploy.",
       "points": [
         "**ci.yml**: ruff, pytest, check-config, Docker build",
         "**dashboard-deploy.yml**: build and publish the site",
@@ -436,7 +456,7 @@
       "use": "Lint and format at 79 columns, and the test suite that builds protobufs in code.",
       "points": [
         "Raw snapshots are **never committed**, not even samples",
-        "**345 tests** pass at 964834b, same commands as CI",
+        "**388 tests** pass at 42e4df4, same commands as CI",
         "A new column without a description fails a test"
       ],
       "where": "tests/",
@@ -444,8 +464,8 @@
       "frame": "terminal",
       "terminal": "checks.txt",
       "status": "captured",
-      "capture": "Run in the cloud session on 12 Dec 2026",
-      "headline": "345 tests and a clean lint on every change",
+      "capture": "Run in the cloud session on 28 Dec 2026",
+      "headline": "388 tests and a clean lint on every change",
       "purpose": "chk",
       "logo": "pytest.svg"
     },
@@ -455,7 +475,7 @@
       "name": "Phase reports",
       "use": "Every gate result is a numbered report rendered to PDF from Markdown in the repo.",
       "points": [
-        "**R0-02 to R3-02**: one report per gate",
+        "**R0-02 to R4-01**: one report per gate, then the final report",
         "Same template and status strip for every report",
         "python -m transit_lakehouse.reports"
       ],
@@ -729,7 +749,7 @@
         {
           "kind": "src",
           "label": "Publish",
-          "text": "A public extract copied to S3 every night",
+          "text": "A public extract copied to S3 every day",
           "tools": [
             "s3"
           ],
@@ -779,7 +799,7 @@
       "id": "4",
       "name": "Analyst, launch",
       "headline": "Phase 4 asks the data questions and writes a daily brief",
-      "gate": "Under way: launch about 20 Dec",
+      "gate": "Launch-ready since 19 Dec: 7 green days in a row on live data, 12 to 18 Dec",
       "steps": [
         {
           "kind": "prod",
@@ -813,11 +833,11 @@
         },
         {
           "kind": "prod",
-          "label": "Side path: daily brief",
-          "text": "Templated text from each gold publish, on the site",
+          "label": "Side path: new pages",
+          "text": "The daily brief from each gold publish, and the Punctuality page",
           "tools": [
             "brief",
-            "evidence",
+            "punctuality",
             "pages"
           ],
           "branch": true
@@ -882,7 +902,7 @@
       "chapter": "Overview",
       "crumb": "Architecture",
       "headline": "One pipeline from TfNSW feeds to a public dashboard",
-      "sub": "The architecture as built, 13 Dec 2026. Each chapter that follows opens with the flow of its phases",
+      "sub": "The architecture as built, 28 Dec 2026. Each chapter that follows opens with the flow of its phases",
       "steps": [
         {
           "kind": "src",
@@ -957,7 +977,75 @@
       "band": {
         "label": "Phases",
         "state": "done",
-        "text": "Built in five phases: 0 Collect, 1 Lakehouse, 2 Gold marts, 3 Dashboard passed; 4 Analyst and launch under way"
+        "text": "Built in five phases: 0 Collect, 1 Lakehouse, 2 Gold marts, 3 Dashboard passed; 4 Analyst and launch is launch-ready since 19 Dec"
+      }
+    },
+    {
+      "id": "daily",
+      "chapter": "Products",
+      "crumb": "A normal day",
+      "headline": "Each day reaches the site by about 12:25 pm, hands off",
+      "sub": "The once-a-day chain, Sydney summer time. Collecting and the bronze and silver tables run all day",
+      "steps": [
+        {
+          "kind": "gold",
+          "label": "10:30 am: build",
+          "text": "Yesterday's service day, built and tested in gold",
+          "tools": [
+            "dbt",
+            "duckdb"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "chk",
+          "label": "12:00 pm: guard",
+          "text": "The publish stops if yesterday failed or is missing",
+          "tools": [
+            "ntfy"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "src",
+          "label": "12:00 pm: publish",
+          "text": "Extract, daily brief and map replay go to S3",
+          "tools": [
+            "s3"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "prod",
+          "label": "12:20 pm: site build",
+          "text": "The publish starts the workflow; Evidence builds the pages",
+          "tools": [
+            "actions",
+            "evidence"
+          ],
+          "branch": false
+        },
+        {
+          "kind": "prod",
+          "label": "12:25 pm: live",
+          "text": "The new day is on Cloudflare Pages",
+          "tools": [
+            "pages",
+            "brief"
+          ],
+          "branch": false
+        }
+      ],
+      "around": [
+        "ec2",
+        "compose",
+        "collector",
+        "iceberg"
+      ],
+      "band": {
+        "label": "If a step fails",
+        "state": "pend",
+        "text": "The site keeps the last good day; a failed gold build also alerts the phone"
       }
     },
     {

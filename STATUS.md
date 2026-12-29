@@ -1,6 +1,6 @@
 # Status
 
-*Rewritten in place. Last updated 2026-12-26 (gold and checks at 9776982 since 21 Dec; 12 to 24 Dec green, 13 days in a row; the nightly publish starts the site deploy; I-52, D-100 to D-103).*
+*Rewritten in place. Last updated 2026-12-28: launch-ready since 19 Dec, not launched yet. Gold and checks at 9776982 since 21 Dec; 12 to 24 Dec green, 13 days in a row, when the gate was last read. The daily chain has run unattended since 22 Dec ([docs/17_workflow.md](docs/17_workflow.md)). One decision is open: the long-term host, by mid-January.*
 
 **Phase 0, "Collect first".** The collector runs on AWS EC2 in Sydney (D-015, D-016) with 12 feeds since 2026-11-18 (D-025), on `main` 9a8185f since 2026-11-21 11:38 UTC. Raw snapshots go to S3 hourly and are pruned locally after 3 days (D-026). The Phase 1 light worker is built but stays off until the gate (D-027).
 
@@ -126,7 +126,7 @@ Built in the cloud on replayed S3 hours while the Phase 0 gate runs (D-042); not
 
 ## Phase 4, launch (docs/15_phase4.md)
 
-Launch target about 20 Dec 2026. Live on b9380ad from 18 Dec; gold and checks images at 9776982 since 21 Dec 15:08 UTC.
+Launch-ready since 19 Dec 2026; the launch date is Mike's call. Live on b9380ad from 18 Dec; gold and checks images at 9776982 since 21 Dec 15:08 UTC.
 
 - [x] Silver retention, 14 days (D-090), and disk at about 70% after the 16 Dec cleanup
 - [x] "Ask the network" analyst, CLI only (D-089): eval 18, 28 and 30 of 30 (tuned against)
@@ -136,5 +136,8 @@ Launch target about 20 Dec 2026. Live on b9380ad from 18 Dec; gold and checks im
 - [x] Crons and alerts checked, test alert received (19 Dec); dashboard read-throughs and fixes (PR 129; 22 Dec, PR 141: no console 404 on pages without queries, Punctuality hours as "3 pm")
 - [x] Portfolio card ready (docs/16, PR 130); launch post in its own thread
 - [x] Site deploy starts on time: the 01:00 UTC publish starts it (PR 133). On 22 to 25 Dec it started at 01:18 to 01:22 UTC and finished within 3 min each day; GitHub's own schedule still runs it later in the day as a second deploy
+- [x] Public site on 28 Dec: service days 29 Nov to 27 Dec, 27 of 27 checks passed in the 27 Dec build; 1,160,696 trips checked, 99.1% ran, 1,244 flagged as ghosts (0.11%), 59,680 bunches (2.5% of measured gaps) (public extract of 28 Dec 01:22 UTC). A public build passing is not the live gate, which also judges capture; the gate was last read on 24 Dec
+- [x] Workflow documented as built: architecture diagram redrawn, daily run and failure handling (docs/17_workflow.md)
+- [x] Decks: progress v50 and tools v4 (28 Dec)
 - [ ] Bunching page needs about 52 s for its numbers on a slow phone link, Map replay longer (after launch)
-- [ ] Long-term host decision by mid-January 2027 (D-015)
+- [ ] Long-term host decision by mid-January 2027 (D-015); options priced 27 Dec in docs/15 section 7

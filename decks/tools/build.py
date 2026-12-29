@@ -267,8 +267,9 @@ def s_contents(p, n, total, entries):
             f'<div class="agt">{e(ch["id"])}</div>'
             f'<div class="agd">{e(ch["note"])}</div><ul>{"".join(rows)}'
             f'</ul><div class="agf">{foot}</div></div>')
-    strip.append(f'<a href="#s{total}" class="sq" title="{total}" '
-                 f'style="background:{C["grey"]}"></a>')
+    if any(t["status"] != "captured" for t in p["tools"]):
+        strip.append(f'<a href="#s{total}" class="sq" title="{total}" '
+                     f'style="background:{C["grey"]}"></a>')
     body = (f'<div class="agenda" style="grid-template-columns:repeat('
             f'{len(p["chapters"])},minmax(0,1fr))">{"".join(cols)}</div>'
             f'<div class="agstrip">{"".join(strip)}</div>')
@@ -350,7 +351,7 @@ def s_flow(p, f, n, total, slide_of, new=()):
 
 def phase_flow(ph, new):
     used = phase_tools(ph)
-    passed = ph["gate"].startswith("Passed")
+    passed = ph["gate"].startswith(("Passed", "Launch-ready"))
     return {"chapter": ph["chapter"], "crumb": f'Phase {ph["id"]} flow',
             "headline": ph["headline"].replace("{n}", str(len(used))),
             "sub": f'Phase {ph["id"]}: {ph["name"]}. {len(used)} tools, '
@@ -904,7 +905,9 @@ def build(p):
                           + (" output" if kind == "out" else ""))
             entries[case["chapter"]].append((label, n))
             n += 1
-    total = n
+    # the appendix slide only exists while a screenshot is missing
+    todo = any(t["status"] != "captured" for t in p["tools"])
+    total = n if todo else n - 1
     slides = [s_cover(p), s_contents(p, 2, total, entries),
               s_flow(p, extra["overview"], 3, total, slide_of)]
     for kind, obj, new, k in plan:
@@ -920,7 +923,8 @@ def build(p):
                 slides.append(s_query(p, case, q, k, total, ck))
         else:
             slides.append(s_tool(p, obj, k, total))
-    slides.append(s_todo(p, total, total))
+    if todo:
+        slides.append(s_todo(p, total, total))
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<title>{e(p["meta"]["title"])}: {e(p["meta"]["project"])}'
             f'</title><style>{css}</style></head><body>'

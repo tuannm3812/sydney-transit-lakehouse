@@ -20,7 +20,7 @@ ROWS=[((2011,2016),range(2011,2017),[(2011.6,'Aug 2011','GTFS-realtime standard'
       ((2023,2026.7),range(2023,2027),[(2023.0,'By 2023','Cal-ITP, California','us','std',0,'Statewide GTFS-RT archive, dbt models','California feeds only'),
                    (2026.05,'Jan 2026','Montreal: city delays','ca','res',0,'Trip-level error 1.85 min (LSTM)','Needed 7 months of archived positions'),
                    (2026.6,'Aug 2026','GTFS-Observations','au','syd',0,'Bus delay map, polls every 60 s','Raw data kept for 14 days only')]),
-      ((2026.85,2026.9),[],[(2026.88,'Nov 2026','Sydney: this project','au','us',1,'12 feeds, every poll kept, replayable','History starts 17 Nov 2026'),'GAP'])]
+      ((2026.85,2026.9),[],[(2026.88,'Nov 2026','Sydney: this project','au','us',1,'12 feeds, every new snapshot kept','Starts 17 Nov 2026; raw not public yet'),'GAP'])]
 W,H=1900,1052; AX=150; CX0=196; GX=16; CW=(W-CX0-2*GX)/3; TOP=62; GY=18; RH=(H-TOP-3*GY)/4
 im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 def icon(name,s): return Image.open(A+f'icons/status-{name}.png').convert('RGBA').resize((s,s),Image.LANCZOS)
@@ -54,7 +54,7 @@ for r,((a,b),ticks,items) in enumerate(ROWS):
         if it=='GAP':
             x1=W-3; y1=y+RH-2
             d.rounded_rectangle([x,y,x1,y1],radius=10,fill='white',outline=SLATE,width=3)
-            d.text((x+26,y+10),'The gap nobody fills in Sydney',font=f(29,True),fill=INK)
+            d.text((x+26,y+10),'Public bus history in Sydney',font=f(29,True),fill=INK)
             sx0,sx1=x+26,x1-26; PX=(sx1-sx0)/7; SX=lambda t: sx0+(t-2020)*PX
             L0=y+52; LH=28
             g0,g1=SX(2022.5),SX(2026.88)
@@ -65,7 +65,7 @@ for r,((a,b),ticks,items) in enumerate(ROWS):
             d.rectangle([SX(2020.42),L0,SX(2022.5),L0+LH-6],fill=OCHRE); d.text((SX(2020.42)+10,L0+1),'Xian et al. data',font=f(20,True),fill='white')
             # lane 2: TfNSW 5 days of bus positions
             tx=SX(2021.38); d.rectangle([tx-3,L0+LH,tx+3,L0+2*LH-6],fill=OCHRE); d.text((tx+12,L0+LH+1),'TfNSW: 5 bus days',font=f(20,True),fill=OCHRE)
-            lab='4.4 years with no public bus archive'; w=d.textlength(lab,font=f(25,True)); d.text(((g0+g1)/2-w/2,L0+LH-1),lab,font=f(25,True),fill=INK)
+            lab='4.4 years: no continuous public archive'; w=d.textlength(lab,font=f(25,True)); d.text(((g0+g1)/2-w/2,L0+LH-1),lab,font=f(25,True),fill=INK)
             # lane 3: this project
             d.rectangle([SX(2026.88),L0+2*LH,sx1,L0+3*LH-6],fill=SLATE)
             lab='This project, from 17 Nov 2026'; w=d.textlength(lab,font=f(20,True)); d.text((SX(2026.88)-12-w,L0+2*LH+1),lab,font=f(20,True),fill=SLATE)
@@ -73,7 +73,7 @@ for r,((a,b),ticks,items) in enumerate(ROWS):
             for yr in range(2020,2028):
                 xx=SX(yr); d.line([(xx,ya),(xx,ya+8)],fill='#AEB7C0',width=2); t=str(yr); w=d.textlength(t,font=f(19))
                 d.text((min(max(xx-w/2,sx0),sx1-w),ya+9),t,font=f(19),fill=BODY)
-            pt='Proposal: offer this archive to TfNSW Open Data as the bus realtime history'; pf=f(23,True); pw=d.textlength(pt,font=pf)+76
+            pt='Proposal: offer this archive to TfNSW Open Data; the results are public'; pf=f(23,True); pw=d.textlength(pt,font=pf)+76
             py=y1-46; d.rounded_rectangle([x+24,py,x+24+pw,py+36],radius=18,fill=SLATE)
             d.polygon([(x+44,py+10),(x+58,py+18),(x+44,py+26)],fill='white'); d.text((x+68,py+5),pt,font=pf,fill='white')
             continue

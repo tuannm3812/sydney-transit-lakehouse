@@ -34,7 +34,7 @@ for m in range(4):
 # per-day column
 cx=1640; d.rounded_rectangle([cx,20,1895,620],radius=14,fill='#F6F7F9')
 d.text((cx+22,32),'Snapshots',font=ft,fill=INK); d.text((cx+22,72),'a day, per feed',font=fs,fill=BODY)
-for i,(v,col) in enumerate([('5,760','#32658A'),('2,880','#825578'),('1,440','#896521'),('4','#526174')]):
+for i,(v,col) in enumerate([('5,760',INK),('2,880',INK),('1,440',INK),('4',INK)]):
     y=150+i*130; d.text((cx+22,y-26),v,font=ImageFont.truetype(FB,44),fill=col)
     if v=='4': d.text((cx+60,y-12),'checks',font=fs,fill=BODY)
 im.save(A+'project/poll-timeline.png')

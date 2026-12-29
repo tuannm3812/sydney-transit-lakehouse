@@ -30,7 +30,7 @@ P=[('Budget stack (ours)','VM, Iceberg on S3, DuckDB, dbt',33,33,True),
    ('Snowflake','Standard edition, AWS Sydney',120,200,False),
    ('Databricks','Serverless jobs and SQL, Premium',120,250,False)]
 # ---- (a) cost ranges
-W,H=1300,760; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
+W,H=1560,760; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
 kx=0
 for c,t in [(V[0],'Our stack'),(V[1],'Paid option, estimated range')]:
     d.rounded_rectangle([kx,8,kx+40,36],radius=6,fill=c); kx+=52; d.text((kx,2),t,font=f(32),fill=BODY); kx+=d.textlength(t,font=f(32))+44
@@ -47,7 +47,7 @@ for i,(n,sub,lo,hi,ours) in enumerate(P):
     if X(hi)+g+lw>W-4: d.text((X(lo)-24-lw,y-2),lab,font=fn,fill=c)
     else: d.text((X(hi)+g,y-2),lab,font=fn,fill=c)
 y=top+len(P)*rh+58
-d.text((0,y),'USD a month, same workload; every total keeps the USD 28 collector VM',font=f(32),fill=BODY)
+d.text((0,y),'USD a month; every total keeps the USD 28 collector VM',font=f(32),fill=BODY)
 im.save(A+'project/platform-cost.png'); print('cost',W,H,y)
 # ---- (b) strengths, weaknesses, fit: logo per platform, bullets with tick and cross
 W,H=2400,924; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)

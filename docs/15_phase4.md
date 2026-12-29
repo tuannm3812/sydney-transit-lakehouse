@@ -72,8 +72,10 @@ The eval's data is the public extract of 30 Nov to 6 Dec 2026: `gold publish --f
 Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends them the R4-01 numbers once committed; it does not republish a deck.
 
 - [x] Presentation deck: final edition v109 (16 Dec): R4-01 results, no demo video (D-096), PDF rebuilt on the Mac kit.
-- [ ] Progress deck: Phase 4 and launch.
-- [ ] Poster: the overall project edition refreshed with the final results.
+- [x] Progress deck: v50 (28 Dec), Phase 4 launch-ready, results to 28 Dec.
+- [x] Tools deck: v4 (28 Dec), live screenshots of the final site, the daily brief and Punctuality.
+- [x] Workflow: the as-built architecture diagram and the daily run, [17_workflow.md](17_workflow.md) (28 Dec).
+- [ ] Poster: the overall project edition refreshed with the final results. Final edition built 28 Dec, waiting for Mike's sign-off.
 
 ## 6. Portfolio card and launch
 
@@ -82,4 +84,15 @@ Owned by the deck threads (AGENTS.md, parallel-thread rules). This thread sends 
 
 ## 7. After launch: the long-term host (D-015, D-041)
 
-The AWS credits end in early March 2027, and this box on demand (about USD 23 a month with its IPv4, D-016, so about AUD 35 before S3) is over the AUD 30 budget. Options to price in January: stay on AWS with a reserved or savings-plan instance, move the collector and worker to Hetzner (D-015 fallback; S3 egress to price), or wind down to a frozen dashboard with the raw archive kept in S3. Decision row by end of January.
+Open: Mike decides by mid-January 2027. Priced on 27 Dec 2026 (AUD at USD 1 = AUD 1.54 and EUR 1 = USD 1.07, before tax):
+
+| Option | Cost a month | Server | Catch |
+|---|---|---|---|
+| AWS, paid plan (stay) | about USD 35 (AUD 54) | 2 vCPU, 2 GB, 80 GB, Sydney | Nearly twice the AUD 30 budget |
+| Hetzner CX33 | about EUR 16 (AUD 26) | 4 vCPU, 8 GB, 80 GB, Germany or Finland | Price trackers list it as not orderable; needs an order test |
+| Hetzner CPX22 | about EUR 24 (AUD 40) | 2 vCPU, 4 GB, 80 GB, Helsinki | Saves AUD 14 for the same migration risk |
+
+- The Hetzner figures are the server, one IPv4 address and 1 TB of Object Storage, from [CostSignal](https://costsignal.org/providers/hetzner/pricing), [CloudTally](https://cloudtally.eu/hetzner-cloud-prices) and [Hetzner Object Storage](https://www.hetzner.com/storage/object-storage/pricing/). Hetzner raised prices twice in 2026, so the earlier estimate of about AUD 7 a month (D-015, R4-01) no longer holds.
+- The AWS figure is an estimate from the November bill (USD 14.86 for 14 days) and list prices. December ran higher because of the one-off Spark benchmark server.
+- USD 82.42 of credits were left on 13 Dec. At about USD 1.15 a day they last until about late February 2027. A free-plan account closes when its credits run out, so upgrading to the paid plan comes first in either case.
+- A third way out is to stop collecting after the capstone: the dashboard on Cloudflare Pages keeps serving the last published data at no cost.

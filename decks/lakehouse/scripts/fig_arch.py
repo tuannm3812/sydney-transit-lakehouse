@@ -25,21 +25,20 @@ def arrow(x0,y,x1,c=SLATE):
     d.line([(x0,y),(x1-14,y)],fill=c,width=4); d.polygon([(x1,y),(x1-16,y-9),(x1-16,y+9)],fill=c)
 # legend
 d.rounded_rectangle([0,672,26,698],radius=6,outline=TEAL,width=4); d.text((38,670),'Live on AWS since 17 Nov',font=f(22,True),fill=TEAL)
-dashed_rect([0,722,26,748],PLUM,3,7,5); d.text((38,720),'Planned',font=f(22,True),fill=PLUM)
 T,B=80,590; MID=(T+B)/2
 # sources
 sx0,sx1=0,250
-for i,(h,sub,c) in enumerate([('TfNSW realtime','11 feeds, 15 to 60 s',BLUE),('Static GTFS','timetable, every 6 h',SLATE),('Context','Opal, weather, events',OCHRE)]):
-    y=T+i*175; d.rounded_rectangle([sx0,y,sx1,y+160],radius=12,outline=TEAL if i<2 else PLUM,width=3) if i<2 else dashed_rect([sx0,y,sx1,y+160],PLUM)
+for i,(h,sub,c) in enumerate([('All five modes','10 feeds, 15 to 30 s',BLUE),('Service alerts','1 feed, every 60 s',PLUM),('Static GTFS','timetable, every 6 h',SLATE)]):
+    y=T+i*175; d.rounded_rectangle([sx0,y,sx1,y+160],radius=12,outline=TEAL,width=3)
     d.rectangle([sx0+3,y+3,sx0+12,y+157],fill=c)
     d.text((sx0+26,y+30),h,font=f(28,True),fill=INK); d.text((sx0+26,y+84),sub,font=f(22),fill=BODY)
     arrow(sx1+4,y+80,300)
 cols=[ # x0,x1,logos,title,lines,chip,live,colour
- (300,560,[('python',70),('aws',60)],'Collector',['Python on EC2','skips repeats by hash'],'about 41,800 calls a day',True,TEAL),
- (620,860,[('python',70),('redpanda',60)],'Light worker',['Always on, 2 GB;','Redpanda on demand'],'replays raw',True,PLUM),
- (920,1210,[('spark',70),('iceberg',58)],'Bronze and silver',['Worker writes;','Spark benchmark'],'exactly-once',True,PLUM),
+ (300,560,[('python',70),('aws',60)],'Collector',['Python on EC2','skips repeats by hash'],'41,800 calls a day',True,TEAL),
+ (620,860,[('python',70),('duckdb',34)],'Light worker',['Same 2 GB host;','keeps only changes'],'every 30 s',True,PLUM),
+ (920,1210,[('iceberg',58)],'Bronze and silver',['Worker writes;','Spark benchmark'],'14 days of silver',True,PLUM),
  (1270,1530,[('dbt',58),('duckdb',50)],'Gold marts',['dbt on DuckDB,','Trino later'],'quality gate',True,PLUM)]
-MED={'BRONZE':('#9A6334','raw protobuf'),'SILVER':('#7D8791','clean events'),'GOLD':('#A8822A','marts')}
+MED={'BRONZE':('#9A6334','log of raw files'),'SILVER':('#7D8791','changes only'),'GOLD':('#A8822A','marts')}
 def medal(x0,x1,y0,y1,name,sub):
     col,_=MED[name]; d.rounded_rectangle([x0,y0,x1,y1],radius=10,fill=col)
     d.ellipse([x0+14,y0+(y1-y0)/2-16,x0+46,y0+(y1-y0)/2+16],outline='white',width=4)
@@ -49,7 +48,7 @@ for i,(x0,x1,lgs,title,lines,ch,live,c) in enumerate(cols):
     else: dashed_rect([x0,T,x1,B],PLUM)
     cx=(x0+x1)/2; n=len(lgs)
     if i>=2:
-        w=(x1-x0-60)/2
+        w=(x1-x0-60)/n
         for k,(nm,h) in enumerate(lgs): logo(nm,x0+30+w*k+w/2,T+40,w-10,44)
         if i==2:
             medal(x0+20,x1-20,T+84,T+214,'BRONZE',MED['BRONZE'][1])
@@ -74,7 +73,7 @@ for i,(h,sub) in enumerate([('Reliability','dashboard'),('Ghost bus and','bunchi
     d.text((px0+22,y+40),h,font=f(28,True),fill=INK); d.text((px0+22,y+84),sub,font=f(28,True),fill=INK)
     arrow(1534,MID,px0-4) if i==1 else None
 # category headers
-for cx,ic,lab in [(125,'public','DATA SOURCES'),(430,'sync','INGEST'),(740,'stream','STREAM'),(1065,'storage','STORAGE'),(1400,'hub','TRANSFORM'),(1708,'analytics','ANALYSIS')]:
+for cx,ic,lab in [(125,'public','DATA SOURCES'),(430,'sync','INGEST'),(740,'stream','PROCESS'),(1065,'storage','STORAGE'),(1400,'hub','TRANSFORM'),(1708,'analytics','ANALYSIS')]:
     w=d.textlength(lab,font=f(22,True))+44; x=cx-w/2
     paste(im,ic,INK,32,x,24); d.text((x+42,28),lab,font=f(22,True),fill=INK)
 # bands: orchestration, quality, replay

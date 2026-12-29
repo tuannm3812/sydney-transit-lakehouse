@@ -20,15 +20,19 @@ It runs on real live data only, never on a historical dump standing in for strea
 | **Object storage** | Each closed feed-hour is tarred to S3 in Sydney, verified, and pruned from the host after 3 days (D-026). It is the replay source for any rebuild. |
 | **Bronze and silver** | A light always-on worker (PyIceberg, about 900 MB) turns new raw files into Iceberg tables every 30 s: the snapshots, vehicle positions, stop predictions written only when they change, trip status, alerts, and one version per published timetable (D-023, D-027, D-061). It compacts closed hours, expires old snapshots, and keeps 14 days of the large realtime tables on the host (D-032, D-063, D-090). |
 | **Gold** | dbt on DuckDB, built nightly one Sydney service day at a time (D-035, D-060): trip outcomes (ran, cancelled, partial or never seen, with a confidence level), ghost trips, headways and bunching, prediction error, and quality tables. Every model and test result is recorded. |
-| **Products** | The public [Evidence](https://evidence.dev) dashboard on Cloudflare Pages (D-086), with a map replay of each day; and "ask the network", a command-line analyst that answers questions in plain English with SQL over the dashboard's own public extract (D-089). |
+| **Products** | The public [Evidence](https://evidence.dev) dashboard on Cloudflare Pages (D-086), with ghost trips, bunching, punctuality, a daily brief and a map replay of the newest 7 days; and "ask the network", a command-line analyst that answers questions in plain English with SQL over the dashboard's own public extract (D-089). |
 
-Redpanda and Spark Structured Streaming were run on the same feeds as a one-day benchmark. Spark built exactly the same tables, with lower latency but about six times the memory, so the light worker stays in production (D-083, R1-04).
+Redpanda and Spark Structured Streaming were run on the same feeds as a one-day benchmark. Spark built exactly the same tables, with lower latency but six to seven times the memory, so the light worker stays in production (D-083, R1-04).
+
+How a normal day runs, from the 10:30 am gold build to the live site at about 12:25 pm, and what happens when a step fails, is in [docs/17_workflow.md](docs/17_workflow.md):
+
+![One day of the pipeline: what runs all day, the once-a-day chain, and what happens when a step fails](docs/img/daily-workflow.png)
 
 The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table and column in [docs/14_data_dictionary.md](docs/14_data_dictionary.md), the on-disk layout in [docs/2_architecture.md](docs/2_architecture.md), and the dated reasoning behind each choice in [docs/3_decisions.md](docs/3_decisions.md).
 
 ## Status
 
-**Phase 4, the launch (about 20 Dec 2026).** Phases 0 to 3 have passed. Each gate has a report in [docs/reports/](docs/reports/README.md):
+**Launch-ready since 19 Dec 2026.** Phases 0 to 3 have passed, and the live quality gate passed on 19 Dec; it was green for 13 days in a row, 12 to 24 Dec, when last read. The one open decision is the long-term host, due by mid-January 2027. Each phase gate has a report in [docs/reports/](docs/reports/README.md):
 
 | Phase | Gate | Result |
 |---|---|---|
@@ -86,9 +90,9 @@ Deployment, the nightly gold and publish crons, and the S3 setup are in [docs/6_
 - `src/transit_lakehouse/analyst/`: "ask the network" and its eval
 - `src/transit_lakehouse/bench/`: the Redpanda and Spark benchmark
 - `dashboard/`: the Evidence site
-- `decks/`: the presentation and progress decks, source and PDF
+- `decks/`: the presentation, progress and tools decks, source and PDF
 - `config/feeds.toml`: which feeds are polled and how often
-- `docs/`: brief, architecture, decisions, phase plans, data model and dictionary, incidents, reports and reviews
+- `docs/`: brief, architecture, workflow, decisions, phase plans, data model and dictionary, incidents, reports and reviews
 
 ## Data licence
 

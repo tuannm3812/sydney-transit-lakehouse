@@ -17,8 +17,8 @@ for c,t in [(V[0],'Spark Structured Streaming, 8 GB instance'),(V[1],'Light work
 # rows: label, sub, spark value, spark bar, worker value, worker bar, max
 R=[('Replay the full day','2 Dec, flat out','3.7 h',3.7*60,'47 min',47,3.7*60),
    ('Peak memory','while replaying','6.0 GB',6030,'789 MiB',827,6030),
-   ('Commit latency, p95','at real time, per feed','8.2 to 19.4 s',19.4,'within 26.8 s (its gate)',26.8,30)]
-L=620; Rx=W-480; top=64; rh=206
+   ('Commit latency, p95','two separate runs','8.2 to 19.4 s, replayed',19.4,'up to 26.8 s, live host',26.8,30)]
+L=620; Rx=W-560; top=64; rh=206
 for i,(lab,sub,sv,sb,wv,wb,mx) in enumerate(R):
     y=top+i*rh
     d.text((0,y+28),lab,font=f(38,True),fill=INK); d.text((0,y+80),sub,font=f(30),fill=BODY)

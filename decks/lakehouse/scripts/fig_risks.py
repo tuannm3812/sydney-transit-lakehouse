@@ -14,9 +14,9 @@ for c,t in [(RED,'High likelihood'),(OCHRE,'Medium likelihood'),(TEAL,'Mitigatio
     if t=='Mitigation': paste(im,'check_circle',TEAL,28,lx,4)
     else: d.rounded_rectangle([lx,6,lx+40,32],radius=6,fill=c)
     d.text((lx+(36 if t=='Mitigation' else 52),2),t,font=f(26),fill=BODY); lx+=(36 if t=='Mitigation' else 52)+d.textlength(t,font=f(26))+40
-risks=[('High',RED,'cloud','Host cost after the credits','December ran at about USD 57 a month, 3 times the budget',['Bill read: USD 37.58 to 13 Dec, all on credits','Worker fits a 900 MB cap on the t3.small','Hetzner at about AUD 7 a month fits the budget'],'Credits run out late Jan to early March 2027'),
+risks=[('High',RED,'cloud','Host cost after the credits','December ran at about USD 57 a month, 3 times the budget',['Bill read: USD 37.58 to 13 Dec, all on credits','Worker fits a 900 MB cap on the t3.small','Prices checked 27 Dec: AUD 26 to 54 a month'],'Credits run out late Jan to early March 2027'),
  ('Medium',OCHRE,'warning','Feed faults read as ghost trips','A frozen, empty or capped feed looks like a missing bus',['Frozen, empty and short-outage feeds not judged','Listing cap, untracked trains not judged (D-094)','Hand-check before a ghost count is quoted'],'11 Dec: an empty metro feed, 129 false ghosts'),
- ('Medium',OCHRE,'layers','Scope creep before launch','New ideas compete with the launch checklist',['MVP shipped: ghosts, bunching, replay, analyst','Other angles stay in the backlog'],'Until launch, about 20 Dec'),
+ ('Medium',OCHRE,'layers','Scope creep before launch','New ideas compete with the launch checklist',['MVP shipped: ghosts, bunching, replay, analyst','Other angles stay in the backlog'],'Until launch; ready since 19 Dec'),
  ('Medium',OCHRE,'dns','Collector downtime loses history','A missed poll can never be fetched again',['Phone alert within 5 min of a silent feed','Alert on a feed empty in service hours','Raw copied to S3 every hour'],'20 Nov reset the gate; short ones now allowed')]
 TOP=56; G=22; CW=(W-4-G)/2; CH=(H-TOP-150-G)/2
 for i,(lk,c,ic,t,why,mit,when) in enumerate(risks):

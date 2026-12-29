@@ -28,7 +28,7 @@ Check run (all must report 0): `build.py`, `export_pdf.py`, `check_deck.py`, `au
 
 | Name | Meaning | Colour |
 |---|---|---|
-| Overview, Context, Design, Tracker, Ideas | Chapters | slate, blue, plum, ochre, teal (#2E6B66 on #E8F2F0) |
+| Overview, Context, Results, Design, Next | Chapters (v117) | slate, blue, teal, plum, ochre |
 | Vehicle positions, trip updates, alerts, timetable | The feeds in data figures | Viridis #3B528B, #21918C, #5EC962, #440154 (scripts/colours.py) |
 | Bus, Trains, Metro, Light rail, Ferries | Transport modes, shown as the official TfNSW mode symbols (assets/project/tfnsw, colours.mode_badge; planned modes faded) | TfNSW #00B5EF, #F6891F, #00959A, #EE343F, #5AB031, sampled from the symbols (scripts/colours.py) |
 | The original 6 feeds | Bus, Sydney Trains and Metro positions and trip updates (D-004) | — |

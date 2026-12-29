@@ -4,7 +4,7 @@ A screenshot of every tool the project runs on, one slide each, with one line on
 
 - Built PDF: [output/tools-deck.pdf](output/tools-deck.pdf), 16:9, one slide per page. The HTML build is not committed.
 - Build needs Pygments (SQL colours; plain text without it).
-- Slides: cover, contents, an overall architecture flow, then five chapters (Collect, Lakehouse, Products, Engineering, Agents). Each chapter opens with its flow chart (Collect: Phase 0; Lakehouse: Phases 1 and 2; Products: Phases 3 and 4; Engineering: how code ships; Agents: who writes and who reviews), then one screenshot slide per tool. A sixth chapter, Case study, walks through the Strathfield to Central queries of 15 Dec 2026 (docs/queries): a flow, how to run, one slide per query with its full SQL read from docs/queries, the values to set, the output and what you should get, then the news check; its text is in case-strathfield.json. An appendix lists screenshots still to capture.
+- Slides: cover, contents, an overall architecture flow, then five chapters (Collect, Lakehouse, Products, Engineering, Agents). Each chapter opens with its flow chart (Collect: Phase 0; Lakehouse: Phases 1 and 2; Products: Phases 3 and 4, and a normal day of the once-a-day chain; Engineering: how code ships; Agents: who writes and who reviews), then one screenshot slide per tool. A sixth chapter, Case study, walks through the Strathfield to Central queries of 15 Dec 2026 (docs/queries): a flow, how to run, one slide per query with its full SQL read from docs/queries, the values to set, the output and what you should get, then the news check; its text is in case-strathfield.json. While a screenshot is missing, an appendix lists what to capture; v4 has none missing.
 
 ## Design
 
@@ -36,10 +36,11 @@ Each tool has a `status`: `captured` (a real capture of the tool), `preview` (an
 
 ## Captures so far
 
-- Terminal: `collector --check-config` (dummy key, URL host trimmed), `docker compose config --services`, `dbt ls`, `ruff` and `pytest`, all run on 964834b on 12 Dec 2026.
+- Terminal: `collector --check-config` (dummy key, URL host trimmed), `docker compose config --services`, `dbt ls`, `ruff` and `pytest`, first run on 964834b on 12 Dec 2026; `dbt ls`, `ruff` and `pytest` run again on 42e4df4 on 28 Dec 2026.
 - Phase report R3-02, rendered with `python -m transit_lakehouse.reports`.
-- Mac, signed-out headless Chromium at 1440 x 900 @2x, 12 Dec 2026: GitHub repo, closed PRs and Actions; the benchmark report and the Codex and Antigravity review records; the live dashboard's home, ghosts, bunching and replay pages.
-- Still to capture: see the deck's appendix slide (TfNSW page, which blocks headless browsers; consoles behind Mike's sign-ins; server terminals; the /brief page once it ships).
+- Mac, signed-out headless Chromium at 1440 x 900 @2x, 12 Dec 2026: GitHub repo, closed PRs and Actions; the benchmark report and the Codex and Antigravity review records.
+- Live dashboard, signed-out browser on the Mac at 1440 x 900, 28 Dec 2026: home, ghosts, bunching, punctuality, replay and daily brief.
+- Nice to have: Codex CLI and Antigravity running in their own windows (the slides show their review records).
 
 ## Logos
 

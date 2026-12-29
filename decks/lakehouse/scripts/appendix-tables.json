@@ -88,7 +88,7 @@
       {
         "icon": "dns",
         "title": "Long-term host",
-        "what": "Upgrade AWS to a paid plan at about USD 40 to 57 a month, or move to Hetzner at about AUD 7",
+        "what": "Upgrade AWS to a paid plan at about AUD 54 a month, or move to Hetzner at about AUD 26 to 40",
         "chip": "Open",
         "note": "By mid-January 2027",
         "kind": "open"
