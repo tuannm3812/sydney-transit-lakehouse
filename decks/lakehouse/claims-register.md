@@ -595,3 +595,5 @@ Slide numbers in the tables above are those of the version they were written for
 | Run 1 of the analyst eval: 12 of 30 missed, 11 on the row count and 1 on a column (slide 15) | docs/reports/analyst-eval-20261210.md, Questions table |
 | 41,764 calls a day, 70%: 27,364 for the first 8 feeds plus 14,400 from the light rail and ferry schedule; both live since 18 Nov (slide 21) | D-025, config/feeds.toml |
 | Phases 0 to 3 passed their gates on 28 and 29 Nov, 7 and 9 Dec; the live gate passed on 19 Dec (slide 31) | STATUS.md, D-058, D-064, D-087 |
+| Weekday bus gaps bunched by hour, 3.9% and 4.9%: window 29 Nov to 12 Dec (slides 3, 6) | R4-01, Bunching and Limits |
+| Vehicle positions every 15 to 30 s: ferries 30 s, the rest 15 s (architecture slide) | config/feeds.toml |

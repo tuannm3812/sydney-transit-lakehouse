@@ -5,8 +5,8 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-28",
-    "version": "v4",
+    "as_of": "2026-12-29",
+    "version": "v5",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "cover_shots": [
       "github-repo.jpg",
@@ -562,7 +562,7 @@
         {
           "kind": "src",
           "label": "Poll",
-          "text": "12 GTFS feed paths, every 15 to 60 s, at most 1 request a second",
+          "text": "11 live feeds every 15 to 60 s and the timetable every 6 h, at most 1 request a second",
           "tools": [
             "tfnsw"
           ],
@@ -598,7 +598,7 @@
         {
           "kind": "chk",
           "label": "Watch",
-          "text": "Capture and freshness check every 5 minutes; a phone alert on silence",
+          "text": "Silence, empty feeds and disk checked every 5 minutes, with a phone alert; capture once a day",
           "tools": [
             "ntfy"
           ],
@@ -1000,7 +1000,7 @@
         {
           "kind": "chk",
           "label": "12:00 pm: guard",
-          "text": "The publish stops if yesterday failed or is missing",
+          "text": "The publish stops if yesterday's build failed or is missing",
           "tools": [
             "ntfy"
           ],

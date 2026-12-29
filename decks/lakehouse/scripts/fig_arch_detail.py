@@ -56,7 +56,7 @@ x=card(0,'TfNSW Open Data',GREY,None)
 if LOGOS:
     logo('project/tfnsw/tfnsw-logo.png',x+16,T+72,36)
     for k,m in enumerate(['Bus','Trains','Metro','Light rail','Ferries']): mode_badge(im,m,x+16+k*52,T+124,42)
-lines(x+16,T+180 if LOGOS else T+80,['12 feeds: bus, trains, metro, light rail and ferries','Vehicle positions every 15 s','Trip updates every 30 s','Service Alerts every 60 s','Static timetable checked every 6 h','GTFS-realtime protobuf, 60,000 calls a day'],cw-32)
+lines(x+16,T+180 if LOGOS else T+80,['12 feeds: bus, trains, metro, light rail and ferries','Positions every 15 to 30 s','Trip updates every 30 s','Service Alerts every 60 s','Static timetable checked every 6 h','GTFS-realtime protobuf, 60,000 calls a day'],cw-32)
 # 2 collector
 x=card(1,'Collector',TEAL,'Live',True); logo('logos/python.png',x+16,T+72,40); logo('logos/aws.png',x+cw-16,T+76,32,right=True)
 cy=T+124 if LOGOS else T+76
@@ -99,7 +99,7 @@ for ic,t in [('directions_bus','Ghost-trip tracker'),('analytics','Bunching rada
 for i in range(N-1): arrow(i)
 # bands
 bands=[('Orchestration','account_tree',GREY,'Cron on the host starts the nightly build and the noon publish; GitHub Actions then rebuilds the site on Cloudflare Pages','Daily'),
- ('Quality and monitoring','check_circle',TEAL,'A watch every 5 minutes with phone alerts, dbt tests on every build, and a guard that stops a failed day being published','Every 5 min'),
+ ('Quality and monitoring','check_circle',TEAL,'A watch every 5 minutes with phone alerts, dbt tests on every build, and a guard that stops a failed build being published','Every 5 min'),
  ('Replay and recovery','sync',BLUE,'Raw snapshots go to S3 every hour and stay the source of truth: a replayed day matched the live tables, 672 of 672 table-hours','Hourly')]
 by=B+20; bh=(H-4-by-2*12)/3
 for t,ic,c,txt,ph in bands:

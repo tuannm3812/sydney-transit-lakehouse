@@ -5,10 +5,10 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-28",
-    "as_of_label": "28 December 2026, 10:00 UTC (9 pm Sydney)",
-    "version": "v51",
-    "repo_commit": "42e4df4",
+    "as_of": "2026-12-29",
+    "as_of_label": "29 December 2026, 05:30 UTC (4:30 pm Sydney)",
+    "version": "v52",
+    "repo_commit": "234414b",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "ready_since": "2026-12-19"
   },
@@ -1036,6 +1036,16 @@
         {
           "kind": "done",
           "text": "Workflow page and as-built architecture diagram; site covers 29 Nov to 27 Dec, 27 of 27 checks passed"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Codex review of PRs #141 to #145: no code findings, 2 medium and 5 low wording findings in the decks and docs",
+          "key": "**Codex review clean** on code, 7 wording fixes"
         }
       ]
     }
@@ -2860,6 +2870,12 @@
       "date": "26 Dec",
       "title": "Presentation deck v115",
       "area": "decks"
+    },
+    {
+      "n": 145,
+      "date": "29 Dec",
+      "title": "Workflow docs and corrected decks",
+      "area": "decks"
     }
   ],
   "evidence": [
@@ -3033,8 +3049,8 @@
     },
     {
       "id": "codex-dec",
-      "title": "Codex reviews (11, 17 and 21 Dec)",
-      "date": "21 Dec",
+      "title": "Codex reviews (11, 17, 21 and 29 Dec)",
+      "date": "29 Dec",
       "kind": "Review",
       "status": "All findings fixed or recorded"
     },
@@ -3318,6 +3334,11 @@
       "version": "v51",
       "date": "28 Dec 2026",
       "text": "Worked examples say which one repeated: route 292 did not, route 309 did. Data dictionary counts now 41 and 545."
+    },
+    {
+      "version": "v52",
+      "date": "29 Dec 2026",
+      "text": "Codex review of PRs #141 to #145: no code findings, 7 wording fixes (feed count, p95 on the latency figure)."
     }
   ],
   "incident_source": {
@@ -3719,7 +3740,7 @@
   },
   "summary": {
     "problem": "TfNSW streams every bus, train, metro, light rail and ferry in real time, but the feed **keeps no history**. Nobody can check later **whether a timetabled trip ran**, or **how often buses bunch**.",
-    "approach": "A collector polls **12 GTFS-realtime feeds** within the 60,000-call daily quota and **keeps every raw snapshot**. A light worker builds **Iceberg tables**; **dbt on DuckDB** builds the gold marts behind the **ghost tracker** and **bunching radar**.",
+    "approach": "A collector polls **11 GTFS-realtime feeds and the timetable** within the 60,000-call daily quota and **keeps every raw snapshot**. A light worker builds **Iceberg tables**; **dbt on DuckDB** builds the gold marts behind the **ghost tracker** and **bunching radar**.",
     "cards": [
       {
         "phase": "Phase 0",
@@ -3734,7 +3755,7 @@
         "title": "Lakehouse",
         "value": "672 / 672",
         "label": "table-hours identical after a full replay",
-        "ref": "Passed 29 Nov; every feed stored within 26.8 s",
+        "ref": "Passed 29 Nov; slowest feed p95 26.8 s, before commit",
         "viz": "grid"
       },
       {
