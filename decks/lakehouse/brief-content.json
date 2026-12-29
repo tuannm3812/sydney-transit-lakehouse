@@ -181,7 +181,7 @@
         },
         {
           "headline": "Bunching peaks at 4 and 5 pm",
-          "text": "**4.9%** of weekday bus gaps were bunched then (29 Nov to 12 Dec), against **3.9%** at 8 am.",
+          "text": "**4.9%** of weekday bus gaps were bunched then, against **3.9%** at 8 am (29 Nov to 12 Dec).",
           "accent": "plum",
           "figure": {
             "path": "assets/project/sum-bunching.png",
