@@ -94,7 +94,7 @@ Exact face text:
 - About 1% did not run as planned
 - Of 490,857 checked trips, 4,799 were cancelled and / 400 were ghosts: no trace, or gone mid-route.
 - Bunching peaks at 4 and 5 pm
-- 4.9% of weekday bus gaps were bunched then, / against 3.9% at 8 am and 2.9% overall.
+- 4.9% of weekday bus gaps were bunched then, / against 3.9% at 8 am (29 Nov to 12 Dec).
 - Capture held above 99%
 - The lowest of 12 feeds reached 99.84% over the / gate week, after an outage on day 3 restarted it.
 - Every layer can be rebuilt
@@ -396,7 +396,7 @@ Exact face text:
 - 4
 - 4
 - Nothing ships untested
-- dbt tests gate each night: a failed day is not / published.
+- dbt tests run every night: a failed build is not / published.
 
 ## 12. The data met its targets, and the checks caught what went wrong
 
@@ -719,7 +719,7 @@ Exact face text:
 - 2
 - 2
 - Make polls into events
-- The same vehicle seen twice is one event; a bus at / 150 km/h is quarantined.
+- The same vehicle seen twice is one event; a bus / over 150 km/h is quarantined.
 - 3
 - 3
 - Measure against the promise
@@ -868,7 +868,7 @@ Exact face text:
 - 3
 - 3
 - Why keep every test result?
-- The public quality page reads them, and a failed / day is not published.
+- The public quality page reads them, and a failed / build is not published.
 
 ## 28. Each layer picks the cheap open tool that still scales
 
