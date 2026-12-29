@@ -54,7 +54,7 @@ for i,(nm,col,tbl,sub,fields,verb) in enumerate(L):
         d.line([(x+318,py+56),(x+318,py+200)],fill=HAIR,width=2)
         qx=x+400; d.ellipse([qx,py+92,qx+46,py+138],fill='white',outline=RED,width=4)
         d.line([(qx+10,py+102),(qx+36,py+128)],fill=RED,width=4); d.line([(qx+36,py+102),(qx+10,py+128)],fill=RED,width=4)
-        w=d.textlength('150 km/h',font=f(28,True)); d.text((qx+23-w/2,py+52),'150 km/h',font=f(28,True),fill=RED)
+        w=d.textlength('over 150 km/h',font=f(28,True)); d.text((qx+23-w/2,py+52),'over 150 km/h',font=f(28,True),fill=RED)
         w=d.textlength('quarantined',font=f(25,True)); d.text((qx+23-w/2,py+150),'quarantined',font=f(25,True),fill=RED)
         rule=['One row per new report;','quarantine implausible rows']; ph='Phase 1, live'; pc=PLUM
     else:

@@ -15,7 +15,7 @@ It runs on real live data only, never on a historical dump standing in for strea
 
 | Stage | What it does |
 |---|---|
-| **TfNSW Open Data** | Vehicle positions every 15 s, trip updates every 30 s, Service Alerts every 60 s, and the static timetable checked every 6 h, on 12 feeds (D-025). GTFS-realtime protobuf, under a 60,000-call daily quota. |
+| **TfNSW Open Data** | Vehicle positions every 15 s (ferries 30 s), trip updates every 30 s, Service Alerts every 60 s, and the static timetable checked every 6 h, on 12 feeds (D-025). GTFS-realtime protobuf, under a 60,000-call daily quota. |
 | **Collector** | Python on AWS EC2 in Sydney (t3.small, Docker Compose). Stamps the fetch time, skips unchanged snapshots by sha256, keeps to about 1 request a second with backoff on 429, 503 and TfNSW's 403s, and lands gzipped raw protobuf by feed, date and hour. Every attempt, failures included, goes in a manifest, which is what capture is measured against (D-007). |
 | **Object storage** | Each closed feed-hour is tarred to S3 in Sydney, verified, and pruned from the host after 3 days (D-026). It is the replay source for any rebuild. |
 | **Bronze and silver** | A light always-on worker (PyIceberg, about 900 MB) turns new raw files into Iceberg tables every 30 s: the snapshots, vehicle positions, stop predictions written only when they change, trip status, alerts, and one version per published timetable (D-023, D-027, D-061). It compacts closed hours, expires old snapshots, and keeps 14 days of the large realtime tables on the host (D-032, D-063, D-090). |

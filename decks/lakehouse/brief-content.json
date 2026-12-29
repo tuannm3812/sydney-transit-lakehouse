@@ -181,11 +181,11 @@
         },
         {
           "headline": "Bunching peaks at 4 and 5 pm",
-          "text": "**4.9%** of weekday bus gaps were bunched then, against **3.9%** at 8 am and 2.9% overall.",
+          "text": "**4.9%** of weekday bus gaps were bunched then, against **3.9%** at 8 am (29 Nov to 12 Dec).",
           "accent": "plum",
           "figure": {
             "path": "assets/project/sum-bunching.png",
-            "alt": "Bars of the share of weekday bus gaps bunched by hour from 6 am to 8 pm: 3.9% at 8 am and 4.9% at 4 and 5 pm, with 4 and 5 pm highlighted."
+            "alt": "Bars of the share of weekday bus gaps bunched by hour from 6 am to 8 pm, 29 November to 12 December: 3.9% at 8 am and 4.9% at 4 and 5 pm, with 4 and 5 pm highlighted."
           }
         },
         {
@@ -376,7 +376,7 @@
           "id": "g",
           "path": "assets/project/final-results.png",
           "title": "",
-          "alt": "Four tiles and two charts for 30 November to 10 December 2026. Of 490,857 checked trips, 98.9% ran (485,658), 1.0% were cancelled in the feed (4,799) and 0.08% were ghost trips (400: 356 vanished, 44 missing). 2.9% of bus gaps were bunched, 27,076 bunching events. Cancelled share by mode: light rail 8.6%, trains 1.0%, bus 0.9%, metro 0.9%, ferries 0.2%. Ghost share: light rail 0.03%, trains 0.04%, bus 0.09%, metro and ferries 0%. What the counts leave out: 18% of timetabled trips could not be checked; 98 of the 400 ghosts left the feed before their start time and are not hand-checked yet; a ghost is a lead, not proof, as a bus can run untracked. Share of weekday bus gaps bunched by hour, 6 am to 8 pm: 3.9% at 8 am and a peak of 4.9% at 4 and 5 pm."
+          "alt": "Four tiles and two charts for 30 November to 10 December 2026, except the hourly chart, which covers 29 November to 12 December. Of 490,857 checked trips, 98.9% ran (485,658), 1.0% were cancelled in the feed (4,799) and 0.08% were ghost trips (400: 356 vanished, 44 missing). 2.9% of bus gaps were bunched, 27,076 bunching events. Cancelled share by mode: light rail 8.6%, trains 1.0%, bus 0.9%, metro 0.9%, ferries 0.2%. Ghost share: light rail 0.03%, trains 0.04%, bus 0.09%, metro and ferries 0%. What the counts leave out: 18% of timetabled trips could not be checked; 98 of the 400 ghosts left the feed before their start time and are not hand-checked yet; a ghost is a lead, not proof, as a bus can run untracked. Share of weekday bus gaps bunched by hour, 6 am to 8 pm, 29 November to 12 December: 3.9% at 8 am and a peak of 4.9% at 4 and 5 pm."
         }
       ],
       "annotations": [
@@ -681,7 +681,7 @@
           "x": 0.85,
           "y": 0.04,
           "title": "Nothing ships untested",
-          "text": "dbt tests **gate each night**: a failed day is not published."
+          "text": "dbt tests run **every night**: a failed build is not published."
         }
       ],
       "takeaway": "Because the collector is separate, **history keeps landing** when the worker or a nightly build is down.",
@@ -1174,7 +1174,7 @@
           "x": 0.58,
           "y": 0.335,
           "title": "Make polls into events",
-          "text": "The same vehicle seen twice is **one event**; a bus at 150 km/h is quarantined."
+          "text": "The same vehicle seen twice is **one event**; a bus over 150 km/h is quarantined."
         },
         {
           "figure": "w",
@@ -1269,7 +1269,7 @@
       "question": "What runs in production, end to end?",
       "image": {
         "path": "assets/project/architecture-detail.png",
-        "alt": "The system as built on 28 December 2026, in six columns. TfNSW Open Data: 12 feeds, positions every 15 s, trip updates every 30 s, alerts every 60 s, timetable every 6 h, 60,000 calls a day. Collector, live on EC2 since 17 November: Python and Docker Compose, a global rate limit, skips unchanged snapshots, lands gzipped raw protobuf plus a poll manifest, 41,764 calls a day, 70%. Light worker, commits every 30 s: Python, DuckDB and PyIceberg; Redpanda and Spark ran once as a benchmark with the same tables and 6 to 7 times the memory. Lakehouse tables in Apache Iceberg: bronze snapshot, and silver vehicle_position, stop_prediction, trip_status, alert and timetable tables. Gold tables, nightly from 10:30 am Sydney: trip outcomes, ghost trips, headways and bunching, stop arrivals and delay, quality results, built by dbt on DuckDB one service day at a time. Products, public and updated daily: ghost-trip tracker, bunching radar, punctuality, map replay of the last 7 days, daily brief, data quality page and the AI analyst on the command line. Below: cron starts the nightly build and noon publish and GitHub Actions rebuilds the site; a watch every 5 minutes with phone alerts, dbt tests and a guard that stops a failed day being published; raw snapshots go to S3 every hour and a replayed day matched 672 of 672 table-hours."
+        "alt": "The system as built on 28 December 2026, in six columns. TfNSW Open Data: 12 feeds, positions every 15 s (ferries 30 s), trip updates every 30 s, alerts every 60 s, timetable every 6 h, 60,000 calls a day. Collector, live on EC2 since 17 November: Python and Docker Compose, a global rate limit, skips unchanged snapshots, lands gzipped raw protobuf plus a poll manifest, 41,764 calls a day, 70%. Light worker, commits every 30 s: Python, DuckDB and PyIceberg; Redpanda and Spark ran once as a benchmark with the same tables and 6 to 7 times the memory. Lakehouse tables in Apache Iceberg: bronze snapshot, and silver vehicle_position, stop_prediction, trip_status, alert and timetable tables. Gold tables, nightly from 10:30 am Sydney: trip outcomes, ghost trips, headways and bunching, stop arrivals and delay, quality results, built by dbt on DuckDB one service day at a time. Products, public and updated daily: ghost-trip tracker, bunching radar, punctuality, map replay of the last 7 days, daily brief, data quality page and the AI analyst on the command line. Below: cron starts the nightly build and noon publish and GitHub Actions rebuilds the site; a watch every 5 minutes with phone alerts, dbt tests and a guard that stops a failed build being published; raw snapshots go to S3 every hour and a replayed day matched 672 of 672 table-hours."
       },
       "notes": {
         "purpose": "Show the whole target system in one picture, without phase labels.",
@@ -1448,7 +1448,7 @@
           "x": 0.97,
           "y": 0.64,
           "title": "Why keep every test result?",
-          "text": "The public **quality page** reads them, and a failed day is not published."
+          "text": "The public **quality page** reads them, and a failed build is not published."
         }
       ],
       "caption": "",

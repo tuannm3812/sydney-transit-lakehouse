@@ -28,7 +28,7 @@ def head(y,t,sub):
 head(0,'All day','on one small AWS server in Sydney')
 G=26; n=4; cw=(W-2-G*(n-1))/n; y0=60; h0=206
 for i,(ic,t,c,when,txt) in enumerate([
-  ('stream','Collect',TEAL,'every 15 to 60 s','Polls 12 feeds, skips repeats, logs every attempt'),
+  ('stream','Collect',TEAL,'every 15 to 60 s','Polls 11 live feeds and logs every attempt; the timetable every 6 hours'),
   ('layers','Build bronze and silver',TEAL,'every 30 s','The light worker commits new rows to Iceberg; big tables keep 14 days'),
   ('cloud','Archive raw files',BLUE,'every hour','Closed hours go to S3 and are read back before local copies are pruned'),
   ('warning','Watch',OCHRE,'every 5 minutes','Silent or empty feed, low disk or failed build: one phone alert')]):

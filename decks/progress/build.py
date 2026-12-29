@@ -1589,7 +1589,7 @@ SLIDES = [
     ("Overview", "Four gates passed on live data; the live gate held 13 days",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: the daily run went hands-off, 13 green days",
+    ("Overview", "This week: 13 green days, and a clean code review",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
     ("Overview", "Four of four phase gates passed; launch-ready since 19 Dec",

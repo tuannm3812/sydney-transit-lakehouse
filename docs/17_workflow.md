@@ -10,7 +10,7 @@ The whole chain has run without anyone touching it since the 22 Dec publish. On 
 
 | When (UTC) | Sydney | Step | Where | Command or workflow |
 |---|---|---|---|---|
-| every 15 to 60 s | all day | Poll 12 feeds, land new snapshots, log every attempt | server | `collector` service, `config/feeds.toml` |
+| every 15 to 60 s | all day | Poll 11 realtime feeds (and the static timetable every 6 h), land new snapshots, log every attempt | server | `collector` service, `config/feeds.toml` |
 | every 30 s | all day | Turn new raw files into bronze and silver Iceberg tables | server | `worker run --loop 30` (D-061) |
 | every 5 min | all day | Watch for silent or empty feeds, low disk, failed gold builds; alert by phone | server cron | `checks watch` (D-034, D-093, D-101) |
 | hourly at :20 | all day | Send closed raw hours to S3 and read them back | server cron | `offload upload` (D-026) |
@@ -27,7 +27,7 @@ GitHub's own schedule also runs the deploy later in the day as a backup (`37 2` 
 | What fails | What happens by itself | What a person does |
 |---|---|---|
 | A feed goes silent or empty | Polling carries on, every failed attempt is in the manifest, one phone alert and a reminder every 3 hours | Log it in [10_incidents.md](10_incidents.md) |
-| The gold build | One alert; the 12 pm publish stops, so the site keeps the last good day | Fix, then `scripts/gold_nightly.sh <day>` and `scripts/dashboard_publish.sh <day>` |
+| The gold build | One alert; the 12 pm publish stops, so the site keeps the last good day. A day that builds but misses a quality bar is still published, and a failed test shows on the Data quality page | Fix, then `scripts/gold_nightly.sh <day>` and `scripts/dashboard_publish.sh <day>` |
 | The site deploy | The live site keeps its last version; the schedule tries again later | Read the failed run in GitHub Actions |
 | Disk under 10 GB free | One alert. The noon publish needs about 13 GB for a short time, so a brief alert then is expected (I-54) | If it stays low, see [6_deployment.md](6_deployment.md), "Updating an image" |
 | A rule turns out wrong | Nothing: the numbers are wrong but reproducible | Fix the rule, rebuild the days; replay older days from S3 first (silver keeps 14 days, D-090) |

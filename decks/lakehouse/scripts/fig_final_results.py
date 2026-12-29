@@ -53,7 +53,7 @@ for t in ['18% of timetabled trips could not be checked','98 of the 400 ghosts l
     d.text((54,yy),t,font=f(26),fill=BODY); yy+=36
 # panel B: bunching share by hour, bars coloured by value, with the two peaks named
 x0=PW+G; d.rounded_rectangle([x0,y0,W-2,y0+PH],radius=14,outline=HAIR,width=3)
-d.text((x0+26,y0+18),'Share of weekday bus gaps bunched, by hour',font=f(30,True),fill=INK)
+d.text((x0+26,y0+18),'Weekday bus gaps bunched by hour, 29 Nov to 12 Dec',font=f(30,True),fill=INK)
 hrs=[('6',0.81),('7',2.78),('8',3.88),('9',3.32),('10',2.19),('11',1.91),('12',2.15),('1',2.42),('2',2.50),('3',4.11),('4',4.94),('5',4.94),('6',4.84),('7',2.92),('8',1.64)]
 cx0=x0+40; cx1=W-40; base=y0+PH-70; ctop=y0+206; mxv=4.94; n=len(hrs); bw=(cx1-cx0)/n
 for lab,a,b,c in [('Morning peak',1,3,V[2]),('Afternoon peak',9,12,V[0])]:
