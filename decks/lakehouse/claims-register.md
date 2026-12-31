@@ -1,6 +1,6 @@
 # Claims register
 
-Every numeric claim in the deck, with its source. Evidence cutoff 16 November 2026. All values are plan estimates or published/forum figures; **none is a measurement yet**. Missing evidence means not recorded, never zero.
+Every numeric claim in the deck, with its source. The deck now rests on measured results: the final report R4-01 (30 November to 10 December 2026; its hourly bunching table 29 November to 12 December), the content check to 27 December, and host prices read on 27 December. The first rows below date from 16 November and are plan estimates or published figures; later sections are measurements, each with its own source. Missing evidence means not recorded, never zero.
 
 | Claim | Value(s) | Unit / scope | Source | Limitation |
 |---|---|---|---|---|
@@ -333,7 +333,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 | Share of bus gaps bunched by hour, Mon | 6am 2.6 ... 8am 4.5, 4pm 5.4 (peak), 8pm 1.4 (%) |
 | Supersedes provisional 2,844 / 1,198 | |
 
-## Worked examples (slides 19-20, v91; gold export on PR 42, D-051/D-053/D-054, not merged when added; files /mnt/project-files/phase3/examples/, copied to scripts/data/)
+## Worked examples (slides 19-20, v91; gold export on PR 42, D-051/D-053/D-054, not merged when added; files copied to scripts/data/)
 | Face claim | Value | Basis |
 |---|---|---|
 | Route 292 never appeared | 66 of 98 judged (67%) | ghost_route292_20261123.csv, computed by fig_examples.py |

@@ -5,7 +5,7 @@
 Audience: Mike (owner) and, later, portfolio readers and hiring managers. Reading deck, no presenter required.
 Purpose: a **living** project deck that tracks the Sydney Transport Live Lakehouse from plan to launch and holds the brainstorm backlog.
 
-Evidence cutoff: 17 November 2026, repo commit 6bf0af2 (decisions D-001 to D-020, STATUS.md) plus the plan of 16 Nov. Measured numbers come from the repo's decisions; plan numbers are labelled as plan. See claims-register.md.
+Evidence: measured results to 28 December 2026, mainly the final report R4-01 and docs/reports/content-check-20261228.md. The deck started on 17 November from repo commit 6bf0af2 and the plan of 16 Nov; plan numbers are labelled as plan. See claims-register.md.
 
 Kit: uts-deck-kit **0.15.0** (tag v0.15.0, 9a96694) with one patch, and the deck-kit engine 9d4f1ea (v119, 31 Dec 2026; 0.5.0 before that). Commits, file hashes and the patch's changes are in kit-pin.json.
 

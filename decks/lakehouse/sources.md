@@ -1,6 +1,6 @@
 # Sources
 
-Evidence cutoff: 17 November 2026 (repo commit 6bf0af2). Measured numbers come from the repo's decisions D-004 to D-020; plan numbers are labelled as plan. Page faces link only to the public sources below; this file is provenance and is not linked from slides.
+Evidence: measured results to 28 December 2026, mainly the final report R4-01 and docs/reports/content-check-20261228.md; the first sources below were read on 17 November (repo commit 6bf0af2). Plan numbers are labelled as plan. Page faces link only to the public sources below; this file is provenance and is not linked from slides.
 
 | ID | Source | Used on | Notes |
 |---|---|---|---|
@@ -33,7 +33,7 @@ The Metro platform photo (Steelkamp, CC0) was tried on live-data and removed on 
 
 ## Tech logos (assets/logos/)
 
-Official project logos, used only to name the tool at each layer: Python (python.org), Redpanda (redpanda.com brand), Apache Spark and Apache Iceberg (Apache Software Foundation project sites), dbt (dbt Labs), DuckDB (duckdb.org), AWS (Amazon brand), Hetzner (PD-textlogo, Wikimedia Commons File:Logo_Hetzner.svg). Platform comparison marks (slides 40-41): Snowflake (Wikimedia Commons File:Snowflake_Logo.svg), Databricks (Wikimedia Commons File:Databricks_Logo.png), Google BigQuery (Simple Icons glyph, brand colour #669DF6), DuckDB mark cropped from the DuckDB logo. Trademarks belong to their owners; no endorsement implied.
+Official project logos, used only to name the tool at each layer: Python (python.org), Redpanda (redpanda.com brand), Apache Spark and Apache Iceberg (Apache Software Foundation project sites), dbt (dbt Labs), DuckDB (duckdb.org), AWS (Amazon brand), Hetzner (PD-textlogo, Wikimedia Commons File:Logo_Hetzner.svg). Platform comparison marks (slide 33): Snowflake (Wikimedia Commons File:Snowflake_Logo.svg), Databricks (Wikimedia Commons File:Databricks_Logo.png), Google BigQuery (Simple Icons glyph, brand colour #669DF6), DuckDB mark cropped from the DuckDB logo. Trademarks belong to their owners; no endorsement implied.
 
 ## Added 17 Nov 2026 (Mike's review of slides 5–10)
 
@@ -51,7 +51,7 @@ Official project logos, used only to name the tool at each layer: Python (python
 | `assets/project/close-druitt.jpg`, `close-photo.jpg`, `close-photo-crop.jpg` | -wuppertaler, [AUS Sydney, Central Business District, Druitt Street 004](https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Druitt_Street_004.jpg), Wikimedia Commons, 1280 px copy, cropped | CC BY 4.0 | closing |
 | `assets/project/tfnsw/mode-*.png`, `tfnsw-logo.png` | © State of New South Wales (Transport for NSW), [Transport Mode Symbols and Pictograms](https://opendata.transport.nsw.gov.au/data/dataset/transport-mode-symbols-and-pictograms), TfNSW Open Data (downloaded 18 Nov 2026; 400 px colour PNGs trimmed; logo rendered from Waratah_TFNSW_Trans_Rel1_Hor_Grad_RGB.eps). Logo use agreed with TfNSW, per Mike, 18 Nov 2026 | CC non-commercial (as listed on the dataset page) | cover, quota, volume |
 
-## Map backgrounds (slides 19-20)
+## Map backgrounds (slides 9 and 29)
 
 Street maps © OpenStreetMap contributors, ODbL (tile.openstreetmap.org standard tiles, fetched once 26 Nov 2026 and cached in scripts/data/tiles; shown in light grey). Route lines and stops from the TfNSW timetable of 23 Nov 2026.
 

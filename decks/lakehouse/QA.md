@@ -180,7 +180,7 @@ See the [agent workflow](https://github.com/tuannm3812/uts-deck-kit/blob/main/AG
 - Checks: build, PDF export, check_deck, audit_layout 0, markers 0.
 
 ## 18 Nov, progress snapshot and TfNSW logo in headers
-- Phase plan (14) and Phase 0 (15) updated from /mnt/project-files/progress/snapshot-2026-11-18.md: 18 Nov pin, 100% capture on 8 feeds, 46% projected quota, gate 24 to 25 Nov, PR #1 merged, 33 tests. Kept the repo's "Phase 0" name (Mike said "Phase 1").
+- Phase plan (14) and Phase 0 (15) updated from the progress snapshot of 18 Nov: 18 Nov pin, 100% capture on 8 feeds, 46% projected quota, gate 24 to 25 Nov, PR #1 merged, 33 tests. Kept the repo's "Phase 0" name (Mike said "Phase 1").
 - Appendix: two new slides after Thank you, "progress-delivered" and "progress-measured". Numbers registered.
 - Not used yet (no source in the snapshot file): 15 of 19 checklist items, server RAM headroom, deploy log times.
 - TfNSW logo in every header between the tracker and the UTS logo, and left of the UTS logo on the closing slide (Mike, 18 Nov 9:45). Cloud kit patch: kit-patch/partner-logo-header-closing.diff.
@@ -580,3 +580,9 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Links tested in headless Chrome: all 116 links on the slide faces clicked, 91 to slides and 25 to websites, each opening its own target. The 116 links in the compressed PDF have the same targets. The first test found that links stacked on slides 8, 20, 36 and 37 covered each other; the patch now ends each link with its words.
 - All 38 slides viewed at 1600 px. Against v118, 28 slides look different and slide 2 has links only; 1, 5, 9, 12 to 15, 36 and 38 are unchanged.
 - lakehouse-deck.pdf is v119 (38 pages), 5,959,936 bytes, Ghostscript 10.08.0 (/ebook), SHA-256 99eb8fd06d6765c3cceedd1fd0ced02e28f454adab7a13ab9d2895adb9ac694e.
+
+## v120, 31 Dec 2026: Codex review of v119
+
+- Slides 18 and 6: the "1 bus gap in 20" line says weekdays, and slide 18 gives its own dates (29 Nov to 12 Dec), because R4-01's hourly table is not cut to the 11 days.
+- Evidence dates in claims-register.md, DESIGN.project.md and sources.md now describe the measured results. Old slide numbers in sources.md and slide 7's notes corrected. Working-folder paths removed.
+- Record: docs/reviews/2026-12-31-codex-review.md. PDF to rebuild.
