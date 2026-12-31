@@ -7,9 +7,9 @@ Purpose: a **living** project deck that tracks the Sydney Transport Live Lakehou
 
 Evidence cutoff: 17 November 2026, repo commit 6bf0af2 (decisions D-001 to D-020, STATUS.md) plus the plan of 16 Nov. Measured numbers come from the repo's decisions; plan numbers are labelled as plan. See claims-register.md.
 
-Kit: uts-deck-kit **0.5.0** (tag v0.5.0, c688f76, clean) with the deck-kit engine 16d5ddf (owner's Mac has uncommitted `poster.py` and skill docs; slides don't use them). Pinned in kit-pin.json. Built in a Linux cloud container with chrome-headless-shell (`--no-sandbox` wrapper) and Poppler.
+Kit: uts-deck-kit **0.15.0** (tag v0.15.0, 9a96694) with one patch, and the deck-kit engine 9d4f1ea (v119, 31 Dec 2026; 0.5.0 before that). Commits, file hashes and the patch's changes are in kit-pin.json.
 
-Check run (all must report 0): `build.py`, `export_pdf.py`, `check_deck.py`, `audit_layout.py`, `check_markers.py`.
+Check run (all must report 0): `build.py`, `export_pdf.py`, `check_deck.py`, `audit_layout.py`, `check_markers.py`. `check_layout.py`, `check_references.py` and `check_public.py` run as well; their open questions are answered in QA.md.
 
 ## Rules for this deck
 

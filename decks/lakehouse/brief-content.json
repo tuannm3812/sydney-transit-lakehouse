@@ -15,6 +15,9 @@
   "affiliation": "TD School, University of Technology Sydney",
   "date": "December 2026",
   "notes_label": "Notes and sources",
+  "reference_style": "linked",
+  "public": true,
+  "project_layouts": "project_layouts.py",
   "slides": [
     {
       "id": "cover",
@@ -966,32 +969,44 @@
     },
     {
       "id": "thanks",
-      "layout": "ending_story",
-      "ending_mode": "closing",
-      "header_style": "cover",
+      "layout": "closing_summary",
       "section": "Close",
-      "title": "Thank you",
-      "qa_label": "Questions, ideas and code reviews welcome",
-      "contact": {
-        "name": "Manh Tuan Nguyen",
-        "email": "github.com/tuannm3812/sydney-transit-lakehouse"
+      "accent": "slate",
+      "title": "The public site lets anyone check whether the bus turned up",
+      "side": "Questions, ideas and code reviews welcome",
+      "result": {
+        "text": "99% of checked trips ran",
+        "detail": "In the afternoon peak, **1 bus gap in 20** bunches"
       },
+      "evidence": {
+        "text": "490,857 trips checked over 11 days, 82% of the timetable",
+        "detail": "The dashboard, code and report are public"
+      },
+      "next": {
+        "text": "Choose the long-term host by mid-January 2027",
+        "detail": "Then test the analyst on questions it has not seen"
+      },
+      "links": [
+        {
+          "label": "sydney-transit-lakehouse.pages.dev",
+          "url": "https://sydney-transit-lakehouse.pages.dev"
+        },
+        {
+          "label": "Code and report on GitHub",
+          "url": "https://github.com/tuannm3812/sydney-transit-lakehouse"
+        }
+      ],
+      "contact": "github.com/tuannm3812/sydney-transit-lakehouse",
       "image": {
-        "path": "assets/project/close-photo.jpg",
+        "path": "assets/project/close-photo-crop.jpg",
         "alt": "Two Sydney buses running close together along Druitt Street, a bunching pair, under city buildings."
       },
-      "motif": {
-        "path": "assets/project/cover-motif.svg",
-        "alt": "The cover's three rows of poll tiles, repeated to close the deck."
-      },
-      "exhibits": [],
-      "insights": [],
-      "accent": "slate",
-      "question": "How can a reader follow or contribute?",
+      "question": "What did we find, what supports it and what comes next?",
       "notes": {
-        "purpose": "Close the main deck and point to the repo.",
+        "purpose": "Close the main deck: result, evidence, next step, and where to find the work.",
         "script": [
-          "The appendix follows: cost, deploy, decisions and borrowed ideas."
+          "The result and evidence repeat slide 6; the next steps repeat slide 17.",
+          "The appendix follows, in five groups: Data and method; Design as built; Checks and ideas; Plan, cost and decisions; Sources."
         ],
         "references": [
           "sources.md"
@@ -1000,7 +1015,7 @@
     },
     {
       "id": "appendix-toc",
-      "layout": "full_width_figure",
+      "layout": "appendix_contents",
       "section": "Appendix",
       "topic": "Contents",
       "accent": "slate",
@@ -1012,7 +1027,7 @@
       "source_in_notes": true,
       "image": {
         "path": "assets/project/appendix-toc.png",
-        "alt": "Appendix contents as an index with page numbers, in four groups: Progress (Phase 0 checklist, done and pending); Cost and deploy (monthly cost and credit runway, safe rollout runbook, what the deploy added); Decisions and lessons (decisions so far, practices from earlier projects); Sources (references, image credits)."
+        "alt": "Appendix contents, slides 20 to 38, in five groups: Data and method (live feeds, daily quota, one poll through three layers, data dictionary); Design as built (the full lakehouse, bronze, silver and gold layers, why these tools); Checks and ideas (route 292, eight product angles); Plan, cost and decisions (phases and gates, milestones and skills, paid platforms, decisions so far); Sources (glossary, two source lists, image credits)."
       },
       "notes": {
         "purpose": "Signpost the appendix after the close.",
@@ -1022,13 +1037,14 @@
         "references": [
           "sources.md"
         ]
-      }
+      },
+      "index": "assets/project/appendix-toc.json"
     },
     {
       "id": "live-data",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Data and method",
+      "topic": "Live feeds",
       "accent": "blue",
       "title": "The feeds are live, but they are snapshots you poll",
       "subtitle": "A 3-minute slice¹ of what the collector keeps; TfNSW Open Data Hub, GTFS-realtime protobuf, cadences as configured",
@@ -1080,13 +1096,14 @@
       ],
       "caption": "Each row is one feed; filled marks are snapshots the collector lands, outlined marks are served but never kept.",
       "note": "¹ Schematic, not to scale. Upstream feeds refresh every 10 to 15 s for buses and trains; the timetable is checked every 6 h.",
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "street"
     },
     {
       "id": "quota",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Data and method",
+      "topic": "Quota",
       "accent": "blue",
       "title": "Twelve feeds use 70% of the daily quota",
       "subtitle": "Calls a day¹ against TfNSW's 60,000 quota: 8 feeds measured over 24 hours; light rail and ferries live since 18 Nov, from their schedule",
@@ -1142,13 +1159,14 @@
         ]
       },
       "source_in_notes": true,
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "architecture"
     },
     {
       "id": "worked",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Data and method",
+      "topic": "One record",
       "accent": "blue",
       "title": "One vehicle poll becomes a bronze row, a silver event and a headway",
       "subtitle": "The real tables and rules; bronze and silver update all day, gold is built nightly",
@@ -1198,13 +1216,14 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "architecture"
     },
     {
       "id": "data-dictionary",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Data and method",
+      "topic": "Data dictionary",
       "accent": "blue",
       "title": "A data dictionary covers every column, generated from the code",
       "subtitle": "Tables and columns per layer, what each column records, and the rules readers most often get wrong",
@@ -1254,7 +1273,8 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/691dbe8/docs/14_data_dictionary.md"
         ]
       },
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "architecture"
     },
     {
       "layout": "full_width_figure",
@@ -1264,7 +1284,7 @@
       "caption": "",
       "source_in_notes": true,
       "id": "arch-full",
-      "topic": "Design as built",
+      "topic": "Full diagram",
       "title": "The full lakehouse as built, from feeds to public products",
       "question": "What runs in production, end to end?",
       "image": {
@@ -1283,7 +1303,8 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/83592ba/docs/3_decisions.md",
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/e591b8f/docs/reports/quota-24h.md"
         ]
-      }
+      },
+      "parent": "architecture"
     },
     {
       "layout": "figure_evidence",
@@ -1292,7 +1313,7 @@
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-bronze",
-      "topic": "Design as built",
+      "topic": "Bronze",
       "title": "Bronze: keep every byte exactly as it arrived",
       "question": "What happens in this layer, table by table?",
       "notes": {
@@ -1339,7 +1360,8 @@
         }
       ],
       "caption": "",
-      "takeaway": "Raw files are **append only**, partitioned by feed, date and hour in UTC, and every one is kept in S3."
+      "takeaway": "Raw files are **append only**, partitioned by feed, date and hour in UTC, and every one is kept in S3.",
+      "parent": "architecture"
     },
     {
       "layout": "figure_evidence",
@@ -1348,7 +1370,7 @@
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-silver",
-      "topic": "Design as built",
+      "topic": "Silver",
       "title": "Silver: one row per fact, written only when it changes",
       "question": "What happens in this layer, table by table?",
       "notes": {
@@ -1397,7 +1419,8 @@
         }
       ],
       "caption": "",
-      "takeaway": "Silver is **trusted and rebuildable**; bus predictions are the next thing to slim."
+      "takeaway": "Silver is **trusted and rebuildable**; bus predictions are the next thing to slim.",
+      "parent": "architecture"
     },
     {
       "layout": "figure_evidence",
@@ -1406,7 +1429,7 @@
       "header_style": "appendix",
       "source_in_notes": true,
       "id": "layer-gold",
-      "topic": "Design as built",
+      "topic": "Gold",
       "title": "Gold: small answer tables the products read",
       "question": "What happens in this layer, table by table?",
       "notes": {
@@ -1452,13 +1475,14 @@
         }
       ],
       "caption": "",
-      "takeaway": "Facts keep events at their **natural grain**; marts roll them up by route, hour and day for the products."
+      "takeaway": "Facts keep events at their **natural grain**; marts roll them up by route, hour and day for the products.",
+      "parent": "architecture"
     },
     {
       "id": "stack",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Design as built",
+      "topic": "Tools",
       "accent": "plum",
       "title": "Each layer picks the cheap open tool that still scales",
       "subtitle": "What runs today, with the alternative we did not pick struck through",
@@ -1507,13 +1531,14 @@
           "https://github.com/tuannm3812/sydney-transit-lakehouse/blob/6bf0af2/docs/1_brief.md"
         ]
       },
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "architecture"
     },
     {
       "id": "example-ghost",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Checks and ideas",
+      "topic": "Route 292",
       "accent": "teal",
       "source_in_notes": true,
       "title": "Checked and set aside: route 292’s missing day did not repeat",
@@ -1562,13 +1587,14 @@
           "sources.md"
         ]
       },
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "final-results"
     },
     {
       "id": "angles",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Checks and ideas",
+      "topic": "Product angles",
       "accent": "teal",
       "title": "Eight product angles, mapped by effort and archive needed",
       "subtitle": "Effort from the plan; archive need from its notes on which angles come almost free once the lakehouse exists",
@@ -1590,13 +1616,14 @@
       },
       "caption": "",
       "source_in_notes": true,
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "dashboard"
     },
     {
       "id": "phases",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan, cost and decisions",
+      "topic": "Phases",
       "accent": "ochre",
       "title": "Five phases, each with a gate, and launch-ready on 19 December",
       "subtitle": "Plan revised 24 November, status at 28 December 2026: Phases 0 to 3 passed their gates; the live gate has 13 green days in a row",
@@ -1635,13 +1662,14 @@
         "alt": "Five-week timeline to scale with a bar per phase, overlapping where work ran in parallel: Phase 0 16 to 28 November, Phase 1 28 to 29 November, Phase 2 30 November to 7 December, Phase 3 25 November to 9 December, Phase 4 7 to 19 December. A red label at the right gives the status date, 28 December, after week 5. Cards show each phase's work, gate and status: Phase 0 passed on 28 November with all 12 feeds above 99%, the lowest 99.84%; Phase 1 passed on 29 November, 672 of 672 table-hours identical on replay; Phase 2 passed on 7 December, 7 green days in a row from 30 November to 6 December; Phase 3 passed on 9 December, 20 of 20 hand-checked ghost trips held, dashboard live 10 December; Phase 4, launch-ready: text-to-SQL CLI, 30-question eval and the final report; gate: one story across every product and 30 days of disk; the final report R4-01 was marked Final on 14 December and the live gate passed on 19 December; launch-ready on 19 December, with 13 green days in a row to 24 December."
       },
       "source_in_notes": true,
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "summary"
     },
     {
       "id": "proves",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan, cost and decisions",
+      "topic": "Milestones",
       "accent": "ochre",
       "title": "What this project proves, milestone by milestone",
       "image": {
@@ -1679,13 +1707,14 @@
         ]
       },
       "source_in_notes": true,
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "summary"
     },
     {
       "id": "platforms-cost",
       "layout": "figure_evidence",
       "section": "Appendix",
-      "topic": "Plan, cost and decisions",
+      "topic": "Paid platforms",
       "accent": "ochre",
       "title": "Snowflake or Databricks would cost about 4 to 8 times our stack",
       "subtitle": "Estimated USD a month for the same workload¹, from list prices read 24 November 2026; AWS-native and BigQuery stay close to ours",
@@ -1739,13 +1768,14 @@
           "https://www.databricks.com/product/pricing"
         ]
       },
-      "header_style": "appendix"
+      "header_style": "appendix",
+      "parent": "cost"
     },
     {
       "id": "decisions",
       "layout": "full_width_figure",
       "section": "Appendix",
-      "topic": "Plan, cost and decisions",
+      "topic": "Decisions",
       "accent": "ochre",
       "title": "102 decisions logged; the long-term host is still open",
       "subtitle": "Logged in the repo's docs/3_decisions.md, to 21 December 2026",
@@ -1783,7 +1813,8 @@
         "path": "assets/project/appx-decisions.png",
         "alt": "Seven decision groups. Hosting: AWS EC2 t3.small in Sydney on credits, Hetzner as fallback, and the public dashboard on Cloudflare Pages' free plan, decided 17 Nov and 9 Dec. Scope and data: public dashboard and repo, 12 feeds with light rail and ferries at 70% of the quota, decided 16 to 18 Nov. Storage: gzip on landing, raw to S3 hourly with Glacier Instant Retrieval after 30 days, 3 days of raw and 14 days of silver on disk, decided 18 Nov and 11 Dec. Light worker: Iceberg tables of change-only rows, bus predictions kept relative to the trip delay, decided 18 to 21 Nov. Gates and feed faults: short TfNSW outages allowed, capped; frozen, empty and capped feeds not judged as ghosts, metro trip ids no timetable lists counted apart, decided 20 Nov to 21 Dec. Launch scope: the analyst as a command-line tool with a 30-question eval and no public endpoint; the portfolio card links the dashboard, repo and report, decided 10 to 14 Dec. Long-term host: upgrade AWS to a paid plan at about AUD 54 a month, or move to Hetzner at about AUD 26 to 40, open, due by mid-January 2027."
       },
-      "caption": ""
+      "caption": "",
+      "parent": "limits"
     },
     {
       "id": "glossary",
@@ -1809,7 +1840,8 @@
         "references": [
           "sources.md"
         ]
-      }
+      },
+      "parent": "terms"
     },
     {
       "id": "references",

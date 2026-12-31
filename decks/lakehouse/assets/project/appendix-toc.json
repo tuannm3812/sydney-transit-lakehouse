@@ -1,0 +1,139 @@
+{
+ "width": 2400,
+ "height": 924,
+ "rows": [
+  {
+   "slide": "live-data",
+   "label": "What the live feeds are",
+   "x": 0,
+   "y": 84,
+   "color": "#32658A"
+  },
+  {
+   "slide": "quota",
+   "label": "Twelve feeds inside the daily quota",
+   "x": 0,
+   "y": 156,
+   "color": "#32658A"
+  },
+  {
+   "slide": "worked",
+   "label": "One poll through three layers",
+   "x": 0,
+   "y": 228,
+   "color": "#32658A"
+  },
+  {
+   "slide": "data-dictionary",
+   "label": "Data dictionary",
+   "x": 0,
+   "y": 300,
+   "color": "#32658A"
+  },
+  {
+   "slide": "arch-full",
+   "label": "The full lakehouse",
+   "x": 0,
+   "y": 496,
+   "color": "#825578"
+  },
+  {
+   "slide": "layer-bronze",
+   "label": "Bronze layer in detail",
+   "x": 0,
+   "y": 568,
+   "color": "#825578"
+  },
+  {
+   "slide": "layer-silver",
+   "label": "Silver layer in detail",
+   "x": 0,
+   "y": 640,
+   "color": "#825578"
+  },
+  {
+   "slide": "layer-gold",
+   "label": "Gold layer in detail",
+   "x": 0,
+   "y": 712,
+   "color": "#825578"
+  },
+  {
+   "slide": "stack",
+   "label": "Why these tools",
+   "x": 0,
+   "y": 784,
+   "color": "#825578"
+  },
+  {
+   "slide": "example-ghost",
+   "label": "Route 292: a ghost day set aside",
+   "x": 820,
+   "y": 84,
+   "color": "#2E6B66"
+  },
+  {
+   "slide": "angles",
+   "label": "Eight product angles",
+   "x": 820,
+   "y": 156,
+   "color": "#2E6B66"
+  },
+  {
+   "slide": "phases",
+   "label": "Five phases and their gates",
+   "x": 820,
+   "y": 352,
+   "color": "#896521"
+  },
+  {
+   "slide": "proves",
+   "label": "Milestones and skills",
+   "x": 820,
+   "y": 424,
+   "color": "#896521"
+  },
+  {
+   "slide": "platforms-cost",
+   "label": "Paid platforms: estimated cost",
+   "x": 820,
+   "y": 496,
+   "color": "#896521"
+  },
+  {
+   "slide": "decisions",
+   "label": "Decisions so far",
+   "x": 820,
+   "y": 568,
+   "color": "#896521"
+  },
+  {
+   "slide": "glossary",
+   "label": "Glossary",
+   "x": 1640,
+   "y": 84,
+   "color": "#5A6370"
+  },
+  {
+   "slide": "references",
+   "label": "Sources",
+   "x": 1640,
+   "y": 156,
+   "color": "#5A6370"
+  },
+  {
+   "slide": "references-storm",
+   "label": "Sources: storm, prior work, prices",
+   "x": 1640,
+   "y": 228,
+   "color": "#5A6370"
+  },
+  {
+   "slide": "credits",
+   "label": "Image credits",
+   "x": 1640,
+   "y": 300,
+   "color": "#5A6370"
+  }
+ ]
+}
