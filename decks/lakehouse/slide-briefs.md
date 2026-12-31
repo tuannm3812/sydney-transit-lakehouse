@@ -101,6 +101,7 @@ Exact face text:
 - A replay of one full day from raw files matched 672 / of 672 live table-hours.
 - NEXT STEP
 - The dashboard is public. Next: choose the long-term host by mid-January 2027, before the AWS credits run out.
+- Details: Phases, page 31 · Milestones, page 32
 
 ## 4. Riders see the problem every day, but no lasting public record is kept
 
@@ -145,6 +146,7 @@ Exact face text:
 - 3
 - Boards show only the next few
 - Once a service departs, its record is gone, so this / project keeps the feed.
+- Details: Live feeds, page 20
 
 ## 5. Sydney has no continuous public bus history after June 2022
 
@@ -220,6 +222,7 @@ Exact face text:
 - 3
 - Bunching is an afternoon problem
 - Bus gaps bunched peak at 4.9% at 4 and 5 pm, / above 3.9% at 8 am.
+- Details: Route 292, page 29
 
 ## 7. Six terms to read the rest of this deck
 
@@ -242,6 +245,7 @@ Exact face text:
 - One route, one morning: what can happen to a timetabled trip, plain words first and the repo's term underneath
 - Sydney Transport Live Lakehouse
 - 7
+- Details: Glossary, page 35
 
 ## 8. A night at Strathfield: two platforms had no trains to Central
 
@@ -355,6 +359,7 @@ Exact face text:
 - 3
 - Watch an hour again
 - The map replays any hour of the newest 7 days, / with bunched buses marked.
+- Details: Product angles, page 30
 
 ## 11. One small collector feeds a bronze, silver and gold lakehouse
 
@@ -397,6 +402,7 @@ Exact face text:
 - 4
 - Nothing ships untested
 - dbt tests run every night: a failed build is not / published.
+- Details: pages 21–28
 
 ## 12. The data met its targets, and the checks caught what went wrong
 
@@ -568,6 +574,7 @@ Exact face text:
 - 3
 - The host decision is due
 - Staying on AWS costs about AUD 54 a month, / nearly twice the AUD 30 budget.
+- Details: Paid platforms, page 33
 
 ## 17. What the results cannot say yet, and what comes next
 
@@ -590,26 +597,39 @@ Exact face text:
 - Limits and next steps from the final report; host prices checked 27 December 2026
 - Sydney Transport Live Lakehouse
 - 17
+- Details: Decisions, page 34
 
-## 18. Thank you
+## 18. The public site lets anyone check whether the bus turned up
 
-Layout: ending_story
+Layout: closing_summary
 
-Reader question: How can a reader follow or contribute?
+Reader question: What did we find, what supports it and what comes next?
 
-Message: Close the main deck and point to the repo.
+Message: Close the main deck: result, evidence, next step, and where to find the work.
 
 Exact face text:
 
 - Thank you
 - Questions, ideas and code reviews welcome
+- The public site lets anyone check / whether the bus turned up
+- Result
+- 99% of checked trips ran
+- In the afternoon peak, 1 bus gap in 20 bunches
+- Evidence
+- 490,857 trips checked over 11 days, 82% of the timetable
+- The dashboard, code and report are public
+- Next
+- Choose the long-term host by mid-January 2027
+- Then test the analyst on questions it has not seen
+- sydney-transit-lakehouse.pages.dev
+- Code and report on GitHub
 - Manh Tuan Nguyen
+- TD School, University of Technology Sydney
 - github.com/tuannm3812/sydney-transit-lakehouse
-- 18
 
 ## 19. Appendix: the detail behind the story
 
-Layout: full_width_figure
+Layout: appendix_contents
 
 Reader question: Where is the supporting detail?
 
@@ -623,6 +643,44 @@ Exact face text:
 - The method, the design in detail, the plan and the sources
 - Sydney Transport Live Lakehouse
 - 19
+- 20
+- What the live feeds are
+- 21
+- Twelve feeds inside the daily quota
+- 22
+- One poll through three layers
+- 23
+- Data dictionary
+- 24
+- The full lakehouse
+- 25
+- Bronze layer in detail
+- 26
+- Silver layer in detail
+- 27
+- Gold layer in detail
+- 28
+- Why these tools
+- 29
+- Route 292: a ghost day set aside
+- 30
+- Eight product angles
+- 31
+- Five phases and their gates
+- 32
+- Milestones and skills
+- 33
+- Paid platforms: estimated cost
+- 34
+- Decisions so far
+- 35
+- Glossary
+- 36
+- Sources
+- 37
+- Sources: storm, prior work, prices
+- 38
+- Image credits
 
 ## 20. The feeds are live, but they are snapshots you poll
 
@@ -635,7 +693,7 @@ Message: The project turns a polled API into a **true event stream** and keeps w
 Exact face text:
 
 - APPENDIX
-- Data and method
+- On the street › Live feeds
 - The feeds are live, but they are snapshots you poll
 - A 3-minute slice¹ of what the collector keeps; TfNSW Open Data Hub, GTFS-realtime protobuf, cadences as configured
 - Sydney Transport Live Lakehouse
@@ -658,6 +716,7 @@ Exact face text:
 - 3
 - The timetable is versioned too
 - Past timetables can't be re-downloaded, so each / published version is kept.
+- ← Back to page 4
 
 ## 21. Twelve feeds use 70% of the daily quota
 
@@ -670,7 +729,7 @@ Message: The quota now holds **12 feeds at 70%**; other light rail lines need th
 Exact face text:
 
 - APPENDIX
-- Data and method
+- Architecture › Quota
 - Twelve feeds use 70% of the daily quota
 - Calls a day¹ against TfNSW's 60,000 quota: 8 feeds measured over 24 hours; light rail and ferries live since 18 Nov, from their schedule
 - Sydney Transport Live Lakehouse
@@ -692,6 +751,7 @@ Exact face text:
 - 3
 - The real limit is per second
 - Bursts get 429 after about 3 requests, so the / collector staggers to 1 a second.
+- ← Back to page 11
 
 ## 22. One vehicle poll becomes a bronze row, a silver event and a headway
 
@@ -704,7 +764,7 @@ Message: Every layer is **live**: the same three steps turn every poll into raw,
 Exact face text:
 
 - APPENDIX
-- Data and method
+- Architecture › One record
 - One vehicle poll becomes a bronze row, a silver event and a headway
 - The real tables and rules; bronze and silver update all day, gold is built nightly
 - Sydney Transport Live Lakehouse
@@ -724,6 +784,7 @@ Exact face text:
 - 3
 - Measure against the promise
 - Bunching is only visible when actual headway / meets the schedule.
+- ← Back to page 11
 
 ## 23. A data dictionary covers every column, generated from the code
 
@@ -736,7 +797,7 @@ Message: Anyone can read what a column means without asking: **545 columns**, ea
 Exact face text:
 
 - APPENDIX
-- Data and method
+- Architecture › Data dictionary
 - A data dictionary covers every column, generated from the code
 - Tables and columns per layer, what each column records, and the rules readers most often get wrong
 - Sydney Transport Live Lakehouse
@@ -756,6 +817,7 @@ Exact face text:
 - 3
 - Written where readers trip
 - Each rule links to the decision that made it, so a / query writer can see why.
+- ← Back to page 11
 
 ## 24. The full lakehouse as built, from feeds to public products
 
@@ -768,11 +830,12 @@ Message: Show the whole target system in one picture, without phase labels.
 Exact face text:
 
 - APPENDIX
-- Design as built
+- Architecture › Full diagram
 - The full lakehouse as built, from feeds to public products
 - 
 - Sydney Transport Live Lakehouse
 - 24
+- ← Back to page 11
 
 ## 25. Bronze: keep every byte exactly as it arrived
 
@@ -785,7 +848,7 @@ Message: Raw files are **append only**, partitioned by feed, date and hour in UT
 Exact face text:
 
 - APPENDIX
-- Design as built
+- Architecture › Bronze
 - Bronze: keep every byte exactly as it arrived
 - What lands from TfNSW, how it is written, and the table that logs it
 - Sydney Transport Live Lakehouse
@@ -805,6 +868,7 @@ Exact face text:
 - 3
 - Why hash each snapshot?
 - A repeat is not stored twice; bus trip updates still / land 3.4 GB a day, two thirds of the disk.
+- ← Back to page 11
 
 ## 26. Silver: one row per fact, written only when it changes
 
@@ -817,7 +881,7 @@ Message: Silver is **trusted and rebuildable**; bus predictions are the next thi
 Exact face text:
 
 - APPENDIX
-- Design as built
+- Architecture › Silver
 - Silver: one row per fact, written only when it changes
 - How snapshots become change-only facts, table by table
 - Sydney Transport Live Lakehouse
@@ -837,6 +901,7 @@ Exact face text:
 - 3
 - Why keep every timetable?
 - Trips join on (trip_id, start_date) to the timetable / live that day; trip_id alone repeats daily.
+- ← Back to page 11
 
 ## 27. Gold: small answer tables the products read
 
@@ -849,7 +914,7 @@ Message: Facts keep events at their **natural grain**; marts roll them up by rou
 Exact face text:
 
 - APPENDIX
-- Design as built
+- Architecture › Gold
 - Gold: small answer tables the products read
 - Three fact tables at their natural grain, and the marts and product tables built from them
 - Sydney Transport Live Lakehouse
@@ -869,6 +934,7 @@ Exact face text:
 - 3
 - Why keep every test result?
 - The public quality page reads them, and a failed / build is not published.
+- ← Back to page 11
 
 ## 28. Each layer picks the cheap open tool that still scales
 
@@ -881,7 +947,7 @@ Message: Open formats keep the **managed upgrade** a configuration change.
 Exact face text:
 
 - APPENDIX
-- Design as built
+- Architecture › Tools
 - Each layer picks the cheap open tool that still scales
 - What runs today, with the alternative we did not pick struck through
 - Sydney Transport Live Lakehouse
@@ -901,6 +967,7 @@ Exact face text:
 - 3
 - Scale is a swap, not a rewrite
 - Each tool has a managed equivalent that reads the / same open tables.
+- ← Back to page 11
 
 ## 29. Checked and set aside: route 292’s missing day did not repeat
 
@@ -913,7 +980,7 @@ Message: One striking day is a **lead to check**, not a finding; route 309’s b
 Exact face text:
 
 - APPENDIX
-- Checks and ideas
+- Eleven days › Route 292
 - Checked and set aside: route 292’s missing day did not repeat
 - Route 292, Busways North West, Monday 23 November: a one-day anomaly, more likely in the timetable or the feed than on the road
 - Sydney Transport Live Lakehouse
@@ -933,6 +1000,7 @@ Exact face text:
 - 3
 - Not our capture
 - Sampled trips were absent from every raw / snapshot, checked by hand by the author.
+- ← Back to page 6
 
 ## 30. Eight product angles, mapped by effort and archive needed
 
@@ -945,11 +1013,12 @@ Message: Brainstorm map of all angles.
 Exact face text:
 
 - APPENDIX
-- Checks and ideas
+- Public site › Product angles
 - Eight product angles, mapped by effort and archive needed
 - Effort from the plan; archive need from its notes on which angles come almost free once the lakehouse exists
 - Sydney Transport Live Lakehouse
 - 30
+- ← Back to page 10
 
 ## 31. Five phases, each with a gate, and launch-ready on 19 December
 
@@ -962,11 +1031,12 @@ Message: Show the phase plan and the current position.
 Exact face text:
 
 - APPENDIX
-- Plan, cost and decisions
+- Project summary › Phases
 - Five phases, each with a gate, and launch-ready on 19 December
 - Plan revised 24 November, status at 28 December 2026: Phases 0 to 3 passed their gates; the live gate has 13 green days in a row
 - Sydney Transport Live Lakehouse
 - 31
+- ← Back to page 3
 
 ## 32. What this project proves, milestone by milestone
 
@@ -979,11 +1049,12 @@ Message: Tie the build to the roles Mike is targeting.
 Exact face text:
 
 - APPENDIX
-- Plan, cost and decisions
+- Project summary › Milestones
 - What this project proves, milestone by milestone
 - 
 - Sydney Transport Live Lakehouse
 - 32
+- ← Back to page 3
 
 ## 33. Snowflake or Databricks would cost about 4 to 8 times our stack
 
@@ -996,7 +1067,7 @@ Message: At **5 GB a day**, budget wins; paid pays off with **more data, users o
 Exact face text:
 
 - APPENDIX
-- Plan, cost and decisions
+- Cost and host › Paid platforms
 - Snowflake or Databricks would cost about 4 to 8 times our stack
 - Estimated USD a month for the same workload¹, from list prices read 24 November 2026; AWS-native and BigQuery stay close to ours
 - Sydney Transport Live Lakehouse
@@ -1013,6 +1084,7 @@ Exact face text:
 - 2
 - Minimums drive the bill
 - Snowflake bills 60 s per resume; hourly small loads / pay for idle time.
+- ← Back to page 16
 
 ## 34. 102 decisions logged; the long-term host is still open
 
@@ -1025,11 +1097,12 @@ Message: Track decisions. Mirror rows in the repo's docs/decisions log with D-NN
 Exact face text:
 
 - APPENDIX
-- Plan, cost and decisions
+- Limits and next steps › Decisions
 - 102 decisions logged; the long-term host is still open
 - Logged in the repo's docs/3_decisions.md, to 21 December 2026
 - Sydney Transport Live Lakehouse
 - 34
+- ← Back to page 17
 
 ## 35. Glossary: every term the deck uses
 
@@ -1042,11 +1115,12 @@ Message: Full glossary for readers of the appendix.
 Exact face text:
 
 - APPENDIX
-- Glossary
+- Terms › Glossary
 - Glossary: every term the deck uses
 - Plain words first, the repo's own name beside it in small caps, as in docs/14_data_dictionary.md
 - Sydney Transport Live Lakehouse
 - 35
+- ← Back to page 7
 
 ## 36. Sources
 

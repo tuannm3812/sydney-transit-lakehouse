@@ -561,3 +561,22 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - From docs/reviews/2026-12-29-codex-review.md: slides 3 and 6 date the hourly bunching figures 29 Nov to 12 Dec, apart from the eleven days of the rest of the slide; the publish guard stops a failed build, not any failed day (architecture slide and figure, gold slide); a bus over, not at, 150 km/h is quarantined; vehicle positions are every 15 to 30 s (architecture figure).
 - Figures redrawn and viewed in the cloud with Pillow: fig_final_results.py, fig_arch_detail.py (both editions). PDF to rebuild.
 - Slide 3 keeps its date on one line and the slide 22 drawing says "over 150 km/h". PDF rebuilt 29 Dec on the Mac from e3af5d2 (PR 146; figures as committed, not re-rendered): lakehouse-deck.pdf is v118 (38 pages). Kit v0.5.0 (c688f76) scratch copy with the six local patches plus patch 7; engine deck-kit 16d5ddf. check_deck problems [], audit_layout 0 findings, check_markers 0 findings. Against the v117 PDF only slides 3, 6, 11, 22, 24 and 27 differ; 3 and 22 viewed in this build, the other four in the first v118 build, which they match. Nothing clips. Compressed PDF 6.1 MB (6,055,563 bytes), Ghostscript 10.08.0 (/ebook), SHA-256 9d44fc7561b608335a06e745eb3b964d17ce6c7afcb589c1c26e6176e1450960.
+
+## v119, 31 Dec 2026: deck kit 0.15.0, links and a new closing slide
+
+- Kit 0.15.0 (9a96694) and engine 9d4f1ea replace 0.5.0 and 16d5ddf. One patch, named in kit-pin.json, carries the local changes. It is not in this repo because it quotes the private kit's code.
+- Links: the agenda rows, the contents rows on slide 19 and the page numbers in the text open their slides. Sixteen appendix slides are joined to a main slide, each way: 31 and 32 to 3; 20 to 4; 29 to 6; 35 to 7; 30 to 10; 21 to 28 to 11; 33 to 16; 34 to 17. Their label at the top left now starts with the main slide's name. No slide moved.
+- Slide 18 is the new closing slide: Result, Evidence, Next, the dashboard and the repo address. Numbers are the ones registered for slides 3, 6, 16 and 17. The headline is slide 10's title. The Druitt Street photo is cropped to a tall frame.
+- Slide 19: the alt text describes the current contents, and the rows are text over the picture (project_layouts.py, fig_appendix_toc.py). Slide 18's speaker note lists the five appendix groups.
+- Slide 3: the words in the four cards sit in the middle of the card beside their figure, which removes the uneven space under them.
+- Checks on this build: check_deck problems [], audit_layout 0, check_markers 0, check_references 0, check_layout passes, check_public 0 findings in each of the three deck folders, PDFs included.
+- Questions left open by check_layout, and why:
+  - Slide 18, "use a different picture from the cover": the photos differ; the check counts the NSW logo, which is on both.
+  - Slide 21, long note: kept, it defines the call count and which trains are in the feed.
+  - Slides 24 and 32, no subtitle: kept, the diagrams use that space.
+  - Slide 33, room for another insight: kept at two, no third point is needed.
+  - Agenda labels differ from page labels on ten slides: kept, most agenda rows cover two slides.
+  - Appendix order differs from the main slides' order (slides 20, 29, 31, 35): kept, the appendix is grouped by topic as on slide 19.
+- Links tested in headless Chrome: all 116 links on the slide faces clicked, 91 to slides and 25 to websites, each opening its own target. The 116 links in the compressed PDF have the same targets. The first test found that links stacked on slides 8, 20, 36 and 37 covered each other; the patch now ends each link with its words.
+- All 38 slides viewed at 1600 px. Against v118, 28 slides look different and slide 2 has links only; 1, 5, 9, 12 to 15, 36 and 38 are unchanged.
+- lakehouse-deck.pdf is v119 (38 pages), 5,959,936 bytes, Ghostscript 10.08.0 (/ebook), SHA-256 99eb8fd06d6765c3cceedd1fd0ced02e28f454adab7a13ab9d2895adb9ac694e.

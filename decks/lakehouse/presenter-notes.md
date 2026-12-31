@@ -211,11 +211,12 @@ Sources: R4-01 Limits and Next steps; docs/15_phase4.md section 7.
 
 References:
 
-## 18. Thank you
+## 18. The public site lets anyone check whether the bus turned up
 
-Close the main deck and point to the repo.
+Close the main deck: result, evidence, next step, and where to find the work.
 
-The appendix follows: cost, deploy, decisions and borrowed ideas.
+The result and evidence repeat slide 6; the next steps repeat slide 17.
+The appendix follows, in five groups: Data and method; Design as built; Checks and ideas; Plan, cost and decisions; Sources.
 
 References:
 - sources.md

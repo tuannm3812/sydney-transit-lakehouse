@@ -597,3 +597,17 @@ Slide numbers in the tables above are those of the version they were written for
 | Phases 0 to 3 passed their gates on 28 and 29 Nov, 7 and 9 Dec; the live gate passed on 19 Dec (slide 31) | STATUS.md, D-058, D-064, D-087 |
 | Weekday bus gaps bunched by hour, 3.9% and 4.9%: window 29 Nov to 12 Dec (slides 3, 6) | R4-01, Bunching and Limits |
 | Vehicle positions every 15 to 30 s: ferries 30 s, the rest 15 s (architecture slide) | config/feeds.toml |
+
+## v119, 31 Dec 2026: closing slide
+
+No new number. Every claim on slide 18 is registered above; this table says where.
+
+| Claim on slide 18 | Registered as |
+|---|---|
+| 99% of checked trips ran | v117 table, "98.9% ran, 485,658 of 490,857" (R4-01 Volume and Ghost trips) |
+| 1 bus gap in 20 bunches in the afternoon peak | v117 table, "1 bus gap in 20 in the afternoon peak"; window in "Weekday bus gaps bunched by hour" |
+| 490,857 trips checked over 11 days | "490,857 of 595,660 trips judged", 11 clean days, 30 Nov to 10 Dec (R4-01) |
+| 82% of the timetable | v117 table, "82% checked, 18% not" |
+| Long-term host by mid-January 2027 | "decide by mid-January 2027" (docs/15_phase4.md section 7) |
+| Test the analyst on questions it has not seen | "Analyst eval 18, then 28, then 30 of 30; tuned on these questions"; same next step as slide 17 |
+| The public site lets anyone check whether the bus turned up | title of slide 10 |
