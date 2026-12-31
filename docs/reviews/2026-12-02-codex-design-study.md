@@ -104,7 +104,7 @@ These should not all look like “No data,” nor should absence of data appear 
 
 **3. Page-by-page critique**
 
-**Overview — [`dashboard/pages/index.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/index.md>)**
+**Overview — [`dashboard/pages/index.md`](../../dashboard/pages/index.md)**
 
 | Element | Finding and consequence |
 |---|---|
@@ -116,7 +116,7 @@ These should not all look like “No data,” nor should absence of data appear 
 | By-mode table | Mobile initially hides the ghost-share column. The auto-scaled heatmap makes 0.37% appear maximally intense without explaining that colour is relative to this small table. |
 | Navigation cards and glossary | Both work well, including their mobile stacking. They arrive late; a short route into Ghost Trips and Bunching near the headline would improve task access. |
 
-**Ghost Trips — [`dashboard/pages/ghosts.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/ghosts.md>)**
+**Ghost Trips — [`dashboard/pages/ghosts.md`](../../dashboard/pages/ghosts.md)**
 
 | Element | Finding and consequence |
 |---|---|
@@ -127,7 +127,7 @@ These should not all look like “No data,” nor should absence of data appear 
 | Hourly chart | Counts answer “when were the most flags?” They do not establish “when was a trip most likely to be flagged,” because scheduled volume varies by hour. State the distinction. |
 | Trip-level evidence | Confidence definitions are useful but lengthy and separated from each row. The mobile trip table hides Kind and Confidence—the most important interpretation fields. “117.0 of 125.0” also adds unnecessary decimal noise. |
 
-**Bunching Radar — [`dashboard/pages/bunching.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/bunching.md>)**
+**Bunching Radar — [`dashboard/pages/bunching.md`](../../dashboard/pages/bunching.md)**
 
 | Element | Finding and consequence |
 |---|---|
@@ -139,7 +139,7 @@ These should not all look like “No data,” nor should absence of data appear 
 | Excluded hours and modes | The query removes hours below 50 gaps and modes with no bunching. Absence can consequently mean insufficient observations or no bunching. A line may also connect across omitted hours. Those meanings need separation. |
 | Route ranking | “Stops bunched,” “Closest” and “Planned” are medians in SQL, but the headings omit that fact. Ranking by event count also favours busier routes; describe it as frequency of detected events, not an overall reliability league table. |
 
-**Map Replay — [`dashboard/pages/replay.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/replay.md>) and [`static/replay-map/index.html`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/static/replay-map/index.html>)**
+**Map Replay — [`dashboard/pages/replay.md`](../../dashboard/pages/replay.md) and [`static/replay-map/index.html`](../../dashboard/static/replay-map/index.html)**
 
 | Element | Finding and consequence |
 |---|---|
@@ -150,7 +150,7 @@ These should not all look like “No data,” nor should absence of data appear 
 | Bunched-pair count | `floor(uniqueTripIds / 2)` is not a pair count. Simultaneous A–B and B–C events produce three unique trips but two pairs; the display reports one. |
 | Mobile and accessibility | Fixed 680px height and an overlaid control panel need narrow-screen testing. The slider exposes seconds rather than Sydney clock time. Vehicle details are available through picking tooltips without an equivalent keyboard-accessible list. The titled iframe, native labels and standalone link are good existing foundations. |
 
-**Data Quality — [`dashboard/pages/quality.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/quality.md>)**
+**Data Quality — [`dashboard/pages/quality.md`](../../dashboard/pages/quality.md)**
 
 | Element | Finding and consequence |
 |---|---|
@@ -161,7 +161,7 @@ These should not all look like “No data,” nor should absence of data appear 
 | Freshness | “27 Nov, 3:21 PM UTC” lacks a year and differs from the site’s Sydney-time convention. Build time, latest included service day and feed freshness are different concepts and should have separate labels. |
 | Trust promise | The homepage link says “checks every build has to pass,” while this page deliberately exposes a failed check. Align the wording with the actual publication policy. |
 
-**About — [`dashboard/pages/about.md`](</Users/tuannm3812/Documents/GitHub/3. Personal/_dashboard-build/wt/dashboard/pages/about.md>)**
+**About — [`dashboard/pages/about.md`](../../dashboard/pages/about.md)**
 
 | Element | Finding and consequence |
 |---|---|
