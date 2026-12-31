@@ -191,7 +191,7 @@ Layout: figure_evidence
 
 Reader question: What did the headline products find on real data?
 
-Message: **About 1%** of checked trips were cancelled or ghosts¹; **1 bus gap in 20** bunches in the afternoon peak.
+Message: **About 1%** of checked trips were cancelled or ghosts¹; **1 bus gap in 20** bunches in the weekday afternoon peak.
 
 Exact face text:
 
@@ -209,7 +209,7 @@ Exact face text:
 - 
 - Note: ¹ Ghost: a checked trip with no trace in the feed, or that left it with stops to go. Terms on slide 7.
 - TAKEAWAY
-- About 1% of checked trips were / cancelled or ghosts¹; 1 bus gap in 20 / bunches in the afternoon peak.
+- About 1% of checked trips were / cancelled or ghosts¹; 1 bus gap in 20 / bunches in the weekday afternoon peak.
 - 1
 - 1
 - Nearly every trip ran
@@ -614,7 +614,7 @@ Exact face text:
 - The public site lets anyone check / whether the bus turned up
 - Result
 - 99% of checked trips ran
-- In the afternoon peak, 1 bus gap in 20 bunches
+- On weekdays at 4 and 5 pm, 1 bus gap in 20 bunched (29 Nov to 12 Dec)
 - Evidence
 - 490,857 trips checked over 11 days, 82% of the timetable
 - The dashboard, code and report are public

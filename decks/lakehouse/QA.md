@@ -585,4 +585,5 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 
 - Slides 18 and 6: the "1 bus gap in 20" line says weekdays, and slide 18 gives its own dates (29 Nov to 12 Dec), because R4-01's hourly table is not cut to the 11 days.
 - Evidence dates in claims-register.md, DESIGN.project.md and sources.md now describe the measured results. Old slide numbers in sources.md and slide 7's notes corrected. Working-folder paths removed.
-- Record: docs/reviews/2026-12-31-codex-review.md. PDF to rebuild.
+- Record: docs/reviews/2026-12-31-codex-review.md.
+- Built with the kit, engine and patch in kit-pin.json. check_deck problems [], audit_layout, check_markers and check_references 0, check_layout passes with the open questions of v119, check_public 0 findings in the three deck folders. All 116 links clicked in headless Chrome. Page images differ from v119 on slides 6 and 18 only; both viewed. lakehouse-deck.pdf is v120 (38 pages), 5,959,984 bytes, SHA-256 814209e36d02a6187c34b71b800e42efe905afb1f487358872032abaebc3092e.
