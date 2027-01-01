@@ -5,14 +5,14 @@
     "subject": "94693 Big Data Engineering",
     "org": "TD School, University of Technology Sydney",
     "author": "Manh Tuan Nguyen",
-    "as_of": "2026-12-29",
-    "as_of_label": "29 December 2026, 05:30 UTC (4:30 pm Sydney)",
-    "version": "v52",
-    "repo_commit": "234414b",
+    "as_of": "2027-01-01",
+    "as_of_label": "1 January 2027, 09:30 UTC (8:30 pm Sydney)",
+    "version": "v53",
+    "repo_commit": "4431bf1",
     "repo_url": "https://github.com/tuannm3812/sydney-transit-lakehouse",
     "ready_since": "2026-12-19"
   },
-  "headline": "Launch-ready since 19 Dec: four phase gates and the live gate passed, 13 green days in a row to 24 Dec. Not launched yet",
+  "headline": "Launch-ready since 19 Dec: four phase gates passed, and the live gate with 7 green days, 12 to 18 Dec. Not launched yet",
   "phases": [
     {
       "id": "0",
@@ -130,7 +130,7 @@
       "target": "~20 Dec",
       "points": [
         "**Analyst built**, command line only",
-        "Live gate: **13 green days**, 12 to 24 Dec",
+        "Live gate passed: **7 green days**, 12 to 18 Dec",
         "Launch date **not set**"
       ],
       "tasks": [
@@ -143,7 +143,7 @@
           "done": true
         },
         {
-          "text": "**Live gate:** 13 green days, 12 to 24 Dec",
+          "text": "**Live gate passed:** 7 green days, 12 to 18 Dec",
           "done": true
         },
         {
@@ -1027,6 +1027,11 @@
           "kind": "done",
           "text": "Long-term host priced: AWS about AUD 54 a month, Hetzner CX33 about AUD 26 if it can be ordered (docs/15)",
           "key": "**Host options priced:** AWS AUD 54, Hetzner AUD 26 to 40"
+        },
+        {
+          "kind": "problem",
+          "text": "TfNSW answered some polls with 401s for 28 minutes: metro capture 75.2% (170 of 226 trips), so 27 Dec is red in the live gate (I-55)",
+          "key": "**27 Dec red:** metro capture 75.2% after TfNSW errors (I-55)"
         }
       ]
     },
@@ -1046,6 +1051,21 @@
           "kind": "done",
           "text": "Codex review of PRs #141 to #145: no code findings, 2 medium and 5 low wording findings in the decks and docs",
           "key": "**Codex review clean** on code, 7 wording fixes"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "items": [
+        {
+          "kind": "done",
+          "text": "Live gate read: 12 to 26 Dec green, 15 days in a row; 27 Dec red; 28 to 30 Dec green (PR #149)",
+          "key": "**Live gate read:** green to 26 Dec, then 28 to 30 Dec"
+        },
+        {
+          "kind": "done",
+          "text": "Presentation deck v119 on the newer slide kit, with clickable links (PR #147); v120 fixes the 4 wording findings of its Codex review (PR #148)",
+          "key": "**Presentation deck v120:** clickable links, 4 wording fixes"
         }
       ]
     }
@@ -2876,6 +2896,30 @@
       "date": "29 Dec",
       "title": "Workflow docs and corrected decks",
       "area": "decks"
+    },
+    {
+      "n": 146,
+      "date": "29 Dec",
+      "title": "Codex wording fixes to decks and docs",
+      "area": "decks"
+    },
+    {
+      "n": 147,
+      "date": "31 Dec",
+      "title": "Presentation deck v119 on the new kit",
+      "area": "decks"
+    },
+    {
+      "n": 148,
+      "date": "31 Dec",
+      "title": "Presentation deck v120, Codex fixes",
+      "area": "decks"
+    },
+    {
+      "n": 149,
+      "date": "1 Jan",
+      "title": "27 Dec gate failure and new green run (I-55)",
+      "area": "docs"
     }
   ],
   "evidence": [
@@ -3339,6 +3383,11 @@
       "version": "v52",
       "date": "29 Dec 2026",
       "text": "Codex review of PRs #141 to #145: no code findings, 7 wording fixes (feed count, p95 on the latency figure)."
+    },
+    {
+      "version": "v53",
+      "date": "1 Jan 2027",
+      "text": "Live gate wording: passed 12 to 18 Dec, with 27 Dec red on metro (I-55); PRs #146 to #149; presentation deck to v120."
     }
   ],
   "incident_source": {
@@ -3804,7 +3853,7 @@
         },
         {
           "title": "{ops} from the platform",
-          "text": "Hosting, storage and tooling problems; all but two fixed by a change that **prevents a repeat**."
+          "text": "Hosting, storage and tooling problems; all but three fixed by a change that **prevents a repeat**."
         },
         {
           "title": "Real data finds rule bugs",
@@ -4304,7 +4353,8 @@
     "I-51": "rule",
     "I-52": "memory",
     "I-53": "hosting",
-    "I-54": "hosting"
+    "I-54": "hosting",
+    "I-55": "outage"
   },
   "results": {
     "source": "Public extract of 28 Dec 2026, 01:22 UTC (service_days)",

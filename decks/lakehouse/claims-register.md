@@ -559,7 +559,7 @@ Phase bar start dates for P2 (30 Nov), P3 (25 Nov) and P4 (7 Dec) come from the 
 
 | Claim | Source |
 |---|---|
-| Live gate: 13 green days in a row, 12 to 24 Dec (slides 3, 10, 16, 30, 33, 40) | STATUS.md, "Read-only check of the 24 Dec nightly at 9776982: 12 to 24 Dec green, 13 days in a row" (PR 143, main efe5f31) |
+| Live gate passed 19 Dec: 7 green days in a row, 12 to 18 Dec (slide 31) | STATUS.md, "Live gate passed 19 Dec 2026 at b9380ad"; still stands after 27 Dec failed on metro capture (I-55, PR 149, main 4431bf1). Do not give a current streak on a slide: it goes stale |
 | Launch-ready 19 Dec, no launch date claimed (slides 3, 10, 16, 30, 40) | STATUS.md Phase 4 section and docs/15_phase4.md ticks; Mike picked "Not launched yet" on 26 Dec |
 | Gold built nightly from 10:30 am Sydney (slides 14, 34, 41) | D-072, gold cron 23:30 UTC; builds took 856 to 1,091 s (STATUS.md) |
 | Queryable p95 34.9 s, slowest feed, Mon 14 Dec 7 to 10 am peak; all 11 within 60 s (slide 14) | PR 110 (98b9902), peak latency check, as registered for slide 30 in v109 |

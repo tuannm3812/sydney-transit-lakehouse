@@ -587,3 +587,7 @@ Rechecked 21 Nov 14:10 UTC: PR #18 merged unchanged from 0703fdf; the gate-resta
 - Evidence dates in claims-register.md, DESIGN.project.md and sources.md now describe the measured results. Old slide numbers in sources.md and slide 7's notes corrected. Working-folder paths removed.
 - Record: docs/reviews/2026-12-31-codex-review.md.
 - Built with the kit, engine and patch in kit-pin.json. check_deck problems [], audit_layout, check_markers and check_references 0, check_layout passes with the open questions of v119, check_public 0 findings in the three deck folders. All 116 links clicked in headless Chrome. Page images differ from v119 on slides 6 and 18 only; both viewed. lakehouse-deck.pdf is v120 (38 pages), 5,959,984 bytes, SHA-256 814209e36d02a6187c34b71b800e42efe905afb1f487358872032abaebc3092e.
+
+## v121, 1 Jan 2027: live gate wording
+
+- Slide 31: "13 green days to 24 Dec" replaced by the gate pass itself, 7 green days from 12 to 18 Dec, in the subtitle, the Phase 4 card and the alt text. The streak ended on 27 Dec, red on metro capture (I-55). The status pin now reads 31 Dec. Figure redrawn with fig_phases.py.

@@ -490,8 +490,12 @@ def s_changes(p, inc, days=7, per=4):
             for it in t["items"]:
                 cols[it["kind"]].append((d, it))
     lab = d_short(start.isoformat()) + " to " + d_short(end.isoformat())
-    prs = [x for x in p["prs"] if start <= datetime.strptime(
-        f"{x['date']} {end.year}", "%d %b %Y").date() <= end]
+
+    def pr_day(x):
+        """Dates carry no year: a day after the deck's own is last year."""
+        d = datetime.strptime(f"{x['date']} {end.year}", "%d %b %Y").date()
+        return d if d <= end else d.replace(year=end.year - 1)
+    prs = [x for x in p["prs"] if start <= pr_day(x) <= end]
 
     def col(key, title, one, many, ink):
         items = cols[key]
@@ -1586,10 +1590,10 @@ def s_open_items(p, inc):
 
 
 SLIDES = [
-    ("Overview", "Four gates passed on live data; the live gate held 13 days",
+    ("Overview", "Four phase gates and the live gate passed on live data",
      "The problem, the approach and the result of each phase gate",
      s_summary),
-    ("Overview", "This week: 13 green days, and a clean code review",
+    ("Overview", "This week: 27 Dec red on metro, 28 to 30 Dec green again",
      "The items that mattered most in the last seven days, and what comes "
      "next", s_changes),
     ("Overview", "Four of four phase gates passed; launch-ready since 19 Dec",
