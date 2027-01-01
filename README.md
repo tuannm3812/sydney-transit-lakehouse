@@ -32,7 +32,7 @@ The data model is in [docs/7_data_model.md](docs/7_data_model.md), every table a
 
 ## Status
 
-**Launch-ready since 19 Dec 2026.** Phases 0 to 3 have passed, and the live quality gate passed on 19 Dec; it was green for 13 days in a row, 12 to 24 Dec, when last read. The one open decision is the long-term host, due by mid-January 2027. Each phase gate has a report in [docs/reports/](docs/reports/README.md):
+**Launch-ready since 19 Dec 2026.** Phases 0 to 3 have passed, and the live quality gate passed on 19 Dec; it stayed green to 26 Dec, went red on 27 Dec after a TfNSW fault, and has been green again since 28 Dec (read after the 30 Dec build). The one open decision is the long-term host, due by mid-January 2027. Each phase gate has a report in [docs/reports/](docs/reports/README.md):
 
 | Phase | Gate | Result |
 |---|---|---|
