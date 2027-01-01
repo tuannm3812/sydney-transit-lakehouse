@@ -39,7 +39,7 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
     elif st=='run':
         d.rounded_rectangle([x+16,sy,x+cardw-16,CB-16],radius=12,fill=BLUE)
         d.text((x+34,sy+14),'Launch-ready 19 Dec',font=f(32,True),fill='white'); d.text((x+34,sy+64),'Live gate passed',font=f(28,True),fill='white')
-        d.text((x+34,sy+104),'13 green days to 24 Dec',font=f(26),fill='white')
+        d.text((x+34,sy+104),'7 green days, 12 to 18 Dec',font=f(26),fill='white')
     else:
         lines={3:('Building now','on replayed S3 hours','gate about 13 Dec'),4:('Not started','from about 7 Dec','launch about 20 Dec')}[i]
         hot=i==3
@@ -47,6 +47,6 @@ for i,(p,name,ic,work,gate,st,a,b,ln) in enumerate(phases):
         d.text((x+34,sy+14),lines[0],font=f(32,True),fill=OCHRE if hot else BODY)
         d.text((x+34,sy+64),lines[1],font=f(28,True),fill=INK); d.text((x+34,sy+104),lines[2],font=f(28),fill=BODY)
 # status label: the date falls after the last week drawn
-t='Status at 28 Dec, after week 5'; tw=d.textlength(t,font=f(26,True)); px=W-6-tw-64
+t='Status at 31 Dec, after week 5'; tw=d.textlength(t,font=f(26,True)); px=W-6-tw-64
 d.rounded_rectangle([px,150,W-6,192],radius=21,fill=RED); paste(im,'location_on','white',30,int(px)+10,156); d.text((px+46,156),t,font=f(26,True),fill='white')
 im.save(A+'project/phased-plan-wide.png'); print(W,H)

@@ -139,6 +139,6 @@ Launch-ready since 19 Dec 2026; the launch date is Mike's call. Live on b9380ad 
 - [x] Site deploy starts on time: the 01:00 UTC publish starts it (PR 133). On 22 to 25 Dec it started at 01:18 to 01:22 UTC and finished within 3 min each day; GitHub's own schedule still runs it later in the day as a second deploy
 - [x] Public site on 28 Dec: service days 29 Nov to 27 Dec, 27 of 27 checks passed in the 27 Dec build; 1,160,696 trips checked, 99.1% ran, 1,244 flagged as ghosts (0.11%), 59,680 bunches (2.5% of measured gaps) (public extract of 28 Dec 01:22 UTC). A public build passing is not the live gate, which also judges capture; the gate was last read on 24 Dec
 - [x] Workflow documented as built: architecture diagram redrawn, daily run and failure handling (docs/17_workflow.md)
-- [x] Decks: presentation v120 (31 Dec), progress v52 and tools v5 (29 Dec)
+- [x] Decks: presentation v121 (1 Jan), progress v53 (1 Jan) and tools v5 (29 Dec)
 - [ ] Bunching page needs about 52 s for its numbers on a slow phone link, Map replay longer (after launch)
 - [ ] Long-term host decision by mid-January 2027 (D-015); options priced 27 Dec in docs/15 section 7
