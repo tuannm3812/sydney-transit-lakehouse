@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sydney timetable honesty</title>
+<meta name="claude:search" content="One-page results website: how many timetabled Sydney bus, train, metro, ferry and light rail trips ran, which were cancelled or went missing from the live feed, and when buses bunch. A slider shows the share of bus gaps bunched at each hour of a weekday. Flat illustrations in blue and violet.">
+<meta name="description" content="Did the bus turn up? Results from 490,857 timetabled Sydney trips checked against the live feed.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+<!-- Built from the UTS deck kit's results website starter (templates/website). The charts read the results block at the
+     end of this file, written by `python -m transit_lakehouse.website`; tests/test_website.py checks the sentences. -->
+<style>
+/* 1. One meaning for each colour, on the whole page. */
+:root{
+  --one:#1273b8;      /* bunched buses */
+  --one-lt:#a9d6f5;   /* the same, as a light ground or on a dark band */
+  --two:#5b3aa6;      /* ghost trips; also links and the current menu tab */
+  --two-lt:#c3acf2;   /* ghost trips on a dark band */
+  --alert:#d9432a;    /* cancelled trips */
+  --alert-lt:#ff8f75; /* cancelled trips on a dark band */
+  --deep:#151b33;     /* dark band and main text */
+  --deeper:#0d1122;   /* the bar that closes the page */
+  --soft:#555d72;     /* second-level text */
+  --line:#d9dde8; --pale:#f2f4f9; --grey:#c3c9d8; --gut:max(5vw,16px,calc((100vw - 1240px)/2));
+  --font:"Google Sans",system-ui,sans-serif;
+}
+/* 2. Leave the rest as it is. Eight text sizes: 15, 17, 20, 26, 34, 48, 60 and 124. */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:58px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--deep);font:17px/1.55 var(--font);overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+h1{font-size:clamp(34px,4.6vw,60px);line-height:1.04;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(30px,3.7vw,48px);line-height:1.07;letter-spacing:-.018em;max-width:22ch;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:600}
+p{max-width:64ch;text-wrap:pretty}
+:focus-visible{outline:3px solid var(--alert);outline-offset:3px;border-radius:4px}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;padding:8px var(--gut);background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.name{font-size:20px;line-height:1.35;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;color:inherit}.name b{color:var(--two)}
+nav a{flex:none}nav .name{margin-right:auto;padding:4px 22px 4px 0;border-right:1px solid var(--grey)}
+nav a:not(.name){padding:8px 13px;border-radius:12px;color:var(--soft);font-weight:500;text-decoration:none}
+nav a:not(.name):hover{background:var(--pale)}nav a[aria-current]:not(.name){background:var(--two);color:#fff}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.pale{background:var(--pale)}.light{background:var(--one-lt)}.dark{background:var(--deep);color:#fff}
+.tag{font-size:15px;line-height:1.3;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--two);margin-bottom:14px}
+.light .tag{color:inherit}.dark .tag,.dark a,.dark summary,footer .tag{color:var(--one-lt)}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px clamp(24px,5vw,80px);margin-bottom:clamp(32px,4vw,56px)}
+.head>p{padding-top:40px}
+.lead{font-size:20px;line-height:1.5}
+main a{color:var(--two);font-weight:500;text-underline-offset:4px}main a[target]:after{content:"\2197";margin-left:2px}
+mark{color:inherit;font-weight:600;background:linear-gradient(transparent 60%,var(--m) 60% 94%,transparent 94%)}
+.m1{--m:color-mix(in srgb,var(--one) 32%,#fff)}.m2{--m:color-mix(in srgb,var(--two) 26%,#fff)}.m3{--m:color-mix(in srgb,var(--alert) 30%,#fff)}.m0{--m:var(--line)}.dark mark{--m:var(--two)}
+.cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:24px}
+.card{background:var(--pale);border-radius:20px;padding:24px;display:flex;flex-direction:column}
+.pale .card,.light .card{background:#fff}
+.card svg{display:block;width:100%;border-radius:14px;margin-bottom:20px}
+/* number cards: group, number, meaning and source each start at the same height in every card */
+.facts{grid-template-rows:repeat(4,auto);row-gap:0}.facts .card{display:grid;grid-template-rows:subgrid;grid-row:span 4}
+.facts b.big{display:block;margin-top:14px;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--two)}.facts .card>small{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.card p{margin-top:6px}
+.card>small{display:block;margin-top:auto;padding-top:14px;font-size:15px;line-height:1.4;color:var(--soft)}
+.note{margin-top:20px}.note>p{font-weight:500;max-width:78ch}
+summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--two);font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}summary:before{content:"+";width:14px;font-size:20px;text-align:center}details[open] summary:before{content:"−"}
+.note ul{padding-left:22px}.note li{margin-bottom:4px;max-width:74ch}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:16px;background:var(--pale)}
+.pale .seg{background:#fff}.seg button{font:600 17px/1.2 var(--font);min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}.key span{display:flex;align-items:center;gap:8px}.key i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.tools{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center;margin-bottom:28px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 32px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+#bars{border-top:2px solid var(--deep)}
+.bar{display:flex;align-items:center;height:26px;margin:3px 0}.bar i{height:100%;border-radius:0 5px 5px 0;background:var(--c);width:calc((100% - 66px)*var(--v)/100)}.bar b{padding-left:9px;font-weight:600}
+.panel{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px clamp(28px,5vw,72px)}
+.count{font-size:clamp(72px,9vw,124px);line-height:.95;font-weight:700;letter-spacing:-.045em}
+label{display:block;font-weight:600}input[type=range]{width:100%;height:44px;margin:0 0 14px;accent-color:var(--alert-lt)}
+.chart{position:relative;height:300px;margin:0 78px 34px 40px}
+.chart .g{position:absolute;inset-inline:0;border-top:1px solid #ffffff24}.chart .g span{position:absolute;right:calc(100% + 8px);top:-11px;font-size:15px;color:#c5bfdd}
+.chart .lim{position:absolute;inset-inline:0;border-top:3px solid var(--alert-lt);z-index:2}.chart .lim span{position:absolute;left:calc(100% + 8px);top:-13px;font-size:15px;line-height:1.5;font-weight:600;white-space:nowrap}
+.lanes{position:absolute;inset:0;display:flex;align-items:end;justify-content:space-around}
+.lanes i{position:relative;width:min(26px,9%);border-radius:5px;background:var(--c)}.lanes i:after{content:attr(data-n);position:absolute;top:calc(100% + 8px);left:0;right:0;text-align:center;font:500 15px/1 var(--font)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps div{position:relative;padding:22px 20px 0 0;border-top:3px solid var(--two)}
+.steps div:before{content:"";position:absolute;left:0;top:-10px;width:17px;height:17px;border-radius:5px;background:#fff;border:3px solid var(--two)}
+.steps p{margin-top:8px}
+footer{background:var(--deep);color:#fff}footer h2{max-width:24ch}footer .band{padding-bottom:clamp(40px,5vw,72px)}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}.next h3{font-size:26px;letter-spacing:-.01em;padding-top:22px}
+.next>div{background:color-mix(in srgb,var(--two) 24%,var(--deep));border-radius:20px;padding:24px}.next b{font-size:20px;line-height:1.25;font-weight:600}.next p{margin-top:8px;color:#d6d0ea}
+.end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;align-items:center;padding:28px var(--gut);background:var(--deeper);line-height:1.5}
+.end p{color:#d6d0ea}.end p b{color:#fff;font-weight:600}.end .name b,.end>.go{color:var(--one-lt)}.end>.go{justify-self:end;font-weight:500;text-underline-offset:4px}
+.scene{display:block;width:100%}
+#top{padding:0}#top>*{max-width:none}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px clamp(24px,5vw,80px);align-items:center;padding:clamp(32px,5vw,72px) var(--gut)}
+.by{margin-top:14px;opacity:.85}
+/* 3. This project's own charts and drawings. */
+.blue{background:var(--one);color:#fff}.blue .tag,.blue a,.blue summary{color:#fff}.blue mark{--m:#0b5186}
+#top .scene{height:clamp(190px,25vw,360px)}
+.strip{display:flex;flex-wrap:wrap;gap:8px 36px;padding:18px var(--gut);background:var(--deeper);font-size:15px;line-height:1.45}
+.strip span{display:flex;align-items:center;gap:10px}.strip svg{width:58px;height:24px;flex:none}
+.four{--n:4}.outcomes .card b.big{display:block;font-size:34px;line-height:1.05;letter-spacing:-.02em;margin-bottom:8px;color:var(--c,inherit)}
+.dots{display:grid;grid-template-columns:repeat(50,1fr);gap:clamp(1px,.35vw,5px);margin-bottom:16px}
+.dots i{aspect-ratio:5/3;border-radius:24%;background:var(--grey)}.dots .c{background:var(--alert)}.dots .g{background:var(--two)}
+.sub{margin-top:clamp(40px,5vw,72px)}.sub>h3{font-size:26px;letter-spacing:-.01em}.sub>p{margin-top:8px}.sub .tools{margin-top:20px}
+.mode{grid-template-columns:150px minmax(0,1fr)}.mode .bar i{width:calc((100% - 210px)*var(--v));min-width:3px}.mode .bar span{padding-left:10px;font-size:15px;color:var(--soft);white-space:nowrap}
+#hours{display:flex;align-items:end;gap:clamp(2px,.6vw,8px);height:300px;margin-bottom:30px;border-bottom:2px solid #ffffff90}
+#hours i{position:relative;flex:1;border-radius:5px 5px 0 0;background:#ffffff52}#hours i.on{background:#fff}
+#hours i:after{content:attr(data-h);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:500 15px/1 var(--font);font-style:normal;white-space:nowrap}
+#hours b{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:15px;line-height:1;font-style:normal;font-weight:600;white-space:nowrap}
+.blue input[type=range]{accent-color:#fff}
+#gaps{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;max-width:300px}#gaps i{width:22px;height:22px;border-radius:5px;background:#ffffff52}#gaps i.on{background:#fff}
+.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:28px clamp(28px,4vw,56px);align-items:start}
+#marey{display:block;width:100%;height:460px;font:500 15px var(--font)}
+.says{display:grid;gap:22px}.says b.big{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:var(--one)}
+#units{display:flex;flex-wrap:wrap;gap:4px;margin-block:18px 4px}#units i{width:15px;height:15px;border-radius:4px;background:var(--two)}
+#units .m{background:none;border:3px solid var(--two)}#units .x{background:var(--grey)}
+.key i.m{background:none;border:3px solid var(--two)}
+.board{display:grid;gap:0;border-top:2px solid #ffffff90}
+.plat{display:grid;grid-template-columns:190px minmax(0,1fr) 120px;gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid #ffffff2e}
+.plat small{display:block;font-size:15px;line-height:1.4;color:#c6cbe0}.plat>b{text-align:right;font-weight:600}
+.rail{position:relative;height:34px}.rail:before{content:"";position:absolute;inset:16px 0 auto;border-top:2px solid #ffffff3d}
+.rail i{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:6px;background:#fff}
+.rail .cancelled,.key .cancelled{background:var(--deep);border:3px solid var(--alert-lt)}
+.rail .cancelled:before{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 42%,var(--alert-lt) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--alert-lt) 42% 58%,transparent 58%)}
+.rail .never,.key .never{background:var(--deep);border:3px dashed var(--two-lt)}.key i.ran{background:#fff}
+.ticks{display:grid;grid-template-columns:190px minmax(0,1fr) 120px;gap:24px;padding-top:10px;font-size:15px}.ticks div{position:relative;height:20px;grid-column:2}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.proof{margin-top:clamp(40px,5vw,64px)}
+.outcomes,.picks{grid-template-rows:repeat(4,auto);row-gap:0}.outcomes .card,.picks .card{display:grid;grid-template-rows:subgrid;grid-row:span 4}.four .card{row-gap:0}
+.picks .card>small,.outcomes .card>small{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:1100px) and (min-width:601px){.cards:not(.facts){--n:2!important}}
+@media(max-width:900px){.head,.intro,.panel{grid-template-columns:minmax(0,1fr)}.head>p{padding-top:0}
+  .steps{grid-template-columns:minmax(0,1fr)}.steps div{border-top:0;border-left:3px solid var(--two);padding:0 0 26px 26px}.steps div:before{left:-10px;top:3px}
+  .next,.end{grid-template-columns:minmax(0,1fr)}.next h3{padding:0}.end>.go{justify-self:start}}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px}.facts .card{display:block}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr);gap:12px}.row{grid-template-columns:minmax(0,1fr)}.lead{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:1100px){#hours i:nth-child(3n+2):after,#hours i:nth-child(3n):after{content:""}.outcomes,.picks{row-gap:24px;grid-template-rows:none}.facts.four{--n:2!important;row-gap:24px;grid-template-rows:none}}
+@media(max-width:900px){.wide{grid-template-columns:minmax(0,1fr)}.says{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media(max-width:760px){.plat{grid-template-columns:minmax(0,1fr) auto}.plat .rail{grid-column:1/-1;grid-row:2}.ticks{grid-template-columns:minmax(0,1fr)}.ticks div{grid-column:1}.ticks span:nth-child(even){display:none}.facts.four{--n:1!important;row-gap:12px}}
+@media(max-width:600px){.outcomes,.picks{row-gap:12px}.mode{grid-template-columns:minmax(0,1fr)}#hours{height:230px}#hours i:not(.on) b{display:none}#marey{height:400px}.rail i{width:18px;height:18px;margin-left:-9px;top:8px}#units i{width:12px;height:12px}#units{gap:3px}#units .m{border-width:2px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bus" viewBox="0 0 96 46"><rect x="1" y="2" width="94" height="36" rx="7" fill="currentColor"/><path d="M8 9h14v13H8zM26 9h14v13H26zM44 9h14v13H44zM62 9h12v13H62z" fill="#fff" opacity=".88"/><path d="M78 9h12q3 0 3 3v14H78z" fill="#fff" opacity=".88"/><circle cx="22" cy="38" r="7" fill="#0d1122"/><circle cx="72" cy="38" r="7" fill="#0d1122"/><circle cx="22" cy="38" r="2.6" fill="#c3c9d8"/><circle cx="72" cy="38" r="2.6" fill="#c3c9d8"/></symbol>
+<symbol id="ghost" viewBox="0 0 96 46"><g fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 5"><rect x="2" y="3" width="92" height="35" rx="7"/><path d="M9 10h62v12H9zM78 10h12v15H78z" stroke-width="2"/></g><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="22" cy="38" r="6"/><circle cx="72" cy="38" r="6"/></g></symbol>
+</defs></svg>
+<nav aria-label="Sections"><a class="name" href="#top"><b>Sydney</b> timetable honesty</a><a href="#why">Why it matters</a><a href="#result">Main result</a><a href="#hour">Your hour</a><a href="#route">One route</a><a href="#ghosts">Ghost trips</a><a href="#night">One night</a><a href="#use">Decisions</a><a href="#method">Method</a><a href="#limits">Limits</a></nav>
+<header id="top" class="band dark">
+  <div class="intro">
+    <h1>Did the bus turn up?</h1>
+    <div><p class="lead">Almost always: 98.9% of the 490,857 timetabled trips I checked ran. The everyday problem is bunching, when about 1 bus gap in 20 closes up at 4 and 5 pm on weekdays. I could check only 82% of the timetable, over 11 days.</p><p class="by">Live Transport for NSW feeds, 30 November to 10 December 2026<br>By Manh Tuan (Mike) Nguyen, TD School, University of Technology Sydney</p></div>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A drawing of a Sydney street at dusk below the Harbour Bridge. Two blue buses run nose to tail, a white bus runs on its own, and a dashed violet outline marks a bus that never came.">
+    <rect width="1200" height="300" fill="#1f2850"/><circle cx="905" cy="62" r="26" fill="#f4e9c8"/>
+    <path d="M0 196h60v-62h44v30h40v-52h34v84h60v-40h44v40h70v104H0zM860 196v-54h40v-40h36v62h44v-84h30v60h44v-34h40v46h106v148H860z" fill="#283363"/>
+    <g fill="none" stroke="#5f6fb5"><path d="M300 196Q600-22 900 196" stroke-width="9"/><path d="M322 196Q600 24 878 196" stroke-width="5"/><path d="M376 196v-42M432 196v-76M488 196v-98M544 196V84M600 196V80M656 196V84M712 196V98M768 196v-76M824 196v-42" stroke-width="3"/><path d="M180 196h840" stroke-width="8"/></g>
+    <path d="M286 236v-82h26v82zM888 236v-82h26v82z" fill="#7887c6"/>
+    <path d="M985 232q4-46 44-58-6 34 4 58zM1024 232q6-58 56-70-10 40 0 70zM1068 232q6-40 44-48-8 26 0 48z" fill="#e6eaf7"/>
+    <path d="M0 226h1200v74H0z" fill="#0d1122"/><path d="M0 232h1200" stroke="#38457f" stroke-width="5"/><path d="M0 285h1200" stroke="#5f6fb5" stroke-width="3" stroke-dasharray="34 26"/>
+    <g><path d="M598 262v-74" stroke="#e6eaf7" stroke-width="4"/><rect x="584" y="172" width="28" height="22" rx="4" fill="#e6eaf7"/><path d="M590 183h16" stroke="#1f2850" stroke-width="4"/><g fill="#e6eaf7"><circle cx="630" cy="216" r="7"/><path d="M622 226h16l2 20h-5v16h-10v-16h-5z"/></g><g fill="#a3aedb"><circle cx="654" cy="219" r="6.500"/><path d="M647 228h14l2 18h-5v16h-8v-16h-5z"/></g></g>
+    <use href="#bus" x="330" y="220" width="108" height="52" color="#3f9fe2"/><use href="#bus" x="446" y="220" width="108" height="52" color="#3f9fe2"/>
+    <use href="#ghost" x="704" y="220" width="108" height="52" color="#c3acf2"/><use href="#bus" x="1085" y="220" width="108" height="52" color="#8d99c9"/><use href="#bus" x="90" y="220" width="108" height="52" color="#8d99c9"/>
+  </svg>
+  <div class="strip"><span><svg aria-hidden="true" color="#3f9fe2"><use href="#bus" width="50" height="24"/></svg>Bunched: two buses close together, then a long wait</span><span><svg aria-hidden="true" color="#c3acf2"><use href="#ghost" width="50" height="24"/></svg>Ghost: in the timetable, missing from the live feed</span><span>A drawing, not data</span></div>
+</header>
+<main>
+<section id="why" class="band">
+  <div class="head"><div><p class="tag">Why it matters</p><h2>Once a bus has passed, the public record goes with it</h2></div>
+  <p>Live feeds say where vehicles are now. Few people keep what the feeds said, so riders and researchers cannot look back. I found <mark class="m0">no continuous public record</mark> of Sydney’s live bus feed after June 2022. This project started keeping one on 17 November 2026.</p></div>
+  <div class="cards facts">
+    <div class="card"><h3>A research dataset</h3><b class="big">25 months</b><p>of Sydney bus updates, June 2020 to June 2022, without vehicle positions</p><small><a href="https://www.nature.com/articles/s41597-024-03873-1" target="_blank" rel="noopener">Scientific Data</a>, 2024</small></div>
+    <div class="card"><h3>Transport for NSW</h3><b class="big">5 days</b><p>of past bus positions released, 17 to 21 May 2021</p><small><a href="https://opendataforum.transport.nsw.gov.au/t/historical-gtfs-and-gtfs-realtime/2052?page=2" target="_blank" rel="noopener">TfNSW Open Data Forum</a>, 2021</small></div>
+    <div class="card"><h3>This project</h3><b class="big">12 feeds</b><p>kept day and night: buses, trains, metro, ferries, one light rail line, alerts and the timetable</p><small><a href="https://github.com/tuannm3812/sydney-transit-lakehouse" target="_blank" rel="noopener">Code on GitHub</a>, since November 2026</small></div>
+  </div>
+  <div class="note"><p>The raw files I keep are not public yet. The results are.</p><details><summary>How this was checked</summary><ul><li>I looked for public records of the live bus feed on 18 November 2026. Others may exist that I did not find.</li><li>Transport for NSW publishes past timetables, and live-feed history for metro and ferries.</li><li>Light rail and ferries were added on 18 November, one day after the other feeds.</li></ul></details></div>
+</section>
+<section id="result" class="band pale">
+  <div class="head"><div><p class="tag">Main result</p><h2>Of every 1,000 trips checked, 989 ran</h2></div>
+  <p>Ten were <mark class="m3">cancelled in the feed</mark> and about one was a <mark class="m2">ghost trip</mark>: in the timetable, but missing from the live feed or gone from it partway. Each square below is one trip in every 1,000.</p></div>
+  <div class="dots" id="dots" role="img" aria-label="1,000 squares: 989 ran, 10 were cancelled and 1 was a ghost trip"></div>
+  <div class="key"><span><i style="--c:var(--grey)"></i>Ran</span><span><i style="--c:var(--alert)"></i>Cancelled</span><span><i style="--c:var(--two)"></i>Ghost trip</span></div>
+  <div class="sub"><h3>What can happen to a timetabled trip</h3><p>The first three shares are of the trips checked. The last is of the whole timetable.</p>
+  <div class="cards four outcomes" style="margin-top:24px">
+    <div class="card"><svg viewBox="0 0 260 96" role="img" aria-label="A bus at the last stop of its route"><rect width="260" height="96" fill="var(--pale)"/><path d="M24 68h212" stroke="var(--grey)" stroke-width="5"/><g fill="#fff" stroke="var(--deep)" stroke-width="3"><circle cx="30" cy="68" r="6"/><circle cx="96" cy="68" r="6"/><circle cx="162" cy="68" r="6"/><circle cx="230" cy="68" r="6"/></g><use href="#bus" x="154" y="18" width="84" height="40" color="var(--deep)"/></svg><b class="big">98.9%</b><div><h3>Ran</h3><p>Seen in the feed to the end of the route, or within two stops of it.</p></div><small>485,658 trips</small></div>
+    <div class="card" style="--c:var(--alert)"><svg viewBox="0 0 260 96" role="img" aria-label="A route with a red cross at its first stop"><rect width="260" height="96" fill="var(--pale)"/><path d="M24 68h212" stroke="var(--grey)" stroke-width="5"/><g fill="#fff" stroke="var(--deep)" stroke-width="3"><circle cx="96" cy="68" r="6"/><circle cx="162" cy="68" r="6"/><circle cx="230" cy="68" r="6"/></g><path d="M22 24l28 28M50 24L22 52" stroke="var(--alert)" stroke-width="8"/><circle cx="36" cy="68" r="6" fill="var(--alert)"/></svg><b class="big">1.0%</b><div><h3>Cancelled</h3><p>The feed itself said that the trip would not run.</p></div><small>4,799 trips</small></div>
+    <div class="card" style="--c:var(--two)"><svg viewBox="0 0 260 96" role="img" aria-label="A dashed outline of a bus halfway along its route"><rect width="260" height="96" fill="var(--pale)"/><path d="M24 68h80" stroke="var(--grey)" stroke-width="5"/><path d="M104 68h132" stroke="var(--two)" stroke-width="4" stroke-dasharray="7 6"/><g fill="#fff" stroke="var(--deep)" stroke-width="3"><circle cx="30" cy="68" r="6"/><circle cx="96" cy="68" r="6"/><circle cx="162" cy="68" r="6"/><circle cx="230" cy="68" r="6"/></g><use href="#ghost" x="92" y="18" width="84" height="40" color="var(--two)"/></svg><b class="big">0.08%</b><div><h3>Ghost trip</h3><p>Never seen in the feed, or gone from it with more than two stops to go.</p></div><small>400 trips</small></div>
+    <div class="card"><svg viewBox="0 0 260 96" role="img" aria-label="A route behind a grey cover with a question mark"><rect width="260" height="96" fill="var(--pale)"/><path d="M24 68h212" stroke="var(--grey)" stroke-width="5"/><rect x="62" y="16" width="136" height="64" rx="8" fill="var(--grey)"/><path d="M119 38q0-11 11-11t11 10q0 7-7 10-4 2-4 7" fill="none" stroke="var(--deep)" stroke-width="5"/><circle cx="130" cy="65" r="3.500" fill="var(--deep)"/></svg><b class="big">18%</b><div><h3>Not checked</h3><p>The operator sent no live data that day, or the feed has a gap that could hide the trip.</p></div><small>104,803 of 595,660 timetabled trips</small></div>
+  </div></div>
+  <div class="sub"><h3>Light rail was cancelled most, and buses bunch most</h3><p>Choose a measure. Each has its own scale.</p>
+  <div class="tools"><div class="seg" id="pick" role="group" aria-label="Measure"></div></div>
+  <div id="bars"></div><p id="barsay" class="note" aria-live="polite"></p></div>
+  <div class="note"><details><summary>How to read these shares</summary><ul><li>Cancelled and ghost shares are of the trips checked in that mode. Bunched is the share of gaps between two vehicles at a stop.</li><li>Light rail is one line, the L1 Inner West. It had 21 to 47 cancelled trips every day from 29 November to 18 December, which looks like one tram short.</li><li>I compared one day of light rail cancellations with the raw feed. For 18 of 20, no tram moved under that trip.</li></ul></details></div>
+</section>
+<section id="hour" class="band blue">
+  <div class="head"><div><p class="tag">Your hour</p><h2>Buses bunch most from 3 to 7 pm. Pick when you travel</h2></div>
+  <p>A gap is <mark>bunched</mark> when the next bus comes in under a third of the time planned between the two. The afternoon is worse than the morning peak, and <mark>6 am is the calmest hour</mark> shown.</p></div>
+  <div class="panel"><div><div class="count" id="count"></div><p id="say" class="lead" aria-live="polite"></p><div id="gaps" role="img"></div></div>
+  <div><label for="at" id="atlab"></label><input id="at" type="range" min="0" max="14" step="1"><div id="hours"></div></div></div>
+  <div class="note"><p>This is every weekday bus route added together, so your own route can be better or worse.</p><details><summary>How this was counted</summary><ul><li>Weekdays from 29 November to 12 December 2026, in Sydney time, by the hour the bus arrived.</li><li>A bus that overtakes the one ahead counts as bunched.</li><li>Over the 11 days and all hours, 2.9% of bus gaps were bunched.</li></ul></details></div>
+</section>
+<section id="route" class="band">
+  <div class="head"><div><p class="tag">One route</p><h2>Two buses planned 20 minutes apart ran as a pair</h2></div>
+  <p>Route 309 from Port Botany to Redfern, on Monday 23 November 2026. Each line is one bus. Lines that touch are <mark class="m1">buses at the same stop together</mark>, and a wide space is a wait.</p></div>
+  <div class="wide"><div><div class="key" style="margin-bottom:12px"><span><i style="--c:var(--one)"></i>The pair</span><span><i style="--c:var(--grey)"></i>Other 309 buses</span></div><svg id="marey" role="img" aria-label="Route 309 buses by time and stop. Two buses leave Port Botany 3 minutes apart and stay together for all 43 stops. At Redfern, no bus comes for about 12 minutes, then five come in 9 minutes."></svg></div>
+  <div class="says"><div><b class="big">3 minutes</b><p>apart at the first stop, in place of 20. They stayed close for all 43 stops.</p></div><div><b class="big">12 minutes</b><p>with no 309 at Redfern, then five buses in 9 minutes.</p></div><div><b class="big">1,753 times</b><p>this route bunched from 29 November to 27 December, the fourth most of any bus route.</p></div></div></div>
+  <div class="note"><p>One afternoon shows what bunching looks like. It does not show why it happened.</p><details><summary>How to read the chart</summary><ul><li>Time runs from left to right and the route from bottom to top, so a steeper line is a faster bus.</li><li>It shows buses that reached Redfern between 4:15 and 5:15 pm.</li><li>A bunch is two buses in a row, bunched at three or more stops.</li><li>Stops where the feed repeated one frozen time are left out.</li></ul></details></div>
+</section>
+<section id="ghosts" class="band pale">
+  <div class="head"><div><p class="tag">Ghost trips</p><h2>Checking by hand removed a quarter of the ghosts</h2></div>
+  <p>My first count was 541 ghost trips. I compared the routes with the most ghosts against the raw feed, and 141 were <mark class="m0">habits of the feed</mark>, not missing vehicles. That left <mark class="m2">400 in 490,857</mark>. Each square is one trip.</p></div>
+  <div class="key"><span><i style="--c:var(--two)"></i>Left the feed early: 356</span><span><i class="m"></i>Never seen: 44</span><span><i style="--c:var(--grey)"></i>Removed after the check: 141</span></div>
+  <div id="units" role="img" aria-label="541 squares: 356 trips left the feed early, 44 were never seen and 141 were removed after the check"></div>
+  <div class="sub"><h3>What the raw feed showed</h3><div class="cards" style="margin-top:24px">
+    <div class="card"><svg viewBox="0 0 260 110" role="img" aria-label="A long bus line that stops at the two hour mark"><rect width="260" height="110" fill="var(--pale)"/><path d="M24 72h142" stroke="var(--deep)" stroke-width="6"/><path d="M166 72h70" stroke="var(--grey)" stroke-width="6" stroke-dasharray="8 7"/><path d="M166 22v66" stroke="var(--deep)" stroke-width="3"/><text x="174" y="38" font-size="16" font-weight="600" fill="var(--deep)">2 hours</text><use href="#bus" x="70" y="24" width="84" height="40" color="var(--deep)"/></svg><h3>79 long bus trips</h3><p>The feed stops listing a bus about two hours after its planned start, even with stops to go.</p><small>Now counted as not checked</small></div>
+    <div class="card"><svg viewBox="0 0 260 110" role="img" aria-label="A short rail line with no vehicle on it"><rect width="260" height="110" fill="var(--pale)"/><path d="M34 62h192" stroke="var(--grey)" stroke-width="6"/><g fill="#fff" stroke="var(--deep)" stroke-width="4"><circle cx="40" cy="62" r="8"/><circle cx="100" cy="62" r="8"/><circle cx="160" cy="62" r="8"/><circle cx="220" cy="62" r="8"/></g><text x="40" y="94" font-size="16" font-weight="600" text-anchor="middle" fill="var(--deep)" dx="8">Bathurst</text><text x="220" y="94" font-size="16" font-weight="600" text-anchor="middle" fill="var(--deep)" dx="-4">Lithgow</text></svg><h3>62 trains, Bathurst to Lithgow</h3><p>These four-stop trains never get a live trip update, so the feed cannot say if they ran.</p><small>Now counted as not checked</small></div>
+    <div class="card"><svg viewBox="0 0 260 110" role="img" aria-label="Five buses, one of them a dashed violet outline"><rect width="260" height="110" fill="var(--pale)"/><use href="#bus" x="20" y="14" width="66" height="32" color="var(--grey)"/><use href="#bus" x="98" y="14" width="66" height="32" color="var(--grey)"/><use href="#bus" x="176" y="14" width="66" height="32" color="var(--grey)"/><use href="#bus" x="58" y="62" width="66" height="32" color="var(--grey)"/><use href="#ghost" x="138" y="62" width="66" height="32" color="var(--two)"/></svg><h3>A fifth of the 400 that stay</h3><p>They are school and charter buses, such as routes 10T1 and 26T1. Those can run without a tracker.</p><small>Still counted as ghosts</small></div>
+  </div></div>
+  <div class="note"><p>A ghost trip is a reason to look, not proof that nobody was picked up.</p><details><summary>How these were checked</summary><ul><li>A separate check took 20 ghost trips from 27 and 28 November at random. The first try found two mistakes in my rules. After I fixed them, all 20 matched the raw feed.</li><li>98 of the 400 left the feed before their planned start time. I have not checked those by hand yet.</li></ul></details></div>
+</section>
+<section id="night" class="band dark">
+  <div class="head"><div><p class="tag">One night</p><h2>A good day can hide a platform with no trains</h2></div>
+  <p>On Tuesday 15 December 2026, 98.8% of checked trips ran across the network. At Strathfield, after a storm brought a tree down at Waitara, <mark>18 of 18 trains</mark> on two lines to Central did not run.</p></div>
+  <div class="key" style="margin-bottom:18px"><span><i class="ran"></i>Ran</span><span><i class="cancelled"></i>Cancelled</span><span><i class="never"></i>Never seen</span></div>
+  <div class="board" id="board"></div><div class="ticks" aria-hidden="true"><div id="ticks"></div></div>
+  <div class="note"><p>A rider who changed to platform 7 waited about 15 minutes at most. One who stayed on platform 4 or 5 waited for a train that never came.</p><details><summary>How this was counted</summary><ul><li>The chart shows trains due at Strathfield towards Central from 10:45 pm. The 18 trains cover 10 pm to 1:30 am: 15 were cancelled and 3 never appeared.</li><li>All 22 trains on the other lines ran.</li><li>The cause is from TfNSW’s own service alert that night. <a href="https://sydney-transit-lakehouse.pages.dev/stories/strathfield-15-dec" target="_blank" rel="noopener">Read the full case study</a>.</li></ul></details></div>
+</section>
+<section id="use" class="band light">
+  <div class="head"><div><p class="tag">Decisions</p><h2>Four things these results can guide</h2></div>
+  <p>These are my suggestions, each built on one result above. <mark class="m0">None has been tried</mark> by an operator or by Transport for NSW.</p></div>
+  <div class="cards four picks">
+    <div class="card"><svg viewBox="0 0 260 120" role="img" aria-label="Drawing: bars for a day, with the four afternoon bars in blue"><rect width="260" height="120" fill="var(--pale)"/><path d="M36 106V94M60 106V62M84 106V50M108 106V74M132 106V78" stroke="var(--grey)" stroke-width="16"/><path d="M156 106V44M180 106V30M204 106V30M228 106V32" stroke="var(--one)" stroke-width="16"/></svg><h3>When to leave a margin</h3><p>If you ride from 3 to 7 pm, allow for one long gap. <a href="#hour">See your hour</a></p><small><b>Needed first:</b> the same chart for each route</small></div>
+    <div class="card"><svg viewBox="0 0 260 120" role="img" aria-label="Drawing: one long blue bar above shorter grey bars"><rect width="260" height="120" fill="var(--pale)"/><path d="M28 28h200" stroke="var(--one)" stroke-width="16"/><path d="M28 56h84M28 76h72M28 96h62" stroke="var(--grey)" stroke-width="12"/></svg><h3>Which route to fix first</h3><p>Start with route 333. It had 8% of all bus bunches, more than twice the next route.</p><small><b>Needed first:</b> where on the route the gaps close</small></div>
+    <div class="card"><svg viewBox="0 0 260 120" role="img" aria-label="Drawing: a feed with a gap beside a dashed bus"><rect width="260" height="120" fill="var(--pale)"/><path d="M24 92h70M166 92h70" stroke="var(--deep)" stroke-width="6"/><path d="M94 92h72" stroke="var(--grey)" stroke-width="6" stroke-dasharray="8 7"/><use href="#ghost" x="78" y="26" width="104" height="50" color="var(--two)"/></svg><h3>What to check before blaming a bus</h3><p>Check the feed first. A quarter of my first ghosts were habits of the data. <a href="#ghosts">See the check</a></p><small><b>Needed first:</b> the raw feed, kept as it arrived</small></div>
+    <div class="card"><svg viewBox="0 0 260 120" role="img" aria-label="Drawing: a calendar that fills up day by day"><rect width="260" height="120" fill="var(--pale)"/><g fill="var(--deep)"><rect x="46" y="20" width="24" height="24" rx="5"/><rect x="82" y="20" width="24" height="24" rx="5"/><rect x="118" y="20" width="24" height="24" rx="5"/><rect x="154" y="20" width="24" height="24" rx="5"/><rect x="190" y="20" width="24" height="24" rx="5"/><rect x="46" y="54" width="24" height="24" rx="5"/><rect x="82" y="54" width="24" height="24" rx="5"/></g><g fill="var(--grey)"><rect x="118" y="54" width="24" height="24" rx="5"/><rect x="154" y="54" width="24" height="24" rx="5"/><rect x="190" y="54" width="24" height="24" rx="5"/></g></svg><h3>What to keep</h3><p>Keep the live feed every day. A question about last month needs last month’s data.</p><small><b>Needed first:</b> someone to host and publish it</small></div>
+  </div>
+</section>
+<section id="method" class="band">
+  <div class="head"><div><p class="tag">Method</p><h2>Four steps from a live feed to a yes or a no</h2></div><p>The system has run on one small server since November 2026. The public dashboard is rebuilt from it every day.</p></div>
+  <div class="steps"><div><h3>Collect</h3><p>Ask each live feed for news every 15 to 60 seconds, and keep every new answer untouched.</p></div><div><h3>Build</h3><p>Turn the answers into <a href="https://iceberg.apache.org/" target="_blank" rel="noopener">Apache Iceberg</a> tables every 30 seconds, then into daily results with <a href="https://docs.getdbt.com/" target="_blank" rel="noopener">dbt</a> and <a href="https://duckdb.org/" target="_blank" rel="noopener">DuckDB</a>.</p></div><div><h3>Judge</h3><p>Match each trip to that day’s timetable. If the feed had a gap, the trip is not checked, so it is never called a ghost.</p></div><div><h3>Check</h3><p>Rebuild a day from the raw files, compare it with the live tables, and read flagged trips by hand.</p></div></div>
+  <div class="proof"><div class="cards facts four">
+    <div class="card"><h3>Nothing missed</h3><b class="big">99.84%</b><p>of planned requests answered on the weakest feed, over 7 days</p><small>Target: 99%</small></div>
+    <div class="card"><h3>Fast enough</h3><b class="big">34.9 s</b><p>at most, for 95% of the slowest feed’s updates to reach the tables in a Monday peak</p><small>Target: 60 seconds</small></div>
+    <div class="card"><h3>Repeatable</h3><b class="big">672 of 672</b><p>hourly tables came out the same when I rebuilt one day from raw files</p><small>Target: all the same</small></div>
+    <div class="card"><h3>True to the feed</h3><b class="big">20 of 20</b><p>ghost trips, picked at random, matched the raw feed, after one failed try and two fixes</p><small>Target: 18 of 20</small></div>
+  </div></div>
+  <div class="note"><details><summary>For technical readers</summary><ul><li><a href="https://github.com/tuannm3812/sydney-transit-lakehouse/blob/main/docs/reports/final-report-20261214.md" target="_blank" rel="noopener">The final report</a> has every table, query and limit behind this page.</li><li>I ran the same day through <a href="https://spark.apache.org/" target="_blank" rel="noopener">Apache Spark</a>. Its tables were identical, it was faster to commit, and it needed about six times the memory, so the small worker stayed.</li><li>An analyst tool answers questions in plain English and shows its SQL. It got 18 of 30 test questions right at first and 30 of 30 after fixes made on those same questions.</li></ul></details></div>
+</section>
+<section id="limits" class="band pale">
+  <div class="head"><div><p class="tag">Limits</p><h2>What this cannot show</h2></div><p>The live feed is the only witness. If it is wrong or silent, so is this page.</p></div>
+  <div class="cards" style="--n:2"><div class="card"><h3>Missing from the feed is not missing from the road</h3><p>A bus can run with <mark class="m0">its tracker off</mark>. I compared ghost trips with the raw feed, not with people at the stop.</p></div><div class="card"><h3>Eleven days are not a year</h3><p>30 November to 10 December 2026 had <mark class="m0">no public or school holidays</mark>. Winter, holidays and big events may look different.</p></div><div class="card"><h3>Nearly one trip in five was not checked</h3><p>The 18% left out may be better or worse than the rest. Every share here is of <mark class="m0">checked trips only</mark>.</p></div><div class="card"><h3>Trains and trams tell less</h3><p>Trains report <mark class="m0">delays, not times</mark>, and light rail sends no stop arrivals, so there is no bunching figure for it.</p></div></div>
+</section>
+</main>
+<footer>
+  <div class="band"><p class="tag">In short</p><h2>The bus almost always turned up, but not always on its own</h2><p class="lead" style="margin-top:20px">98.9% of checked trips ran, over 11 days and 82% of the timetable. About 1 weekday bus gap in 20 was bunched at 4 and 5 pm.</p>
+  <div class="next"><h3>What comes next</h3>
+    <div><b>Choose where it runs</b><p>By mid-January 2027, before the cloud credits run out. Without a host, the record stops.</p></div>
+    <div><b>Check the last 98 ghosts</b><p>Those that left the feed before their planned start. No date yet.</p></div></div></div>
+  <div class="end"><a class="name" href="#top"><b>Sydney</b> timetable honesty</a><p><b>Manh Tuan (Mike) Nguyen</b><br>TD School, University of Technology Sydney</p><a class="go" href="https://sydney-transit-lakehouse.pages.dev" target="_blank" rel="noopener">Open the daily dashboard</a>
+  <p style="grid-column:1/-1;max-width:none;font-size:15px">An independent student project, not a Transport for NSW service. Data: <a style="color:inherit" href="https://opendata.transport.nsw.gov.au/" target="_blank" rel="noopener">Transport for NSW Open Data</a>, <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div>
+</footer>
+<script>
+/* results:start */
+const R = {
+ "totals": {"scheduled":595660,"judged":490857,"ran":485658,"cancelled":4799,"missing":44,"vanished":356,"bunches":27076,"first":541,"capped":79,"untracked":62},
+ "modes": [{"mode":"Bus","judged":444459,"cancelled":4162,"ghosts":387,"bunched":2.91},{"mode":"Trains","judged":31529,"cancelled":317,"ghosts":12,"bunched":0.35},{"mode":"Light rail","judged":3119,"cancelled":267,"ghosts":1,"bunched":null},{"mode":"Metro","judged":4280,"cancelled":38,"ghosts":0,"bunched":0},{"mode":"Ferries","judged":7470,"cancelled":15,"ghosts":0,"bunched":0.23}],
+ "hours": [["6 am",0.81],["7 am",2.78],["8 am",3.88],["9 am",3.32],["10 am",2.19],["11 am",1.91],["12 pm",2.15],["1 pm",2.42],["2 pm",2.5],["3 pm",4.11],["4 pm",4.94],["5 pm",4.94],["6 pm",4.84],["7 pm",2.92],["8 pm",1.64]],
+ "route": [{"pair":false,"at":[[922.22,1],[922.22,2],[924.03,3],[924.42,4],[925.32,5],[927.28,6],[927.25,7],[927.63,8],[928.12,9],[929.52,10],[929.85,11],[931.8,12],[932.72,13],[933.63,14],[934.55,15],[942.13,16],[942.62,17],[943.47,18],[943.97,19],[944.5,20],[946.03,21],[946.82,22],[947.95,23],[949.33,24],[950.22,25],[954.58,26],[956.7,27],[957.23,28],[959.82,29],[960.4,30],[963.72,31],[965.2,32],[965.98,33],[966.35,34],[967.55,35],[967.87,36],[968.38,37],[970.65,38],[971.58,39],[973.08,40],[973.75,41],[976.05,42],[976.22,43]]},{"pair":false,"at":[[934.2,1],[934.2,2],[935.2,3],[935.2,4],[936.0,5],[937.0,6],[937.0,7],[938.0,8],[938.0,9],[939.0,10],[940.0,11],[941.0,12],[942.0,13],[943.0,14],[944.0,15],[948.0,16],[949.0,17],[950.0,18],[951.0,19],[951.0,20],[952.0,21],[953.0,22],[954.0,23],[955.0,24],[955.0,25],[959.0,26],[961.0,27],[962.0,28],[963.0,29],[965.0,30],[967.0,31],[969.0,32],[970.0,33],[971.0,34],[973.0,35],[974.0,36],[975.0,37],[977.0,38],[979.0,39],[981.0,40],[983.0,41],[986.0,42],[988.0,43]]},{"pair":false,"at":[[910.0,1],[910.0,2],[946.58,3],[947.02,4],[947.67,5],[949.8,6],[950.17,7],[950.45,8],[951.77,9],[952.35,10],[952.3,11],[953.97,12],[954.6,13],[955.43,14],[956.57,15],[961.08,16],[962.07,17],[962.33,18],[963.17,19],[963.85,20],[964.62,21],[965.3,22],[966.72,23],[968.73,24],[968.97,25],[972.88,26],[973.77,27],[974.6,28],[975.85,29],[976.47,30],[979.83,31],[982.02,32],[983.45,33],[984.33,34],[985.95,35],[986.85,36],[988.02,37],[990.25,38],[990.97,39],[993.0,40],[993.88,41],[996.12,42],[996.78,43]]},{"pair":false,"at":[[944.22,1],[944.62,2],[945.97,3],[946.65,4],[947.1,5],[949.27,6],[949.62,7],[949.7,8],[951.27,9],[953.08,10],[953.62,11],[955.9,12],[956.63,13],[956.98,14],[957.57,15],[961.33,16],[961.75,17],[962.57,18],[963.43,19],[964.3,20],[964.83,21],[965.18,22],[966.62,23],[968.12,24],[969.15,25],[972.75,26],[974.2,27],[974.75,28],[975.77,29],[978.67,30],[982.18,31],[982.72,32],[984.13,33],[985.77,34],[987.38,35],[987.73,36],[988.58,37],[989.98,38],[991.35,39],[993.0,40],[993.92,41],[996.45,42],[996.95,43]]},{"pair":false,"at":[[949.22,1],[949.22,2],[950.58,3],[951.18,4],[951.55,5],[953.62,6],[953.92,7],[954.05,8],[955.43,9],[956.13,10],[956.77,11],[957.83,12],[958.35,13],[958.45,14],[958.78,15],[963.8,16],[964.75,17],[965.4,18],[965.93,19],[966.8,20],[967.62,21],[968.27,22],[969.3,23],[971.58,24],[971.65,25],[975.28,26],[977.4,27],[978.03,28],[979.35,29],[979.85,30],[982.17,31],[982.73,32],[984.28,33],[985.83,34],[987.65,35],[989.33,36],[989.85,37],[991.85,38],[992.23,39],[993.27,40],[994.05,41],[996.37,42],[997.28,43]]},{"pair":false,"at":[[928.0,1],[961.33,2],[962.67,3],[963.35,4],[963.33,5],[965.45,6],[965.77,7],[966.25,8],[967.65,9],[968.72,10],[969.53,11],[970.63,12],[970.82,13],[971.68,14],[973.2,15],[977.97,16],[978.35,17],[979.4,18],[979.9,19],[980.85,20],[981.38,21],[982.13,22],[983.78,23],[985.3,24],[985.23,25],[989.72,26],[991.45,27],[991.8,28],[992.85,29],[993.35,30],[996.1,31],[997.22,32],[997.92,33],[998.75,34],[1000.1,35],[1000.93,36],[1001.37,37],[1003.35,38],[1003.47,39],[1004.82,40],[1005.25,41],[1008.45,42],[1008.98,43]]},{"pair":false,"at":[[969.72,1],[969.72,2],[970.52,3],[970.75,4],[971.12,5],[973.02,6],[973.25,7],[973.2,8],[973.9,9],[974.62,10],[975.13,11],[976.07,12],[976.68,13],[977.78,14],[978.58,15],[982.12,16],[982.97,17],[983.62,18],[984.08,19],[984.78,20],[985.22,21],[985.82,22],[986.2,23],[987.72,24],[989.1,25],[993.55,26],[994.85,27],[995.25,28],[996.07,29],[997.1,30],[998.47,31],[999.42,32],[1000.07,33],[1001.63,34],[1004.23,35],[1005.3,36],[1006.3,37],[1008.33,38],[1008.4,39],[1009.12,40],[1010.0,41],[1011.85,42],[1012.22,43]]},{"pair":false,"at":[[964.72,1],[964.72,2],[965.75,3],[966.35,4],[966.42,5],[968.1,6],[968.63,7],[968.85,8],[969.27,9],[970.08,10],[970.77,11],[971.5,12],[971.65,13],[971.98,14],[972.85,15],[977.83,16],[978.67,17],[978.98,18],[979.8,19],[980.63,20],[981.58,21],[982.25,22],[982.98,23],[983.98,24],[984.53,25],[989.05,26],[990.97,27],[991.3,28],[992.85,29],[993.85,30],[996.18,31],[996.62,32],[997.55,33],[999.2,34],[1001.25,35],[1002.25,36],[1002.83,37],[1005.28,38],[1005.65,39],[1008.82,40],[1009.93,41],[1011.68,42],[1014.63,43]]},{"pair":true,"at":[[974.22,1],[974.22,2],[975.07,3],[975.35,4],[975.7,5],[977.15,6],[977.38,7],[977.65,8],[979.47,9],[979.92,10],[980.07,11],[981.42,12],[981.65,13],[982.07,14],[982.85,15],[988.87,16],[989.43,17],[989.83,18],[990.47,19],[991.35,20],[991.85,21],[992.18,22],[993.17,23],[994.32,24],[994.53,25],[998.35,26],[999.6,27],[999.78,28],[1000.73,29],[1001.35,30],[1003.1,31],[1004.12,32],[1005.38,33],[1006.68,34],[1007.8,35],[1008.83,36],[1009.35,37],[1011.35,38],[1011.38,39],[1012.88,40],[1013.87,41],[1015.47,42],[1015.72,43]]},{"pair":true,"at":[[971.22,1],[971.6,2],[972.27,3],[972.68,4],[973.1,5],[975.22,6],[975.45,7],[975.72,8],[977.28,9],[978.12,10],[978.17,11],[979.67,12],[980.23,13],[980.85,14],[981.55,15],[988.75,16],[989.73,17],[990.08,18],[990.72,19],[991.1,20],[992.1,21],[992.75,22],[993.27,23],[995.15,24],[995.67,25],[1000.7,26],[1001.52,27],[1001.5,28],[1002.62,29],[1003.35,30],[1005.57,31],[1006.43,32],[1007.45,33],[1008.32,34],[1009.33,35],[1009.7,36],[1010.7,37],[1012.63,38],[1013.35,39],[1014.78,40],[1015.85,41],[1017.35,42],[1018.12,43]]},{"pair":false,"at":[[978.72,1],[978.72,2],[980.08,3],[980.43,4],[980.78,5],[982.57,6],[982.8,7],[982.78,8],[983.27,9],[983.92,10],[984.1,11],[985.35,12],[985.58,13],[986.32,14],[986.25,15],[989.5,16],[992.08,17],[992.78,18],[992.92,19],[994.37,20],[994.93,21],[995.17,22],[996.05,23],[998.05,24],[999.17,25],[1003.05,26],[1003.57,27],[1003.65,28],[1004.67,29],[1005.3,30],[1007.98,31],[1009.15,32],[1011.58,33],[1013.08,34],[1015.5,35],[1016.35,36],[1016.3,37],[1019.72,38],[1020.22,39],[1021.12,40],[1022.3,41],[1024.72,42],[1025.35,43]]},{"pair":false,"at":[[983.85,1],[983.85,2],[983.85,3],[983.67,4],[984.07,5],[986.13,6],[986.35,7],[986.32,8],[987.63,9],[987.98,10],[988.1,11],[989.23,12],[989.63,13],[990.43,14],[990.75,15],[996.38,16],[997.43,17],[997.82,18],[998.3,19],[998.88,20],[999.82,21],[1000.08,22],[1001.05,23],[1002.97,24],[1004.18,25],[1008.02,26],[1009.93,27],[1010.82,28],[1011.83,29],[1012.35,30],[1014.8,31],[1015.88,32],[1017.27,33],[1018.48,34],[1020.23,35],[1021.32,36],[1022.2,37],[1024.67,38],[1025.0,39],[1028.5,40],[1029.5,41],[1031.82,42],[1032.18,43]]}],
+ "night": {"lines":[["T2 Leppington & Inner West","7",11,11,0,0],["T1 North Shore & Western","4",9,0,9,0],["T9 Northern","5",9,0,6,3],["T3 Liverpool & Inner West","7",5,5,0,0],["Blue Mountains","1, 2",3,3,0,0],["Central Coast & Newcastle","1",3,3,0,0]],"trains":[["10:46 pm","T2","7","ran"],["10:49 pm","T9","5","cancelled"],["10:52 pm","T2","7","ran"],["10:56 pm","T1","4","cancelled"],["11:04 pm","Blue Mountains","2","ran"],["11:04 pm","T9","5","cancelled"],["11:07 pm","T3","7","ran"],["11:11 pm","T1","4","cancelled"],["11:12 pm","Central Coast","1","ran"],["11:16 pm","T2","7","ran"],["11:19 pm","T9","5","cancelled"],["11:22 pm","T2","7","ran"],["11:26 pm","T1","4","cancelled"],["11:34 pm","T9","5","cancelled"],["11:37 pm","T3","7","ran"],["11:41 pm","T1","4","cancelled"],["11:46 pm","T2","7","ran"],["11:49 pm","T9","5","never seen"],["11:52 pm","T2","7","ran"],["11:56 pm","T1","4","cancelled"],["12:04 am","T9","5","cancelled"],["12:07 am","T3","7","ran"],["12:11 am","T1","4","cancelled"],["12:15 am","Central Coast","1","ran"],["12:16 am","T2","7","ran"],["12:29 am","Blue Mountains","1","ran"]]}
+};
+/* results:end */
+const $=q=>document.querySelector(q),num=n=>n.toLocaleString('en-AU'),T=R.totals;
+/* main result: 1,000 squares, the rare ones spread through the grid */
+{const c=Math.round(1000*T.cancelled/T.judged),g=Math.round(1000*(T.missing+T.vanished)/T.judged),k=Array(1000).fill('');
+for(let i=0;i<c;i++)k[(137+i*389)%1000]='c';for(let i=0;i<g;i++)k[(524+i*211)%1000]='g';
+$('#dots').innerHTML=k.map(x=>`<i class="${x}"></i>`).join('')}
+/* by mode */
+const M={Cancelled:{c:'alert',v:r=>100*r.cancelled/r.judged,d:1,n:r=>`${num(r.cancelled)} of ${num(r.judged)}`,say:'Light rail lost 8.6% of its checked trips, against about 1% for trains, buses and metro.'},
+'Ghost trips':{c:'two',v:r=>100*r.ghosts/r.judged,d:2,n:r=>`${num(r.ghosts)} of ${num(r.judged)}`,say:'Nearly all ghost trips were buses: 387 of 400. Even for buses, that is fewer than 1 trip in 1,000.'},
+'Bunched gaps':{c:'one',v:r=>r.bunched,d:2,n:()=>'',say:'Bunching is a bus problem. Light rail has no figure, because its feed gives no stop arrivals.'}};
+let m='Cancelled';
+function bars(){const s=M[m],top=Math.max(...R.modes.map(r=>s.v(r)??0));
+  $('#pick').innerHTML=Object.keys(M).map(k=>`<button aria-pressed="${k===m}">${k}</button>`).join('');
+  $('#bars').innerHTML=R.modes.map(r=>[r,s.v(r)]).sort((a,b)=>(b[1]??-1)-(a[1]??-1)).map(([r,v])=>`<div class="row mode"><h3>${r.mode}</h3><div class="bar">${v==null?'<span>No figure</span>':`<i style="--v:${v/top};--c:var(--${s.c})"></i><b>${v?v.toFixed(s.d):0}%</b><span>${s.n(r)}</span>`}</div></div>`).join('');
+  $('#barsay').textContent=s.say}
+$('#pick').onclick=e=>{const b=e.target.closest('button');if(b){const i=[...b.parentNode.children].indexOf(b);m=b.textContent;bars();$('#pick').children[i].focus()}};
+/* your hour */
+const at=$('#at'),H=R.hours,peak=Math.max(...H.map(h=>h[1]));at.max=H.length-1;at.value=H.findIndex(h=>h[1]===peak)+1;
+function hour(){const i=+at.value,[h,v]=H[i],n=Math.round(100/v);
+  $('#atlab').textContent=`Travel time: ${h}`;at.setAttribute('aria-valuetext',`${h}, ${v.toFixed(1)}% of gaps bunched`);
+  $('#count').textContent=v.toFixed(1)+'%';$('#say').textContent=`of bus gaps were bunched at ${h} on weekdays. That is about 1 in ${n}.`;
+  $('#gaps').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k?'':'on'}"></i>`).join('');$('#gaps').setAttribute('aria-label',`${n} squares, one of them filled`);
+  $('#hours').innerHTML=H.map(([t,x],k)=>`<i class="${k===i?'on':''}" data-h="${t}" role="img" aria-label="${t}: ${x.toFixed(1)}%" style="height:${88*x/peak}%"><b>${x.toFixed(1)}</b></i>`).join('')}
+at.oninput=hour;
+/* one route: time across, stops up */
+function marey(){const s=$('#marey'),w=s.clientWidth,h=s.clientHeight,l=w<520?96:112,b=34,t=14,r=w<520?10:20,a=15*60+15,z=17*60+15;
+  const x=v=>l+(w-l-r)*(v-a)/(z-a),y=q=>h-b-(h-b-t)*(q-1)/42,line=p=>p.map(([v,q])=>`${x(v).toFixed(1)},${y(q).toFixed(1)}`).join(' ');
+  const clock=v=>`${Math.floor(v/60)-12}:${String(v%60).padStart(2,'0')}`,step=w<520?30:15;let o='';
+  for(const [q,n] of [[1,'Port Botany'],[16,'Botany'],[26,'Mascot'],[37,'Green Square'],[43,'Redfern']])o+=`<path d="M${l} ${y(q)}H${w-r}" stroke="var(--line)"/><text x="${l-10}" y="${y(q)+5}" text-anchor="end" fill="var(--soft)">${w<520&&q===37?'Green Sq':n}</text>`;
+  for(let v=a+15;v<z;v+=step)o+=`<text x="${x(v)}" y="${h-8}" text-anchor="middle" fill="var(--soft)">${clock(v)}${v+step>=z?' pm':''}</text>`;
+  const buses=[...R.route].sort((p,q)=>p.pair-q.pair);
+  o+=buses.map(u=>{const p=u.at.filter(d=>d[0]>=a);return `<polyline points="${line(p)}" fill="none" stroke="var(--${u.pair?'one':'grey'})" stroke-width="${u.pair?4:2.5}" stroke-linejoin="round"/><circle cx="${x(p.at(-1)[0])}" cy="${y(43)}" r="${u.pair?6:5}" fill="var(--${u.pair?'one':'grey'})"/>`}).join('');
+  s.innerHTML=o}
+/* ghosts */
+$('#units').innerHTML=[['',T.vanished],['m',T.missing],['x',T.first-T.vanished-T.missing]].map(([c,n])=>`<i class="${c}"></i>`.repeat(n)).join('');
+/* one night: trains by platform */
+{const mins=s=>{let [,h,n,p]=s.match(/(\d+):(\d+) (.)m/);h=h%12+(p==='p'?12:24);return h*60+ +n},a=22*60+40,z=24*60+35,pc=v=>100*(v-a)/(z-a);
+const P=[['4','T1 North Shore & Western'],['5','T9 Northern'],['7','T2 and T3, Inner West'],['1|2','Blue Mountains, Central Coast']];
+$('#board').innerHTML=P.map(([p,n])=>{const t=R.night.trains.filter(r=>p.split('|').includes(r[2])),ran=t.filter(r=>r[3]==='ran').length;
+  return `<div class="plat"><div><h3>Platform ${p.replace('|',' and ')}</h3><small>${n}</small></div><div class="rail" role="img" aria-label="${t.map(r=>`${r[0]} ${r[3]}`).join(', ')}">${t.map(r=>`<i class="${r[3].split(' ')[0]}" style="left:${pc(mins(r[0]))}%" title="${r[0]}, ${r[1]}: ${r[3]}"></i>`).join('')}</div><b>${ran} of ${t.length} ran</b></div>`}).join('');
+$('#ticks').innerHTML=[['11 pm',23*60],['11:30',23*60+30],['Midnight',24*60],['12:30',24*60+30]].map(([n,v])=>`<span style="left:${pc(v)}%">${n}</span>`).join('')}
+bars();hour();marey();addEventListener('resize',marey);
+/* mark the current section in the menu, and keep its tab in view on a phone */
+const tabs=[...document.querySelectorAll('nav a:not(.name)')],secs=tabs.map(a=>$(a.hash)),nav=$('nav');let cur;
+function mark(){let k=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;if(k===cur)return;cur=k;
+  tabs.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  nav.scrollTo({left:k<0?0:tabs[k].offsetLeft-nav.clientWidth/2+tabs[k].offsetWidth/2})}
+addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+</script>
+</body>
+</html>

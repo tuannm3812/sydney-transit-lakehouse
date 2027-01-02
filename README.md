@@ -90,6 +90,7 @@ Deployment, the nightly gold and publish crons, and the S3 setup are in [docs/6_
 - `src/transit_lakehouse/analyst/`: "ask the network" and its eval
 - `src/transit_lakehouse/bench/`: the Redpanda and Spark benchmark
 - `dashboard/`: the Evidence site
+- `website/`: the one-page results website (D-104), from the UTS deck kit's starter; `python -m transit_lakehouse.website` writes its numbers from the committed reports
 - `decks/`: the presentation, progress and tools decks, source and PDF
 - `config/feeds.toml`: which feeds are polled and how often
 - `docs/`: brief, architecture, workflow, decisions, phase plans, data model and dictionary, incidents, reports and reviews

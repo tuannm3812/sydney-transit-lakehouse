@@ -64,3 +64,4 @@ jobs:
           npm ci
           npm run sources
           npm run build:strict
+          cmp build/results/index.html ../website/index.html
