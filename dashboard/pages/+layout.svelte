@@ -73,7 +73,7 @@
 		</nav>
 		<slot />
 		<footer class="site-footer">
-			<p>An independent UTS capstone project using Transport for NSW open data. Not an official Transport for NSW service. <a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a></p>
+			<p>An independent UTS capstone project using Transport for NSW open data. Not an official Transport for NSW service. <a href="/results/index.html">Results in one page</a>, <a href="https://github.com/tuannm3812/sydney-transit-lakehouse">Source code</a></p>
 			<p>Data: <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW Open Data Hub</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Mode symbols © State of New South Wales (Transport for NSW), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Map tiles © Stadia Maps, © OpenMapTiles, © OpenStreetMap contributors.</p>
 		</footer>
 	</div>

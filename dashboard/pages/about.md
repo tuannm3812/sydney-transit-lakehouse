@@ -56,6 +56,7 @@ from transit.quality
 
 ## Case studies
 
+- [The results in one page](/results/index.html): the final report for 30 November to 10 December 2026, with its limits. This dashboard shows the newest days, so its figures differ.
 - [The night of 15 December at Strathfield](/stories/strathfield-15-dec): a storm tree near Waitara, every T1 and T9 train towards Central cancelled, while T2 and T3 kept running. Train by train, with the SQL behind it.
 - [The delay at Campsie that wasn't there](/stories/campsie-16-dec): one rider reported an M1 delay on 16 December. Every train ran and none was late, but the timetable went from every 4 minutes to every 10 after 7:14 pm.
 

@@ -170,6 +170,7 @@ limit 2
     <nav class="hero-actions" aria-label="Start here">
       <a class="primary" href="/ghosts">See ghost trips</a>
       <a href="/replay">Watch the replay</a>
+      <a href="/results/index.html">Read the results</a>
     </nav>
   </div>
   <figure class="hero-picture">
